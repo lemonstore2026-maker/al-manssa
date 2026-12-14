@@ -131,3 +131,13 @@ body.pin-locked #app,body.pin-locked #quran-fab,body.pin-locked #cal-fab{visibil
 body.pin-locked{overflow:hidden}
 #pin-gate{background:#087F83}
 .pin-logo{display:block;width:min(280px,90%);margin:0 auto 10px}
+
+/* طلبات تسجيل المادة داخل إدارة القسم */
+.sa-requests{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.sa-request{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;background:#fff;border:1px solid #e3dcc9;border-radius:13px;padding:11px 14px;flex-wrap:wrap}
+.sa-request-main{display:grid;gap:3px;min-width:0}
+.sa-request-main strong{color:#263238;font-size:16px}
+.sa-request-main small{color:#5a6b6e}
+.sa-request-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media (max-width:640px){.sa-request{flex-direction:column}.sa-request-actions{width:100%}}
+.sa-request-main .chip{justify-self:start}

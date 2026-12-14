@@ -299,6 +299,8 @@
       var btn = document.querySelector('[data-register-subject="' + name + '"]');
       if (btn) { bypass = true; btn.click(); bypass = false; }
       else { var r = document.getElementById('register'); if (r) r.scrollIntoView({ behavior: 'smooth' }); }
+      /* تثبيت المادة بصريًا في الاستمارة (شارة مقفولة + مرحلة المادة) */
+      if (window.lockRegistrationSubject) window.lockRegistrationSubject(name, page.title);
     });
     loadSubjectData(name); loadSubjectFiles(name);
   }
@@ -561,12 +563,31 @@
     var b=document.createElement('button');b.type='button';b.id='section-admin-btn';
     b.className='btn btn-outline btn-lg';b.textContent='⚙ إدارة القسم';
     b.addEventListener('click',openPanel);hero.appendChild(b);
+    refreshRequestBadge();
+  }
+  function requestBelongs(r){
+    return r.subject_name===ctx.name ||
+      (r.subject_id&&ctx.subjectIds.indexOf(r.subject_id)>-1) ||
+      (r.branch_id&&ctx.branchIds.indexOf(r.branch_id)>-1);
+  }
+  function refreshRequestBadge(){
+    var b=document.getElementById('section-admin-btn');
+    if(!b||typeof sb==='undefined'||!sb)return;
+    sb.from('registration_requests').select('id,subject_name,subject_id,branch_id,status')
+      .then(function(r){
+        if(r.error)return;
+        var n=(r.data||[]).filter(function(x){
+          return requestBelongs(x)&&x.status!=='accepted'&&x.status!=='rejected';}).length;
+        b.textContent='⚙ إدارة القسم'+(n?' ('+n+' طلب تسجيل جديد)':'');
+      }).catch(function(){});
   }
   function openPanel(){
     var el=document.getElementById('section-admin');
     if(!el){el=document.createElement('div');el.id='section-admin';el.setAttribute('role','dialog');document.body.appendChild(el);}
     el.innerHTML='<div class="sa-card"><button type="button" class="feat-close" id="sa-close">✕</button>'+
       '<h2>إدارة قسم '+esc3(ctx.name)+'</h2><p class="muted">'+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
+      '<h3>طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
+      '<div id="sa-requests">جارٍ تحميل طلبات التسجيل…</div><p class="muted" id="sa-requests-note"></p>'+
       '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
       '<label>المعلم<select name="teacher" id="sa-photo-teacher" required><option value="">جارٍ التحميل…</option></select></label>'+
       '<div class="sa-photo-preview"><img id="sa-photo-img" alt="معاينة صورة المعلم" hidden>'+
@@ -589,9 +610,119 @@
       '<textarea name="body" placeholder="نص الإعلان"></textarea><button class="btn btn-gold" type="submit">نشر الإعلان</button></form></div>';
     el.hidden=false;
     document.getElementById('sa-close').addEventListener('click',function(){el.hidden=true;});
-    loadFiles();loadGroups();loadSectionTeachers();wireForms();
+    loadRequests();loadFiles();loadGroups();loadSectionTeachers();wireForms();
   }
   function note(m){var n=document.getElementById('sa-note');if(n)n.textContent=m;}
+
+  /* ===== طلبات تسجيل المادة داخل إدارة القسم ===== */
+  var REQ_STATUS={new:'جديد',contacted:'تم التواصل',pending:'قيد المراجعة',accepted:'تم القبول',rejected:'مرفوض'};
+  function requestsNote(m){var n=document.getElementById('sa-requests-note');if(n)n.textContent=m||'';}
+  function waHref(phone,student,parent){
+    var d=String(phone||'').replace(/\D/g,'');
+    if(d.indexOf('00')===0)d=d.slice(2);
+    if(d.charAt(0)==='0')d='20'+d.slice(1);
+    var msg='السلام عليكم أستاذ/ة '+(parent||'')+'، معكم إدارة «المنصة» بخصوص طلب تسجيل الطالب '+student+' في مادة '+ctx.name+'.';
+    return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg);
+  }
+  function loadRequests(){
+    var box=document.getElementById('sa-requests');if(!box)return;
+    sb.from('registration_requests').select('*').order('created_at',{ascending:false})
+      .then(function(r){
+        if(r.error){
+          box.innerHTML='<p class="muted">طلبات تسجيل المادة غير متاحة بعد لهذا الحساب — شغّل supabase/registration-requests-teacher.sql في Supabase SQL Editor أولًا. الطلبات ما تزال ظاهرة في لوحة الإدارة الرئيسية.</p>';
+          return;
+        }
+        var list=(r.data||[]).filter(requestBelongs);
+        if(!list.length){
+          box.innerHTML='<p class="muted">لا توجد طلبات تسجيل لهذه المادة بعد — ستظهر هنا فور وصولها، وفي لوحة الإدارة الرئيسية أيضًا.</p>';
+          refreshRequestBadge();return;
+        }
+        box.innerHTML='<ul class="sa-requests">'+list.map(function(x){
+          var st=x.status||'new',done=st==='accepted'||st==='rejected';
+          var when=x.created_at?new Date(x.created_at).toLocaleDateString('ar-EG'):'';
+          return '<li class="sa-request"><div class="sa-request-main">'+
+            '<strong>'+esc3(x.student_name)+'</strong> '+
+            '<span class="chip '+(st==='accepted'?'green':st==='rejected'?'danger':'gold')+'">'+esc3(REQ_STATUS[st]||st)+'</span>'+
+            '<small>ولي الأمر: '+esc3(x.parent_name||'—')+
+            (x.phone?' · <span dir="ltr">'+esc3(x.phone)+'</span>':'')+'</small>'+
+            '<small>'+esc3([x.stage_label,x.grade_label,when].filter(Boolean).join(' · '))+'</small>'+
+            (x.note?'<small>ملاحظة: '+esc3(x.note)+'</small>':'')+'</div>'+
+            (done?'':'<div class="sa-request-actions">'+
+              '<button type="button" class="btn btn-gold btn-sm" data-accept-req="'+x.id+'">قبول وتسجيل طالب</button>'+
+              (x.phone?'<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="'+esc3(waHref(x.phone,x.student_name,x.parent_name))+'">تواصل واتساب</a>':'')+
+              '<button type="button" class="btn btn-ghost btn-sm" data-reject-req="'+x.id+'" style="color:var(--danger,#F05A5A)">رفض</button></div>')+
+            '</li>';
+        }).join('')+'</ul>';
+        box.querySelectorAll('[data-accept-req]').forEach(function(b){
+          b.addEventListener('click',function(){
+            var req=list.filter(function(x){return String(x.id)===b.dataset.acceptReq;})[0];
+            if(req)acceptRequest(req,b);
+          });
+        });
+        box.querySelectorAll('[data-reject-req]').forEach(function(b){
+          b.addEventListener('click',function(){
+            if(!confirm('رفض طلب التسجيل هذا؟'))return;
+            b.disabled=true;
+            sb.from('registration_requests').update({status:'rejected'}).eq('id',b.dataset.rejectReq)
+              .then(function(r2){
+                if(r2.error){b.disabled=false;requestsNote('تعذّر الرفض: '+r2.error.message+' — تأكد من تشغيل supabase/registration-requests-teacher.sql.');return;}
+                requestsNote('تم رفض الطلب.');loadRequests();refreshRequestBadge();
+              }).catch(function(e){b.disabled=false;requestsNote('تعذّر الرفض: '+(e&&e.message||e));});
+          });
+        });
+        refreshRequestBadge();
+      })
+      .catch(function(){
+        box.innerHTML='<p class="muted">تعذّر تحميل طلبات التسجيل — تأكد من تشغيل supabase/registration-requests-teacher.sql.</p>';
+      });
+  }
+  function acceptDirect(req){
+    /* بديل للأدمن الرئيسي قبل تشغيل SQL: نفس تدفق القبول الرئيسي */
+    var code='ST-'+new Date().getFullYear()+'-'+Date.now().toString(36).toUpperCase().slice(-6);
+    return sb.from('students').insert({
+      full_name:req.student_name,code:code,phone:req.phone||null,
+      grade_label:req.grade_label||null,stage_label:req.stage_label||null,
+      branch_id:req.branch_id||ctx.branchIds[0]||null,is_active:true
+    }).select().single().then(function(r){
+      if(r.error)throw r.error;
+      var student=r.data;
+      var link=req.parent_name
+        ? sb.from('parents').insert({full_name:req.parent_name,phone:req.phone||null})
+            .select().single().then(function(pr){
+              if(pr.error)throw pr.error;
+              return sb.from('student_parents')
+                .insert({student_id:student.id,parent_id:pr.data.id})
+                .then(function(lr){if(lr.error)throw lr.error;});
+            })
+        : Promise.resolve();
+      return link.then(function(){
+        return sb.from('registration_requests').update({status:'accepted'}).eq('id',req.id)
+          .then(function(ur){if(ur.error)throw ur.error;});
+      });
+    });
+  }
+  function acceptRequest(req,btn){
+    if(!confirm('قبول طلب «'+req.student_name+'» وتسجيله طالبًا في '+ctx.name+'؟'))return;
+    btn.disabled=true;requestsNote('جارٍ قبول الطلب وتسجيل الطالب…');
+    sb.rpc('accept_registration_request',{p_request_id:req.id}).then(function(r){
+      if(!r.error){
+        requestsNote('تم قبول الطلب وتسجيل الطالب وربطه بولي أمره ✅');
+        loadRequests();refreshRequestBadge();return;
+      }
+      var missing=/accept_registration_request|function|schema cache|PGRST202|42883/i.test(r.error.message||'');
+      if(missing&&ctx.role==='admin'){
+        acceptDirect(req).then(function(){
+          requestsNote('تم قبول الطلب وتسجيل الطالب وربطه بولي أمره ✅');
+          loadRequests();refreshRequestBadge();
+        }).catch(function(e){btn.disabled=false;requestsNote('تعذّر القبول: '+(e&&e.message||e));});
+        return;
+      }
+      btn.disabled=false;
+      requestsNote(missing
+        ?'قبول المعلم لطلبات قسمه يحتاج تشغيل supabase/registration-requests-teacher.sql في Supabase SQL Editor أولًا.'
+        :'تعذّر القبول: '+r.error.message);
+    }).catch(function(e){btn.disabled=false;requestsNote('تعذّر القبول: '+(e&&e.message||e));});
+  }
   function loadFiles(){
     var box=document.getElementById('sa-files');
     sb.from('subject_files').select('*').eq('subject_name',ctx.name).order('created_at',{ascending:false}).then(function(r){

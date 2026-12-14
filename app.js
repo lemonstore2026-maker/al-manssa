@@ -410,10 +410,14 @@ async function renderPublic() {
                 <option value="">— اختر المرحلة أولًا —</option>
               </select></div>
           </div>
-          <div class="field"><label>المادة المطلوبة <span class="req">*</span></label>
+          <div class="field" id="reg-subject-field"><label>المادة المطلوبة <span class="req">*</span></label>
             <select name="subject_choice" id="reg-subject" required disabled>
               <option value="">— اختر المرحلة أولًا —</option>
-            </select></div>
+            </select>
+            <div id="reg-subject-locked" class="reg-subject-locked" hidden>
+              <span id="reg-subject-locked-text"></span>
+              <button type="button" id="reg-subject-change" class="btn btn-ghost btn-sm">تغيير المادة</button>
+            </div></div>
           <div class="field"><label>ملاحظات</label>
             <textarea name="note" placeholder="أي معلومة تساعدنا في خدمتك أفضل (اختياري)"></textarea></div>
           <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إرسال طلب التسجيل</button>
@@ -478,7 +482,12 @@ function publicSubjects() {
   const activeBranchIds = new Set(state.branches.filter((b) => b.is_active !== false).map((b) => String(b.id)));
   const dbSubjects = state.subjects.filter((x) => !x.branch_id || !state.branches.length || activeBranchIds.has(String(x.branch_id)));
   if (dbSubjects.length) {
-    dbSubjects.forEach((x) => add(x.name_ar, x.stage_label, x.id));
+    dbSubjects.forEach((x) => {
+      const stages = x.stage_label ? [x.stage_label]
+        : ACADEMIC_STAGES.filter((st) => st.subjects.some(
+            (n) => subjectDisplayName(n) === subjectDisplayName(x.name_ar))).map((st) => st.label);
+      (stages.length ? stages : [null]).forEach((stage) => add(x.name_ar, stage, x.id));
+    });
   } else {
     ACADEMIC_STAGES.forEach((st) => st.subjects.forEach((n) => add(n, st.label, '')));
   }
@@ -526,7 +535,10 @@ function renderSubjectButtons(subjects) {
 /* خيارات المادة لمرحلة: من قاعدة البيانات إن توفرت، وإلا من
    الهيكل الأكاديمي المدمج حتى لا تكون القائمة فارغة أبدًا. */
 function regSubjectOptionsHTML(stageLabel) {
-  const dbSubjects = state.subjects.filter((x) => x.stage_label === stageLabel);
+  const stageNames = (stageByLabel(stageLabel) || { subjects: [] }).subjects
+    .map((n) => subjectDisplayName(n));
+  const dbSubjects = state.subjects.filter((x) => x.stage_label === stageLabel ||
+    (!x.stage_label && stageNames.includes(subjectDisplayName(x.name_ar))));
   if (dbSubjects.length) {
     return '<option value="">— اختر المادة —</option>' + dbSubjects.map((x) =>
       `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)}</option>`).join('');
@@ -536,6 +548,72 @@ function regSubjectOptionsHTML(stageLabel) {
   return '<option value="">— اختر المادة —</option>' + stage.subjects.map((name) =>
     `<option value="local|${esc(name)}" data-branch-id="" data-subject-name="${esc(name)}">${esc(name)}</option>`).join('');
 }
+
+/* مادة مقفولة عند التسجيل من صفحة المادة: تظهر كشارة ثابتة بدل
+   قائمة فارغة، والمرحلة مضبوطة على مرحلة المادة والصف قابل للاختيار. */
+let lockedRegSubject = null;
+function subjectStages(name) {
+  const display = subjectDisplayName(name);
+  const fromDb = state.subjects
+    .filter((x) => subjectDisplayName(x.name_ar) === display && x.stage_label)
+    .map((x) => x.stage_label);
+  const fromLocal = ACADEMIC_STAGES
+    .filter((st) => st.subjects.some((n) => subjectDisplayName(n) === display))
+    .map((st) => st.label);
+  return [...new Set([...fromDb, ...fromLocal])];
+}
+function selectLockedSubjectOption() {
+  const subjectSel = $('#reg-subject');
+  if (!subjectSel || !lockedRegSubject) return;
+  let match = [...subjectSel.options].find((o) =>
+    subjectDisplayName(o.dataset.subjectName || '') === lockedRegSubject.name);
+  if (!match) {
+    const db = state.subjects.find((x) =>
+      subjectDisplayName(x.name_ar) === lockedRegSubject.name);
+    const opt = document.createElement('option');
+    opt.value = db ? db.id : 'local|' + lockedRegSubject.name;
+    opt.dataset.branchId = (db && db.branch_id) || '';
+    opt.dataset.subjectName = db ? db.name_ar : lockedRegSubject.name;
+    opt.textContent = lockedRegSubject.name;
+    subjectSel.appendChild(opt);
+    match = opt;
+  }
+  subjectSel.disabled = false;
+  subjectSel.value = match.value;
+}
+function renderLockedSubject() {
+  const badge = $('#reg-subject-locked'), sel = $('#reg-subject'), stageSel = $('#reg-stage');
+  if (!badge || !sel) return;
+  if (!lockedRegSubject) {
+    badge.hidden = true; sel.hidden = false;
+    if (stageSel) stageSel.disabled = false;
+    return;
+  }
+  $('#reg-subject-locked-text').textContent =
+    'المادة: ' + lockedRegSubject.name +
+    (lockedRegSubject.title && lockedRegSubject.title !== lockedRegSubject.name
+      ? ' — ' + lockedRegSubject.title.replace(' في ' + lockedRegSubject.name, '') : '');
+  badge.hidden = false; sel.hidden = true;
+  if (stageSel) stageSel.disabled = lockedRegSubject.stages.length === 1;
+  selectLockedSubjectOption();
+}
+function lockRegistrationSubject(name, title) {
+  const stageSel = $('#reg-stage');
+  if (!stageSel) return;
+  const stages = subjectStages(name);
+  const stage = stages.includes(stageSel.value) ? stageSel.value
+    : (stages.includes('المرحلة الثانوية') ? 'المرحلة الثانوية' : stages[0]);
+  lockedRegSubject = { name: subjectDisplayName(name), title: title || name, stages };
+  if (stage) stageSel.value = stage;
+  syncRegAcademic(false);
+  renderLockedSubject();
+}
+function unlockRegistrationSubject() {
+  lockedRegSubject = null;
+  renderLockedSubject();
+  syncRegAcademic(true);
+}
+window.lockRegistrationSubject = lockRegistrationSubject;
 function syncRegAcademic(keepSubject) {
   const stageSel = $('#reg-stage'), gradeSel = $('#reg-grade'), subjectSel = $('#reg-subject');
   if (!stageSel || !gradeSel || !subjectSel) return;
@@ -557,12 +635,16 @@ function syncRegAcademic(keepSubject) {
       subjectDisplayName(o.dataset.subjectName || '') === prevSubjectName);
     if (match) subjectSel.value = match.value;
   }
+  if (lockedRegSubject) selectLockedSubjectOption();
 }
 function setupRegAcademic() {
   const stageSel = $('#reg-stage');
   if (!stageSel) return;
   stageSel.addEventListener('change', () => syncRegAcademic(false));
+  const changeBtn = $('#reg-subject-change');
+  if (changeBtn) changeBtn.addEventListener('click', unlockRegistrationSubject);
   syncRegAcademic(false);
+  renderLockedSubject();
 }
 
 function renderAuthBox() {
@@ -627,7 +709,9 @@ async function submitRegistration(e) {
     const { error } = await sb.from('registration_requests').insert(payload);
     if (error) throw error;
     f.reset();
+    lockedRegSubject = null;
     syncRegAcademic(false);
+    renderLockedSubject();
     toastOk('تم استلام طلب التسجيل بنجاح ★ سيتواصل معك فريق المنصة قريبًا.');
   } catch (err) {
     toastErr('تعذّر إرسال طلب التسجيل، حاول مرة أخرى', err);
