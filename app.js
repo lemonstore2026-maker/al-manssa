@@ -650,6 +650,16 @@ async function renderPublic(opts) {
   };
   $$('#auth [data-tab]').forEach((b) => b.addEventListener('click', () => setAuthTab(b.dataset.tab)));
   $$('[data-auth-tab]').forEach((a) => a.addEventListener('click', () => setAuthTab(a.dataset.authTab)));
+  /* روابط مباشرة من صفحة الروابط: #signup لإنشاء حساب و#login لتسجيل الدخول */
+  const openAuthFromHash = () => {
+    const tab = location.hash === '#signup' ? 'signup' : location.hash === '#login' ? 'login' : null;
+    if (!tab) return;
+    setAuthTab(tab);
+    const auth = $('#auth');
+    if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  openAuthFromHash();
+  window.addEventListener('hashchange', openAuthFromHash);
   /* زر دخول مدير المنصة الخاص: يفتح مباشرة نموذج دخول المدير
      المخصص (إيميل + كلمة مرور + الرمز السري في تدفق واحد).
      الصفحات العامة نفسها مفتوحة بلا بوابة رمز. */
