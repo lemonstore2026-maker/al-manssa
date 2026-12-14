@@ -283,17 +283,22 @@
     el.innerHTML =
       '<div class="sp-hero"><button type="button" class="sp-back" id="sp-back">→ عودة للمواد</button>' +
       '<h2>' + esc2(page.title) + '</h2><p>' + esc2(page.desc) + '</p>' +
-      '<button type="button" class="btn btn-gold btn-lg" id="sp-register">سجّل في ' + esc2(name) + ' الآن</button></div>' +
+      '<button type="button" class="btn btn-gold btn-lg" id="sp-register">سجّل في ' + esc2(name) + ' الآن</button> ' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-downloads-btn">📚 الشروحات والتنزيلات</button></div>' +
       '<div class="sp-body">' + (name === 'اللغة الفرنسية' ?
       '<div class="teacher-card"><img id="sp-french-photo" data-teacher-photo-name="Sayed Messalm" src="assets/teachers/sayed-messalm.png" alt="Sayed Messalm — معلم اللغة الفرنسية">' +
       '<div><h3>Sayed Messalm</h3><p class="muted">سيد مسلم — معلم اللغة الفرنسية في «الجنرال في اللغة الفرنسية»</p>' +
       '<a class="btn btn-gold" href="https://wa.me/201288887524" target="_blank" rel="noopener">تواصل واتساب</a></div></div>' : '') +
       '<h3>المعلمون والمجموعات</h3><div id="sp-data"><p class="muted">جارٍ التحميل…</p></div>' +
-      '<h3>ملفات المادة</h3><div id="sp-files"><p class="muted">جارٍ تحميل الملفات…</p></div></div>';
+      '<h3 id="sp-downloads">📚 الشروحات والتنزيلات — ملفات المادة</h3><div id="sp-files"><p class="muted">جارٍ تحميل الملفات…</p></div></div>';
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     history.replaceState(null, '', '#subject/' + page.slug);
     document.getElementById('sp-back').addEventListener('click', closeSubject);
+    document.getElementById('sp-downloads-btn').addEventListener('click', function () {
+      var d = document.getElementById('sp-downloads');
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     document.getElementById('sp-register').addEventListener('click', function () {
       closeSubject();
       var btn = document.querySelector('[data-register-subject="' + name + '"]');
@@ -370,7 +375,7 @@
   function loadSubjectFiles(name) {
     var box = document.getElementById('sp-files');
     if (!box) return;
-    var empty = '<p class="muted">الملفات قريبًا — ستظهر هنا ملفات المادة للعرض والتنزيل.</p>';
+    var empty = '<p class="muted">لا شروحات أو ملفات مرفوعة لهذه المادة بعد — ستظهر هنا للعرض والتنزيل فور رفعها.</p>';
     var uploadUI = '<div id="sp-upload"></div>';
     function render(list) {
       box.innerHTML = uploadUI + (list && list.length ?
@@ -441,7 +446,7 @@
   }
   window.addEventListener('hashchange', checkHash);
 
-  /* ---------- بوابة الدخول للمنصة بالرمز السري ---------- */
+  /* ---------- بوابة الرمز السري: للإدارة والمعلمين فقط، الصفحات العامة مفتوحة ---------- */
   var PIN_KEY = 'al-manssa-admin-pin-hash';
   var afterUnlock = null;
   function hashPin(pin) {
@@ -457,23 +462,26 @@
     if (!el) {
       el = document.createElement('div'); el.id = 'pin-gate';
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-      el.setAttribute('aria-label', 'أدخل الرمز السري للدخول');
+      el.setAttribute('aria-label', 'أدخل الرمز السري لدخول الإدارة والمعلمين');
       document.body.appendChild(el);
     }
     var hasPin = !!localStorage.getItem(PIN_KEY);
     el.innerHTML =
       '<div class="pin-card">' +
       '<img class="pin-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة" />' +
-      '<div class="pin-lock" aria-hidden="true">🔐</div><h2>أدخل الرمز السري للدخول</h2>' +
-      '<p class="muted">' + (hasPin ? 'المنصة محمية برمز سري. أدخله للمتابعة.'
-        : 'أول مرة: عيّن الرمز السري للدخول إلى المنصة (4–8 أرقام) وسيُطلب عند كل دخول جديد.') + '</p>' +
+      '<div class="pin-lock" aria-hidden="true">🔐</div><h2>دخول الإدارة والمعلمين</h2>' +
+      '<p class="muted">' + (hasPin ? 'هذه المنطقة للإدارة والمعلمين فقط. أدخل الرمز السري للمتابعة.'
+        : 'أول مرة: عيّن الرمز السري للإدارة والمعلمين (4–8 أرقام) وسيُطلب عند دخول مناطق الإدارة.') + '</p>' +
       '<form id="pin-form"><input id="pin-input" type="password" inputmode="numeric" autocomplete="off" ' +
       'placeholder="الرمز السري" aria-label="الرمز السري" maxlength="8">' +
       (hasPin ? '' : '<input id="pin-confirm" type="password" inputmode="numeric" autocomplete="off" placeholder="تأكيد الرمز السري" aria-label="تأكيد الرمز السري" maxlength="8">') +
       '<p class="pin-err" id="pin-err" role="alert"></p>' +
-      '<button type="submit" class="btn btn-gold btn-block btn-lg">' + (hasPin ? 'دخول المنصة' : 'تعيين الرمز والدخول') + '</button></form></div>';
+      '<button type="submit" class="btn btn-gold btn-block btn-lg">' + (hasPin ? 'دخول الإدارة' : 'تعيين الرمز والدخول') + '</button>' +
+      '<button type="button" class="btn btn-ghost btn-block" id="pin-cancel">إلغاء — العودة للمنصة</button></form></div>';
     el.hidden = false;
-    document.body.classList.add('pin-locked');
+    document.getElementById('pin-cancel').addEventListener('click', function () {
+      el.hidden = true; afterUnlock = null;
+    });
     document.getElementById('pin-input').focus();
     document.getElementById('pin-form').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -497,13 +505,18 @@
     document.body.classList.remove('pin-locked'); document.documentElement.classList.remove('pin-locked');
     document.body.classList.add('pin-unlocked');
     el.hidden = true;
-    checkHash();
-    if (afterUnlock === 'auth') {
+    var cb = afterUnlock; afterUnlock = null;
+    if (typeof cb === 'function') cb();
+    else if (cb === 'auth') {
       var auth = document.getElementById('auth');
       if (auth) auth.scrollIntoView({ behavior: 'smooth' });
     }
-    afterUnlock = null;
   }
+  /* واجهة لبقية المنصة: طلب الرمز قبل مناطق الإدارة والمعلمين فقط */
+  window.AlManssaPin = {
+    isUnlocked: isUnlocked,
+    require: function (cb) { if (isUnlocked()) { if (cb) cb(); } else openPinGate(cb); }
+  };
   function injectAdminEntry() {
     var tries = 0;
     var iv = setInterval(function () {
@@ -526,8 +539,9 @@
     }, 300);
   }
   injectAdminEntry();
-  if (isUnlocked()) { document.body.classList.add('pin-unlocked'); checkHash(); }
-  else openPinGate();
+  /* الصفحات العامة مفتوحة للجميع بلا بوابة رمز */
+  if (isUnlocked()) document.body.classList.add('pin-unlocked');
+  checkHash();
 })();
 
 /* ===== إدارة القسم: الأدمن الرئيسي كل شيء، والمعلم قسمه فقط ===== */
@@ -562,7 +576,9 @@
     var hero=document.querySelector('.sp-hero'); if(!hero||document.getElementById('section-admin-btn'))return;
     var b=document.createElement('button');b.type='button';b.id='section-admin-btn';
     b.className='btn btn-outline btn-lg';b.textContent='⚙ إدارة القسم';
-    b.addEventListener('click',openPanel);hero.appendChild(b);
+    b.addEventListener('click',function(){
+      if(window.AlManssaPin) window.AlManssaPin.require(openPanel); else openPanel();
+    });hero.appendChild(b);
     refreshRequestBadge();
   }
   function requestBelongs(r){
@@ -599,7 +615,7 @@
       '<h3>رفع ملف للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
       '<input name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*">'+
       '<button class="btn btn-gold" type="submit">رفع</button><p class="muted" id="sa-note"></p></form>'+
-      '<h3>ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
+      '<h3>📚 الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
       '<h3>إضافة مجموعة</h3><form id="sa-group" class="sp-upload"><input name="name" required placeholder="اسم المجموعة">'+
       '<input name="grade" placeholder="الصف الدراسي"><input name="schedule" placeholder="المواعيد (مثال: السبت والثلاثاء 6 مساءً)">'+
       '<button class="btn btn-gold" type="submit">إضافة مجموعة</button></form>'+

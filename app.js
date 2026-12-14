@@ -792,6 +792,7 @@ async function submitSignup(e) {
 }
 
 async function logout() {
+  try { sessionStorage.removeItem('al-manssa-admin-unlocked'); } catch (err) {}
   try { await sb.auth.signOut(); } catch (err) { /* نتجاهل ونعود للعامة */ }
   state.view = 'dashboard';
   renderPublic();
@@ -843,6 +844,21 @@ async function enterApp(user) {
       return;
     }
     state.profile = profile;
+    /* بوابة الرمز للإدارة والمعلمين فقط — قبل عرض لوحاتهما */
+    if ((profile.role === 'admin' || profile.role === 'teacher') &&
+        window.AlManssaPin && !window.AlManssaPin.isUnlocked()) {
+      $('#app').innerHTML = `<div class="section" style="max-width:640px">
+        ${emptyState('منطقة الإدارة والمعلمين',
+          'أدخل الرمز السري في النافذة الظاهرة للمتابعة إلى لوحتك.',
+          '<button class="btn" id="pin-retry">إدخال الرمز السري</button> ' +
+          '<button class="btn btn-outline" id="pin-logout">تسجيل الخروج</button>')}
+      </div>`;
+      const askPin = () => window.AlManssaPin.require(() => enterApp(user));
+      $('#pin-retry').addEventListener('click', askPin);
+      $('#pin-logout').addEventListener('click', logout);
+      askPin();
+      return;
+    }
     await loadCoreData();
     if (profile.role === 'admin') await loadAdminData();
     if (profile.role === 'teacher') {
@@ -1087,6 +1103,7 @@ async function adminDashboard(root) {
       <div class="stat green"><div class="num">${newRequests.length}</div><div class="lbl">طلب تسجيل جديد</div></div>
     </div>
     <div class="quick-actions">
+      <button class="btn btn-gold btn-lg" id="qa-requests-top">📥 طلبات التسجيل${newRequests.length ? ` (${newRequests.length} جديد)` : ''}</button>
       <button class="btn btn-gold btn-lg" id="qa-teacher">+ معلم جديد</button>
       <button class="btn btn-lg" id="qa-student">+ طالب جديد</button>
       <button class="btn btn-green btn-lg" id="qa-attendance">تسجيل حضور اليوم</button>
@@ -1123,6 +1140,7 @@ async function adminDashboard(root) {
       </div>
     </div>`;
 
+  $('#qa-requests-top').addEventListener('click', () => go('requests'));
   $('#qa-teacher').addEventListener('click', () => teacherForm());
   $('#qa-student').addEventListener('click', () => studentForm());
   $('#qa-attendance').addEventListener('click', () => go('attendance'));
