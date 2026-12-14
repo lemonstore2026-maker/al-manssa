@@ -147,6 +147,10 @@ body.pin-locked{overflow:hidden}
 
 /* إبراز رفع المواد ولوحة تحكم المعلم في صفحة المادة */
 .sp-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+/* أزرار الترويسة التركوازية: نص كريمي واضح (لون btn-outline الافتراضي = نفس التركوازي فيختفي) */
+.sp-hero .btn-outline,.sp-hero .btn-ghost{background:rgba(255,248,239,.14);color:#FFF8EF;border:1.5px solid #A8DCD7}
+.sp-hero .btn-outline:hover,.sp-hero .btn-ghost:hover{background:#FFF8EF;color:#087F83;border-color:#FFF8EF}
+.sp-hero .btn:focus-visible{outline:3px solid #C6A15B;outline-offset:2px}
 .sp-hero-note{min-height:24px;margin:14px auto 0!important;color:#FFF8EF!important;font-weight:800}
 .sp-upload-gate{border-style:solid;background:#FFF8EF}
 .sp-upload-gate p{margin:0;line-height:1.8}
