@@ -86,15 +86,19 @@ const ACADEMIC_STAGES = [
   {
     label: 'المرحلة الإعدادية',
     grades: ['الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي'],
-    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم',
-      'الدراسات الاجتماعية', 'التربية الدينية', 'الحاسب الآلي وتكنولوجيا المعلومات'],
+    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'اللغة الألمانية',
+      'اللغة الإيطالية', 'اللغة الإسبانية', 'الرياضيات', 'العلوم',
+      'الدراسات الاجتماعية', 'التربية الدينية', 'الحاسب الآلي وتكنولوجيا المعلومات',
+      'التربية الفنية'],
   },
   {
     label: 'المرحلة الثانوية',
     grades: ['الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'],
-    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'اللغة الألمانية', 'الرياضيات',
-      'الفيزياء', 'الكيمياء', 'الأحياء', 'التاريخ', 'الجغرافيا',
-      'الفلسفة والمنطق', 'التربية الدينية', 'الحاسب الآلي'],
+    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'اللغة الألمانية',
+      'اللغة الإيطالية', 'اللغة الإسبانية', 'الرياضيات', 'العلوم المتكاملة',
+      'الفيزياء', 'الكيمياء', 'الأحياء', 'الجيولوجيا وعلوم البيئة', 'التاريخ', 'الجغرافيا',
+      'الفلسفة والمنطق', 'علم النفس والاجتماع', 'التربية الدينية', 'التربية الوطنية',
+      'الحاسب الآلي', 'الإحصاء', 'البرمجة والذكاء الاصطناعي'],
   },
 ];
 const stageByLabel = (label) => ACADEMIC_STAGES.find((x) => x.label === label) || null;
@@ -135,6 +139,14 @@ const ICON_PATHS = {
   "homework": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13l2 2 4-4\"/>",
   "profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>",
   "reports": "<path d=\"M3 3v18h18\"/><path d=\"M7 15v-4M12 15V8M17 15v-6\"/>",
+  "italian": "<path d=\"M4 21V3\"/><path d=\"M6 4.5h12v11H6z\"/><path d=\"M10 4.5v11M14 4.5v11\"/>",
+  "spanish": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v4c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 12c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/>",
+  "geology": "<path d=\"M3 20L9 8l4 6 3-4 5 10z\"/><circle cx=\"17.5\" cy=\"5.5\" r=\"2\"/>",
+  "psychology": "<path d=\"M12 3a7 7 0 0 1 7 7c0 3-2 4.5-2 7H9c0-2.5-2-4-2-7a7 7 0 0 1 5-7z\"/><path d=\"M9 21h6\"/>",
+  "national": "<path d=\"M5 21V4\"/><path d=\"M5 4h13l-2.5 4L18 12H5\"/>",
+  "statistics": "<path d=\"M4 20V10M10 20V4M16 20v-8M22 20H2\"/>",
+  "programming": "<path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/>",
+  "art": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.3\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.3\"/><circle cx=\"10\" cy=\"16\" r=\"1.3\"/>",
   "german": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 8c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 11.5c4-1.5 8 1.5 12 0V15c-4 1.5-8-1.5-12 0z\"/>"
 };
 const icon = (name, cls) => ICON_PATHS[name]
@@ -148,7 +160,12 @@ const SUBJECT_ICON = {
   'الحاسب الآلي': 'computer', 'الفيزياء': 'physics',
   'الكيمياء': 'chemistry', 'الأحياء': 'biology',
   'التاريخ': 'history', 'الجغرافيا': 'geography',
-  'الفلسفة والمنطق': 'philosophy',
+  'الفلسفة والمنطق': 'philosophy', 'اللغة الإيطالية': 'italian',
+  'اللغة الإسبانية': 'spanish', 'العلوم المتكاملة': 'science',
+  'الجيولوجيا وعلوم البيئة': 'geology', 'علم النفس والاجتماع': 'psychology',
+  'التربية الوطنية': 'national', 'الإحصاء': 'statistics',
+  'البرمجة والذكاء الاصطناعي': 'programming', 'التربية الفنية': 'art',
+  'الحاسب الآلي وتكنولوجيا المعلومات': 'computer',
 };
 const NAV_ICON = {
   dashboard: 'home', requests: 'pending', branches: 'book',
@@ -792,6 +809,7 @@ async function submitSignup(e) {
 }
 
 async function logout() {
+  stopRequestNotifications();
   try { sessionStorage.removeItem('al-manssa-admin-unlocked'); } catch (err) {}
   try { await sb.auth.signOut(); } catch (err) { /* نتجاهل ونعود للعامة */ }
   state.view = 'dashboard';
@@ -804,7 +822,7 @@ async function logout() {
    ============================================================ */
 const NAV_BY_ROLE = {
   admin: [
-    ['dashboard', 'لوحة التحكم'], ['requests', 'طلبات التسجيل'], ['branches', 'الفروع والمواد'],
+    ['dashboard', 'لوحة التحكم'], ['requests', 'طلبات التسجيل'], ['branches', 'إدارة الأقسام والمواد'],
     ['teachers', 'المعلمون'], ['students', 'الطلاب'], ['parents', 'أولياء الأمور'],
     ['accounts', 'الحسابات'],
     ['groups', 'المجموعات'], ['attendance', 'الحضور والغياب'], ['finance', 'الماليات'],
@@ -823,6 +841,76 @@ const NAV_BY_ROLE = {
     ['announcements', 'الإعلانات'],
   ],
 };
+
+
+/* ============================================================
+   تنبيه طلبات التسجيل الجديدة داخل المنصة (إدارة + معلم المادة)
+   فحص عند فتح اللوحة ثم كل دقيقة أثناء الجلسة: عدّاد في
+   الشريط + تنبيه فوري عند وصول طلب جديد. لا إرسال خارجي
+   تلقائي — واتساب/بريد يحتاج خدمة إرسال منفصلة.
+   ============================================================ */
+let reqPollTimer = null;
+const reqSeenKey = () => 'al-manssa-seen-requests-' + (state.profile ? state.profile.id : 'anon');
+function reqSeenIds() {
+  try { return new Set(JSON.parse(localStorage.getItem(reqSeenKey()) || '[]').map(String)); }
+  catch (e) { return new Set(); }
+}
+function reqMarkSeen(ids) {
+  try { localStorage.setItem(reqSeenKey(), JSON.stringify([...ids].slice(-300))); } catch (e) {}
+}
+async function fetchPendingRequests() {
+  const rows = await q('registration_requests', (x) => x.order('id', { ascending: false }).limit(50));
+  let pending = rows.filter((r) => !r.status || r.status === 'new' || r.status === 'pending');
+  if (state.profile && state.profile.role === 'teacher') {
+    const teacher = state.teachers.find((t) => t.profile_id === state.profile.id);
+    if (!teacher) return [];
+    const mySubject = subjectName(teacher.subject_id);
+    const myBranch = subjectBranchId(teacher.subject_id);
+    pending = pending.filter((r) => r.subject_name === mySubject ||
+      String(r.subject_id) === String(teacher.subject_id) ||
+      (myBranch && String(r.branch_id) === String(myBranch)));
+  }
+  return pending;
+}
+function updateRequestBadge(count) {
+  document.title = (count ? `(${count}) ` : '') + 'المنصة';
+  $$('.nav-item').forEach((b) => {
+    if (b.dataset.view !== 'requests') return;
+    let badge = b.querySelector('.count');
+    if (count && !badge) {
+      badge = document.createElement('span'); badge.className = 'count'; b.appendChild(badge);
+    }
+    if (badge) { badge.textContent = count; badge.style.display = count ? '' : 'none'; }
+  });
+}
+async function checkNewRequests(firstOpen) {
+  if (!state.profile || !['admin', 'teacher'].includes(state.profile.role)) return;
+  let pending;
+  try { pending = await fetchPendingRequests(); } catch (e) { return; }
+  if (state.profile.role === 'admin') state.requests = await q('registration_requests',
+    (x) => x.order('id', { ascending: false })).catch(() => state.requests);
+  updateRequestBadge(pending.length);
+  const seen = reqSeenIds();
+  const fresh = pending.filter((r) => !seen.has(String(r.id)));
+  pending.forEach((r) => seen.add(String(r.id)));
+  reqMarkSeen(seen);
+  if (firstOpen) {
+    if (pending.length) toast(`🔔 عندك ${pending.length} طلب تسجيل جديد بانتظار المراجعة — افتح «طلبات التسجيل» لعرضها.`, 'success');
+    return;
+  }
+  fresh.slice(0, 3).forEach((r) => toast(
+    `🔔 طلب تسجيل جديد: ${r.student_name} — ${r.subject_name || subjectName(r.subject_id)} (${r.grade_label || r.stage_label || ''})`, 'success'));
+  if (fresh.length && state.view === 'dashboard') renderView();
+}
+function startRequestNotifications() {
+  stopRequestNotifications();
+  checkNewRequests(true);
+  reqPollTimer = setInterval(() => checkNewRequests(false), 60000);
+}
+function stopRequestNotifications() {
+  if (reqPollTimer) { clearInterval(reqPollTimer); reqPollTimer = null; }
+  document.title = 'المنصة';
+}
 
 async function enterApp(user) {
   state.user = user;
@@ -869,6 +957,7 @@ async function enterApp(user) {
     }
     renderShell();
     await renderView();
+    if (profile.role === 'admin' || profile.role === 'teacher') startRequestNotifications();
   } catch (err) {
     toastErr('تعذّر تحميل بيانات حسابك', err);
     renderPublic();
@@ -1094,6 +1183,9 @@ async function adminDashboard(root) {
 
   root.innerHTML = `
     ${viewHead('لوحة تحكم المنصة', `اليوم: ${fmtDate(today)}`)}
+    ${newRequests.length ? `<div class="req-alert" role="alert">
+      <span>🔔 عندك <b>${newRequests.length} طلب تسجيل جديد</b> بانتظار المراجعة — أحدثها: ${esc(newRequests[0].student_name)} (${esc(newRequests[0].subject_name || subjectName(newRequests[0].subject_id))}).</span>
+      <button class="btn btn-gold btn-sm" id="req-alert-go">عرض الطلبات الآن</button></div>` : ''}
     <div class="stats">
       <div class="stat navy"><div class="num">${state.students.filter((s) => s.is_active !== false).length}</div><div class="lbl">طالب نشط</div></div>
       <div class="stat green"><div class="num">${state.teachers.length}</div><div class="lbl">معلم</div></div>
@@ -1109,6 +1201,7 @@ async function adminDashboard(root) {
       <button class="btn btn-green btn-lg" id="qa-attendance">تسجيل حضور اليوم</button>
       <button class="btn btn-outline btn-lg" id="qa-report">تقرير واتساب لولي أمر</button>
       <button class="btn btn-outline btn-lg" id="qa-accounts">الحسابات والربط</button>
+      <button class="btn btn-lg" id="qa-sections">⚙ إدارة الأقسام والمواد</button>
     </div>
     <div class="grid-2">
       <div class="panel">
@@ -1141,6 +1234,8 @@ async function adminDashboard(root) {
     </div>`;
 
   $('#qa-requests-top').addEventListener('click', () => go('requests'));
+  const rag = $('#req-alert-go');
+  if (rag) rag.addEventListener('click', () => go('requests'));
   $('#qa-teacher').addEventListener('click', () => teacherForm());
   $('#qa-student').addEventListener('click', () => studentForm());
   $('#qa-attendance').addEventListener('click', () => go('attendance'));
@@ -1148,6 +1243,7 @@ async function adminDashboard(root) {
   if (qr) qr.addEventListener('click', () => go('requests'));
   $('#qa-report').addEventListener('click', pickStudentForReport);
   $('#qa-accounts').addEventListener('click', () => go('accounts'));
+  $('#qa-sections').addEventListener('click', () => go('branches'));
   $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
     const st = state.students.find((s) => s.id === b.dataset.absentWa);
     if (st) absenceWhatsApp(st, today);
@@ -1199,7 +1295,7 @@ async function absenceWhatsApp(student, dateISO) {
 /* ---------- الفروع والمواد ---------- */
 function adminBranches(root) {
   root.innerHTML = `
-    ${viewHead('الفروع والمواد', 'كل فرع له عنوانه ومادته الأساسية، ويمكن إضافة مواد إضافية لكل فرع.',
+    ${viewHead('إدارة الأقسام والمواد', 'كل فرع له عنوانه ومادته الأساسية، ويمكن إضافة مواد إضافية لكل فرع.',
       `<button class="btn btn-gold" id="add-branch">+ فرع جديد</button>
        <button class="btn" id="add-subject">+ مادة جديدة</button>`)}
     ${state.branches.length ? `<div class="list">${state.branches.map((b) => {
@@ -2682,6 +2778,7 @@ async function renderTeacherView(root) {
     return;
   }
   /* لوحة المعلم */
+  const myPendingRequests = await fetchPendingRequests().catch(() => []);
   const todaySessions = myGroups.length
     ? await q('sessions', (x) => x.eq('session_date', todayISO())
         .in('group_id', myGroups.map((g) => g.id)))
@@ -2691,7 +2788,20 @@ async function renderTeacherView(root) {
     <div class="stats">
       <div class="stat navy"><div class="num">${myGroups.length}</div><div class="lbl">مجموعاتي</div></div>
       <div class="stat green"><div class="num">${todaySessions.length}</div><div class="lbl">حصص اليوم</div></div>
+      <div class="stat danger"><div class="num">${myPendingRequests.length}</div><div class="lbl">طلب تسجيل جديد في مادتك</div></div>
     </div>
+    ${myPendingRequests.length ? `<div class="req-alert" role="alert">
+      <span>🔔 عندك <b>${myPendingRequests.length} طلب تسجيل جديد</b> في مادة ${esc(subjectName(teacher.subject_id))} — أحدثها: ${esc(myPendingRequests[0].student_name)}.</span></div>
+    <div class="panel"><h3>أحدث طلبات تسجيل مادتك</h3>
+      <div class="list">${myPendingRequests.slice(0, 5).map((r) => `
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(r.student_name)}</div>
+          <div class="item-meta"><span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
+          <span>${esc(r.stage_label || '')}</span><span>${esc(r.grade_label || '')}</span>
+          ${r.phone ? `<span dir="ltr">${esc(r.phone)}</span>` : ''}</div></div>
+        </div>`).join('')}</div>
+      <p class="muted">القبول والرفض من «إدارة القسم» في صفحة المادة، وتظهر الطلبات أيضًا في لوحة الإدارة الرئيسية.</p>
+    </div>` : ''}
     <div class="quick-actions">
       <button class="btn btn-green btn-lg" id="t-attendance">تسجيل حضور اليوم</button>
       <button class="btn btn-gold btn-lg" id="t-lesson">+ درس جديد</button>

@@ -418,3 +418,8 @@ img { max-width: 100%; }
   .app-main, .panel, .item-card { min-width: 0; }
   .item-meta .chip { white-space: normal; overflow-wrap: anywhere; }
 }
+
+/* تنبيه طلبات التسجيل الجديدة */
+.req-alert{display:flex;gap:.8rem;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ background:#FFF3D6;border:2px solid var(--gold);border-inline-start:6px solid #F05A5A;
+ border-radius:14px;padding:.85rem 1.1rem;margin:0 0 1rem;font-weight:700;color:var(--charcoal,#263238)}
