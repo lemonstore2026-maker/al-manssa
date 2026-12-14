@@ -286,11 +286,10 @@ async function renderPublic() {
       </div>
     </div>
     <div class="hero-inner">
-      <span class="hero-kicker">★ أكاديمية تعليمية بانضباط عسكري ★</span>
       <h1>الجنرال في <span class="gold">اللغة الفرنسية</span></h1>
       <p class="hero-lead">
         منصة واحدة لإدارة الأكاديمية بالكامل: فروع ومجموعات وحضور واشتراكات
-        وتقارير فورية لولي الأمر — بانضباط الجنرال ودقة الميدان.
+        وتقارير فورية لولي الأمر أولًا بأول.
       </p>
       <div class="hero-actions">
         <a class="btn btn-gold btn-lg" href="#register">سجّل ابنك الآن</a>
@@ -341,7 +340,7 @@ async function renderPublic() {
   </section>
   <footer class="footer">
     <span class="gold">المنصة</span> — الجنرال في اللغة الفرنسية ★
-    انضباط في الحضور، دقة في المتابعة، وتقارير تصل ولي الأمر أولًا بأول.
+    متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.
   </footer>`;
 
   renderAuthBox();
@@ -363,7 +362,7 @@ async function renderPublic() {
     const active = state.branches.filter((b) => b.is_active !== false);
     $('#branches-box').innerHTML = active.length ? `
       <div class="branch-grid">${active.map((b) => `
-        <article class="branch-card" style="border-top-color:${esc(b.color || '#D6B15C')}">
+        <article class="branch-card" style="border-top-color:${esc(b.color || '#1FA8A0')}">
           <span class="branch-star">★</span>
           <h3>${esc(b.name_ar)}</h3>
           ${b.branch_title ? `<div class="branch-title">${esc(b.branch_title)}</div>` : ''}
@@ -889,7 +888,7 @@ function adminBranches(root) {
        <button class="btn" id="add-subject">+ مادة جديدة</button>`)}
     ${state.branches.length ? `<div class="list">${state.branches.map((b) => {
       const subs = state.subjects.filter((s) => s.branch_id === b.id);
-      return `<div class="item-card" style="border-inline-start:5px solid ${esc(b.color || '#D6B15C')}">
+      return `<div class="item-card" style="border-inline-start:5px solid ${esc(b.color || '#1FA8A0')}">
         <div class="item-main">
           <div class="item-title">${esc(b.name_ar)} ${b.is_active === false ? '<span class="chip danger">غير مفعّل</span>' : '<span class="chip green">مفعّل</span>'}</div>
           <div class="item-meta">
@@ -928,7 +927,7 @@ function branchForm(branch) {
       { name: 'branch_title', label: 'العنوان التسويقي للفرع', value: branch && branch.branch_title, placeholder: 'مثال: الجنرال في اللغة الفرنسية' },
       { name: 'subject_name', label: 'المادة الأساسية', value: branch && branch.subject_name, placeholder: 'مثال: اللغة الفرنسية',
         hint: branch ? '' : 'سيتم إنشاء هذه المادة تلقائيًا داخل الفرع لتتمكن من تعيين المعلمين عليها.' },
-      { name: 'color', label: 'لون الفرع', type: 'text', value: (branch && branch.color) || '#D6B15C', placeholder: '#D6B15C' },
+      { name: 'color', label: 'لون الفرع', type: 'text', value: (branch && branch.color) || '#1FA8A0', placeholder: '#1FA8A0' },
       { name: 'is_active', label: 'الفرع مفعّل ويظهر في الصفحة العامة', type: 'checkbox', value: !branch || branch.is_active !== false },
     ],
     onSubmit: async (v) => {
