@@ -1,0 +1,2307 @@
+/* ============================================================
+   «المنصة» — منصة إدارة الأكاديمية (الجنرال في اللغة الفرنسية)
+   تطبيق ثابت بلا خطوة بناء، متصل بـ Supabase (Auth + Postgres + RLS).
+   كل البيانات حقيقية من قاعدة البيانات — لا توجد أي بيانات تجريبية.
+   ============================================================ */
+'use strict';
+
+/* ---------------- أدوات عامة ---------------- */
+const $ = (sel, root) => (root || document).querySelector(sel);
+const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const esc = (v) => String(v == null ? '' : v)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const todayISO = () => {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+};
+const fmtDate = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(String(iso).length <= 10 ? iso + 'T00:00:00' : iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+};
+const fmtMoney = (n) => `${Number(n || 0).toLocaleString('ar-EG')} ج.م`;
+const monthLabelNow = () => new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+
+/* تطبيع رقم هاتف مصري إلى صيغة واتساب الدولية 20xxxxxxxxxx */
+function normalizePhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0020')) d = d.slice(2);
+  if (d.startsWith('20') && d.length >= 12) return d.slice(0, 12);
+  if (d.startsWith('0')) d = d.slice(1);
+  if (d.length === 10 && d.startsWith('1')) return '20' + d;
+  return d;
+}
+const waLink = (phone, text) => {
+  const n = normalizePhone(phone);
+  return n ? `https://wa.me/${n}?text=${encodeURIComponent(text || '')}` : '';
+};
+
+/* ---------------- الحالة ---------------- */
+const cfg = window.AL_MANSSA_CONFIG || {};
+const CONFIGURED = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey &&
+  cfg.supabaseAnonKey !== 'REPLACE_WITH_PUBLISHABLE_KEY');
+const sb = (CONFIGURED && window.supabase)
+  ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+  : null;
+
+const state = {
+  user: null,
+  profile: null,          // { id, full_name, phone, role }
+  view: 'dashboard',
+  publicTab: 'login',     // login | signup
+  branches: [],
+  subjects: [],
+  teachers: [],
+  students: [],
+  parents: [],
+  groups: [],
+  requests: [],
+  filters: { students: '', groups: '', teachers: '' },
+  attendanceGroupId: '',
+  attendanceSessionId: '',
+  financeTab: 'subscriptions',
+  contentTab: 'lessons',
+  busy: false,
+};
+
+const ROLE_LABEL = { admin: 'مدير المنصة', teacher: 'معلم', student: 'طالب', parent: 'ولي أمر' };
+const ATT_LABEL = {
+  present: 'حاضر', absent: 'غائب', late: 'متأخر', excused: 'بعذر', left_early: 'انصرف مبكرًا',
+};
+const SUB_STATUS = { paid: 'مدفوع', partially_paid: 'مدفوع جزئيًا', unpaid: 'غير مدفوع', pending: 'قيد الانتظار' };
+const AUDIENCE_LABEL = { all: 'الجميع', parent: 'أولياء الأمور', student: 'الطلاب', teacher: 'المعلمون' };
+const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', accepted: 'تم القبول', rejected: 'مرفوض' };
+
+/* ---------------- تنبيهات (توست) ---------------- */
+function toast(message, type) {
+  const root = $('#toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' ' + type : '');
+  el.textContent = message;
+  root.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 4600);
+}
+const toastOk = (m) => toast(m, 'success');
+const toastErr = (m, err) => toast(m + (err && err.message ? ` (${err.message})` : ''), 'error');
+
+/* ---------------- مودال عام ---------------- */
+function closeModal() { $('#modal-root').innerHTML = ''; }
+function openModal(title, bodyHTML, footHTML) {
+  $('#modal-root').innerHTML = `
+    <div class="modal-backdrop" data-close-backdrop>
+      <div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="modal-head"><h3>${esc(title)}</h3>
+          <button type="button" class="modal-close" data-close aria-label="إغلاق">✕</button></div>
+        <div class="modal-body">${bodyHTML}</div>
+        ${footHTML ? `<div class="modal-foot">${footHTML}</div>` : ''}
+      </div>
+    </div>`;
+  $$('#modal-root [data-close]').forEach((b) => b.addEventListener('click', closeModal));
+  const bd = $('#modal-root [data-close-backdrop]');
+  bd.addEventListener('mousedown', (e) => { if (e.target === bd) closeModal(); });
+  const first = $('#modal-root input, #modal-root select, #modal-root textarea');
+  if (first) setTimeout(() => first.focus(), 60);
+}
+
+/*
+  نموذج مودال عام.
+  fields: [{ name, label, type: text|tel|email|number|date|select|textarea|checkbox,
+             required, value, placeholder, hint, options: [{value,label}], step }]
+  onSubmit(values, formEl) — قد يكون async؛ إرجاع false يُبقي المودال مفتوحًا.
+  extraHTML يُحقن بعد الحقول (لأزرار/حقول إضافية مخصصة).
+*/
+function openFormModal({ title, fields, submitLabel, onSubmit, extraHTML, onOpen }) {
+  const fieldHTML = fields.map((f) => {
+    const req = f.required ? ' <span class="req">*</span>' : '';
+    const hint = f.hint ? `<div class="hint">${esc(f.hint)}</div>` : '';
+    let control = '';
+    if (f.type === 'select') {
+      const opts = (f.options || []).map((o) =>
+        `<option value="${esc(o.value)}"${String(o.value) === String(f.value == null ? '' : f.value) ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+      control = `<select name="${esc(f.name)}" ${f.required ? 'required' : ''}>${opts}</select>`;
+    } else if (f.type === 'textarea') {
+      control = `<textarea name="${esc(f.name)}" placeholder="${esc(f.placeholder || '')}" ${f.required ? 'required' : ''}>${esc(f.value || '')}</textarea>`;
+    } else if (f.type === 'checkbox') {
+      control = `<label style="display:flex;gap:.55rem;align-items:center;font-weight:600">
+        <input type="checkbox" name="${esc(f.name)}" ${f.value ? 'checked' : ''}
+          style="width:20px;height:20px;accent-color:var(--green)"> ${esc(f.checkboxLabel || f.label)}</label>`;
+      return `<div class="field">${control}${hint}</div>`;
+    } else {
+      control = `<input type="${esc(f.type || 'text')}" name="${esc(f.name)}" value="${esc(f.value == null ? '' : f.value)}"
+        placeholder="${esc(f.placeholder || '')}" ${f.step ? `step="${esc(f.step)}"` : ''}
+        ${f.required ? 'required' : ''} autocomplete="off">`;
+    }
+    return `<div class="field"><label>${esc(f.label)}${req}</label>${control}${hint}</div>`;
+  }).join('');
+
+  openModal(title, `<form id="modal-form" novalidate>${fieldHTML}${extraHTML || ''}</form>`,
+    `<button type="submit" form="modal-form" class="btn btn-gold" id="modal-submit">${esc(submitLabel || 'حفظ')}</button>
+     <button type="button" class="btn btn-ghost" data-close>إلغاء</button>`);
+  $$('#modal-root [data-close]').forEach((b) => b.addEventListener('click', closeModal));
+
+  const form = $('#modal-form');
+  if (onOpen) onOpen(form);
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const values = {};
+    fields.forEach((f) => {
+      const el = form.elements[f.name];
+      if (!el) return;
+      if (f.type === 'checkbox') values[f.name] = el.checked;
+      else if (f.type === 'number') values[f.name] = el.value === '' ? null : Number(el.value);
+      else values[f.name] = el.value.trim ? el.value.trim() : el.value;
+    });
+    for (const f of fields) {
+      if (f.required && f.type !== 'checkbox' && (values[f.name] === '' || values[f.name] == null)) {
+        toastErr(`من فضلك املأ حقل: ${f.label}`);
+        const el = form.elements[f.name];
+        if (el) el.focus();
+        return;
+      }
+    }
+    const btn = $('#modal-submit');
+    btn.disabled = true;
+    btn.textContent = 'جارٍ الحفظ…';
+    try {
+      const keep = await onSubmit(values, form);
+      if (keep !== false) closeModal();
+    } catch (err) {
+      toastErr('حدث خطأ أثناء الحفظ، حاول مرة أخرى', err);
+    } finally {
+      const b = $('#modal-submit');
+      if (b) { b.disabled = false; b.textContent = submitLabel || 'حفظ'; }
+    }
+  });
+}
+
+function confirmModal(title, message, confirmLabel, onConfirm) {
+  openModal(title, `<p>${esc(message)}</p>`,
+    `<button type="button" class="btn btn-danger" id="confirm-yes">${esc(confirmLabel || 'تأكيد')}</button>
+     <button type="button" class="btn btn-ghost" data-close>إلغاء</button>`);
+  $$('#modal-root [data-close]').forEach((b) => b.addEventListener('click', closeModal));
+  $('#confirm-yes').addEventListener('click', async () => {
+    try { await onConfirm(); closeModal(); }
+    catch (err) { toastErr('تعذّر تنفيذ العملية', err); }
+  });
+}
+
+/* ---------------- طبقة البيانات ---------------- */
+async function q(table, build) {
+  let query = sb.from(table).select('*');
+  if (build) query = build(query);
+  const { data, error } = await query;
+  if (error) throw error;
+  return data || [];
+}
+async function insertRow(table, payload) {
+  const { data, error } = await sb.from(table).insert(payload).select().single();
+  if (error) throw error;
+  return data;
+}
+async function updateRow(table, id, payload) {
+  const { data, error } = await sb.from(table).update(payload).eq('id', id).select().single();
+  if (error) throw error;
+  return data;
+}
+async function deleteRow(table, id) {
+  const { error } = await sb.from(table).delete().eq('id', id);
+  if (error) throw error;
+}
+
+async function loadCoreData() {
+  const [branches, subjects] = await Promise.all([
+    q('branches', (x) => x.order('name_ar')),
+    q('subjects', (x) => x.order('name_ar')),
+  ]);
+  state.branches = branches;
+  state.subjects = subjects;
+}
+async function loadAdminData() {
+  const [teachers, students, parents, groups, requests] = await Promise.all([
+    q('teachers', (x) => x.order('full_name')),
+    q('students', (x) => x.order('full_name')),
+    q('parents', (x) => x.order('full_name')),
+    q('groups', (x) => x.order('name')),
+    q('registration_requests', (x) => x.order('id', { ascending: false })),
+  ]);
+  Object.assign(state, { teachers, students, parents, groups, requests });
+}
+
+/* خرائط مساعدة للعرض */
+const branchName = (id) => (state.branches.find((b) => b.id === id) || {}).name_ar || '—';
+const subjectName = (id) => (state.subjects.find((s) => s.id === id) || {}).name_ar || '—';
+const subjectBranchId = (id) => (state.subjects.find((s) => s.id === id) || {}).branch_id || '';
+const teacherName = (id) => (state.teachers.find((t) => t.id === id) || {}).full_name || '—';
+const studentName = (id) => (state.students.find((s) => s.id === id) || {}).full_name || '—';
+const groupName = (id) => (state.groups.find((g) => g.id === id) || {}).name || '—';
+const branchOptions = (withAll) => [
+  ...(withAll ? [{ value: '', label: 'كل الفروع' }] : [{ value: '', label: '— اختر الفرع —' }]),
+  ...state.branches.map((b) => ({ value: b.id, label: b.name_ar })),
+];
+const subjectOptions = () => [
+  { value: '', label: '— اختر المادة —' },
+  ...state.subjects.map((s) => ({ value: s.id, label: `${s.name_ar} (${branchName(s.branch_id)})` })),
+];
+
+const emptyState = (title, sub, actionHTML) => `
+  <div class="empty"><span class="empty-icon">★</span><b>${esc(title)}</b>
+  <span>${esc(sub || '')}</span>${actionHTML ? `<div class="mt">${actionHTML}</div>` : ''}</div>`;
+const loadingHTML = (text) => `
+  <div class="loading-box"><div class="spinner dark"></div><span>${esc(text || 'جارٍ التحميل…')}</span></div>`;
+
+/* ============================================================
+   الصفحة العامة: تعريف بالمنصة + الفروع + طلب تسجيل + دخول
+   ============================================================ */
+function setupNoticeHTML() {
+  if (CONFIGURED) return '';
+  return `
+  <div class="setup-notice" role="alert">
+    <strong>⚠ المنصة قيد الإعداد:</strong>
+    لم يتم ربط قاعدة البيانات بعد. افتح ملف <code>config.js</code> واستبدل
+    <code>REPLACE_WITH_PUBLISHABLE_KEY</code> بالمفتاح العام (publishable key)
+    من لوحة Supabase ← Project Settings ← API Keys، ثم أعد تحميل الصفحة.
+    حتى يتم ذلك لن تعمل نماذج التسجيل وتسجيل الدخول.
+  </div>`;
+}
+
+async function renderPublic() {
+  state.user = null;
+  state.profile = null;
+  const app = $('#app');
+  app.innerHTML = `
+  <header class="hero">
+    <div class="topbar-public">
+      <a class="brand" href="#" id="brand-home">
+        <span class="brand-mark">★</span>
+        <span><span class="brand-name">المنصة</span><br>
+        <span class="brand-sub">الجنرال في اللغة الفرنسية</span></span>
+      </a>
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
+        <a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
+      </div>
+    </div>
+    <div class="hero-inner">
+      <span class="hero-kicker">★ أكاديمية تعليمية بانضباط عسكري ★</span>
+      <h1>الجنرال في <span class="gold">اللغة الفرنسية</span></h1>
+      <p class="hero-lead">
+        منصة واحدة لإدارة الأكاديمية بالكامل: فروع ومجموعات وحضور واشتراكات
+        وتقارير فورية لولي الأمر — بانضباط الجنرال ودقة الميدان.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-gold btn-lg" href="#register">سجّل ابنك الآن</a>
+        <a class="btn btn-outline btn-lg" href="#branches">تعرّف على الفروع</a>
+      </div>
+    </div>
+  </header>
+  ${setupNoticeHTML()}
+  <section class="section" id="branches">
+    <div class="section-head">
+      <h2>فروع المنصة</h2>
+      <p>كل فرع له هويته ومادته ومجموعاته الخاصة، وكلها تحت إدارة واحدة.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div id="branches-box">${loadingHTML('جارٍ تحميل الفروع…')}</div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="two-col">
+      <div class="card" id="register">
+        <h2>طلب تسجيل طالب جديد</h2>
+        <p class="muted">املأ البيانات وسيتواصل معك فريق المنصة لتأكيد التسجيل وتحديد المجموعة المناسبة.</p>
+        <form id="registration-form">
+          <div class="field"><label>اسم الطالب <span class="req">*</span></label>
+            <input name="student_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
+          <div class="field"><label>اسم ولي الأمر <span class="req">*</span></label>
+            <input name="parent_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
+          <div class="form-row">
+            <div class="field"><label>رقم الهاتف (واتساب) <span class="req">*</span></label>
+              <input name="phone" type="tel" required autocomplete="off" placeholder="01xxxxxxxxx"></div>
+            <div class="field"><label>الصف الدراسي <span class="req">*</span></label>
+              <input name="grade_label" required autocomplete="off" placeholder="مثال: الصف الأول الثانوي"></div>
+          </div>
+          <div class="field"><label>الفرع المطلوب</label>
+            <select name="branch_id" id="reg-branch"><option value="">— اختر الفرع —</option></select></div>
+          <div class="field"><label>ملاحظات</label>
+            <textarea name="note" placeholder="أي معلومة تساعدنا في خدمتك أفضل (اختياري)"></textarea></div>
+          <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إرسال طلب التسجيل</button>
+        </form>
+      </div>
+      <div class="card" id="auth">
+        <div class="tabs" role="tablist">
+          <button type="button" data-tab="login" class="${state.publicTab === 'login' ? 'active' : ''}">تسجيل الدخول</button>
+          <button type="button" data-tab="signup" class="${state.publicTab === 'signup' ? 'active' : ''}">إنشاء حساب</button>
+        </div>
+        <div id="auth-box"></div>
+      </div>
+    </div>
+  </section>
+  <footer class="footer">
+    <span class="gold">المنصة</span> — الجنرال في اللغة الفرنسية ★
+    انضباط في الحضور، دقة في المتابعة، وتقارير تصل ولي الأمر أولًا بأول.
+  </footer>`;
+
+  renderAuthBox();
+  $$('#auth [data-tab]').forEach((b) => b.addEventListener('click', () => {
+    state.publicTab = b.dataset.tab;
+    $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x === b));
+    renderAuthBox();
+  }));
+  $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('#registration-form').addEventListener('submit', submitRegistration);
+
+  if (!CONFIGURED) {
+    $('#branches-box').innerHTML = emptyState('الفروع ستظهر هنا بعد ربط قاعدة البيانات',
+      'أكمل خطوة الإعداد في الأعلى ثم أعد تحميل الصفحة.');
+    return;
+  }
+  try {
+    await loadCoreData();
+    const active = state.branches.filter((b) => b.is_active !== false);
+    $('#branches-box').innerHTML = active.length ? `
+      <div class="branch-grid">${active.map((b) => `
+        <article class="branch-card" style="border-top-color:${esc(b.color || '#D6B15C')}">
+          <span class="branch-star">★</span>
+          <h3>${esc(b.name_ar)}</h3>
+          ${b.branch_title ? `<div class="branch-title">${esc(b.branch_title)}</div>` : ''}
+          ${b.subject_name ? `<div class="branch-subject">المادة: ${esc(b.subject_name)}</div>` : ''}
+          <button type="button" class="btn btn-outline btn-sm" data-register-branch="${esc(b.id)}">اطلب التسجيل في هذا الفرع</button>
+        </article>`).join('')}</div>`
+      : emptyState('لا توجد فروع مفعّلة بعد', 'سيضيف مدير المنصة الفروع من لوحة التحكم، وستظهر هنا فورًا.');
+    $('#reg-branch').innerHTML = branchOptions(false)
+      .map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+    $$('[data-register-branch]').forEach((btn) => btn.addEventListener('click', () => {
+      $('#reg-branch').value = btn.dataset.registerBranch;
+      document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+      $('#registration-form').elements.student_name.focus();
+    }));
+  } catch (err) {
+    $('#branches-box').innerHTML = emptyState('تعذّر تحميل الفروع الآن',
+      'تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.');
+    toastErr('تعذّر تحميل الفروع', err);
+  }
+}
+
+function renderAuthBox() {
+  const box = $('#auth-box');
+  if (!box) return;
+  if (state.publicTab === 'login') {
+    box.innerHTML = `
+      <h2>أهلًا بعودتك</h2>
+      <p class="muted">سجّل دخولك بحسابك للوصول إلى لوحتك حسب دورك في المنصة.</p>
+      <form id="login-form">
+        <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
+          <input name="email" type="email" required autocomplete="email" dir="ltr" style="text-align:left"></div>
+        <div class="field"><label>كلمة المرور <span class="req">*</span></label>
+          <input name="password" type="password" required autocomplete="current-password"></div>
+        <button type="submit" class="btn btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>تسجيل الدخول</button>
+      </form>`;
+    $('#login-form').addEventListener('submit', submitLogin);
+  } else {
+    box.innerHTML = `
+      <h2>إنشاء حساب جديد</h2>
+      <p class="muted">أنشئ حسابك، وسيقوم مدير المنصة بتحديد دورك (طالب / ولي أمر / معلم) وربطه ببياناتك.</p>
+      <form id="signup-form">
+        <div class="field"><label>الاسم بالكامل <span class="req">*</span></label>
+          <input name="full_name" required autocomplete="name"></div>
+        <div class="form-row">
+          <div class="field"><label>رقم الهاتف</label>
+            <input name="phone" type="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
+          <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
+            <input name="email" type="email" required autocomplete="email" dir="ltr" style="text-align:left"></div>
+        </div>
+        <div class="field"><label>كلمة المرور <span class="req">*</span></label>
+          <input name="password" type="password" required autocomplete="new-password" minlength="6">
+          <div class="hint">6 أحرف على الأقل.</div></div>
+        <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إنشاء الحساب</button>
+      </form>`;
+    $('#signup-form').addEventListener('submit', submitSignup);
+  }
+}
+
+async function submitRegistration(e) {
+  e.preventDefault();
+  if (!sb) return;
+  const f = e.target;
+  const payload = {
+    student_name: f.elements.student_name.value.trim(),
+    parent_name: f.elements.parent_name.value.trim(),
+    phone: f.elements.phone.value.trim(),
+    grade_label: f.elements.grade_label.value.trim(),
+    branch_id: f.elements.branch_id.value || null,
+    note: f.elements.note.value.trim() || null,
+    status: 'new',
+  };
+  const btn = f.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
+  try {
+    const { error } = await sb.from('registration_requests').insert(payload);
+    if (error) throw error;
+    f.reset();
+    toastOk('تم استلام طلب التسجيل بنجاح ★ سيتواصل معك فريق المنصة قريبًا.');
+  } catch (err) {
+    toastErr('تعذّر إرسال طلب التسجيل، حاول مرة أخرى', err);
+  } finally {
+    btn.disabled = false; btn.textContent = 'إرسال طلب التسجيل';
+  }
+}
+
+async function submitLogin(e) {
+  e.preventDefault();
+  if (!sb) return;
+  const f = e.target;
+  const btn = f.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = 'جارٍ تسجيل الدخول…';
+  try {
+    const { error } = await sb.auth.signInWithPassword({
+      email: f.elements.email.value.trim(),
+      password: f.elements.password.value,
+    });
+    if (error) throw error;
+    toastOk('تم تسجيل الدخول، أهلًا بك في المنصة ★');
+    /* onAuthStateChange سيتولى عرض اللوحة */
+  } catch (err) {
+    toastErr('تعذّر تسجيل الدخول — تحقق من البريد وكلمة المرور', err);
+    btn.disabled = false; btn.textContent = 'تسجيل الدخول';
+  }
+}
+
+async function submitSignup(e) {
+  e.preventDefault();
+  if (!sb) return;
+  const f = e.target;
+  const btn = f.querySelector('button[type="submit"]');
+  btn.disabled = true; btn.textContent = 'جارٍ إنشاء الحساب…';
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email: f.elements.email.value.trim(),
+      password: f.elements.password.value,
+      options: { data: {
+        full_name: f.elements.full_name.value.trim(),
+        phone: f.elements.phone.value.trim(),
+      } },
+    });
+    if (error) throw error;
+    if (data.session) {
+      toastOk('تم إنشاء حسابك وتسجيل دخولك ★');
+    } else {
+      toastOk('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.');
+      state.publicTab = 'login';
+      renderPublic();
+    }
+  } catch (err) {
+    toastErr('تعذّر إنشاء الحساب', err);
+    btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+  }
+}
+
+async function logout() {
+  try { await sb.auth.signOut(); } catch (err) { /* نتجاهل ونعود للعامة */ }
+  state.view = 'dashboard';
+  renderPublic();
+  toast('تم تسجيل الخروج. إلى اللقاء ★');
+}
+
+/* ============================================================
+   هيكل التطبيق بعد الدخول + التوجيه حسب الدور
+   ============================================================ */
+const NAV_BY_ROLE = {
+  admin: [
+    ['dashboard', 'لوحة التحكم'], ['requests', 'طلبات التسجيل'], ['branches', 'الفروع والمواد'],
+    ['teachers', 'المعلمون'], ['students', 'الطلاب'], ['parents', 'أولياء الأمور'],
+    ['groups', 'المجموعات'], ['attendance', 'الحضور والغياب'], ['finance', 'الماليات'],
+    ['content', 'المحتوى والامتحانات'], ['announcements', 'الإعلانات'],
+  ],
+  teacher: [
+    ['dashboard', 'لوحتي'], ['groups', 'مجموعاتي'], ['attendance', 'الحضور والغياب'],
+    ['content', 'الدروس والواجبات'],
+  ],
+  student: [
+    ['dashboard', 'لوحتي'], ['my-groups', 'مجموعاتي'], ['my-attendance', 'حضوري'],
+    ['my-subscriptions', 'اشتراكاتي'], ['my-content', 'الدروس والامتحانات'], ['announcements', 'الإعلانات'],
+  ],
+  parent: [
+    ['dashboard', 'لوحتي'], ['children', 'أبنائي'], ['notifications', 'الإشعارات'],
+    ['announcements', 'الإعلانات'],
+  ],
+};
+
+async function enterApp(user) {
+  state.user = user;
+  $('#app').innerHTML = `<div class="boot"><div class="boot-badge">★</div>
+    <div class="boot-name">المنصة</div><div class="spinner"></div>
+    <p>جارٍ تجهيز لوحتك…</p></div>`;
+  try {
+    const { data: profile, error } = await sb.from('profiles')
+      .select('*').eq('id', user.id).maybeSingle();
+    if (error) throw error;
+    if (!profile) {
+      $('#app').innerHTML = `
+        <div class="section" style="max-width:640px">
+          ${emptyState('حسابك بانتظار التفعيل',
+            'تم إنشاء حسابك لكن لم يُربط بملف داخل المنصة بعد. تواصل مع مدير المنصة لتحديد دورك وربط حسابك ببياناتك.',
+            '<button class="btn" id="pending-logout">تسجيل الخروج</button>')}
+        </div>`;
+      $('#pending-logout').addEventListener('click', logout);
+      return;
+    }
+    state.profile = profile;
+    await loadCoreData();
+    if (profile.role === 'admin') await loadAdminData();
+    if (profile.role === 'teacher') {
+      state.teachers = await q('teachers', (x) => x.order('full_name'));
+      state.groups = await q('groups', (x) => x.order('name'));
+      state.students = await q('students', (x) => x.order('full_name'));
+      state.parents = await q('parents', (x) => x.order('full_name'));
+    }
+    renderShell();
+    await renderView();
+  } catch (err) {
+    toastErr('تعذّر تحميل بيانات حسابك', err);
+    renderPublic();
+  }
+}
+
+function renderShell() {
+  const p = state.profile;
+  const nav = NAV_BY_ROLE[p.role] || NAV_BY_ROLE.student;
+  const pendingRequests = state.requests.filter((r) => !r.status || r.status === 'new' || r.status === 'pending').length;
+  $('#app').innerHTML = `
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="app-header-in">
+        <a class="brand" href="#" id="shell-home">
+          <span class="brand-mark">★</span>
+          <span><span class="brand-name">المنصة</span><br>
+          <span class="brand-sub">الجنرال في اللغة الفرنسية</span></span>
+        </a>
+        <div class="user-chip">
+          <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
+            <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
+          <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
+          <button type="button" class="btn btn-outline btn-sm" id="logout-btn"
+            style="color:var(--cream);border-color:rgba(245,243,237,.55)">خروج</button>
+        </div>
+      </div>
+    </header>
+    <nav class="app-nav" aria-label="أقسام المنصة"><div class="app-nav-in">
+      ${nav.map(([key, label]) => `
+        <button type="button" class="nav-item${state.view === key ? ' active' : ''}" data-view="${key}">
+          ${esc(label)}${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
+        </button>`).join('')}
+    </div></nav>
+    <main class="app-main" id="view-root">${loadingHTML()}</main>
+  </div>`;
+  $('#logout-btn').addEventListener('click', logout);
+  $('#shell-home').addEventListener('click', (e) => { e.preventDefault(); go('dashboard'); });
+  $$('.nav-item').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+}
+
+async function go(view) {
+  state.view = view;
+  renderShell();
+  await renderView();
+  window.scrollTo({ top: 0 });
+}
+
+async function renderView() {
+  const root = $('#view-root');
+  if (!root) return;
+  root.innerHTML = loadingHTML();
+  const role = state.profile.role;
+  try {
+    if (role === 'admin') await renderAdminView(root);
+    else if (role === 'teacher') await renderTeacherView(root);
+    else if (role === 'parent') await renderParentView(root);
+    else await renderStudentView(root);
+  } catch (err) {
+    root.innerHTML = emptyState('تعذّر تحميل هذا القسم',
+      'حدث خطأ أثناء جلب البيانات. تحقق من الاتصال ثم حاول مرة أخرى.',
+      '<button class="btn" onclick="location.reload()">إعادة تحميل الصفحة</button>');
+    toastErr('تعذّر تحميل البيانات', err);
+  }
+}
+
+const viewHead = (title, sub, actionsHTML) => `
+  <div class="view-head"><div><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>
+  ${actionsHTML ? `<div class="head-actions">${actionsHTML}</div>` : ''}</div>`;
+
+/* ============================================================
+   تقرير واتساب لولي الأمر — نص قابل للتحرير، والإرسال بيد المدير
+   ============================================================ */
+async function studentParentLinks(studentId) {
+  const links = await q('student_parents', (x) => x.eq('student_id', studentId));
+  if (!links.length) return [];
+  const ids = links.map((l) => l.parent_id);
+  let parents = state.parents.filter((p) => ids.includes(p.id));
+  if (parents.length < ids.length) {
+    parents = await q('parents', (x) => x.in('id', ids));
+  }
+  return parents;
+}
+
+async function buildStudentReport(student) {
+  const lines = [
+    '★ تقرير متابعة من «المنصة» — الجنرال في اللغة الفرنسية ★',
+    `الطالب: ${student.full_name}${student.code ? ` (كود: ${student.code})` : ''}`,
+  ];
+  if (student.grade_label) lines.push(`الصف: ${student.grade_label}${student.stage_label ? ' — ' + student.stage_label : ''}`);
+  if (student.branch_id) lines.push(`الفرع: ${branchName(student.branch_id)}`);
+  try {
+    const enrollments = await q('group_students', (x) => x.eq('student_id', student.id));
+    const groupIds = enrollments.map((e) => e.group_id);
+    if (groupIds.length) {
+      let groups = state.groups.filter((g) => groupIds.includes(g.id));
+      if (groups.length < groupIds.length) groups = await q('groups', (x) => x.in('id', groupIds));
+      lines.push(`المجموعات: ${groups.map((g) => g.name).join('، ')}`);
+      const sessions = await q('sessions', (x) => x.in('group_id', groupIds)
+        .order('session_date', { ascending: false }).limit(30));
+      if (sessions.length) {
+        const att = await q('attendance', (x) => x.eq('student_id', student.id)
+          .in('session_id', sessions.map((s) => s.id)));
+        const counts = {};
+        att.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
+        const summary = Object.keys(ATT_LABEL)
+          .filter((k) => counts[k]).map((k) => `${ATT_LABEL[k]}: ${counts[k]}`).join(' | ');
+        if (summary) lines.push(`الحضور في آخر ${sessions.length} حصة: ${summary}`);
+        const lastAbsent = sessions.find((s) =>
+          att.some((a) => a.session_id === s.id && a.status === 'absent'));
+        if (lastAbsent) lines.push(`آخر غياب: ${fmtDate(lastAbsent.session_date)}`);
+      }
+    }
+    const subs = await q('subscriptions', (x) => x.eq('student_id', student.id)
+      .order('id', { ascending: false }).limit(3));
+    subs.forEach((s) => {
+      const rest = Number(s.amount || 0) - Number(s.paid_amount || 0);
+      lines.push(`اشتراك ${s.month_label}: ${fmtMoney(s.amount)} — المدفوع ${fmtMoney(s.paid_amount)}` +
+        (rest > 0 ? ` — المتبقي ${fmtMoney(rest)}` : ' — خالص ✓'));
+    });
+  } catch (err) { /* التقرير الأساسي يكفي عند تعذر التفاصيل */ }
+  lines.push('شكرًا لثقتكم في المنصة، ونسعد دائمًا بتواصلكم.');
+  return lines.join('\n');
+}
+
+/* فتح مودال تقرير واتساب: نص قابل للتحرير + زر يفتح wa.me (الإرسال يدوي دائمًا) */
+async function openWhatsAppReport({ title, phone, text }) {
+  openModal(title || 'تقرير واتساب لولي الأمر', `
+    <div class="field"><label>رقم ولي الأمر (واتساب)</label>
+      <input id="wa-phone" type="tel" value="${esc(phone || '')}" placeholder="01xxxxxxxxx">
+      <div class="hint">سيتم تحويل الرقم تلقائيًا إلى الصيغة الدولية المصرية (20…).</div></div>
+    <div class="field"><label>نص الرسالة (قابل للتحرير قبل الإرسال)</label>
+      <textarea id="wa-text" style="min-height:210px">${esc(text || '')}</textarea></div>
+    <p class="muted small">لن يُرسل أي شيء تلقائيًا — اضغط الزر لفتح واتساب ثم اضغط «إرسال» بنفسك.</p>`,
+    `<a class="btn btn-wa" id="wa-send" target="_blank" rel="noopener" href="#">فتح واتساب وإرسال التقرير</a>
+     <button type="button" class="btn btn-ghost" data-close>إغلاق</button>`);
+  $$('#modal-root [data-close]').forEach((b) => b.addEventListener('click', closeModal));
+  const sync = () => {
+    const link = waLink($('#wa-phone').value, $('#wa-text').value);
+    const a = $('#wa-send');
+    a.href = link || '#';
+    a.style.opacity = link ? '1' : '.5';
+    a.style.pointerEvents = link ? 'auto' : 'none';
+  };
+  $('#wa-phone').addEventListener('input', sync);
+  $('#wa-text').addEventListener('input', sync);
+  sync();
+}
+
+async function reportForStudent(student) {
+  toast('جارٍ تجهيز تقرير الطالب…');
+  const [text, parents] = await Promise.all([
+    buildStudentReport(student), studentParentLinks(student.id),
+  ]);
+  const phone = (parents[0] && parents[0].phone) || student.phone || '';
+  openWhatsAppReport({ title: `تقرير واتساب — ${student.full_name}`, phone, text });
+}
+
+async function reportForParent(parent, children) {
+  toast('جارٍ تجهيز التقرير…');
+  let kids = children;
+  if (!kids) {
+    const links = await q('student_parents', (x) => x.eq('parent_id', parent.id));
+    const ids = links.map((l) => l.student_id);
+    kids = state.students.filter((s) => ids.includes(s.id));
+    if (kids.length < ids.length && ids.length) kids = await q('students', (x) => x.in('id', ids));
+  }
+  if (!kids.length) {
+    openWhatsAppReport({
+      title: `رسالة واتساب — ${parent.full_name}`, phone: parent.phone,
+      text: `السلام عليكم أستاذ/ة ${parent.full_name}،\nمعكم إدارة «المنصة» — الجنرال في اللغة الفرنسية.\n`,
+    });
+    return;
+  }
+  const parts = [];
+  for (const kid of kids) parts.push(await buildStudentReport(kid));
+  openWhatsAppReport({
+    title: `تقرير واتساب — ${parent.full_name}`, phone: parent.phone,
+    text: parts.join('\n\n————————\n\n'),
+  });
+}
+
+/* ============================================================
+   لوحة المدير
+   ============================================================ */
+async function renderAdminView(root) {
+  const v = state.view;
+  if (v === 'dashboard') return adminDashboard(root);
+  if (v === 'branches') return adminBranches(root);
+  if (v === 'teachers') return adminTeachers(root);
+  if (v === 'students') return adminStudents(root);
+  if (v === 'parents') return adminParents(root);
+  if (v === 'groups') return adminGroups(root);
+  if (v === 'attendance') return attendanceView(root, state.groups);
+  if (v === 'finance') return adminFinance(root);
+  if (v === 'content') return contentView(root, state.groups, true);
+  if (v === 'announcements') return announcementsView(root, true);
+  if (v === 'requests') return adminRequests(root);
+  return adminDashboard(root);
+}
+
+async function refreshAdmin() {
+  await loadCoreData();
+  await loadAdminData();
+  renderShell();
+  await renderView();
+}
+
+async function adminDashboard(root) {
+  const today = todayISO();
+  const [todaySessions, subs] = await Promise.all([
+    q('sessions', (x) => x.eq('session_date', today)),
+    q('subscriptions', (x) => x.order('id', { ascending: false })),
+  ]);
+  let todayAbsences = [];
+  if (todaySessions.length) {
+    todayAbsences = await q('attendance', (x) => x.eq('status', 'absent')
+      .in('session_id', todaySessions.map((s) => s.id)));
+  }
+  const unpaid = subs.filter((s) => Number(s.amount || 0) - Number(s.paid_amount || 0) > 0);
+  const unpaidSum = unpaid.reduce((sum, s) => sum + (Number(s.amount || 0) - Number(s.paid_amount || 0)), 0);
+  const newRequests = state.requests.filter((r) => !r.status || r.status === 'new' || r.status === 'pending');
+
+  root.innerHTML = `
+    ${viewHead('لوحة تحكم المنصة', `اليوم: ${fmtDate(today)}`)}
+    <div class="stats">
+      <div class="stat navy"><div class="num">${state.students.filter((s) => s.is_active !== false).length}</div><div class="lbl">طالب نشط</div></div>
+      <div class="stat green"><div class="num">${state.teachers.length}</div><div class="lbl">معلم</div></div>
+      <div class="stat"><div class="num">${state.groups.filter((g) => g.is_active !== false).length}</div><div class="lbl">مجموعة</div></div>
+      <div class="stat danger"><div class="num">${todayAbsences.length}</div><div class="lbl">غياب اليوم</div></div>
+      <div class="stat"><div class="num">${unpaid.length}</div><div class="lbl">اشتراك غير خالص (${fmtMoney(unpaidSum)})</div></div>
+      <div class="stat green"><div class="num">${newRequests.length}</div><div class="lbl">طلب تسجيل جديد</div></div>
+    </div>
+    <div class="quick-actions">
+      <button class="btn btn-gold btn-lg" id="qa-teacher">+ معلم جديد</button>
+      <button class="btn btn-lg" id="qa-student">+ طالب جديد</button>
+      <button class="btn btn-green btn-lg" id="qa-attendance">تسجيل حضور اليوم</button>
+      <button class="btn btn-outline btn-lg" id="qa-report">تقرير واتساب لولي أمر</button>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        <h3>غياب اليوم</h3>
+        ${todayAbsences.length ? `<div class="list">${todayAbsences.map((a) => {
+          const st = state.students.find((s) => s.id === a.student_id);
+          const sess = todaySessions.find((s) => s.id === a.session_id);
+          return `<div class="item-card"><div class="item-main">
+            <div class="item-title">${esc(st ? st.full_name : 'طالب')}</div>
+            <div class="item-meta"><span>${esc(sess ? groupName(sess.group_id) : '')}</span>
+            ${a.note ? `<span>${esc(a.note)}</span>` : ''}</div></div>
+            ${st ? `<div class="item-actions"><button class="btn btn-wa btn-sm" data-absent-wa="${esc(st.id)}">رسالة غياب واتساب</button></div>` : ''}
+          </div>`;
+        }).join('')}</div>`
+        : '<p class="muted">لا يوجد غياب مسجل اليوم حتى الآن. سجّل حضور حصص اليوم من قسم «الحضور والغياب».</p>'}
+      </div>
+      <div class="panel">
+        <h3>أحدث طلبات التسجيل</h3>
+        ${newRequests.length ? `<div class="list">${newRequests.slice(0, 5).map((r) => `
+          <div class="item-card"><div class="item-main">
+            <div class="item-title">${esc(r.student_name)}</div>
+            <div class="item-meta"><span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
+            <span>${esc(r.grade_label || '')}</span><span>${esc(branchName(r.branch_id))}</span></div></div>
+            <div class="item-actions"><button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button></div>
+          </div>`).join('')}</div>
+          <button class="btn btn-ghost btn-sm mt" id="qa-requests">عرض كل الطلبات ←</button>`
+        : '<p class="muted">لا توجد طلبات تسجيل جديدة. الطلبات الواردة من الصفحة العامة ستظهر هنا.</p>'}
+      </div>
+    </div>`;
+
+  $('#qa-teacher').addEventListener('click', () => teacherForm());
+  $('#qa-student').addEventListener('click', () => studentForm());
+  $('#qa-attendance').addEventListener('click', () => go('attendance'));
+  const qr = $('#qa-requests');
+  if (qr) qr.addEventListener('click', () => go('requests'));
+  $('#qa-report').addEventListener('click', pickStudentForReport);
+  $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
+    const st = state.students.find((s) => s.id === b.dataset.absentWa);
+    if (st) absenceWhatsApp(st, today);
+  }));
+  $$('[data-approve-req]').forEach((b) => b.addEventListener('click', () => {
+    const r = state.requests.find((x) => String(x.id) === b.dataset.approveReq);
+    if (r) approveRequest(r);
+  }));
+}
+
+function pickStudentForReport() {
+  if (!state.students.length) {
+    toastErr('لا يوجد طلاب مسجلون بعد — أضف طالبًا أولًا من قسم «الطلاب».');
+    return;
+  }
+  openFormModal({
+    title: 'تقرير واتساب لولي أمر',
+    submitLabel: 'تجهيز التقرير',
+    fields: [{
+      name: 'student_id', label: 'اختر الطالب', type: 'select', required: true,
+      options: state.students.map((s) => ({
+        value: s.id, label: `${s.full_name}${s.code ? ' (' + s.code + ')' : ''} — ${s.grade_label || ''}`,
+      })),
+    }],
+    onSubmit: async (values) => {
+      const st = state.students.find((s) => String(s.id) === String(values.student_id));
+      closeModal();
+      if (st) await reportForStudent(st);
+      return false;
+    },
+  });
+}
+
+async function absenceWhatsApp(student, dateISO) {
+  const parents = await studentParentLinks(student.id);
+  const parent = parents[0];
+  const text = [
+    'السلام عليكم' + (parent ? ` أستاذ/ة ${parent.full_name}` : '') + '،',
+    `نحيطكم علمًا بأن الطالب ${student.full_name} كان غائبًا اليوم (${fmtDate(dateISO || todayISO())}) عن حصته في «المنصة» — الجنرال في اللغة الفرنسية.`,
+    'نرجو إفادتنا بسبب الغياب، ونتمنى له دوام الصحة والتوفيق.',
+    'إدارة المنصة ★',
+  ].join('\n');
+  openWhatsAppReport({
+    title: `رسالة غياب — ${student.full_name}`,
+    phone: (parent && parent.phone) || student.phone || '', text,
+  });
+}
+
+/* ---------- الفروع والمواد ---------- */
+function adminBranches(root) {
+  root.innerHTML = `
+    ${viewHead('الفروع والمواد', 'كل فرع له عنوانه ومادته الأساسية، ويمكن إضافة مواد إضافية لكل فرع.',
+      `<button class="btn btn-gold" id="add-branch">+ فرع جديد</button>
+       <button class="btn" id="add-subject">+ مادة جديدة</button>`)}
+    ${state.branches.length ? `<div class="list">${state.branches.map((b) => {
+      const subs = state.subjects.filter((s) => s.branch_id === b.id);
+      return `<div class="item-card" style="border-inline-start:5px solid ${esc(b.color || '#D6B15C')}">
+        <div class="item-main">
+          <div class="item-title">${esc(b.name_ar)} ${b.is_active === false ? '<span class="chip danger">غير مفعّل</span>' : '<span class="chip green">مفعّل</span>'}</div>
+          <div class="item-meta">
+            ${b.branch_title ? `<span>${esc(b.branch_title)}</span>` : ''}
+            ${b.subject_name ? `<span>المادة الأساسية: ${esc(b.subject_name)}</span>` : ''}
+            <span>مواد الفرع: ${subs.length ? subs.map((s) => esc(s.name_ar)).join('، ') : 'لا توجد مواد بعد'}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-outline btn-sm" data-add-subject="${esc(b.id)}">+ مادة لهذا الفرع</button>
+          <button class="btn btn-ghost btn-sm" data-edit-branch="${esc(b.id)}">تعديل</button>
+          <button class="btn btn-ghost btn-sm" data-del-branch="${esc(b.id)}" style="color:var(--danger)">حذف</button>
+        </div></div>`;
+    }).join('')}</div>`
+    : emptyState('لا توجد فروع بعد', 'ابدأ بإضافة أول فرع — مثال: «الجنرال في اللغة الفرنسية» بمادة اللغة الفرنسية.',
+        '<button class="btn btn-gold" id="add-branch-empty">+ إضافة أول فرع</button>')}`;
+  const bind = (id) => { const el = $(id); if (el) el.addEventListener('click', () => branchForm()); };
+  bind('#add-branch'); bind('#add-branch-empty');
+  $('#add-subject').addEventListener('click', () => subjectForm());
+  $$('[data-add-subject]').forEach((b) => b.addEventListener('click', () => subjectForm(b.dataset.addSubject)));
+  $$('[data-edit-branch]').forEach((b) => b.addEventListener('click', () =>
+    branchForm(state.branches.find((x) => String(x.id) === b.dataset.editBranch))));
+  $$('[data-del-branch]').forEach((b) => b.addEventListener('click', () => {
+    const br = state.branches.find((x) => String(x.id) === b.dataset.delBranch);
+    confirmModal('حذف الفرع', `سيتم حذف فرع «${br.name_ar}». قد يفشل الحذف إن كانت هناك بيانات مرتبطة به.`,
+      'حذف الفرع', async () => { await deleteRow('branches', br.id); toastOk('تم حذف الفرع'); await refreshAdmin(); });
+  }));
+}
+
+function branchForm(branch) {
+  openFormModal({
+    title: branch ? `تعديل فرع: ${branch.name_ar}` : 'فرع جديد',
+    submitLabel: branch ? 'حفظ التعديلات' : 'إضافة الفرع',
+    fields: [
+      { name: 'name_ar', label: 'اسم الفرع', required: true, value: branch && branch.name_ar, placeholder: 'مثال: فرع اللغة الفرنسية' },
+      { name: 'branch_title', label: 'العنوان التسويقي للفرع', value: branch && branch.branch_title, placeholder: 'مثال: الجنرال في اللغة الفرنسية' },
+      { name: 'subject_name', label: 'المادة الأساسية', value: branch && branch.subject_name, placeholder: 'مثال: اللغة الفرنسية',
+        hint: branch ? '' : 'سيتم إنشاء هذه المادة تلقائيًا داخل الفرع لتتمكن من تعيين المعلمين عليها.' },
+      { name: 'color', label: 'لون الفرع', type: 'text', value: (branch && branch.color) || '#D6B15C', placeholder: '#D6B15C' },
+      { name: 'is_active', label: 'الفرع مفعّل ويظهر في الصفحة العامة', type: 'checkbox', value: !branch || branch.is_active !== false },
+    ],
+    onSubmit: async (v) => {
+      const payload = {
+        name_ar: v.name_ar, branch_title: v.branch_title || null,
+        subject_name: v.subject_name || null, color: v.color || null, is_active: v.is_active,
+      };
+      if (branch) {
+        await updateRow('branches', branch.id, payload);
+        toastOk('تم حفظ تعديلات الفرع');
+      } else {
+        const created = await insertRow('branches', payload);
+        if (v.subject_name) {
+          await insertRow('subjects', { branch_id: created.id, name_ar: v.subject_name });
+        }
+        toastOk('تمت إضافة الفرع' + (v.subject_name ? ' ومادته الأساسية' : ''));
+      }
+      await refreshAdmin();
+    },
+  });
+}
+
+function subjectForm(branchId) {
+  if (!state.branches.length) { toastErr('أضف فرعًا أولًا قبل إضافة المواد.'); return; }
+  openFormModal({
+    title: 'مادة جديدة', submitLabel: 'إضافة المادة',
+    fields: [
+      { name: 'branch_id', label: 'الفرع', type: 'select', required: true, value: branchId || '', options: branchOptions(false) },
+      { name: 'name_ar', label: 'اسم المادة', required: true, placeholder: 'مثال: اللغة الفرنسية' },
+    ],
+    onSubmit: async (v) => {
+      await insertRow('subjects', { branch_id: v.branch_id, name_ar: v.name_ar });
+      toastOk('تمت إضافة المادة');
+      await refreshAdmin();
+    },
+  });
+}
+
+/* ---------- المعلمون ---------- */
+function adminTeachers(root) {
+  const filter = state.filters.teachers;
+  const list = state.teachers.filter((t) => !filter || String(subjectBranchId(t.subject_id)) === String(filter));
+  root.innerHTML = `
+    ${viewHead('المعلمون', 'لكل معلم مادة أساسية إلزامية ينتمي بها إلى فرعها.',
+      '<button class="btn btn-gold" id="add-teacher">+ معلم جديد</button>')}
+    <div class="toolbar"><div class="field"><label>تصفية حسب الفرع</label>
+      <select id="teachers-filter">${branchOptions(true).map((o) =>
+        `<option value="${esc(o.value)}"${String(o.value) === String(filter) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div></div>
+    ${list.length ? `<div class="list">${list.map((t) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(t.full_name)}</div>
+        <div class="item-meta">
+          <span class="chip gold">${esc(subjectName(t.subject_id))}</span>
+          <span>${esc(branchName(subjectBranchId(t.subject_id)))}</span>
+          ${t.phone ? `<span dir="ltr">${esc(t.phone)}</span>` : ''}
+        </div></div>
+        <div class="item-actions">
+          <button class="btn btn-ghost btn-sm" data-edit-teacher="${esc(t.id)}">تعديل</button>
+          <button class="btn btn-ghost btn-sm" data-del-teacher="${esc(t.id)}" style="color:var(--danger)">حذف</button>
+        </div></div>`).join('')}</div>`
+    : emptyState('لا يوجد معلمون هنا بعد', filter ? 'جرّب فرعًا آخر أو أضف معلمًا جديدًا لهذا الفرع.' : 'أضف أول معلم وحدد مادته الأساسية.',
+        '<button class="btn btn-gold" id="add-teacher-empty">+ معلم جديد</button>')}`;
+  $('#add-teacher').addEventListener('click', () => teacherForm());
+  const ae = $('#add-teacher-empty'); if (ae) ae.addEventListener('click', () => teacherForm());
+  $('#teachers-filter').addEventListener('change', (e) => { state.filters.teachers = e.target.value; renderView(); });
+  $$('[data-edit-teacher]').forEach((b) => b.addEventListener('click', () =>
+    teacherForm(state.teachers.find((x) => String(x.id) === b.dataset.editTeacher))));
+  $$('[data-del-teacher]').forEach((b) => b.addEventListener('click', () => {
+    const t = state.teachers.find((x) => String(x.id) === b.dataset.delTeacher);
+    confirmModal('حذف المعلم', `سيتم حذف المعلم «${t.full_name}» من المنصة.`, 'حذف المعلم',
+      async () => { await deleteRow('teachers', t.id); toastOk('تم حذف المعلم'); await refreshAdmin(); });
+  }));
+}
+
+/*
+  نموذج المعلم: المادة إلزامية، مع خيار «+ مادة جديدة…» داخل نفس النموذج
+  ينشئ المادة أولًا ثم المعلم في عملية حفظ واحدة.
+*/
+function teacherForm(teacher) {
+  const NEW_SUBJECT = '__new_subject__';
+  openFormModal({
+    title: teacher ? `تعديل معلم: ${teacher.full_name}` : 'معلم جديد',
+    submitLabel: teacher ? 'حفظ التعديلات' : 'إضافة المعلم',
+    fields: [
+      { name: 'full_name', label: 'اسم المعلم', required: true, value: teacher && teacher.full_name },
+      { name: 'phone', label: 'رقم الهاتف (واتساب)', type: 'tel', value: teacher && teacher.phone, placeholder: '01xxxxxxxxx' },
+      { name: 'subject_id', label: 'المادة الأساسية', type: 'select', required: true,
+        value: teacher && teacher.subject_id,
+        options: [...subjectOptions(), { value: NEW_SUBJECT, label: '+ مادة جديدة…' }],
+        hint: 'المادة إلزامية — اختر مادة موجودة أو أنشئ مادة جديدة من هنا مباشرة.' },
+    ],
+    extraHTML: `
+      <div id="new-subject-box" class="hidden" style="border:1.5px dashed var(--gold);border-radius:12px;padding:1rem;margin-bottom:1rem;background:#FDF6E0">
+        <b style="color:var(--navy)">مادة جديدة</b>
+        <div class="field" style="margin-top:.6rem"><label>الفرع التابعة له المادة <span class="req">*</span></label>
+          <select id="new-subject-branch">${branchOptions(false).map((o) =>
+            `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}</select></div>
+        <div class="field" style="margin:0"><label>اسم المادة الجديدة <span class="req">*</span></label>
+          <input id="new-subject-name" placeholder="مثال: اللغة الفرنسية"></div>
+      </div>`,
+    onOpen: (form) => {
+      const sel = form.elements.subject_id;
+      const box = $('#new-subject-box');
+      const sync = () => box.classList.toggle('hidden', sel.value !== NEW_SUBJECT);
+      sel.addEventListener('change', sync);
+      sync();
+    },
+    onSubmit: async (v) => {
+      let subjectId = v.subject_id;
+      if (subjectId === NEW_SUBJECT) {
+        const branchId = $('#new-subject-branch').value;
+        const name = $('#new-subject-name').value.trim();
+        if (!branchId || !name) {
+          toastErr('لإنشاء مادة جديدة اختر الفرع واكتب اسم المادة.');
+          return false;
+        }
+        const subject = await insertRow('subjects', { branch_id: branchId, name_ar: name });
+        subjectId = subject.id;
+      }
+      const payload = { full_name: v.full_name, phone: v.phone || null, subject_id: subjectId };
+      if (teacher) {
+        await updateRow('teachers', teacher.id, payload);
+        toastOk('تم حفظ تعديلات المعلم');
+      } else {
+        await insertRow('teachers', payload);
+        toastOk(`تمت إضافة المعلم ${v.full_name} بنجاح ★`);
+      }
+      await refreshAdmin();
+    },
+  });
+}
+
+/* ---------- الطلاب ---------- */
+function suggestStudentCode() {
+  const year = new Date().getFullYear();
+  const nums = state.students
+    .map((s) => { const m = String(s.code || '').match(/(\d+)\s*$/); return m ? Number(m[1]) : 0; });
+  const next = (nums.length ? Math.max(...nums) : 0) + 1;
+  return `ST-${year}-${String(next).padStart(3, '0')}`;
+}
+
+function adminStudents(root) {
+  const filter = state.filters.students;
+  const list = state.students.filter((s) => !filter || String(s.branch_id) === String(filter));
+  root.innerHTML = `
+    ${viewHead('الطلاب', 'بيانات الطلاب وفروعهم، مع تقرير واتساب جاهز لولي الأمر من بطاقة كل طالب.',
+      '<button class="btn btn-gold" id="add-student">+ طالب جديد</button>')}
+    <div class="toolbar"><div class="field"><label>تصفية حسب الفرع</label>
+      <select id="students-filter">${branchOptions(true).map((o) =>
+        `<option value="${esc(o.value)}"${String(o.value) === String(filter) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div></div>
+    ${list.length ? `<div class="list">${list.map((s) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(s.full_name)}
+          ${s.is_active === false ? '<span class="chip danger">غير نشط</span>' : ''}</div>
+        <div class="item-meta">
+          ${s.code ? `<span class="chip gold">كود: ${esc(s.code)}</span>` : ''}
+          <span>${esc(s.grade_label || '')}${s.stage_label ? ' — ' + esc(s.stage_label) : ''}</span>
+          <span>${esc(branchName(s.branch_id))}</span>
+          ${s.phone ? `<span dir="ltr">${esc(s.phone)}</span>` : ''}
+        </div></div>
+        <div class="item-actions">
+          <button class="btn btn-wa btn-sm" data-report-student="${esc(s.id)}">تقرير واتساب لولي الأمر</button>
+          <button class="btn btn-outline btn-sm" data-sub-student="${esc(s.id)}">+ اشتراك</button>
+          <button class="btn btn-ghost btn-sm" data-edit-student="${esc(s.id)}">تعديل</button>
+          <button class="btn btn-ghost btn-sm" data-del-student="${esc(s.id)}" style="color:var(--danger)">حذف</button>
+        </div></div>`).join('')}</div>`
+    : emptyState('لا يوجد طلاب هنا بعد', filter ? 'جرّب فرعًا آخر أو أضف طالبًا جديدًا.' : 'أضف أول طالب، أو اقبل طلب تسجيل من قسم «طلبات التسجيل».',
+        '<button class="btn btn-gold" id="add-student-empty">+ طالب جديد</button>')}`;
+  $('#add-student').addEventListener('click', () => studentForm());
+  const ae = $('#add-student-empty'); if (ae) ae.addEventListener('click', () => studentForm());
+  $('#students-filter').addEventListener('change', (e) => { state.filters.students = e.target.value; renderView(); });
+  $$('[data-report-student]').forEach((b) => b.addEventListener('click', () =>
+    reportForStudent(state.students.find((x) => String(x.id) === b.dataset.reportStudent))));
+  $$('[data-sub-student]').forEach((b) => b.addEventListener('click', () =>
+    subscriptionForm(state.students.find((x) => String(x.id) === b.dataset.subStudent))));
+  $$('[data-edit-student]').forEach((b) => b.addEventListener('click', () =>
+    studentForm(state.students.find((x) => String(x.id) === b.dataset.editStudent))));
+  $$('[data-del-student]').forEach((b) => b.addEventListener('click', () => {
+    const s = state.students.find((x) => String(x.id) === b.dataset.delStudent);
+    confirmModal('حذف الطالب', `سيتم حذف الطالب «${s.full_name}» وبياناته المرتبطة قد تمنع الحذف.`, 'حذف الطالب',
+      async () => { await deleteRow('students', s.id); toastOk('تم حذف الطالب'); await refreshAdmin(); });
+  }));
+}
+
+/* onSaved(student) اختياري — يُستخدم عند قبول طلب تسجيل */
+function studentForm(student, prefill, onSaved) {
+  const base = student || prefill || {};
+  openFormModal({
+    title: student ? `تعديل طالب: ${student.full_name}` : 'طالب جديد',
+    submitLabel: student ? 'حفظ التعديلات' : 'إضافة الطالب',
+    fields: [
+      { name: 'full_name', label: 'اسم الطالب', required: true, value: base.full_name },
+      { name: 'code', label: 'كود الطالب', value: base.code || suggestStudentCode(),
+        hint: 'كود مقترح تلقائيًا — يمكنك تعديله.' },
+      { name: 'phone', label: 'رقم الهاتف', type: 'tel', value: base.phone, placeholder: '01xxxxxxxxx' },
+      { name: 'branch_id', label: 'الفرع', type: 'select', value: base.branch_id || '', options: branchOptions(false) },
+      { name: 'grade_label', label: 'الصف الدراسي', value: base.grade_label, placeholder: 'مثال: الصف الأول الثانوي' },
+      { name: 'stage_label', label: 'المرحلة', value: base.stage_label, placeholder: 'مثال: المرحلة الثانوية' },
+      { name: 'is_active', label: 'الطالب نشط', type: 'checkbox', value: !student || student.is_active !== false },
+    ],
+    onSubmit: async (v) => {
+      const payload = {
+        full_name: v.full_name, code: v.code || null, phone: v.phone || null,
+        branch_id: v.branch_id || null, grade_label: v.grade_label || null,
+        stage_label: v.stage_label || null, is_active: v.is_active,
+      };
+      let saved;
+      if (student) {
+        saved = await updateRow('students', student.id, payload);
+        toastOk('تم حفظ تعديلات الطالب');
+      } else {
+        saved = await insertRow('students', payload);
+        toastOk(`تمت إضافة الطالب ${v.full_name} بنجاح ★`);
+      }
+      if (onSaved) await onSaved(saved);
+      await refreshAdmin();
+    },
+  });
+}
+
+/* ---------- أولياء الأمور ---------- */
+async function adminParents(root) {
+  const links = await q('student_parents');
+  const childrenOf = (pid) => links.filter((l) => l.parent_id === pid)
+    .map((l) => state.students.find((s) => s.id === l.student_id)).filter(Boolean);
+  root.innerHTML = `
+    ${viewHead('أولياء الأمور', 'اربط كل ولي أمر بأبنائه ليصل إليه تقرير الواتساب وإشعارات الغياب.',
+      '<button class="btn btn-gold" id="add-parent">+ ولي أمر جديد</button>')}
+    ${state.parents.length ? `<div class="list">${state.parents.map((p) => {
+      const kids = childrenOf(p.id);
+      return `<div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(p.full_name)}</div>
+        <div class="item-meta">
+          ${p.phone ? `<span dir="ltr">${esc(p.phone)}</span>` : '<span>بدون رقم هاتف</span>'}
+          <span>الأبناء: ${kids.length ? kids.map((k) => esc(k.full_name)).join('، ') : 'غير مرتبط بطلاب بعد'}</span>
+        </div></div>
+        <div class="item-actions">
+          <button class="btn btn-wa btn-sm" data-report-parent="${esc(p.id)}">تقرير واتساب</button>
+          <button class="btn btn-outline btn-sm" data-link-parent="${esc(p.id)}">ربط بطلاب</button>
+          <button class="btn btn-ghost btn-sm" data-edit-parent="${esc(p.id)}">تعديل</button>
+          <button class="btn btn-ghost btn-sm" data-del-parent="${esc(p.id)}" style="color:var(--danger)">حذف</button>
+        </div></div>`;
+    }).join('')}</div>`
+    : emptyState('لا يوجد أولياء أمور بعد', 'أضف ولي أمر ثم اربطه بأبنائه من الطلاب المسجلين.',
+        '<button class="btn btn-gold" id="add-parent-empty">+ ولي أمر جديد</button>')}`;
+  $('#add-parent').addEventListener('click', () => parentForm());
+  const ae = $('#add-parent-empty'); if (ae) ae.addEventListener('click', () => parentForm());
+  $$('[data-report-parent]').forEach((b) => b.addEventListener('click', () => {
+    const p = state.parents.find((x) => String(x.id) === b.dataset.reportParent);
+    reportForParent(p, childrenOf(p.id));
+  }));
+  $$('[data-link-parent]').forEach((b) => b.addEventListener('click', () =>
+    linkParentForm(state.parents.find((x) => String(x.id) === b.dataset.linkParent), links)));
+  $$('[data-edit-parent]').forEach((b) => b.addEventListener('click', () =>
+    parentForm(state.parents.find((x) => String(x.id) === b.dataset.editParent))));
+  $$('[data-del-parent]').forEach((b) => b.addEventListener('click', () => {
+    const p = state.parents.find((x) => String(x.id) === b.dataset.delParent);
+    confirmModal('حذف ولي الأمر', `سيتم حذف «${p.full_name}» وفك ارتباطه بالطلاب.`, 'حذف ولي الأمر',
+      async () => { await deleteRow('parents', p.id); toastOk('تم حذف ولي الأمر'); await refreshAdmin(); });
+  }));
+}
+
+function parentForm(parent, prefill, onSaved) {
+  const base = parent || prefill || {};
+  openFormModal({
+    title: parent ? `تعديل ولي أمر: ${parent.full_name}` : 'ولي أمر جديد',
+    submitLabel: parent ? 'حفظ التعديلات' : 'إضافة ولي الأمر',
+    fields: [
+      { name: 'full_name', label: 'اسم ولي الأمر', required: true, value: base.full_name },
+      { name: 'phone', label: 'رقم الهاتف (واتساب)', type: 'tel', value: base.phone, placeholder: '01xxxxxxxxx' },
+    ],
+    onSubmit: async (v) => {
+      const payload = { full_name: v.full_name, phone: v.phone || null };
+      let saved;
+      if (parent) { saved = await updateRow('parents', parent.id, payload); toastOk('تم حفظ التعديلات'); }
+      else { saved = await insertRow('parents', payload); toastOk('تمت إضافة ولي الأمر'); }
+      if (onSaved) await onSaved(saved);
+      await refreshAdmin();
+    },
+  });
+}
+
+function linkParentForm(parent, allLinks) {
+  const linked = new Set(allLinks.filter((l) => l.parent_id === parent.id).map((l) => String(l.student_id)));
+  openFormModal({
+    title: `ربط «${parent.full_name}» بالطلاب`,
+    submitLabel: 'حفظ الربط',
+    fields: [],
+    extraHTML: state.students.length ? `
+      <p class="muted">اختر أبناء ولي الأمر من الطلاب المسجلين:</p>
+      <div class="check-list">${state.students.map((s) => `
+        <label><input type="checkbox" data-link-student="${esc(s.id)}" ${linked.has(String(s.id)) ? 'checked' : ''}>
+        ${esc(s.full_name)} <span class="muted small">${esc(s.grade_label || '')} — ${esc(branchName(s.branch_id))}</span></label>`).join('')}
+      </div>`
+      : '<p class="muted">لا يوجد طلاب مسجلون بعد. أضف طالبًا أولًا ثم اربطه بولي أمره.</p>',
+    onSubmit: async () => {
+      const chosen = $$('#modal-root [data-link-student]').filter((c) => c.checked)
+        .map((c) => c.dataset.linkStudent);
+      const toAdd = chosen.filter((id) => !linked.has(id));
+      const toRemove = Array.from(linked).filter((id) => !chosen.includes(id));
+      for (const sid of toAdd) {
+        await insertRow('student_parents', { student_id: sid, parent_id: parent.id });
+      }
+      for (const sid of toRemove) {
+        const { error } = await sb.from('student_parents').delete()
+          .eq('student_id', sid).eq('parent_id', parent.id);
+        if (error) throw error;
+      }
+      toastOk('تم حفظ ربط ولي الأمر بالطلاب');
+      await refreshAdmin();
+    },
+  });
+}
+
+/* ---------- المجموعات ---------- */
+async function adminGroups(root) {
+  const filter = state.filters.groups;
+  const enrollments = await q('group_students');
+  const countOf = (gid) => enrollments.filter((e) => e.group_id === gid).length;
+  const list = state.groups.filter((g) => !filter || String(g.branch_id) === String(filter));
+  root.innerHTML = `
+    ${viewHead('المجموعات', 'مجموعات الدراسة لكل فرع ومادة ومعلم، مع تسجيل الطلاب داخل كل مجموعة.',
+      '<button class="btn btn-gold" id="add-group">+ مجموعة جديدة</button>')}
+    <div class="toolbar"><div class="field"><label>تصفية حسب الفرع</label>
+      <select id="groups-filter">${branchOptions(true).map((o) =>
+        `<option value="${esc(o.value)}"${String(o.value) === String(filter) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div></div>
+    ${list.length ? `<div class="list">${list.map((g) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(g.name)}
+          ${g.is_active === false ? '<span class="chip danger">غير مفعّلة</span>' : ''}</div>
+        <div class="item-meta">
+          <span class="chip gold">${esc(subjectName(g.subject_id))}</span>
+          <span>${esc(branchName(g.branch_id))}</span>
+          <span>المعلم: ${esc(teacherName(g.teacher_id))}</span>
+          ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
+          ${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
+          <span class="chip green">${countOf(g.id)} طالب</span>
+        </div></div>
+        <div class="item-actions">
+          <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
+          <button class="btn btn-outline btn-sm" data-enroll-group="${esc(g.id)}">طلاب المجموعة</button>
+          <button class="btn btn-ghost btn-sm" data-edit-group="${esc(g.id)}">تعديل</button>
+          <button class="btn btn-ghost btn-sm" data-del-group="${esc(g.id)}" style="color:var(--danger)">حذف</button>
+        </div></div>`).join('')}</div>`
+    : emptyState('لا توجد مجموعات هنا بعد', filter ? 'جرّب فرعًا آخر أو أنشئ مجموعة جديدة.' : 'أنشئ أول مجموعة واربطها بفرع ومادة ومعلم.',
+        '<button class="btn btn-gold" id="add-group-empty">+ مجموعة جديدة</button>')}`;
+  $('#add-group').addEventListener('click', () => groupForm());
+  const ae = $('#add-group-empty'); if (ae) ae.addEventListener('click', () => groupForm());
+  $('#groups-filter').addEventListener('change', (e) => { state.filters.groups = e.target.value; renderView(); });
+  $$('[data-att-group]').forEach((b) => b.addEventListener('click', () => {
+    state.attendanceGroupId = b.dataset.attGroup;
+    state.attendanceSessionId = '';
+    go('attendance');
+  }));
+  $$('[data-enroll-group]').forEach((b) => b.addEventListener('click', () =>
+    enrollForm(state.groups.find((x) => String(x.id) === b.dataset.enrollGroup), enrollments)));
+  $$('[data-edit-group]').forEach((b) => b.addEventListener('click', () =>
+    groupForm(state.groups.find((x) => String(x.id) === b.dataset.editGroup))));
+  $$('[data-del-group]').forEach((b) => b.addEventListener('click', () => {
+    const g = state.groups.find((x) => String(x.id) === b.dataset.delGroup);
+    confirmModal('حذف المجموعة', `سيتم حذف مجموعة «${g.name}».`, 'حذف المجموعة',
+      async () => { await deleteRow('groups', g.id); toastOk('تم حذف المجموعة'); await refreshAdmin(); });
+  }));
+}
+
+function groupForm(group) {
+  openFormModal({
+    title: group ? `تعديل مجموعة: ${group.name}` : 'مجموعة جديدة',
+    submitLabel: group ? 'حفظ التعديلات' : 'إنشاء المجموعة',
+    fields: [
+      { name: 'name', label: 'اسم المجموعة', required: true, value: group && group.name, placeholder: 'مثال: فرنسي — أولى ثانوي (أ)' },
+      { name: 'branch_id', label: 'الفرع', type: 'select', value: (group && group.branch_id) || '', options: branchOptions(false) },
+      { name: 'subject_id', label: 'المادة', type: 'select', value: (group && group.subject_id) || '', options: subjectOptions() },
+      { name: 'teacher_id', label: 'المعلم', type: 'select', value: (group && group.teacher_id) || '',
+        options: [{ value: '', label: '— اختر المعلم —' },
+          ...state.teachers.map((t) => ({ value: t.id, label: `${t.full_name} (${subjectName(t.subject_id)})` }))] },
+      { name: 'grade_label', label: 'الصف الدراسي', value: group && group.grade_label },
+      { name: 'schedule_text', label: 'مواعيد الحصص', value: group && group.schedule_text, placeholder: 'مثال: السبت والثلاثاء 6 مساءً' },
+      { name: 'is_active', label: 'المجموعة مفعّلة', type: 'checkbox', value: !group || group.is_active !== false },
+    ],
+    onSubmit: async (v) => {
+      const payload = {
+        name: v.name, branch_id: v.branch_id || null, subject_id: v.subject_id || null,
+        teacher_id: v.teacher_id || null, grade_label: v.grade_label || null,
+        schedule_text: v.schedule_text || null, is_active: v.is_active,
+      };
+      if (group) { await updateRow('groups', group.id, payload); toastOk('تم حفظ تعديلات المجموعة'); }
+      else { await insertRow('groups', payload); toastOk('تم إنشاء المجموعة ★'); }
+      await refreshAdmin();
+    },
+  });
+}
+
+function enrollForm(group, allEnrollments) {
+  const enrolled = new Set(allEnrollments.filter((e) => e.group_id === group.id).map((e) => String(e.student_id)));
+  const candidates = state.students.filter((s) =>
+    !group.branch_id || !s.branch_id || String(s.branch_id) === String(group.branch_id));
+  openFormModal({
+    title: `طلاب مجموعة: ${group.name}`,
+    submitLabel: 'حفظ تسجيل الطلاب',
+    fields: [],
+    extraHTML: candidates.length ? `
+      <p class="muted">اختر الطلاب المسجلين في هذه المجموعة:</p>
+      <div class="check-list">${candidates.map((s) => `
+        <label><input type="checkbox" data-enroll-student="${esc(s.id)}" ${enrolled.has(String(s.id)) ? 'checked' : ''}>
+        ${esc(s.full_name)} <span class="muted small">${esc(s.grade_label || '')}${s.code ? ' — ' + esc(s.code) : ''}</span></label>`).join('')}
+      </div>`
+      : '<p class="muted">لا يوجد طلاب متاحون لهذا الفرع بعد. أضف طلابًا أولًا من قسم «الطلاب».</p>',
+    onSubmit: async () => {
+      const chosen = $$('#modal-root [data-enroll-student]').filter((c) => c.checked)
+        .map((c) => c.dataset.enrollStudent);
+      for (const sid of chosen.filter((id) => !enrolled.has(id))) {
+        await insertRow('group_students', { group_id: group.id, student_id: sid });
+      }
+      for (const sid of Array.from(enrolled).filter((id) => !chosen.includes(id))) {
+        const { error } = await sb.from('group_students').delete()
+          .eq('group_id', group.id).eq('student_id', sid);
+        if (error) throw error;
+      }
+      toastOk('تم حفظ طلاب المجموعة');
+      await refreshAdmin();
+    },
+  });
+}
+
+/* ============================================================
+   الحضور والغياب (المدير والمعلم)
+   ============================================================ */
+async function attendanceView(root, groups) {
+  if (!groups.length) {
+    root.innerHTML = `${viewHead('الحضور والغياب')}
+      ${emptyState('لا توجد مجموعات بعد', 'أنشئ مجموعة وسجّل طلابها أولًا، ثم عد هنا لتسجيل الحضور.')}`;
+    return;
+  }
+  if (!state.attendanceGroupId || !groups.some((g) => String(g.id) === String(state.attendanceGroupId))) {
+    state.attendanceGroupId = groups[0].id;
+    state.attendanceSessionId = '';
+  }
+  const group = groups.find((g) => String(g.id) === String(state.attendanceGroupId));
+  const sessions = await q('sessions', (x) => x.eq('group_id', group.id)
+    .order('session_date', { ascending: false }).limit(30));
+  if (!state.attendanceSessionId && sessions.length) {
+    const todaySession = sessions.find((s) => String(s.session_date).slice(0, 10) === todayISO());
+    state.attendanceSessionId = (todaySession || sessions[0]).id;
+  }
+  const session = sessions.find((s) => String(s.id) === String(state.attendanceSessionId)) || null;
+
+  const enrollments = await q('group_students', (x) => x.eq('group_id', group.id));
+  let members = state.students.filter((s) => enrollments.some((e) => e.student_id === s.id));
+  if (members.length < enrollments.length && enrollments.length) {
+    members = await q('students', (x) => x.in('id', enrollments.map((e) => e.student_id))
+      .order('full_name'));
+  }
+  const existing = session
+    ? await q('attendance', (x) => x.eq('session_id', session.id)) : [];
+  const attOf = (sid) => existing.find((a) => a.student_id === sid);
+
+  /* غياب اليوم عبر كل المجموعات المتاحة */
+  const todaySessions = await q('sessions', (x) => x.eq('session_date', todayISO())
+    .in('group_id', groups.map((g) => g.id)));
+  let todayAbsences = [];
+  if (todaySessions.length) {
+    todayAbsences = await q('attendance', (x) => x.eq('status', 'absent')
+      .in('session_id', todaySessions.map((s) => s.id)));
+  }
+  const absentStudent = (a) => state.students.find((s) => s.id === a.student_id);
+
+  root.innerHTML = `
+    ${viewHead('الحضور والغياب', 'اختر المجموعة والحصة، حدّد حالة كل طالب، ثم احفظ — وسيصل إشعار الغياب لأولياء الأمور داخل المنصة.',
+      '<button class="btn btn-gold" id="new-session">+ حصة جديدة</button>')}
+    <div class="toolbar">
+      <div class="field"><label>المجموعة</label>
+        <select id="att-group">${groups.map((g) =>
+          `<option value="${esc(g.id)}"${String(g.id) === String(group.id) ? ' selected' : ''}>${esc(g.name)} — ${esc(subjectName(g.subject_id))}</option>`).join('')}</select></div>
+      <div class="field"><label>الحصة</label>
+        <select id="att-session">${sessions.length ? sessions.map((s) =>
+          `<option value="${esc(s.id)}"${session && String(s.id) === String(session.id) ? ' selected' : ''}>${esc(fmtDate(s.session_date))}${s.title ? ' — ' + esc(s.title) : ''}</option>`).join('')
+          : '<option value="">لا توجد حصص بعد</option>'}</select></div>
+    </div>
+    ${!session
+      ? emptyState('لا توجد حصة لهذه المجموعة بعد', 'أنشئ حصة بتاريخ اليوم لتبدأ تسجيل الحضور.',
+          '<button class="btn btn-gold" id="new-session-empty">+ إنشاء حصة اليوم</button>')
+      : !members.length
+        ? emptyState('لا يوجد طلاب مسجلون في هذه المجموعة', 'سجّل الطلاب في المجموعة من قسم «المجموعات» ثم عد لتسجيل الحضور.')
+        : `<div class="panel">
+            <h3>حصة ${esc(fmtDate(session.session_date))}${session.title ? ' — ' + esc(session.title) : ''}</h3>
+            <p class="muted small">الحالات: حاضر / غائب / متأخر / بعذر / انصرف مبكرًا.
+            عند حفظ «غائب» يُنشأ إشعار داخل المنصة لولي الأمر المرتبط، وتظهر لك رسالة واتساب جاهزة للإرسال بنفسك.</p>
+            <div class="list" id="att-list">${members.map((s) => {
+              const a = attOf(s.id);
+              const status = a ? a.status : 'present';
+              return `<div class="att-row" data-att-row="${esc(s.id)}">
+                <span class="att-name">${esc(s.full_name)}
+                  ${s.code ? `<span class="muted small">(${esc(s.code)})</span>` : ''}</span>
+                <select data-att-status data-status="${esc(status)}" aria-label="حالة حضور ${esc(s.full_name)}">
+                  ${Object.keys(ATT_LABEL).map((k) =>
+                    `<option value="${k}"${k === status ? ' selected' : ''}>${ATT_LABEL[k]}</option>`).join('')}
+                </select>
+                <input data-att-note placeholder="ملاحظة (اختياري)" value="${esc(a ? a.note || '' : '')}">
+              </div>`;
+            }).join('')}</div>
+            <button class="btn btn-green btn-lg btn-block mt" id="save-attendance">حفظ الحضور</button>
+            <div id="att-result" class="mt"></div>
+          </div>`}
+    <div class="panel">
+      <h3>غياب اليوم (${todayAbsences.length})</h3>
+      ${todayAbsences.length ? `<div class="list">${todayAbsences.map((a) => {
+        const st = absentStudent(a);
+        const sess = todaySessions.find((s) => s.id === a.session_id);
+        return `<div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(st ? st.full_name : 'طالب')}</div>
+          <div class="item-meta"><span>${esc(sess ? groupName(sess.group_id) : '')}</span>
+          ${a.note ? `<span>${esc(a.note)}</span>` : ''}</div></div>
+          ${st ? `<div class="item-actions">
+            <button class="btn btn-wa btn-sm" data-absent-wa="${esc(st.id)}">رسالة غياب واتساب لولي الأمر</button>
+          </div>` : ''}</div>`;
+      }).join('')}</div>`
+      : '<p class="muted">لا يوجد غياب مسجل اليوم حتى الآن.</p>'}
+    </div>`;
+
+  $('#att-group').addEventListener('change', (e) => {
+    state.attendanceGroupId = e.target.value;
+    state.attendanceSessionId = '';
+    renderView();
+  });
+  const sessSel = $('#att-session');
+  if (sessSel) sessSel.addEventListener('change', (e) => {
+    state.attendanceSessionId = e.target.value;
+    renderView();
+  });
+  const newSession = () => sessionForm(group);
+  $('#new-session').addEventListener('click', newSession);
+  const nse = $('#new-session-empty'); if (nse) nse.addEventListener('click', newSession);
+  $$('[data-att-status]').forEach((sel) => sel.addEventListener('change', () => {
+    sel.dataset.status = sel.value;
+  }));
+  $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
+    const st = state.students.find((s) => String(s.id) === b.dataset.absentWa);
+    if (st) absenceWhatsApp(st, todayISO());
+  }));
+  const saveBtn = $('#save-attendance');
+  if (saveBtn) saveBtn.addEventListener('click', () =>
+    saveAttendance(group, session, members, existing));
+}
+
+function sessionForm(group) {
+  openFormModal({
+    title: `حصة جديدة — ${group.name}`,
+    submitLabel: 'إنشاء الحصة',
+    fields: [
+      { name: 'session_date', label: 'تاريخ الحصة', type: 'date', required: true, value: todayISO() },
+      { name: 'title', label: 'عنوان الحصة', placeholder: 'مثال: مراجعة الوحدة الأولى' },
+    ],
+    onSubmit: async (v) => {
+      const created = await insertRow('sessions', {
+        group_id: group.id, session_date: v.session_date, title: v.title || null,
+      });
+      state.attendanceGroupId = group.id;
+      state.attendanceSessionId = created.id;
+      toastOk('تم إنشاء الحصة — سجّل الحضور الآن');
+      renderShell();
+      await renderView();
+    },
+  });
+}
+
+async function saveAttendance(group, session, members, existing) {
+  const btn = $('#save-attendance');
+  btn.disabled = true; btn.textContent = 'جارٍ حفظ الحضور…';
+  const absentStudents = [];
+  try {
+    for (const row of $$('#att-list [data-att-row]')) {
+      const studentId = row.dataset.attRow;
+      const status = row.querySelector('[data-att-status]').value;
+      const note = row.querySelector('[data-att-note]').value.trim() || null;
+      const prev = existing.find((a) => String(a.student_id) === String(studentId));
+      if (prev) {
+        if (prev.status !== status || (prev.note || null) !== note) {
+          await updateRow('attendance', prev.id, { status, note });
+        }
+      } else {
+        await insertRow('attendance', {
+          session_id: session.id, student_id: studentId, status, note,
+        });
+      }
+      if (status === 'absent') {
+        const st = members.find((s) => String(s.id) === String(studentId));
+        if (st) absentStudents.push(st);
+      }
+    }
+    /* إشعارات داخل المنصة لأولياء أمور الغائبين */
+    let notified = 0;
+    for (const st of absentStudents) {
+      const parents = await studentParentLinks(st.id);
+      for (const parent of parents) {
+        await insertRow('notifications', {
+          parent_id: parent.id, student_id: st.id,
+          title: `غياب ${st.full_name}`,
+          body: `كان الطالب ${st.full_name} غائبًا عن حصة ${group.name} بتاريخ ${fmtDate(session.session_date)}. نرجو إفادتنا بسبب الغياب.`,
+          is_read: false,
+        });
+        notified += 1;
+      }
+    }
+    toastOk(`تم حفظ الحضور ★${absentStudents.length
+      ? ` الغائبون: ${absentStudents.length}، وأُرسل ${notified} إشعار داخل المنصة لأولياء الأمور.` : ''}`);
+    const result = $('#att-result');
+    if (result && absentStudents.length) {
+      result.innerHTML = `
+        <div class="panel" style="border-color:var(--gold);background:#FDF6E0;margin:0">
+          <h3>رسائل غياب واتساب جاهزة</h3>
+          <p class="muted small">افتح كل رسالة وراجعها ثم اضغط «إرسال» بنفسك في واتساب — لا يُرسل شيء تلقائيًا.</p>
+          <div class="list">${absentStudents.map((st) => `
+            <div class="item-card"><div class="item-main">
+              <div class="item-title">${esc(st.full_name)}</div></div>
+              <div class="item-actions">
+                <button class="btn btn-wa btn-sm" data-absent-wa-now="${esc(st.id)}">رسالة غياب واتساب</button>
+              </div></div>`).join('')}
+          </div>
+        </div>`;
+      $$('[data-absent-wa-now]').forEach((b) => b.addEventListener('click', () => {
+        const st = absentStudents.find((s) => String(s.id) === b.dataset.absentWaNow);
+        if (st) absenceWhatsApp(st, String(session.session_date).slice(0, 10));
+      }));
+      btn.disabled = false; btn.textContent = 'حفظ الحضور';
+    } else {
+      renderShell();
+      await renderView();
+    }
+  } catch (err) {
+    toastErr('تعذّر حفظ الحضور', err);
+    btn.disabled = false; btn.textContent = 'حفظ الحضور';
+  }
+}
+
+/* ============================================================
+   الماليات: الاشتراكات والمدفوعات والمصروفات
+   ============================================================ */
+async function adminFinance(root) {
+  const tab = state.financeTab;
+  const head = `
+    ${viewHead('الماليات', 'اشتراكات الطلاب ومدفوعاتها بإيصالات مرقمة، ومصروفات المنصة.',
+      `<button class="btn btn-gold" id="add-subscription">+ اشتراك جديد</button>
+       <button class="btn" id="add-expense">+ مصروف جديد</button>`)}
+    <div class="tabs" style="max-width:480px">
+      <button type="button" data-fin-tab="subscriptions" class="${tab === 'subscriptions' ? 'active' : ''}">الاشتراكات والمدفوعات</button>
+      <button type="button" data-fin-tab="expenses" class="${tab === 'expenses' ? 'active' : ''}">المصروفات</button>
+    </div>`;
+  if (tab === 'expenses') {
+    const expenses = await q('expenses', (x) => x.order('expense_date', { ascending: false }).limit(100));
+    const total = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+    root.innerHTML = head + `
+      <div class="stats"><div class="stat danger"><div class="num">${fmtMoney(total)}</div>
+        <div class="lbl">إجمالي المصروفات المعروضة (${expenses.length})</div></div></div>
+      ${expenses.length ? `<div class="list">${expenses.map((e) => `
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(e.category)} — <span class="money">${fmtMoney(e.amount)}</span></div>
+          <div class="item-meta"><span>${esc(fmtDate(e.expense_date))}</span>
+          ${e.note ? `<span>${esc(e.note)}</span>` : ''}</div></div>
+          <div class="item-actions">
+            <button class="btn btn-ghost btn-sm" data-del-expense="${esc(e.id)}" style="color:var(--danger)">حذف</button>
+          </div></div>`).join('')}</div>`
+      : emptyState('لا توجد مصروفات مسجلة بعد', 'سجّل أول مصروف من زر «+ مصروف جديد» بالأعلى.')}`;
+    $$('[data-del-expense]').forEach((b) => b.addEventListener('click', () =>
+      confirmModal('حذف المصروف', 'سيتم حذف هذا المصروف نهائيًا.', 'حذف',
+        async () => { await deleteRow('expenses', b.dataset.delExpense); toastOk('تم حذف المصروف'); renderView(); })));
+  } else {
+    const subs = await q('subscriptions', (x) => x.order('id', { ascending: false }).limit(150));
+    const unpaid = subs.filter((s) => Number(s.amount || 0) - Number(s.paid_amount || 0) > 0);
+    const collected = subs.reduce((s, x) => s + Number(x.paid_amount || 0), 0);
+    const outstanding = unpaid.reduce((s, x) => s + (Number(x.amount || 0) - Number(x.paid_amount || 0)), 0);
+    root.innerHTML = head + `
+      <div class="stats">
+        <div class="stat green"><div class="num">${fmtMoney(collected)}</div><div class="lbl">إجمالي المحصّل</div></div>
+        <div class="stat danger"><div class="num">${fmtMoney(outstanding)}</div><div class="lbl">المتبقي على الطلاب (${unpaid.length} اشتراك)</div></div>
+      </div>
+      ${subs.length ? `<div class="list">${subs.map((s) => {
+        const rest = Number(s.amount || 0) - Number(s.paid_amount || 0);
+        const statusKey = rest <= 0 ? 'paid' : (Number(s.paid_amount || 0) > 0 ? 'partially_paid' : (s.status || 'unpaid'));
+        return `<div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(studentName(s.student_id))} — ${esc(s.month_label)}</div>
+          <div class="item-meta">
+            <span class="chip ${rest <= 0 ? 'green' : statusKey === 'partially_paid' ? 'warn' : 'danger'}">${esc(SUB_STATUS[statusKey] || statusKey)}</span>
+            <span>الاشتراك: <b class="money">${fmtMoney(s.amount)}</b></span>
+            <span>المدفوع: <b class="money">${fmtMoney(s.paid_amount)}</b></span>
+            ${rest > 0 ? `<span>المتبقي: <b class="money">${fmtMoney(rest)}</b></span>` : ''}
+          </div></div>
+          <div class="item-actions">
+            ${rest > 0 ? `<button class="btn btn-green btn-sm" data-pay-sub="${esc(s.id)}">تسجيل دفعة</button>` : ''}
+            <button class="btn btn-outline btn-sm" data-payments-sub="${esc(s.id)}">سجل المدفوعات</button>
+            <button class="btn btn-ghost btn-sm" data-del-sub="${esc(s.id)}" style="color:var(--danger)">حذف</button>
+          </div></div>`;
+      }).join('')}</div>`
+      : emptyState('لا توجد اشتراكات بعد', 'أنشئ اشتراك طالب من زر «+ اشتراك جديد» أو من بطاقة الطالب في قسم «الطلاب».')}`;
+    $$('[data-pay-sub]').forEach((b) => b.addEventListener('click', () =>
+      paymentForm(subs.find((x) => String(x.id) === b.dataset.paySub))));
+    $$('[data-payments-sub]').forEach((b) => b.addEventListener('click', () =>
+      paymentsList(subs.find((x) => String(x.id) === b.dataset.paymentsSub))));
+    $$('[data-del-sub]').forEach((b) => b.addEventListener('click', () =>
+      confirmModal('حذف الاشتراك', 'سيتم حذف الاشتراك ومدفوعاته المرتبطة قد تمنع الحذف.', 'حذف الاشتراك',
+        async () => { await deleteRow('subscriptions', b.dataset.delSub); toastOk('تم حذف الاشتراك'); renderView(); })));
+  }
+  $$('[data-fin-tab]').forEach((b) => b.addEventListener('click', () => {
+    state.financeTab = b.dataset.finTab; renderView();
+  }));
+  $('#add-subscription').addEventListener('click', () => subscriptionForm());
+  $('#add-expense').addEventListener('click', () => expenseForm());
+}
+
+function subscriptionForm(student) {
+  if (!state.students.length) { toastErr('أضف طالبًا أولًا قبل إنشاء اشتراك.'); return; }
+  openFormModal({
+    title: 'اشتراك جديد', submitLabel: 'إنشاء الاشتراك',
+    fields: [
+      { name: 'student_id', label: 'الطالب', type: 'select', required: true, value: student && student.id,
+        options: state.students.map((s) => ({ value: s.id, label: `${s.full_name} — ${s.grade_label || ''}` })) },
+      { name: 'month_label', label: 'الشهر / الفترة', required: true, value: monthLabelNow(),
+        placeholder: 'مثال: ديسمبر 2026' },
+      { name: 'amount', label: 'قيمة الاشتراك (ج.م)', type: 'number', required: true, step: '0.01' },
+      { name: 'paid_amount', label: 'المدفوع الآن (ج.م)', type: 'number', step: '0.01', value: 0 },
+    ],
+    onSubmit: async (v) => {
+      const paid = Number(v.paid_amount || 0);
+      const status = paid >= Number(v.amount) ? 'paid' : paid > 0 ? 'partially_paid' : 'unpaid';
+      await insertRow('subscriptions', {
+        student_id: v.student_id, month_label: v.month_label,
+        amount: v.amount, paid_amount: paid, status,
+      });
+      toastOk('تم إنشاء الاشتراك');
+      if (state.view === 'finance') await renderView(); else await refreshAdmin();
+    },
+  });
+}
+
+function paymentForm(sub) {
+  const rest = Number(sub.amount || 0) - Number(sub.paid_amount || 0);
+  openFormModal({
+    title: `تسجيل دفعة — ${studentName(sub.student_id)}`,
+    submitLabel: 'تسجيل الدفعة وإصدار الإيصال',
+    fields: [
+      { name: 'amount', label: 'مبلغ الدفعة (ج.م)', type: 'number', required: true, step: '0.01',
+        value: rest > 0 ? rest : '', hint: `المتبقي على هذا الاشتراك: ${fmtMoney(rest)}` },
+      { name: 'method', label: 'طريقة الدفع', type: 'select', required: true,
+        options: [
+          { value: 'cash', label: 'نقدًا' }, { value: 'vodafone_cash', label: 'فودافون كاش' },
+          { value: 'instapay', label: 'إنستاباي' }, { value: 'bank', label: 'تحويل بنكي' },
+          { value: 'other', label: 'أخرى' },
+        ] },
+      { name: 'receipt_no', label: 'رقم الإيصال', placeholder: 'اتركه فارغًا لتوليده تلقائيًا' },
+      { name: 'paid_at', label: 'تاريخ الدفع', type: 'date', required: true, value: todayISO() },
+    ],
+    onSubmit: async (v) => {
+      const receipt = v.receipt_no || `RC-${Date.now().toString().slice(-8)}`;
+      await insertRow('payments', {
+        subscription_id: sub.id, amount: v.amount, method: v.method,
+        receipt_no: receipt, paid_at: v.paid_at,
+      });
+      const newPaid = Number(sub.paid_amount || 0) + Number(v.amount);
+      const status = newPaid >= Number(sub.amount) ? 'paid' : 'partially_paid';
+      await updateRow('subscriptions', sub.id, { paid_amount: newPaid, status });
+      toastOk(`تم تسجيل الدفعة ★ رقم الإيصال: ${receipt}`);
+      await renderView();
+    },
+  });
+}
+
+async function paymentsList(sub) {
+  const payments = await q('payments', (x) => x.eq('subscription_id', sub.id)
+    .order('paid_at', { ascending: false }));
+  const METHOD = { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي', bank: 'تحويل بنكي', other: 'أخرى' };
+  openModal(`مدفوعات ${studentName(sub.student_id)} — ${sub.month_label}`,
+    payments.length ? `<div class="list">${payments.map((p) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title"><span class="money">${fmtMoney(p.amount)}</span></div>
+        <div class="item-meta"><span>${esc(fmtDate(p.paid_at))}</span>
+        <span>${esc(METHOD[p.method] || p.method || '')}</span>
+        ${p.receipt_no ? `<span class="chip gold">إيصال: ${esc(p.receipt_no)}</span>` : ''}</div>
+      </div></div>`).join('')}</div>`
+    : '<p class="muted">لا توجد مدفوعات مسجلة على هذا الاشتراك بعد.</p>',
+    '<button type="button" class="btn btn-ghost" data-close>إغلاق</button>');
+  $$('#modal-root [data-close]').forEach((b) => b.addEventListener('click', closeModal));
+}
+
+function expenseForm() {
+  openFormModal({
+    title: 'مصروف جديد', submitLabel: 'تسجيل المصروف',
+    fields: [
+      { name: 'category', label: 'بند المصروف', required: true, placeholder: 'مثال: إيجار، مرتبات، مطبوعات، إعلانات' },
+      { name: 'amount', label: 'المبلغ (ج.م)', type: 'number', required: true, step: '0.01' },
+      { name: 'expense_date', label: 'التاريخ', type: 'date', required: true, value: todayISO() },
+      { name: 'note', label: 'ملاحظة', type: 'textarea' },
+    ],
+    onSubmit: async (v) => {
+      await insertRow('expenses', {
+        category: v.category, amount: v.amount,
+        expense_date: v.expense_date, note: v.note || null,
+      });
+      toastOk('تم تسجيل المصروف');
+      state.financeTab = 'expenses';
+      await renderView();
+    },
+  });
+}
+
+/* ============================================================
+   المحتوى: دروس / واجبات / امتحانات
+   ============================================================ */
+const CONTENT_DEFS = {
+  lessons: { table: 'lessons', label: 'الدروس', dateField: 'lesson_date', dateLabel: 'تاريخ الدرس', addLabel: '+ درس جديد' },
+  assignments: { table: 'assignments', label: 'الواجبات', dateField: 'due_date', dateLabel: 'موعد التسليم', addLabel: '+ واجب جديد' },
+  exams: { table: 'exams', label: 'الامتحانات', dateField: 'exam_date', dateLabel: 'تاريخ الامتحان', addLabel: '+ امتحان جديد' },
+};
+
+async function contentView(root, groups, canDelete) {
+  const tab = state.contentTab;
+  const def = CONTENT_DEFS[tab];
+  const groupIds = groups.map((g) => g.id);
+  const items = groupIds.length
+    ? await q(def.table, (x) => x.in('group_id', groupIds)
+        .order(def.dateField, { ascending: false }).limit(100))
+    : [];
+  root.innerHTML = `
+    ${viewHead('المحتوى والامتحانات', 'دروس وواجبات وامتحانات كل مجموعة.',
+      groups.length ? `<button class="btn btn-gold" id="add-content">${def.addLabel}</button>` : '')}
+    <div class="tabs" style="max-width:560px">
+      ${Object.keys(CONTENT_DEFS).map((k) =>
+        `<button type="button" data-content-tab="${k}" class="${tab === k ? 'active' : ''}">${CONTENT_DEFS[k].label}</button>`).join('')}
+    </div>
+    ${!groups.length
+      ? emptyState('لا توجد مجموعات بعد', 'أنشئ مجموعة أولًا لتضيف لها دروسًا وواجبات وامتحانات.')
+      : items.length ? `<div class="list">${items.map((it) => `
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(it.title)}</div>
+          <div class="item-meta">
+            <span class="chip gold">${esc(groupName(it.group_id))}</span>
+            <span>${esc(def.dateLabel)}: ${esc(fmtDate(it[def.dateField]))}</span>
+            ${tab === 'exams' && it.max_score != null ? `<span>الدرجة الكلية: ${esc(it.max_score)}</span>` : ''}
+          </div>
+          ${it.body ? `<p class="small" style="margin:.45rem 0 0">${esc(it.body)}</p>` : ''}
+        </div>
+        ${canDelete ? `<div class="item-actions">
+          <button class="btn btn-ghost btn-sm" data-del-content="${esc(it.id)}" style="color:var(--danger)">حذف</button>
+        </div>` : ''}</div>`).join('')}</div>`
+      : emptyState(`لا توجد ${def.label} بعد`, `أضف أول عنصر من زر «${def.addLabel}» بالأعلى.`)}`;
+  $$('[data-content-tab]').forEach((b) => b.addEventListener('click', () => {
+    state.contentTab = b.dataset.contentTab; renderView();
+  }));
+  const add = $('#add-content');
+  if (add) add.addEventListener('click', () => contentForm(tab, groups));
+  $$('[data-del-content]').forEach((b) => b.addEventListener('click', () =>
+    confirmModal('حذف العنصر', 'سيتم حذف هذا العنصر نهائيًا.', 'حذف',
+      async () => { await deleteRow(def.table, b.dataset.delContent); toastOk('تم الحذف'); renderView(); })));
+}
+
+function contentForm(kind, groups) {
+  const def = CONTENT_DEFS[kind];
+  const fields = [
+    { name: 'group_id', label: 'المجموعة', type: 'select', required: true,
+      options: groups.map((g) => ({ value: g.id, label: `${g.name} — ${subjectName(g.subject_id)}` })) },
+    { name: 'title', label: 'العنوان', required: true },
+  ];
+  if (kind !== 'exams') fields.push({ name: 'body', label: 'التفاصيل', type: 'textarea' });
+  fields.push({ name: def.dateField, label: def.dateLabel, type: 'date', required: true, value: todayISO() });
+  if (kind === 'exams') fields.push({ name: 'max_score', label: 'الدرجة الكلية', type: 'number', step: '0.5', value: 100 });
+  openFormModal({
+    title: def.addLabel.replace('+ ', ''), submitLabel: 'حفظ',
+    fields,
+    onSubmit: async (v) => {
+      const payload = { group_id: v.group_id, title: v.title, [def.dateField]: v[def.dateField] };
+      if (kind !== 'exams') payload.body = v.body || null;
+      if (kind === 'exams') payload.max_score = v.max_score;
+      await insertRow(def.table, payload);
+      toastOk('تم الحفظ بنجاح ★');
+      await renderView();
+    },
+  });
+}
+
+/* ============================================================
+   الإعلانات
+   ============================================================ */
+async function announcementsView(root, isAdmin) {
+  const items = await q('announcements', (x) => x.order('id', { ascending: false }).limit(50));
+  root.innerHTML = `
+    ${viewHead('الإعلانات', isAdmin ? 'انشر إعلانًا يصل إلى الفئة التي تختارها داخل المنصة.' : 'آخر إعلانات إدارة المنصة.',
+      isAdmin ? '<button class="btn btn-gold" id="add-announcement">+ إعلان جديد</button>' : '')}
+    ${items.length ? `<div class="list">${items.map((a) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">★ ${esc(a.title)}</div>
+        <div class="item-meta"><span class="chip gold">${esc(AUDIENCE_LABEL[a.audience] || a.audience || 'الجميع')}</span></div>
+        ${a.body ? `<p style="margin:.5rem 0 0">${esc(a.body)}</p>` : ''}
+      </div>
+      ${isAdmin ? `<div class="item-actions">
+        <button class="btn btn-ghost btn-sm" data-del-ann="${esc(a.id)}" style="color:var(--danger)">حذف</button>
+      </div>` : ''}</div>`).join('')}</div>`
+    : emptyState('لا توجد إعلانات بعد', isAdmin ? 'انشر أول إعلان من زر «+ إعلان جديد».' : 'ستظهر إعلانات الإدارة هنا فور نشرها.')}`;
+  const add = $('#add-announcement');
+  if (add) add.addEventListener('click', announcementForm);
+  $$('[data-del-ann]').forEach((b) => b.addEventListener('click', () =>
+    confirmModal('حذف الإعلان', 'سيتم حذف هذا الإعلان نهائيًا.', 'حذف',
+      async () => { await deleteRow('announcements', b.dataset.delAnn); toastOk('تم حذف الإعلان'); renderView(); })));
+}
+
+function announcementForm() {
+  openFormModal({
+    title: 'إعلان جديد', submitLabel: 'نشر الإعلان',
+    fields: [
+      { name: 'title', label: 'عنوان الإعلان', required: true },
+      { name: 'audience', label: 'الجمهور المستهدف', type: 'select', required: true, value: 'all',
+        options: Object.keys(AUDIENCE_LABEL).map((k) => ({ value: k, label: AUDIENCE_LABEL[k] })) },
+      { name: 'body', label: 'نص الإعلان', type: 'textarea', required: true },
+    ],
+    onSubmit: async (v) => {
+      await insertRow('announcements', { title: v.title, body: v.body, audience: v.audience });
+      toastOk('تم نشر الإعلان ★');
+      await renderView();
+    },
+  });
+}
+
+/* ============================================================
+   طلبات التسجيل (المدير)
+   ============================================================ */
+function adminRequests(root) {
+  const list = state.requests;
+  root.innerHTML = `
+    ${viewHead('طلبات التسجيل', 'طلبات واردة من الصفحة العامة — اقبل الطلب ليتحول إلى طالب مسجل فورًا.')}
+    ${list.length ? `<div class="list">${list.map((r) => {
+      const status = r.status || 'new';
+      const done = status === 'accepted' || status === 'rejected';
+      return `<div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(r.student_name)}
+          <span class="chip ${status === 'accepted' ? 'green' : status === 'rejected' ? 'danger' : 'gold'}">${esc(REQUEST_STATUS[status] || status)}</span></div>
+        <div class="item-meta">
+          <span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
+          ${r.phone ? `<span dir="ltr">${esc(r.phone)}</span>` : ''}
+          <span>${esc(r.grade_label || '')}</span>
+          <span>${esc(branchName(r.branch_id))}</span>
+          ${r.note ? `<span>ملاحظة: ${esc(r.note)}</span>` : ''}
+        </div></div>
+        ${done ? '' : `<div class="item-actions">
+          <button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button>
+          ${r.phone ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
+            href="${esc(waLink(r.phone, `السلام عليكم أستاذ/ة ${r.parent_name || ''}، معكم إدارة «المنصة» — الجنرال في اللغة الفرنسية بخصوص طلب تسجيل الطالب ${r.student_name}.`))}">تواصل واتساب</a>` : ''}
+          <button class="btn btn-ghost btn-sm" data-reject-req="${esc(r.id)}" style="color:var(--danger)">رفض</button>
+        </div>`}</div>`;
+    }).join('')}</div>`
+    : emptyState('لا توجد طلبات تسجيل بعد', 'طلبات التسجيل من الصفحة العامة ستظهر هنا فور وصولها.')}`;
+  $$('[data-approve-req]').forEach((b) => b.addEventListener('click', () => {
+    const r = state.requests.find((x) => String(x.id) === b.dataset.approveReq);
+    if (r) approveRequest(r);
+  }));
+  $$('[data-reject-req]').forEach((b) => b.addEventListener('click', () =>
+    confirmModal('رفض الطلب', 'سيتم تعليم هذا الطلب كمرفوض.', 'رفض الطلب', async () => {
+      await updateRow('registration_requests', b.dataset.rejectReq, { status: 'rejected' });
+      toast('تم رفض الطلب');
+      await refreshAdmin();
+    })));
+}
+
+/* قبول طلب: إنشاء طالب ببيانات الطلب ثم ولي أمر مرتبط به (اختياريًا بخطوة تالية) */
+function approveRequest(request) {
+  studentForm(null, {
+    full_name: request.student_name,
+    phone: request.phone,
+    grade_label: request.grade_label,
+    branch_id: request.branch_id,
+  }, async (student) => {
+    await updateRow('registration_requests', request.id, { status: 'accepted' });
+    if (request.parent_name) {
+      const parent = await insertRow('parents', {
+        full_name: request.parent_name, phone: request.phone || null,
+      });
+      await insertRow('student_parents', { student_id: student.id, parent_id: parent.id });
+      toastOk(`تم تسجيل الطالب وربطه بولي أمره «${request.parent_name}» ★`);
+    }
+  });
+}
+
+/* ============================================================
+   بوابة المعلم
+   ============================================================ */
+async function myTeacherRecord() {
+  return state.teachers.find((t) => t.profile_id === state.profile.id) || null;
+}
+
+async function renderTeacherView(root) {
+  const teacher = await myTeacherRecord();
+  if (!teacher) {
+    root.innerHTML = `${viewHead('بوابة المعلم')}
+      ${emptyState('حسابك غير مرتبط بسجل معلم بعد',
+        'تواصل مع مدير المنصة ليربط حسابك بسجل المعلم الخاص بك ومادتك ومجموعاتك.')}`;
+    return;
+  }
+  const myGroups = state.groups.filter((g) => g.teacher_id === teacher.id);
+  const v = state.view;
+  if (v === 'attendance') return attendanceView(root, myGroups);
+  if (v === 'content') return contentView(root, myGroups, false);
+  if (v === 'groups') {
+    const enrollments = myGroups.length
+      ? await q('group_students', (x) => x.in('group_id', myGroups.map((g) => g.id)))
+      : [];
+    root.innerHTML = `
+      ${viewHead('مجموعاتي', `مادة ${subjectName(teacher.subject_id)} — ${branchName(subjectBranchId(teacher.subject_id))}`)}
+      ${myGroups.length ? `<div class="list">${myGroups.map((g) => `
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(g.name)}</div>
+          <div class="item-meta">
+            <span class="chip gold">${esc(subjectName(g.subject_id))}</span>
+            ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
+            ${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
+            <span class="chip green">${enrollments.filter((e) => e.group_id === g.id).length} طالب</span>
+          </div></div>
+          <div class="item-actions">
+            <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
+            <button class="btn btn-outline btn-sm" data-content-group="${esc(g.id)}">+ درس / واجب</button>
+          </div></div>`).join('')}</div>`
+      : emptyState('لا توجد مجموعات مسندة إليك بعد', 'ستظهر مجموعاتك هنا فور إسنادها إليك من إدارة المنصة.')}`;
+    $$('[data-att-group]').forEach((b) => b.addEventListener('click', () => {
+      state.attendanceGroupId = b.dataset.attGroup;
+      state.attendanceSessionId = '';
+      go('attendance');
+    }));
+    $$('[data-content-group]').forEach((b) => b.addEventListener('click', () => {
+      state.contentTab = 'lessons';
+      go('content');
+    }));
+    return;
+  }
+  /* لوحة المعلم */
+  const todaySessions = myGroups.length
+    ? await q('sessions', (x) => x.eq('session_date', todayISO())
+        .in('group_id', myGroups.map((g) => g.id)))
+    : [];
+  root.innerHTML = `
+    ${viewHead(`أهلًا، ${teacher.full_name}`, `معلم ${subjectName(teacher.subject_id)} — ${branchName(subjectBranchId(teacher.subject_id))}`)}
+    <div class="stats">
+      <div class="stat navy"><div class="num">${myGroups.length}</div><div class="lbl">مجموعاتي</div></div>
+      <div class="stat green"><div class="num">${todaySessions.length}</div><div class="lbl">حصص اليوم</div></div>
+    </div>
+    <div class="quick-actions">
+      <button class="btn btn-green btn-lg" id="t-attendance">تسجيل حضور اليوم</button>
+      <button class="btn btn-gold btn-lg" id="t-lesson">+ درس جديد</button>
+      <button class="btn btn-lg" id="t-assignment">+ واجب جديد</button>
+      <button class="btn btn-wa btn-lg" id="t-report">تقرير واتساب لولي أمر</button>
+    </div>
+    <div class="panel"><h3>مجموعاتي</h3>
+      ${myGroups.length ? `<div class="list">${myGroups.map((g) => `
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(g.name)}</div>
+          <div class="item-meta">${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
+          ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}</div></div>
+          <div class="item-actions">
+            <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
+          </div></div>`).join('')}</div>`
+      : '<p class="muted">لا توجد مجموعات مسندة إليك بعد.</p>'}
+    </div>`;
+  $('#t-attendance').addEventListener('click', () => go('attendance'));
+  $('#t-lesson').addEventListener('click', () => {
+    if (!myGroups.length) { toastErr('لا توجد مجموعات مسندة إليك بعد.'); return; }
+    contentForm('lessons', myGroups);
+  });
+  $('#t-assignment').addEventListener('click', () => {
+    if (!myGroups.length) { toastErr('لا توجد مجموعات مسندة إليك بعد.'); return; }
+    contentForm('assignments', myGroups);
+  });
+  $('#t-report').addEventListener('click', async () => {
+    if (!myGroups.length) { toastErr('لا توجد مجموعات مسندة إليك بعد.'); return; }
+    const enrollments = await q('group_students',
+      (x) => x.in('group_id', myGroups.map((g) => g.id)));
+    const ids = Array.from(new Set(enrollments.map((e) => e.student_id)));
+    const myStudents = state.students.filter((s) => ids.includes(s.id));
+    if (!myStudents.length) { toastErr('لا يوجد طلاب في مجموعاتك بعد.'); return; }
+    openFormModal({
+      title: 'تقرير واتساب لولي أمر', submitLabel: 'تجهيز التقرير',
+      fields: [{ name: 'student_id', label: 'اختر الطالب', type: 'select', required: true,
+        options: myStudents.map((s) => ({ value: s.id, label: `${s.full_name} — ${s.grade_label || ''}` })) }],
+      onSubmit: async (values) => {
+        const st = myStudents.find((s) => String(s.id) === String(values.student_id));
+        closeModal();
+        if (st) await reportForStudent(st);
+        return false;
+      },
+    });
+  });
+  $$('[data-att-group]').forEach((b) => b.addEventListener('click', () => {
+    state.attendanceGroupId = b.dataset.attGroup;
+    state.attendanceSessionId = '';
+    go('attendance');
+  }));
+}
+
+/* ============================================================
+   بوابة الطالب
+   ============================================================ */
+async function myStudentRecord() {
+  const rows = await q('students', (x) => x.eq('profile_id', state.profile.id).limit(1));
+  return rows[0] || null;
+}
+
+async function studentGroups(studentId) {
+  const enrollments = await q('group_students', (x) => x.eq('student_id', studentId));
+  if (!enrollments.length) return [];
+  const groups = await q('groups', (x) => x.in('id', enrollments.map((e) => e.group_id)));
+  groups.forEach((g) => {
+    if (!state.groups.some((x) => x.id === g.id)) state.groups.push(g);
+  });
+  return groups;
+}
+
+async function renderStudentView(root) {
+  const student = await myStudentRecord();
+  if (!student) {
+    root.innerHTML = `${viewHead('بوابة الطالب')}
+      ${emptyState('حسابك غير مرتبط بسجل طالب بعد',
+        'تواصل مع إدارة المنصة لربط حسابك ببياناتك ومجموعاتك.')}`;
+    return;
+  }
+  const groups = await studentGroups(student.id);
+  const v = state.view;
+
+  if (v === 'announcements') return announcementsView(root, false);
+
+  if (v === 'my-groups' || v === 'dashboard') {
+    let nextNote = '';
+    if (v === 'dashboard') {
+      const subs = await q('subscriptions', (x) => x.eq('student_id', student.id)
+        .order('id', { ascending: false }).limit(1));
+      if (subs.length) {
+        const rest = Number(subs[0].amount || 0) - Number(subs[0].paid_amount || 0);
+        nextNote = `<div class="panel"><h3>آخر اشتراك — ${esc(subs[0].month_label)}</h3>
+          <p>قيمة الاشتراك <b class="money">${fmtMoney(subs[0].amount)}</b>،
+          المدفوع <b class="money">${fmtMoney(subs[0].paid_amount)}</b>
+          ${rest > 0 ? `، والمتبقي <b class="money">${fmtMoney(rest)}</b>.` : ' — خالص بالكامل ✓'}</p></div>`;
+      }
+    }
+    root.innerHTML = `
+      ${viewHead(v === 'dashboard' ? `أهلًا، ${student.full_name}` : 'مجموعاتي',
+        `${student.grade_label || ''}${student.stage_label ? ' — ' + student.stage_label : ''}${student.branch_id ? ' | ' + branchName(student.branch_id) : ''}`)}
+      ${v === 'dashboard' ? `<div class="quick-actions">
+        <button class="btn btn-green btn-lg" data-go="my-attendance">حضوري</button>
+        <button class="btn btn-gold btn-lg" data-go="my-content">الدروس والواجبات</button>
+        <button class="btn btn-lg" data-go="my-subscriptions">اشتراكاتي</button>
+        <button class="btn btn-outline btn-lg" data-go="announcements">الإعلانات</button>
+      </div>` : ''}
+      ${groups.length ? `<div class="list">${groups.map((g) => `
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(g.name)}</div>
+          <div class="item-meta">
+            <span class="chip gold">${esc(subjectName(g.subject_id))}</span>
+            <span>${esc(branchName(g.branch_id))}</span>
+            ${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
+          </div></div></div>`).join('')}</div>`
+      : emptyState('غير مسجل في مجموعات بعد', 'ستظهر مجموعاتك هنا فور تسجيلك فيها من إدارة المنصة.')}
+      ${nextNote}`;
+    $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+    return;
+  }
+
+  if (v === 'my-attendance') {
+    const att = await q('attendance', (x) => x.eq('student_id', student.id));
+    const sessions = att.length
+      ? await q('sessions', (x) => x.in('id', att.map((a) => a.session_id))
+          .order('session_date', { ascending: false }))
+      : [];
+    const counts = {};
+    att.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
+    root.innerHTML = `
+      ${viewHead('حضوري', 'سجل حضورك في حصص مجموعاتك.')}
+      <div class="stats">${Object.keys(ATT_LABEL).map((k) =>
+        `<div class="stat ${k === 'absent' ? 'danger' : k === 'present' ? 'green' : ''}">
+          <div class="num">${counts[k] || 0}</div><div class="lbl">${ATT_LABEL[k]}</div></div>`).join('')}
+      </div>
+      ${sessions.length ? `<div class="list">${sessions.map((s) => {
+        const a = att.find((x) => x.session_id === s.id);
+        return `<div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(groupName(s.group_id))}${s.title ? ' — ' + esc(s.title) : ''}</div>
+          <div class="item-meta"><span>${esc(fmtDate(s.session_date))}</span>
+          ${a && a.note ? `<span>${esc(a.note)}</span>` : ''}</div></div>
+          <span class="chip ${a && a.status === 'present' ? 'green' : a && a.status === 'absent' ? 'danger' : 'warn'}">
+            ${esc(a ? ATT_LABEL[a.status] || a.status : '—')}</span></div>`;
+      }).join('')}</div>`
+      : emptyState('لا يوجد سجل حضور بعد', 'سيظهر حضورك هنا بعد تسجيله في أول حصة.')}`;
+    return;
+  }
+
+  if (v === 'my-subscriptions') {
+    const subs = await q('subscriptions', (x) => x.eq('student_id', student.id)
+      .order('id', { ascending: false }));
+    root.innerHTML = `
+      ${viewHead('اشتراكاتي', 'حالة اشتراكاتك الشهرية والمدفوع منها.')}
+      ${subs.length ? `<div class="list">${subs.map((s) => {
+        const rest = Number(s.amount || 0) - Number(s.paid_amount || 0);
+        return `<div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(s.month_label)}</div>
+          <div class="item-meta">
+            <span class="chip ${rest <= 0 ? 'green' : 'warn'}">${rest <= 0 ? 'خالص ✓' : 'متبقي ' + fmtMoney(rest)}</span>
+            <span>الاشتراك: <b class="money">${fmtMoney(s.amount)}</b></span>
+            <span>المدفوع: <b class="money">${fmtMoney(s.paid_amount)}</b></span>
+          </div></div></div>`;
+      }).join('')}</div>`
+      : emptyState('لا توجد اشتراكات مسجلة بعد', 'ستظهر اشتراكاتك هنا فور إنشائها من إدارة المنصة.')}`;
+    return;
+  }
+
+  if (v === 'my-content') {
+    return studentContent(root, groups);
+  }
+  state.view = 'dashboard';
+  return renderStudentView(root);
+}
+
+async function studentContent(root, groups) {
+  const groupIds = groups.map((g) => g.id);
+  const [lessons, assignments, exams] = groupIds.length ? await Promise.all([
+    q('lessons', (x) => x.in('group_id', groupIds).order('lesson_date', { ascending: false }).limit(30)),
+    q('assignments', (x) => x.in('group_id', groupIds).order('due_date', { ascending: false }).limit(30)),
+    q('exams', (x) => x.in('group_id', groupIds).order('exam_date', { ascending: false }).limit(30)),
+  ]) : [[], [], []];
+  const section = (title, items, dateField, dateLabel) => `
+    <div class="panel"><h3>${esc(title)}</h3>
+    ${items.length ? `<div class="list">${items.map((it) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(it.title)}</div>
+        <div class="item-meta"><span class="chip gold">${esc(groupName(it.group_id))}</span>
+        <span>${esc(dateLabel)}: ${esc(fmtDate(it[dateField]))}</span>
+        ${it.max_score != null ? `<span>الدرجة الكلية: ${esc(it.max_score)}</span>` : ''}</div>
+        ${it.body ? `<p class="small" style="margin:.45rem 0 0">${esc(it.body)}</p>` : ''}
+      </div></div>`).join('')}</div>`
+    : '<p class="muted">لا يوجد شيء هنا بعد.</p>'}</div>`;
+  root.innerHTML = `
+    ${viewHead('الدروس والواجبات والامتحانات', 'كل ما يخص مجموعاتك في مكان واحد.')}
+    ${section('الامتحانات القادمة والسابقة', exams, 'exam_date', 'تاريخ الامتحان')}
+    ${section('الواجبات', assignments, 'due_date', 'موعد التسليم')}
+    ${section('الدروس', lessons, 'lesson_date', 'تاريخ الدرس')}`;
+}
+
+/* ============================================================
+   بوابة ولي الأمر
+   ============================================================ */
+async function myParentRecord() {
+  const rows = await q('parents', (x) => x.eq('profile_id', state.profile.id).limit(1));
+  return rows[0] || null;
+}
+
+async function renderParentView(root) {
+  const parent = await myParentRecord();
+  if (!parent) {
+    root.innerHTML = `${viewHead('بوابة ولي الأمر')}
+      ${emptyState('حسابك غير مرتبط بسجل ولي أمر بعد',
+        'تواصل مع إدارة المنصة لربط حسابك ببيانات أبنائك.')}`;
+    return;
+  }
+  const links = await q('student_parents', (x) => x.eq('parent_id', parent.id));
+  const childIds = links.map((l) => l.student_id);
+  const children = childIds.length
+    ? await q('students', (x) => x.in('id', childIds).order('full_name')) : [];
+  children.forEach((c) => {
+    if (!state.students.some((s) => s.id === c.id)) state.students.push(c);
+  });
+  const v = state.view;
+
+  if (v === 'announcements') return announcementsView(root, false);
+
+  if (v === 'notifications') {
+    const notifs = await q('notifications', (x) => x.eq('parent_id', parent.id)
+      .order('id', { ascending: false }).limit(50));
+    root.innerHTML = `
+      ${viewHead('الإشعارات', 'إشعارات الغياب والتنبيهات الخاصة بأبنائك.',
+        notifs.some((n) => !n.is_read)
+          ? '<button class="btn btn-gold" id="read-all">تعليم الكل كمقروء</button>' : '')}
+      ${notifs.length ? `<div class="list">${notifs.map((n) => `
+        <div class="item-card ${n.is_read ? '' : 'notif-unread'}"><div class="item-main">
+          <div class="item-title">${esc(n.title)} ${n.is_read ? '' : '<span class="chip gold">جديد</span>'}</div>
+          ${n.body ? `<p class="small" style="margin:.35rem 0 0">${esc(n.body)}</p>` : ''}
+        </div>
+        ${n.is_read ? '' : `<div class="item-actions">
+          <button class="btn btn-outline btn-sm" data-read-notif="${esc(n.id)}">تعليم كمقروء</button></div>`}
+        </div>`).join('')}</div>`
+      : emptyState('لا توجد إشعارات بعد', 'ستصلك هنا إشعارات غياب أبنائك وتنبيهات المنصة.')}`;
+    $$('[data-read-notif]').forEach((b) => b.addEventListener('click', async () => {
+      await updateRow('notifications', b.dataset.readNotif, { is_read: true });
+      renderView();
+    }));
+    const readAll = $('#read-all');
+    if (readAll) readAll.addEventListener('click', async () => {
+      const { error } = await sb.from('notifications').update({ is_read: true })
+        .eq('parent_id', parent.id).eq('is_read', false);
+      if (error) { toastErr('تعذّر تحديث الإشعارات', error); return; }
+      toastOk('تم تعليم كل الإشعارات كمقروءة');
+      renderView();
+    });
+    return;
+  }
+
+  /* لوحة ولي الأمر + أبنائي */
+  const notifs = await q('notifications', (x) => x.eq('parent_id', parent.id).eq('is_read', false));
+  let childrenHTML = '';
+  if (children.length) {
+    const cards = [];
+    for (const child of children) {
+      const groups = await studentGroups(child.id);
+      const att = await q('attendance', (x) => x.eq('student_id', child.id));
+      const counts = {};
+      att.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
+      const subs = await q('subscriptions', (x) => x.eq('student_id', child.id)
+        .order('id', { ascending: false }).limit(1));
+      const rest = subs.length
+        ? Number(subs[0].amount || 0) - Number(subs[0].paid_amount || 0) : null;
+      cards.push(`
+        <div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(child.full_name)}
+            ${child.code ? `<span class="chip gold">${esc(child.code)}</span>` : ''}</div>
+          <div class="item-meta">
+            <span>${esc(child.grade_label || '')}${child.branch_id ? ' — ' + esc(branchName(child.branch_id)) : ''}</span>
+            <span>المجموعات: ${groups.length ? groups.map((g) => esc(g.name)).join('، ') : 'غير مسجل بعد'}</span>
+            <span>الحضور: حاضر ${counts.present || 0} | غائب ${counts.absent || 0} | متأخر ${counts.late || 0}</span>
+            ${subs.length ? `<span>اشتراك ${esc(subs[0].month_label)}: ${rest > 0
+              ? 'متبقي <b class="money">' + fmtMoney(rest) + '</b>' : 'خالص ✓'}</span>` : ''}
+          </div></div></div>`);
+    }
+    childrenHTML = `<div class="list">${cards.join('')}</div>`;
+  }
+  root.innerHTML = `
+    ${viewHead(v === 'children' ? 'أبنائي' : `أهلًا، ${parent.full_name}`,
+      'متابعة حضور أبنائك واشتراكاتهم وإشعارات المنصة.')}
+    ${v === 'dashboard' ? `
+    <div class="stats">
+      <div class="stat navy"><div class="num">${children.length}</div><div class="lbl">أبنائي المسجلون</div></div>
+      <div class="stat ${notifs.length ? 'danger' : 'green'}"><div class="num">${notifs.length}</div><div class="lbl">إشعارات غير مقروءة</div></div>
+    </div>
+    <div class="quick-actions">
+      <button class="btn btn-gold btn-lg" data-go="notifications">الإشعارات${notifs.length ? ` (${notifs.length})` : ''}</button>
+      <button class="btn btn-lg" data-go="children">أبنائي</button>
+      <button class="btn btn-outline btn-lg" data-go="announcements">الإعلانات</button>
+    </div>` : ''}
+    ${children.length ? childrenHTML
+      : emptyState('لا يوجد أبناء مرتبطون بحسابك بعد',
+          'تواصل مع إدارة المنصة لربط حسابك ببيانات أبنائك المسجلين.')}`;
+  $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+}
+
+/* ============================================================
+   الإقلاع
+   ============================================================ */
+async function init() {
+  if (!sb) {
+    /* المفتاح ما زال placeholder — نعرض الصفحة مع تنبيه إعداد واضح بدل الانهيار */
+    renderPublic();
+    return;
+  }
+  let firstEvent = true;
+  sb.auth.onAuthStateChange(async (_event, session) => {
+    if (session && session.user) {
+      if (!state.user || state.user.id !== session.user.id) {
+        await enterApp(session.user);
+      }
+    } else if (!firstEvent || !state.user) {
+      if (state.user) renderPublic();
+    }
+    firstEvent = false;
+  });
+  const { data } = await sb.auth.getSession();
+  if (data.session && data.session.user) {
+    if (!state.user || state.user.id !== data.session.user.id) {
+      await enterApp(data.session.user);
+    }
+  } else if (!state.user) {
+    renderPublic();
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeModal();
+});
+init();
