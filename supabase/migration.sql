@@ -55,7 +55,7 @@ create table if not exists public.branches (
   name_ar      text not null,
   branch_title text unique,
   subject_name text,
-  color        text,  -- primary brand hex, e.g. '#10283D' (navy; gold accent '#D6B15C')
+  color        text,  -- primary brand hex, e.g. '#1FA8A0' (turquoise; deep teal '#0E6B66')
   is_active    boolean not null default true,
   created_at   timestamptz not null default now()
 );
@@ -991,13 +991,13 @@ create trigger guard_notification_update
 
 -- ============================================================================
 -- 6. SEED — first branch: French «الجنرال في اللغة الفرنسية»
--- Identity: navy #10283D (stored in branches.color), gold accent #D6B15C.
+-- Identity: turquoise #1FA8A0 (stored in branches.color), deep teal #0E6B66, soft turquoise #75C9C0.
 -- Idempotent via the unique constraints on branches(branch_title) and
 -- subjects(branch_id, name_ar). Re-running never duplicates or overwrites.
 -- ============================================================================
 
 insert into public.branches (name_ar, branch_title, subject_name, color, is_active)
-values ('فرع اللغة الفرنسية', 'الجنرال في اللغة الفرنسية', 'اللغة الفرنسية', '#10283D', true)
+values ('فرع اللغة الفرنسية', 'الجنرال في اللغة الفرنسية', 'اللغة الفرنسية', '#1FA8A0', true)
 on conflict (branch_title) do nothing;
 
 insert into public.subjects (branch_id, name_ar)
