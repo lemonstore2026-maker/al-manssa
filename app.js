@@ -53,6 +53,7 @@ const state = {
   profile: null,          // { id, full_name, phone, role }
   view: 'dashboard',
   publicTab: 'login',     // login | signup
+  managerLoginEmail: '',  // دخول مدير جارٍ: enterApp يتحقق أن الدور admin
   branches: [],
   subjects: [],
   teachers: [],
@@ -431,7 +432,7 @@ async function renderPublic() {
       <div class="head-actions">
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
         <a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
-        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 إدارة المنصة</button>
+        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير المنصة</button>
       </div>
     </div>
     <div class="hero-inner">
@@ -447,7 +448,7 @@ async function renderPublic() {
           <a class="btn btn-gold btn-lg" href="#register">ابدأ الآن ←</a>
           <a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
           <a class="btn btn-outline btn-lg" href="#auth" data-auth-tab="signup">إنشاء حساب جديد</a>
-          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 إدارة المنصة</button>
+          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 دخول مدير المنصة</button>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -534,19 +535,10 @@ async function renderPublic() {
   };
   $$('#auth [data-tab]').forEach((b) => b.addEventListener('click', () => setAuthTab(b.dataset.tab)));
   $$('[data-auth-tab]').forEach((a) => a.addEventListener('click', () => setAuthTab(a.dataset.authTab)));
-  /* زر إدارة المنصة الظاهر في الواجهة: الرمز السري أولًا ثم تسجيل
-     دخول الإدارة، وبعده تفتح لوحة الإدارة الرئيسية كما هو قائم.
+  /* زر دخول مدير المنصة الخاص: يفتح مباشرة نموذج دخول المدير
+     المخصص (إيميل + كلمة مرور + الرمز السري في تدفق واحد).
      الصفحات العامة نفسها مفتوحة بلا بوابة رمز. */
-  $$('[data-admin-entry]').forEach((b) => b.addEventListener('click', () => {
-    setAuthTab('login');
-    const goAuth = () => {
-      const auth = $('#auth');
-      if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      toast('سجّل دخولك بحساب الإدارة وستفتح لوحة إدارة المنصة مباشرة.');
-    };
-    if (window.AlManssaPin) window.AlManssaPin.require(goAuth);
-    else goAuth();
-  }));
+  $$('[data-admin-entry]').forEach((b) => b.addEventListener('click', () => openManagerLogin()));
   /* أزرار شريط المزايا: المواد قسم عام، والباقي بعد تسجيل الدخول */
   $$('[data-feature]').forEach((b) => b.addEventListener('click', () => {
     const feature = b.dataset.feature;
@@ -978,6 +970,92 @@ async function submitLogin(e) {
   }
 }
 
+/* ============================================================
+   دخول مدير المنصة: زر خاص ونموذج مخصص بعنوانه
+   إيميل + كلمة مرور + الرمز السري للإدارة في تدفق واحد،
+   وبعد الدخول يتحقق enterApp أن الدور admin قبل فتح اللوحة.
+   دخول الطلاب/المعلمين/أولياء الأمور العام كما هو بلا تغيير.
+   ============================================================ */
+function openManagerLogin(errorMsg, email) {
+  const pinReady = Boolean(window.AlManssaPin && window.AlManssaPin.hasPin());
+  openModal('🔐 دخول مدير المنصة', `
+    <div class="manager-login">
+      <p class="muted">هذا الدخول خاص بمدير المنصة فقط — سجّل دخولك بحساب المدير
+        والرمز السري للإدارة، وستفتح لوحة الإدارة الرئيسية مباشرة.
+        الطلاب والمعلمون وأولياء الأمور يدخلون من «تسجيل الدخول» العام.</p>
+      <form id="manager-login-form" novalidate>
+        <div class="field"><label>البريد الإلكتروني لمدير المنصة <span class="req">*</span></label>
+          <input name="email" type="email" required autocomplete="email" dir="ltr"
+            style="text-align:left" value="${esc(email || '')}" placeholder="admin@example.com"></div>
+        <div class="field"><label>كلمة المرور <span class="req">*</span></label>
+          <input name="password" type="password" required autocomplete="current-password"></div>
+        <div class="field"><label>${pinReady ? 'الرمز السري للإدارة' : 'عيّن الرمز السري للإدارة (أول مرة)'} <span class="req">*</span></label>
+          <input name="pin" type="password" inputmode="numeric" autocomplete="off"
+            maxlength="8" placeholder="4–8 أرقام" aria-label="الرمز السري للإدارة">
+          ${pinReady ? '' : '<div class="hint">أول مرة على هذا الجهاز: عيّن الرمز السري وسيُطلب في كل دخول للمدير بعد ذلك.</div>'}</div>
+        ${pinReady ? '' : `
+        <div class="field"><label>تأكيد الرمز السري <span class="req">*</span></label>
+          <input name="pin_confirm" type="password" inputmode="numeric" autocomplete="off"
+            maxlength="8" placeholder="أعد كتابة الرمز" aria-label="تأكيد الرمز السري"></div>`}
+        <p class="manager-login-err" id="manager-login-err" role="alert">${esc(errorMsg || '')}</p>
+        <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>🔐 دخول مدير المنصة</button>
+        <button type="button" class="btn btn-ghost btn-block" id="manager-login-general">لست مدير المنصة؟ تسجيل الدخول العام</button>
+      </form>
+    </div>`);
+  $('#manager-login-form').addEventListener('submit', submitManagerLogin);
+  $('#manager-login-general').addEventListener('click', () => {
+    closeModal();
+    state.publicTab = 'login';
+    renderPublic().then(() => {
+      const auth = $('#auth');
+      if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+}
+/* زر الفوتر في features.js يفتح نفس النموذج */
+window.AlManssaManagerLogin = () => openManagerLogin();
+
+async function submitManagerLogin(e) {
+  e.preventDefault();
+  if (!sb) return;
+  const f = e.target;
+  const errEl = $('#manager-login-err');
+  const btn = f.querySelector('button[type="submit"]');
+  const email = f.elements.email.value.trim();
+  const fail = (msg) => { if (errEl) errEl.textContent = msg; };
+  fail('');
+  btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
+  try {
+    /* 1) الرمز السري أولًا، في نفس النموذج */
+    if (window.AlManssaPin && window.AlManssaPin.verify) {
+      const pinCheck = await window.AlManssaPin.verify(
+        f.elements.pin.value,
+        f.elements.pin_confirm ? f.elements.pin_confirm.value : '');
+      if (!pinCheck.ok) { fail(pinCheck.error); return; }
+    }
+    /* 2) حساب المدير — enterApp يتحقق أن الدور admin قبل فتح اللوحة */
+    state.managerLoginEmail = email;
+    const { error } = await sb.auth.signInWithPassword({
+      email,
+      password: f.elements.password.value,
+    });
+    if (error) {
+      state.managerLoginEmail = '';
+      if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
+      fail('تعذّر تسجيل دخول مدير المنصة — تحقق من البريد الإلكتروني وكلمة المرور.');
+      return;
+    }
+    toastOk('تم تسجيل دخول مدير المنصة ★');
+    /* onAuthStateChange ← enterApp: يغلق النموذج ويفتح لوحة الإدارة
+       إن كان الدور admin، أو يرفض برسالة واضحة إن لم يكن كذلك. */
+  } catch (err) {
+    state.managerLoginEmail = '';
+    fail('تعذّر تسجيل دخول مدير المنصة، حاول مرة أخرى.');
+  } finally {
+    btn.disabled = false; btn.textContent = '🔐 دخول مدير المنصة';
+  }
+}
+
 async function submitSignup(e) {
   e.preventDefault();
   if (!sb) return;
@@ -1148,6 +1226,26 @@ async function enterApp(user) {
     const { data: profile, error } = await sb.from('profiles')
       .select('*').eq('id', user.id).maybeSingle();
     if (error) throw error;
+    /* دخول من زر مدير المنصة: لا تفتح اللوحة إلا لحساب دوره admin */
+    if (state.managerLoginEmail) {
+      const managerEmail = state.managerLoginEmail;
+      state.managerLoginEmail = '';
+      if (!profile || profile.role !== 'admin') {
+        if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
+        state.user = null;
+        state.profile = null;
+        try { await sb.auth.signOut(); } catch (err) { /* نكمل للعامة */ }
+        await renderPublic();
+        openManagerLogin(
+          'هذا الحساب ليس حساب مدير المنصة — دخول المدير للحساب المفعَّل بدور مدير المنصة فقط. ' +
+          'إن كنت طالبًا أو معلمًا أو ولي أمر فسجّل دخولك من «تسجيل الدخول» العام.',
+          managerEmail);
+        return;
+      }
+      closeModal();
+      state.view = 'dashboard';
+      try { sessionStorage.removeItem(PENDING_FEATURE_KEY); } catch (err) {}
+    }
     if (!profile) {
       $('#app').innerHTML = `
         <div class="section" style="max-width:640px">

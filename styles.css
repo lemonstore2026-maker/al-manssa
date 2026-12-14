@@ -89,6 +89,10 @@ img { max-width: 100%; }
 }
 .btn-admin:hover { background: var(--navy); color: #fff; }
 .btn-admin:focus-visible { outline: 3px solid var(--vein); outline-offset: 2px; }
+/* نموذج دخول مدير المنصة المخصص */
+.manager-login .muted { margin: 0 0 1rem; line-height: 1.7; }
+.manager-login-err { color: var(--coral); font-weight: 700; min-height: 1.4em; margin: .2rem 0 .8rem; line-height: 1.7; }
+.manager-login .btn-ghost { margin-top: .4rem; }
 .btn-ghost { background: transparent; color: var(--navy); }
 .btn-ghost:hover { background: rgba(8, 127, 131, .06); }
 .btn-danger { background: var(--danger); }

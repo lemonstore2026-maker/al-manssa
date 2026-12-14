@@ -531,6 +531,33 @@
     });
   }
   function isUnlocked() { return sessionStorage.getItem('al-manssa-admin-unlocked') === '1'; }
+  function hasPin() { return !!localStorage.getItem(PIN_KEY); }
+  function markUnlocked() {
+    sessionStorage.setItem('al-manssa-admin-unlocked', '1');
+    document.body.classList.remove('pin-locked'); document.documentElement.classList.remove('pin-locked');
+    document.body.classList.add('pin-unlocked');
+  }
+  function lockPin() {
+    sessionStorage.removeItem('al-manssa-admin-unlocked');
+    document.body.classList.remove('pin-unlocked');
+  }
+  /* تحقق الرمز السري (أو تعيينه أول مرة) من غير فتح بوابة:
+     يُستخدم في نموذج دخول مدير المنصة المخصص داخل app.js.
+     يرجع Promise<{ok:true}> أو Promise<{ok:false,error:'…'}>. */
+  function verifyPin(pin, confirmPin) {
+    pin = String(pin || '').trim();
+    if (!/^\d{4,8}$/.test(pin)) return Promise.resolve({ ok: false, error: 'الرمز السري من 4 إلى 8 أرقام.' });
+    return hashPin(pin).then(function (h) {
+      if (!hasPin()) {
+        if (pin !== String(confirmPin || '').trim()) return { ok: false, error: 'الرمزان غير متطابقين.' };
+        localStorage.setItem(PIN_KEY, h);
+        markUnlocked();
+        return { ok: true };
+      }
+      if (h === localStorage.getItem(PIN_KEY)) { markUnlocked(); return { ok: true }; }
+      return { ok: false, error: 'رمز سري غير صحيح.' };
+    });
+  }
   function openPinGate(after) {
     afterUnlock = after || null;
     var el = document.getElementById('pin-gate');
@@ -562,23 +589,15 @@
       e.preventDefault();
       var pin = document.getElementById('pin-input').value.trim();
       var err = document.getElementById('pin-err');
-      if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'الرمز السري من 4 إلى 8 أرقام.'; return; }
-      hashPin(pin).then(function (h) {
-        if (!hasPin) {
-          if (pin !== document.getElementById('pin-confirm').value.trim()) {
-            err.textContent = 'الرمزان غير متطابقين.'; return;
-          }
-          localStorage.setItem(PIN_KEY, h);
-          unlock(el);
-        } else if (h === localStorage.getItem(PIN_KEY)) unlock(el);
-        else err.textContent = 'رمز سري غير صحيح.';
+      var confirmEl = document.getElementById('pin-confirm');
+      verifyPin(pin, confirmEl ? confirmEl.value : '').then(function (r) {
+        if (r.ok) unlock(el);
+        else err.textContent = r.error;
       });
     });
   }
   function unlock(el) {
-    sessionStorage.setItem('al-manssa-admin-unlocked', '1');
-    document.body.classList.remove('pin-locked'); document.documentElement.classList.remove('pin-locked');
-    document.body.classList.add('pin-unlocked');
+    markUnlocked();
     el.hidden = true;
     var cb = afterUnlock; afterUnlock = null;
     if (typeof cb === 'function') cb();
@@ -590,6 +609,9 @@
   /* واجهة لبقية المنصة: طلب الرمز قبل مناطق الإدارة والمعلمين فقط */
   window.AlManssaPin = {
     isUnlocked: isUnlocked,
+    hasPin: hasPin,
+    verify: verifyPin,
+    lock: lockPin,
     require: function (cb) { if (isUnlocked()) { if (cb) cb(); } else openPinGate(cb); }
   };
   function injectAdminEntry() {
@@ -600,8 +622,10 @@
       if (footer && !document.getElementById('admin-entry')) {
         var b = document.createElement('button');
         b.type = 'button'; b.id = 'admin-entry'; b.className = 'admin-entry';
-        b.textContent = '🔐 دخول الإدارة';
+        b.textContent = '🔐 دخول مدير المنصة';
         b.addEventListener('click', function () {
+          /* نموذج دخول المدير المخصص في app.js (إيميل + كلمة مرور + رمز سري) */
+          if (typeof window.AlManssaManagerLogin === 'function') { window.AlManssaManagerLogin(); return; }
           if (isUnlocked()) {
             var auth = document.getElementById('auth');
             if (auth) auth.scrollIntoView({ behavior: 'smooth' });
