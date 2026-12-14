@@ -106,3 +106,23 @@
 .sa-card h2{color:#087F83}.sa-card h3{color:#087F83;margin:20px 0 8px}
 .sa-card textarea,.sa-card select{padding:11px;border:1.5px solid #A8DCD7;border-radius:11px;font-family:inherit;width:100%;box-sizing:border-box}
 #section-admin-btn{margin-inline-start:10px}
+/* صورة المعلم لكل قسم */
+.sp-teacher-cards{display:grid;gap:14px}
+.teacher-card-sm{margin-bottom:0}
+.teacher-initials{width:150px;height:170px;flex:none;display:grid;place-items:center;background:#A8DCD7;
+ color:#087F83;font-size:64px;font-weight:900;border-radius:16px;border:3px solid #C6A15B}
+.teacher-card-sm img{width:110px;height:124px}
+.teacher-card-sm .teacher-initials{width:110px;height:124px;font-size:46px}
+.sa-photo-form label{font-weight:800;color:#263238;display:grid;gap:6px}
+.sa-photo-preview{display:flex;justify-content:center}
+.sa-photo-preview img{width:150px;height:170px;object-fit:cover;object-position:top;border-radius:16px;border:3px solid #C6A15B}
+.sa-photo-actions{display:flex;gap:9px;flex-wrap:wrap}
+@media (max-width:640px){
+ .teacher-card img,.teacher-initials{width:110px;height:124px}
+ .teacher-initials{font-size:46px}
+}
+.sa-photo-preview img[hidden],.sa-photo-preview .teacher-initials[hidden]{display:none!important}
+.sp-upload input,.sa-photo-form select{width:100%;box-sizing:border-box;min-width:0}
+.sa-card{box-sizing:border-box}
+#section-admin-btn{background:transparent;border:1.5px solid #A8DCD7;color:#FFF8EF}
+@media (max-width:640px){#section-admin{padding:10px}.sa-card{padding:18px 14px;margin:10px auto}}

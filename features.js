@@ -313,7 +313,7 @@
       '<h2>' + esc2(page.title) + '</h2><p>' + esc2(page.desc) + '</p>' +
       '<button type="button" class="btn btn-gold btn-lg" id="sp-register">سجّل في ' + esc2(name) + ' الآن</button></div>' +
       '<div class="sp-body">' + (name === 'اللغة الفرنسية' ?
-      '<div class="teacher-card"><img src="assets/teachers/sayed-messalm.png" alt="Sayed Messalm — معلم اللغة الفرنسية">' +
+      '<div class="teacher-card"><img id="sp-french-photo" data-teacher-photo-name="Sayed Messalm" src="assets/teachers/sayed-messalm.png" alt="Sayed Messalm — معلم اللغة الفرنسية">' +
       '<div><h3>Sayed Messalm</h3><p class="muted">سيد مسلم — معلم اللغة الفرنسية في «الجنرال في اللغة الفرنسية»</p>' +
       '<a class="btn btn-gold" href="https://wa.me/201288887524" target="_blank" rel="noopener">تواصل واتساب</a></div></div>' : '') +
       '<h3>المعلمون والمجموعات</h3><div id="sp-data"><p class="muted">جارٍ التحميل…</p></div>' +
@@ -346,15 +346,45 @@
       sb.from('subjects').select('id,branch_id,name_ar,stage_label').eq('name_ar', name).then(function (res) {
         if (res.error || !res.data || !res.data.length) { box.innerHTML = fallback; return; }
         var branchIds = res.data.map(function (s) { return s.branch_id; }).filter(Boolean);
+        var subjectIds = res.data.map(function (x) { return x.id; });
+        /* بطاقة المعلم بصورته: View عام محدود الأعمدة (teacher-photos.sql)،
+           وبدونه نرجع لجدول teachers بلا صورة ونبقي الصورة الثابتة بديلًا. */
+        function fetchTeachers() {
+          return sb.from('public_teachers').select('id,full_name,subject_id,photo_url')
+            .in('subject_id', subjectIds)
+            .then(function (r) {
+              if (!r.error) return r.data || [];
+              return sb.from('teachers').select('id,full_name,subject_id')
+                .in('subject_id', subjectIds)
+                .then(function (r2) { return r2.error ? [] : (r2.data || []); });
+            })
+            .catch(function () { return []; });
+        }
         Promise.all([
-          sb.from('teachers').select('full_name,subject_id').in('subject_id', res.data.map(function(x){return x.id;})),
+          fetchTeachers(),
           sb.from('groups').select('name,branch_id,stage_label,grade_label').in('branch_id', branchIds)
         ]).then(function (r) {
-          var teachers = (r[0].data || []), groups = (r[1].data || []);
-          if (!teachers.length && !groups.length) { box.innerHTML = fallback; return; }
+          var teachers = (r[0] || []), groups = ((r[1] && r[1].data) || []);
+          /* صورة مرفوعة للأستاذ سيد تحل محل الثابتة في بطاقته */
+          var sayed = teachers.filter(function (t) { return t.full_name === 'Sayed Messalm'; })[0];
+          var frenchImg = document.getElementById('sp-french-photo');
+          if (frenchImg && sayed && sayed.photo_url) frenchImg.src = sayed.photo_url;
+          var others = teachers.filter(function (t) {
+            return !(name === 'اللغة الفرنسية' && t.full_name === 'Sayed Messalm');
+          });
+          if (!others.length && !groups.length) { box.innerHTML = fallback; return; }
           box.innerHTML =
-            (teachers.length ? '<h4>المعلمون</h4><ul class="sp-list">' + teachers.map(function (t) {
-              return '<li>' + esc2(t.full_name || 'معلم المادة') + '</li>'; }).join('') + '</ul>' : '') +
+            (others.length ? '<h4>المعلمون</h4><div class="sp-teacher-cards">' + others.map(function (t) {
+              var photo = t.photo_url ||
+                (t.full_name === 'Sayed Messalm' ? 'assets/teachers/sayed-messalm.png' : '');
+              var initials = (t.full_name || 'م').trim().charAt(0);
+              return '<div class="teacher-card teacher-card-sm">' +
+                (photo
+                  ? '<img data-teacher-photo="' + esc2(t.id || '') + '" src="' + esc2(photo) + '" alt="' + esc2(t.full_name || 'معلم المادة') + '">'
+                  : '<span class="teacher-initials" aria-hidden="true">' + esc2(initials) + '</span>') +
+                '<div><h3>' + esc2(t.full_name || 'معلم المادة') + '</h3>' +
+                '<p class="muted">معلم ' + esc2(name) + ' في المنصة</p></div></div>';
+            }).join('') + '</div>' : '') +
             (groups.length ? '<h4>المجموعات</h4><ul class="sp-list">' + groups.map(function (g) {
               return '<li>' + esc2(g.name || 'مجموعة') + (g.grade_label ? ' — ' + esc2(g.grade_label) : '') + '</li>'; }).join('') + '</ul>' : '');
         }).catch(function () { box.innerHTML = fallback; });
@@ -549,6 +579,14 @@
     if(!el){el=document.createElement('div');el.id='section-admin';el.setAttribute('role','dialog');document.body.appendChild(el);}
     el.innerHTML='<div class="sa-card"><button type="button" class="feat-close" id="sa-close">✕</button>'+
       '<h2>إدارة قسم '+esc3(ctx.name)+'</h2><p class="muted">'+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
+      '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
+      '<label>المعلم<select name="teacher" id="sa-photo-teacher" required><option value="">جارٍ التحميل…</option></select></label>'+
+      '<div class="sa-photo-preview"><img id="sa-photo-img" alt="معاينة صورة المعلم" hidden>'+
+      '<span class="teacher-initials" id="sa-photo-initials" aria-hidden="true">م</span></div>'+
+      '<input name="photo" id="sa-photo-file" type="file" accept="image/*" aria-label="اختر صورة المعلم">'+
+      '<div class="sa-photo-actions"><button class="btn btn-gold" type="submit">حفظ الصورة</button>'+
+      '<button class="btn btn-outline" type="button" id="sa-photo-remove">إزالة الصورة</button></div>'+
+      '<p class="muted" id="sa-photo-note"></p></form>'+
       '<h3>رفع ملف للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
       '<input name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*">'+
       '<button class="btn btn-gold" type="submit">رفع</button><p class="muted" id="sa-note"></p></form>'+
@@ -563,7 +601,7 @@
       '<textarea name="body" placeholder="نص الإعلان"></textarea><button class="btn btn-gold" type="submit">نشر الإعلان</button></form></div>';
     el.hidden=false;
     document.getElementById('sa-close').addEventListener('click',function(){el.hidden=true;});
-    loadFiles();loadGroups();wireForms();
+    loadFiles();loadGroups();loadSectionTeachers();wireForms();
   }
   function note(m){var n=document.getElementById('sa-note');if(n)n.textContent=m;}
   function loadFiles(){
@@ -586,7 +624,103 @@
       sel.innerHTML=(r.data||[]).map(function(g){return '<option value="'+g.id+'">'+esc3(g.name)+'</option>';}).join('')||'<option value="">لا مجموعات بعد</option>';
     }).catch(function(){sel.innerHTML='<option value="">لا مجموعات بعد</option>';});
   }
+  /* ===== صورة المعلم لكل قسم ===== */
+  var sectionTeachers=[],photoReady=false,previewUrl='';
+  function photoNote(m){var n=document.getElementById('sa-photo-note');if(n)n.textContent=m;}
+  function currentPhotoTeacher(){
+    var sel=document.getElementById('sa-photo-teacher');
+    return sectionTeachers.filter(function(t){return sel&&t.id===sel.value;})[0]||null;
+  }
+  function showPhotoPreview(t,url){
+    var img=document.getElementById('sa-photo-img'),ini=document.getElementById('sa-photo-initials');
+    if(!img||!ini)return;
+    var src=url||(t&&t.photo_url)||
+      (t&&t.full_name==='Sayed Messalm'?'assets/teachers/sayed-messalm.png':'');
+    if(src){img.src=src;img.hidden=false;ini.hidden=true;}
+    else{img.hidden=true;ini.hidden=false;ini.textContent=((t&&t.full_name)||'م').trim().charAt(0);}
+  }
+  function loadSectionTeachers(){
+    var sel=document.getElementById('sa-photo-teacher');if(!sel)return;
+    photoReady=false;
+    sb.from('teachers').select('id,full_name,subject_id,photo_url').in('subject_id',ctx.subjectIds)
+      .then(function(r){
+        if(r.error){
+          /* عمود photo_url غير موجود بعد: لم يُشغَّل teacher-photos.sql */
+          sel.innerHTML='<option value="">غير متاح بعد</option>';
+          photoNote('رفع صورة المعلم يحتاج تشغيل supabase/teacher-photos.sql في Supabase SQL Editor أولًا.');
+          return;
+        }
+        photoReady=true;
+        sectionTeachers=r.data||[];
+        if(ctx.role==='teacher'&&ctx.teacher)
+          sectionTeachers=sectionTeachers.filter(function(t){return t.id===ctx.teacher.id;});
+        sel.innerHTML=sectionTeachers.length?sectionTeachers.map(function(t){
+          return '<option value="'+t.id+'">'+esc3(t.full_name)+'</option>';
+        }).join(''):'<option value="">لا معلم مسجل لهذا القسم بعد</option>';
+        if(ctx.teacher)sel.value=ctx.teacher.id;
+        showPhotoPreview(currentPhotoTeacher());
+        if(!sectionTeachers.length)
+          photoNote('سجّل معلمًا لهذا القسم من لوحة الإدارة الرئيسية أولًا، ثم ارفع صورته من هنا.');
+      })
+      .catch(function(){photoNote('تعذّر تحميل معلمي القسم.');});
+  }
+  function refreshSubjectPhoto(t,url){
+    document.querySelectorAll('[data-teacher-photo="'+t.id+'"]').forEach(function(img){img.src=url;});
+    if(t.full_name==='Sayed Messalm'){
+      var f=document.getElementById('sp-french-photo');
+      if(f)f.src=url||'assets/teachers/sayed-messalm.png';
+    }
+  }
+  function wirePhotoForm(){
+    var form=document.getElementById('sa-photo');if(!form)return;
+    var sel=document.getElementById('sa-photo-teacher'),file=document.getElementById('sa-photo-file');
+    sel.addEventListener('change',function(){showPhotoPreview(currentPhotoTeacher());});
+    file.addEventListener('change',function(){
+      var f=file.files&&file.files[0];if(!f)return;
+      if(previewUrl)URL.revokeObjectURL(previewUrl);
+      previewUrl=URL.createObjectURL(f);
+      showPhotoPreview(currentPhotoTeacher(),previewUrl);
+    });
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var t=currentPhotoTeacher(),f=file.files&&file.files[0];
+      if(!photoReady){photoNote('شغّل supabase/teacher-photos.sql أولًا لتفعيل رفع الصور.');return;}
+      if(!t){photoNote('اختر المعلم أولًا.');return;}
+      if(!f){photoNote('اختر صورة أولًا.');return;}
+      if(f.type.indexOf('image/')!==0){photoNote('الملف يجب أن يكون صورة.');return;}
+      if(f.size>5*1024*1024){photoNote('الصورة أكبر من 5 ميجابايت — صغّرها وحاول مجددًا.');return;}
+      var ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^\w]/g,'')||'jpg';
+      var path=t.id+'/'+Date.now()+'.'+ext;
+      photoNote('جارٍ رفع الصورة…');
+      sb.storage.from('teacher-photos').upload(path,f,{contentType:f.type,upsert:false})
+        .then(function(up){
+          if(up.error){
+            photoNote(/bucket|not found/i.test(up.error.message)
+              ?'حاوية الصور غير موجودة بعد — شغّل supabase/teacher-photos.sql أولًا.'
+              :'تعذّر الرفع: '+up.error.message);
+            return;
+          }
+          var url=sb.storage.from('teacher-photos').getPublicUrl(path).data.publicUrl;
+          sb.from('teachers').update({photo_url:url}).eq('id',t.id).then(function(r){
+            if(r.error){photoNote('رُفعت الصورة وتعذّر حفظها: '+r.error.message);return;}
+            t.photo_url=url;showPhotoPreview(t,url);refreshSubjectPhoto(t,url);
+            photoNote('تم حفظ صورة المعلم ✅ تظهر الآن في بطاقته بصفحة المادة.');
+          });
+        })
+        .catch(function(err){photoNote('تعذّر الرفع: '+(err&&err.message||err));});
+    });
+    document.getElementById('sa-photo-remove').addEventListener('click',function(){
+      var t=currentPhotoTeacher();
+      if(!photoReady||!t)return;
+      sb.from('teachers').update({photo_url:null}).eq('id',t.id).then(function(r){
+        if(r.error){photoNote('تعذّر: '+r.error.message);return;}
+        t.photo_url=null;showPhotoPreview(t);refreshSubjectPhoto(t,'');
+        photoNote('أُزيلت الصورة المرفوعة.');
+      });
+    });
+  }
   function wireForms(){
+    wirePhotoForm();
     document.getElementById('sa-upload').addEventListener('submit',function(e){
       e.preventDefault();var fd=new FormData(e.target),file=fd.get('file');if(!file||!file.size)return;
       var path=ctx.name+'/'+Date.now()+'-'+file.name.replace(/[^\w.\-]+/g,'_');note('جارٍ الرفع…');
