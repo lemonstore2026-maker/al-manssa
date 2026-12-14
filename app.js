@@ -395,16 +395,35 @@ async function renderPublic() {
       </div>
     </div>
     <div class="hero-inner">
-      <h1>المنصة</h1>
-      <p class="hero-lead">
-        أكاديمية تعليمية شاملة لطلاب المرحلتين الإعدادية والثانوية:
-        مواد ومجموعات وحضور واشتراكات وتقارير فورية لولي الأمر أولًا بأول.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-gold btn-lg" href="#register">سجّل ابنك الآن</a>
-        <a class="btn btn-outline btn-lg" href="#branches">تعرّف على المواد</a>
+      <div class="hero-copy">
+        <span class="hero-kicker">منصة تعليمية متكاملة</span>
+        <h1>تعليم منظم،<br><span class="hero-h1-coral">ومتابعة أولًا بأول</span></h1>
+        <p class="hero-pill">كل المواد... <b>في منصة واحدة</b></p>
+        <p class="hero-lead">
+          أكاديمية تعليمية شاملة لطلاب المرحلتين الإعدادية والثانوية:
+          مواد ومجموعات وحضور واشتراكات وتقارير فورية لولي الأمر.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-gold btn-lg" href="#register">ابدأ الآن ←</a>
+          <a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
+          <a class="btn btn-outline btn-lg" href="#auth" data-auth-tab="signup">إنشاء حساب جديد</a>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <img class="hero-logo" src="assets/logo/logo-primary-stacked.svg" alt="" />
+        <div class="hero-visual-chips">
+          <span>📖 جميع المواد</span><span>👥 مجموعات</span><span>📊 تقارير ولي الأمر</span>
+        </div>
       </div>
     </div>
+    <ul class="hero-features">
+      <li><span class="hf-ico">📖</span>جميع المواد الدراسية</li>
+      <li><span class="hf-ico">👥</span>الحضور والغياب</li>
+      <li><span class="hf-ico">🗓️</span>المواعيد والمجموعات</li>
+      <li><span class="hf-ico">💳</span>الاشتراكات</li>
+      <li><span class="hf-ico">✅</span>الامتحانات والواجبات</li>
+      <li><span class="hf-ico">📊</span>تقارير فورية لولي الأمر</li>
+    </ul>
   </header>
   ${setupNoticeHTML()}
   <section class="section" id="branches">
@@ -466,11 +485,13 @@ async function renderPublic() {
   </footer>`;
 
   renderAuthBox();
-  $$('#auth [data-tab]').forEach((b) => b.addEventListener('click', () => {
-    state.publicTab = b.dataset.tab;
-    $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x === b));
+  const setAuthTab = (tab) => {
+    state.publicTab = tab;
+    $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
     renderAuthBox();
-  }));
+  };
+  $$('#auth [data-tab]').forEach((b) => b.addEventListener('click', () => setAuthTab(b.dataset.tab)));
+  $$('[data-auth-tab]').forEach((a) => a.addEventListener('click', () => setAuthTab(a.dataset.authTab)));
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#registration-form').addEventListener('submit', submitRegistration);
   setupRegAcademic();
