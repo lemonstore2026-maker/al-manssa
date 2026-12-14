@@ -210,10 +210,21 @@ img { max-width: 100%; }
 }
 .card h2, .card h3 { font-weight: 800; }
 .footer {
-  background: var(--navy-3); color: #A8DCD7; text-align: center; padding: 2rem 1.25rem;
+  position: relative;
+  background: var(--navy-3); color: #A8DCD7; text-align: center; padding: 2rem 1.25rem 3.2rem;
   border-top: 3px solid var(--vein);
 }
 .footer .gold { color: var(--gold); font-weight: 800; }
+.footer-credit {
+  position: absolute; right: 1.25rem; bottom: .9rem;
+  font-size: .8rem; line-height: 1.4; color: rgba(168, 220, 215, .85);
+  letter-spacing: .01em; white-space: nowrap;
+}
+.footer-credit span { color: var(--muted-gold); font-weight: 700; }
+@media (max-width: 560px) {
+  .footer { padding-bottom: 3.4rem; }
+  .footer-credit { right: 1rem; bottom: .8rem; font-size: .75rem; }
+}
 
 /* ---------- تنبيه الإعداد ---------- */
 .setup-notice {

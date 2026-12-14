@@ -523,6 +523,7 @@ async function renderPublic() {
   <footer class="footer">
     <img class="footer-logo" src="assets/logo/logo-white.svg" alt="المنصة" />
     <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
+    <div class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></div>
   </footer>`;
 
   renderAuthBox();
