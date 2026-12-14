@@ -144,3 +144,15 @@ body.pin-locked{overflow:hidden}
 .sa-request-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media (max-width:640px){.sa-request{flex-direction:column}.sa-request-actions{width:100%}}
 .sa-request-main .chip{justify-self:start}
+
+/* إبراز رفع المواد ولوحة تحكم المعلم في صفحة المادة */
+.sp-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sp-hero-note{min-height:24px;margin:14px auto 0!important;color:#FFF8EF!important;font-weight:800}
+.sp-upload-gate{border-style:solid;background:#FFF8EF}
+.sp-upload-gate p{margin:0;line-height:1.8}
+.sp-upload-gate .btn{justify-self:start}
+.sa-nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.sa-nav button{font-family:inherit;font-weight:800;cursor:pointer;border:1.5px solid #087F83;
+ color:#087F83;background:#fff;border-radius:999px;padding:8px 14px}
+.sa-nav button:hover{background:#A8DCD7}
+@media (max-width:640px){.sp-actions .btn{flex:1 1 42%}}

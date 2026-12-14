@@ -681,6 +681,75 @@ function setupRegAcademic() {
   renderLockedSubject();
 }
 
+/* نوع الحساب عند إنشاء حساب جديد: طالب / معلم جديد / ولي أمر.
+   الاختيار طلبٌ يراه مدير المنصة في «الحسابات» ليعتمد ويربط —
+   لا يمنح أي صلاحيات معلم/إدارة تلقائيًا قبل الاعتماد والربط. */
+const SIGNUP_TYPES = {
+  student: { label: 'طالب', icon: '🧑‍🎓' },
+  teacher: { label: 'معلم جديد', icon: '🧑‍🏫' },
+  parent: { label: 'ولي أمر', icon: '👨‍👩‍👧' },
+};
+const requestedTypeLabel = (pr) => {
+  if (!pr || !SIGNUP_TYPES[pr.requested_role]) return '';
+  const parts = [SIGNUP_TYPES[pr.requested_role].label];
+  if (pr.requested_subject) parts.push(pr.requested_subject);
+  if (pr.requested_stage) parts.push(pr.requested_stage.replace('المرحلة ', ''));
+  if (pr.requested_grade) parts.push(pr.requested_grade);
+  return parts.join(' — ');
+};
+/* مواد المعلم: كل مواد المنصة للمرحلتين مع بيان مرحلة كل مادة */
+function teacherSubjectOptionsHTML() {
+  const short = (label) => label.replace('المرحلة ', '');
+  return '<option value="">— اختر المادة التي تدرّسها —</option>' +
+    publicSubjects().map((x) => {
+      const stages = Object.keys(x.byStage || {});
+      const note = stages.length > 1 ? 'المرحلتان' : stages.length ? short(stages[0]) : '';
+      return `<option value="${esc(x.name)}">${esc(x.name)}${note ? ' (' + esc(note) + ')' : ''}</option>`;
+    }).join('');
+}
+function setupSignupType() {
+  const form = $('#signup-form');
+  if (!form) return;
+  const syncStudent = () => {
+    const stageSel = form.elements.signup_stage;
+    const gradeSel = form.elements.signup_grade;
+    const subjectSel = form.elements.signup_subject;
+    const stage = stageByLabel(stageSel.value);
+    gradeSel.disabled = !stage;
+    gradeSel.innerHTML = stage
+      ? '<option value="">— اختر الصف الدراسي —</option>' +
+        stage.grades.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('')
+      : '<option value="">— اختر المرحلة أولًا —</option>';
+    subjectSel.disabled = !stage;
+    subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value);
+  };
+  const sync = () => {
+    const type = form.elements.account_type.value;
+    $$('[data-signup-section]', form).forEach((sec) => {
+      const active = sec.dataset.signupSection === type;
+      sec.hidden = !active;
+      $$('input, select, textarea', sec).forEach((el) => { el.disabled = !active; });
+    });
+    $$('.signup-type-card', form).forEach((card) =>
+      card.classList.toggle('selected', card.dataset.type === type));
+    if (type === 'student' && !form.elements.signup_stage.value) {
+      form.elements.signup_grade.disabled = true;
+      form.elements.signup_subject.disabled = true;
+    }
+    const note = $('#signup-type-note');
+    if (note) note.textContent = type === 'teacher'
+      ? 'حساب المعلم لا يمنح صلاحيات التدريس أو إدارة القسم تلقائيًا: سيراجع مدير المنصة طلبك ويربط حسابك بمادتك من قسم «الحسابات»، وبعدها تفتح لك لوحة تحكم المعلم.'
+      : type === 'parent'
+        ? 'بعد إنشاء الحساب سيربطه مدير المنصة بسجل ولي الأمر وأبنائك من قسم «الحسابات» لتظهر لك تقاريرهم وإشعاراتهم.'
+        : 'بعد إنشاء الحساب سيربطه مدير المنصة بسجل الطالب من قسم «الحسابات» لتظهر لك مجموعاتك وحضورك ودروسك.';
+  };
+  $$('input[name="account_type"]', form).forEach((r) =>
+    r.addEventListener('change', sync));
+  form.elements.signup_stage.addEventListener('change', syncStudent);
+  syncStudent();
+  sync();
+}
+
 function renderAuthBox() {
   const box = $('#auth-box');
   if (!box) return;
@@ -699,8 +768,40 @@ function renderAuthBox() {
   } else {
     box.innerHTML = `
       <h2>إنشاء حساب جديد</h2>
-      <p class="muted">أنشئ حسابك، وسيقوم مدير المنصة بتحديد دورك (طالب / ولي أمر / معلم) وربطه ببياناتك.</p>
+      <p class="muted">اختر نوع حسابك أولًا، ثم أكمل بياناتك. يعتمد مدير المنصة الحساب ويربطه ببياناتك من قسم «الحسابات».</p>
       <form id="signup-form">
+        <div class="field"><label>نوع الحساب <span class="req">*</span></label>
+          <div class="signup-type-row" role="radiogroup" aria-label="نوع الحساب">
+            ${Object.keys(SIGNUP_TYPES).map((k) => `
+            <label class="signup-type-card${k === 'student' ? ' selected' : ''}" data-type="${k}">
+              <input type="radio" name="account_type" value="${k}" ${k === 'student' ? 'checked' : ''}>
+              <span class="signup-type-icon" aria-hidden="true">${SIGNUP_TYPES[k].icon}</span>
+              <span>${SIGNUP_TYPES[k].label}</span>
+            </label>`).join('')}
+          </div></div>
+        <div data-signup-section="teacher" hidden>
+          <div class="field"><label>المادة التي تدرّسها <span class="req">*</span></label>
+            <select name="teacher_subject">${teacherSubjectOptionsHTML()}</select>
+            <div class="hint">كل مواد المرحلتين الإعدادية والثانوية — اختر مادتك الأساسية.</div></div>
+        </div>
+        <div data-signup-section="student">
+          <div class="form-row">
+            <div class="field"><label>المرحلة <span class="req">*</span></label>
+              <select name="signup_stage">
+                <option value="">— اختر المرحلة —</option>
+                ${ACADEMIC_STAGES.map((x) => `<option value="${esc(x.label)}">${esc(x.label)}</option>`).join('')}
+              </select></div>
+            <div class="field"><label>الصف الدراسي <span class="req">*</span></label>
+              <select name="signup_grade" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
+          </div>
+          <div class="field"><label>المادة المطلوبة <span class="req">*</span></label>
+            <select name="signup_subject" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
+        </div>
+        <div data-signup-section="parent" hidden>
+          <div class="field"><label>اسم الطالب / الابن</label>
+            <input name="child_name" placeholder="اسم ابنك المسجل أو المطلوب تسجيله في المنصة">
+            <div class="hint">يساعد الإدارة على ربط حسابك بأبنائك بسرعة.</div></div>
+        </div>
         <div class="field"><label>الاسم بالكامل <span class="req">*</span></label>
           <input name="full_name" required autocomplete="name"></div>
         <div class="form-row">
@@ -712,8 +813,10 @@ function renderAuthBox() {
         <div class="field"><label>كلمة المرور <span class="req">*</span></label>
           <input name="password" type="password" required autocomplete="new-password" minlength="6">
           <div class="hint">6 أحرف على الأقل.</div></div>
+        <p class="hint" id="signup-type-note" style="margin:0 0 1rem"></p>
         <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إنشاء الحساب</button>
       </form>`;
+    setupSignupType();
     $('#signup-form').addEventListener('submit', submitSignup);
   }
 }
@@ -783,22 +886,50 @@ async function submitSignup(e) {
   e.preventDefault();
   if (!sb) return;
   const f = e.target;
+  const type = f.elements.account_type.value;
+  const meta = {
+    full_name: f.elements.full_name.value.trim(),
+    phone: f.elements.phone.value.trim(),
+    account_type: type,
+  };
+  if (type === 'teacher') {
+    meta.requested_subject = f.elements.teacher_subject.value || '';
+    if (!meta.requested_subject) {
+      toastErr('من فضلك اختر المادة التي تدرّسها.');
+      f.elements.teacher_subject.focus();
+      return;
+    }
+  } else if (type === 'student') {
+    const subjectSel = f.elements.signup_subject;
+    const subjectOpt = subjectSel.options[subjectSel.selectedIndex];
+    meta.requested_stage = f.elements.signup_stage.value || '';
+    meta.requested_grade = f.elements.signup_grade.value || '';
+    meta.requested_subject = (subjectOpt && subjectOpt.dataset.subjectName) || '';
+    if (!meta.requested_stage || !meta.requested_grade || !meta.requested_subject) {
+      toastErr('من فضلك أكمل بيانات الطالب: المرحلة والصف والمادة المطلوبة.');
+      return;
+    }
+  } else if (type === 'parent') {
+    meta.child_name = f.elements.child_name.value.trim();
+  }
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'جارٍ إنشاء الحساب…';
   try {
     const { data, error } = await sb.auth.signUp({
       email: f.elements.email.value.trim(),
       password: f.elements.password.value,
-      options: { data: {
-        full_name: f.elements.full_name.value.trim(),
-        phone: f.elements.phone.value.trim(),
-      } },
+      options: { data: meta },
     });
     if (error) throw error;
+    const pendingMsg = type === 'teacher'
+      ? `تم إنشاء حسابك كمعلم جديد لمادة ${meta.requested_subject} ★ طلبك بانتظار اعتماد مدير المنصة وربط حسابك بمادتك من «الحسابات» — صلاحيات المعلم ولوحة تحكمه تفتح بعد الاعتماد.`
+      : type === 'parent'
+        ? 'تم إنشاء حسابك كولي أمر ★ سيربطه مدير المنصة بسجلك وأبنائك من «الحسابات» لتظهر لك تقاريرهم.'
+        : 'تم إنشاء حسابك كطالب ★ سيربطه مدير المنصة بسجل الطالب من «الحسابات» لتظهر لك مجموعاتك ودروسك.';
     if (data.session) {
-      toastOk('تم إنشاء حسابك وتسجيل دخولك ★');
+      toastOk(pendingMsg);
     } else {
-      toastOk('تم إنشاء الحساب. تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.');
+      toastOk(pendingMsg + ' تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.');
       state.publicTab = 'login';
       renderPublic();
     }
@@ -2531,6 +2662,10 @@ function openAccountModal(kind, record, opts) {
 /* تغيير دور حساب مسجل وربطه بسجل من القائمة */
 function openProfileRoleModal(profile) {
   const linked = linkedRecordOf(profile.id);
+  /* حساب جديد غير مربوط: نفتح على النوع الذي طلبه عند إنشاء حسابه
+     (معلم جديد/طالب/ولي أمر) ليكون الاعتماد والربط بضغطة واحدة. */
+  const initialRole = !linked && ACCOUNT_KINDS[profile.requested_role]
+    ? profile.requested_role : profile.role;
   const recordOptions = (kind) => ACCOUNT_KINDS[kind].list().map((r) => ({
     value: r.id,
     label: `${r.full_name}${kind === 'teacher' ? ' — ' + subjectName(r.subject_id)
@@ -2541,8 +2676,11 @@ function openProfileRoleModal(profile) {
     title: `الدور والربط — ${profile.full_name || profile.email || 'حساب'}`,
     submitLabel: 'حفظ الدور والربط',
     fields: [
-      { name: 'role', label: 'الدور', type: 'select', required: true, value: profile.role,
-        options: Object.keys(ROLE_LABEL).map((k) => ({ value: k, label: ROLE_LABEL[k] })) },
+      { name: 'role', label: 'الدور', type: 'select', required: true, value: initialRole,
+        options: Object.keys(ROLE_LABEL).map((k) => ({ value: k, label: ROLE_LABEL[k] })),
+        hint: requestedTypeLabel(profile)
+          ? `طلب عند إنشاء الحساب: ${requestedTypeLabel(profile)} — الاعتماد والربط بيدك، ولا صلاحيات قبل ذلك.`
+          : '' },
       { name: 'record_id', label: 'السجل المرتبط (للمعلم/الطالب/ولي الأمر)', type: 'select',
         value: linked ? linked.record.id : '',
         options: [{ value: '', label: '— بلا ربط —' }],
@@ -2625,8 +2763,10 @@ function adminAccounts(root) {
     <div class="panel">
       <h3>كيف يعمل إنشاء الحسابات؟</h3>
       <p class="muted" style="margin:0">لأسباب أمنية لا يستطيع الأدمن إنشاء كلمة مرور لشخص آخر من متصفحه.
-      التدفق: المعلم أو الطالب ينشئ حسابه بنفسه من «إنشاء حساب» في الصفحة الرئيسية بإيميله،
-      ثم تربطه أنت هنا — فيُعيَّن دوره تلقائيًا وتفتح له بوابته، وللمعلم إدارة قسم مادته فقط.
+      التدفق: المعلم أو الطالب ينشئ حسابه بنفسه من «إنشاء حساب» في الصفحة الرئيسية بإيميله
+      ويختار نوع حسابه (طالب / معلم جديد ومادته / ولي أمر)، فيظهر طلبه هنا في «كل الحسابات المسجلة»،
+      ثم تعتمده أنت وتربطه — فيُعيَّن دوره تلقائيًا وتفتح له بوابته، وللمعلم إدارة قسم مادته فقط.
+      اختيار «معلم جديد» وحده لا يمنح أي صلاحيات قبل اعتمادك وربطك.
       زر «حساب…» بجانب كل اسم يربط فورًا إن وُجد الحساب، أو يجهّز دعوة واتساب جاهزة إن لم يوجد.</p>
       <div class="stats" style="margin-top:1rem">
         <div class="stat green"><div class="num">${teachersLinked}/${state.teachers.length}</div><div class="lbl">معلم له حساب مربوط</div></div>
@@ -2680,12 +2820,13 @@ function adminAccounts(root) {
       <h3>كل الحسابات المسجلة</h3>
       <p class="muted">كل من أنشأ حسابًا في المنصة. عيّن الدور واربطه بسجله، أو فكّ الربط.</p>
       ${state.profiles.length ? `<div class="list">${state.profiles
-        .filter((pr) => matchSearch([pr.full_name, pr.email, pr.phone]))
+        .filter((pr) => matchSearch([pr.full_name, pr.email, pr.phone, requestedTypeLabel(pr)]))
         .map((pr) => {
           const linked = linkedRecordOf(pr.id);
           return `<div class="item-card"><div class="item-main">
             <div class="item-title">${esc(pr.full_name || 'بدون اسم')}
               <span class="chip ${pr.role === 'admin' ? 'green' : 'gold'}">${esc(ROLE_LABEL[pr.role] || pr.role)}</span>
+              ${requestedTypeLabel(pr) ? `<span class="chip warn">طلب حساب: ${esc(requestedTypeLabel(pr))}${linked ? '' : ' — بانتظار الاعتماد والربط'}</span>` : ''}
               ${String(pr.id) === String(state.profile.id) ? '<span class="chip warn">حسابك أنت</span>' : ''}</div>
             <div class="item-meta">
               ${pr.email ? `<span dir="ltr">${esc(pr.email)}</span>` : '<span>الإيميل يظهر بعد تشغيل accounts.sql</span>'}
@@ -2800,9 +2941,11 @@ async function renderTeacherView(root) {
           <span>${esc(r.stage_label || '')}</span><span>${esc(r.grade_label || '')}</span>
           ${r.phone ? `<span dir="ltr">${esc(r.phone)}</span>` : ''}</div></div>
         </div>`).join('')}</div>
-      <p class="muted">القبول والرفض من «إدارة القسم» في صفحة المادة، وتظهر الطلبات أيضًا في لوحة الإدارة الرئيسية.</p>
+      <p class="muted">القبول والرفض من «لوحة تحكم المعلم» في صفحة المادة، وتظهر الطلبات أيضًا في لوحة الإدارة الرئيسية.</p>
     </div>` : ''}
     <div class="quick-actions">
+      <button class="btn btn-gold btn-lg" id="t-upload">⬆ رفع مواد / شروحات</button>
+      <button class="btn btn-outline btn-lg" id="t-panel">🧑‍🏫 لوحة تحكم مادتي</button>
       <button class="btn btn-green btn-lg" id="t-attendance">تسجيل حضور اليوم</button>
       <button class="btn btn-gold btn-lg" id="t-lesson">+ درس جديد</button>
       <button class="btn btn-lg" id="t-assignment">+ واجب جديد</button>
@@ -2819,6 +2962,18 @@ async function renderTeacherView(root) {
           </div></div>`).join('')}</div>`
       : '<p class="muted">لا توجد مجموعات مسندة إليك بعد.</p>'}
     </div>`;
+  const openMySubject = (btnId) => {
+    const name = subjectName(teacher.subject_id);
+    const subjectBtn = document.querySelector(`[data-register-subject="${name}"]`);
+    if (!subjectBtn) { toastErr('افتح صفحة مادتك من «مواد المنصة» أولًا.'); return; }
+    subjectBtn.click();
+    setTimeout(() => {
+      const b = document.getElementById(btnId);
+      if (b) b.click();
+    }, 350);
+  };
+  $('#t-upload').addEventListener('click', () => openMySubject('sp-upload-btn'));
+  $('#t-panel').addEventListener('click', () => openMySubject('sp-teacher-btn'));
   $('#t-attendance').addEventListener('click', () => go('attendance'));
   $('#t-lesson').addEventListener('click', () => {
     if (!myGroups.length) { toastErr('لا توجد مجموعات مسندة إليك بعد.'); return; }

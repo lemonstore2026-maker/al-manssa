@@ -289,11 +289,16 @@
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'صفحة المادة');
       document.body.appendChild(el);
     }
+    el.dataset.subjectName = name;
     el.innerHTML =
       '<div class="sp-hero"><button type="button" class="sp-back" id="sp-back">→ عودة للمواد</button>' +
       '<h2>' + esc2(page.title) + '</h2><p>' + esc2(page.desc) + '</p>' +
-      '<button type="button" class="btn btn-gold btn-lg" id="sp-register">سجّل في ' + esc2(name) + ' الآن</button> ' +
-      '<button type="button" class="btn btn-outline btn-lg" id="sp-downloads-btn">📚 الشروحات والتنزيلات</button></div>' +
+      '<div class="sp-actions">' +
+      '<button type="button" class="btn btn-gold btn-lg" id="sp-register">سجّل في ' + esc2(name) + ' الآن</button>' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-downloads-btn">📚 الشروحات والتنزيلات</button>' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-upload-btn">⬆ رفع مواد / شروحات</button>' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-teacher-btn">🧑‍🏫 لوحة تحكم المعلم</button>' +
+      '</div><p class="sp-hero-note" id="sp-hero-note" role="status"></p></div>' +
       '<div class="sp-body">' + (name === 'اللغة الفرنسية' ?
       '<div class="teacher-card"><img id="sp-french-photo" data-teacher-photo-name="Sayed Messalm" src="assets/teachers/sayed-messalm.png" alt="Sayed Messalm — معلم اللغة الفرنسية">' +
       '<div><h3>Sayed Messalm</h3><p class="muted">سيد مسلم — معلم اللغة الفرنسية في «الجنرال في اللغة الفرنسية»</p>' +
@@ -307,6 +312,19 @@
     document.getElementById('sp-downloads-btn').addEventListener('click', function () {
       var d = document.getElementById('sp-downloads');
       if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    document.getElementById('sp-upload-btn').addEventListener('click', function () {
+      var d = document.getElementById('sp-downloads');
+      if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () {
+        var f = document.querySelector('#sp-upload-form input[name="title"]') ||
+          document.getElementById('sp-upload-login');
+        if (f) f.focus();
+      }, 450);
+    });
+    document.getElementById('sp-teacher-btn').addEventListener('click', function () {
+      if (window.AlManssaTeacherPanel) window.AlManssaTeacherPanel.open(name);
+      else goTeacherLogin('لوحة تحكم المعلم تفتح بعد تسجيل دخول معلم المادة أو الإدارة.');
     });
     document.getElementById('sp-register').addEventListener('click', function () {
       closeSubject();
@@ -326,6 +344,17 @@
     var b = document.getElementById('branches');
     if (b) b.scrollIntoView({ behavior: 'smooth' });
   }
+  function heroNote(msg) {
+    var n = document.getElementById('sp-hero-note');
+    if (n) n.textContent = msg || '';
+  }
+  function goTeacherLogin(msg) {
+    heroNote(msg || '');
+    closeSubject();
+    var auth = document.getElementById('auth');
+    if (auth) auth.scrollIntoView({ behavior: 'smooth' });
+  }
+  window.AlManssaSubjectUI = { heroNote: heroNote, goTeacherLogin: goTeacherLogin };
   function loadSubjectData(name) {
     var box = document.getElementById('sp-data');
     var fallback = '<p class="muted">تُعلن أسماء المعلمين ومواعيد المجموعات عند تأكيد التسجيل — سجّل طلبك وسيتواصل معك فريق المنصة.</p>';
@@ -405,17 +434,38 @@
         .catch(function () { render([]); });
     } catch (e) { render([]); }
   }
+  function uploadGate(host, msg, showLogin) {
+    host.innerHTML = '<div class="sp-upload sp-upload-gate"><strong>⬆ رفع مواد / شروحات</strong>' +
+      '<p class="muted">' + esc2(msg) + '</p>' +
+      (showLogin ? '<button type="button" class="btn btn-gold" id="sp-upload-login">تسجيل دخول المعلم</button>' : '') +
+      '</div>';
+    var b = document.getElementById('sp-upload-login');
+    if (b) b.addEventListener('click', function () {
+      goTeacherLogin('سجّل دخولك بحساب معلم المادة، ثم ارجع لصفحة المادة لرفع الشروحات.');
+    });
+  }
   function maybeUploadUI(name) {
     var host = document.getElementById('sp-upload');
-    if (!host || typeof sb === 'undefined' || !sb) return;
+    if (!host) return;
+    if (typeof sb === 'undefined' || !sb) {
+      uploadGate(host, 'رفع المواد للمعلم بعد تسجيل الدخول.', true); return;
+    }
+    uploadGate(host, 'جارٍ التحقق من صلاحية الرفع…', false);
     sb.auth.getUser().then(function (r) {
       var user = r.data && r.data.user;
-      if (!user) return;
+      if (!user) {
+        uploadGate(host, 'رفع المواد والشروحات متاح لمعلم هذه المادة والإدارة فقط — سجّل دخولك أولًا ثم ارجع هنا للرفع.', true);
+        return;
+      }
       sb.from('profiles').select('role').eq('id', user.id).single().then(function (pr) {
         var role = pr.data && pr.data.role;
-        if (role !== 'admin' && role !== 'teacher') return;
+        if (role !== 'admin' && role !== 'teacher') {
+          uploadGate(host, 'أنت مسجل كطالب/ولي أمر — رفع المواد والشروحات لمعلم المادة والإدارة فقط، والملفات المرفوعة متاحة لك للعرض والتنزيل بالأسفل.', false);
+          return;
+        }
+        function showForm() {
         host.innerHTML = '<form id="sp-upload-form" class="sp-upload">' +
-          '<strong>رفع ملف للطلاب</strong>' +
+          '<strong>⬆ رفع مواد / شروحات للطلاب</strong>' +
           '<input name="title" placeholder="عنوان الملف" aria-label="عنوان الملف">' +
           '<input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*" required aria-label="اختر ملفًا">' +
           '<button type="submit" class="btn btn-gold">رفع الملف</button>' +
@@ -439,8 +489,24 @@
             });
           });
         });
+        }
+        if (role === 'admin') { showForm(); return; }
+        /* المعلم يرفع لمادته فقط — نفس قاعدة RLS في subject-files.sql */
+        Promise.all([
+          sb.from('subjects').select('id').eq('name_ar', name),
+          sb.from('teachers').select('id,subject_id').eq('profile_id', user.id)
+        ]).then(function (rr) {
+          var ids = ((rr[0] && rr[0].data) || []).map(function (s) { return s.id; });
+          var mine = ((rr[1] && rr[1].data) || []).some(function (t) { return ids.indexOf(t.subject_id) > -1; });
+          if (mine) showForm();
+          else uploadGate(host, 'أنت معلم مادة أخرى — الرفع هنا لمعلم مادة ' + name + ' فقط. افتح صفحة مادتك لرفع شروحاتها.', false);
+        }).catch(function () {
+          uploadGate(host, 'تعذّر التحقق من صلاحية الرفع الآن — حدّث الصفحة وحاول مجددًا.', false);
+        });
       });
-    }).catch(function () {});
+    }).catch(function () {
+      uploadGate(host, 'رفع المواد والشروحات متاح لمعلم هذه المادة والإدارة فقط — سجّل دخولك أولًا ثم ارجع هنا للرفع.', true);
+    });
   }
   document.addEventListener('click', function (e) {
     if (bypass) return;
@@ -558,61 +624,92 @@
   'use strict';
   function esc3(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   var ctx={name:'',role:null,teacher:null,subjectIds:[],branchIds:[]};
-  function checkPermission(name){
+  function checkPermission(name,cb){
     ctx={name:name,role:null,teacher:null,subjectIds:[],branchIds:[]};
+    function done(ok,reason){ if(ok)showButton(); if(cb)cb(ok,reason); }
     try{
-      if(typeof sb==='undefined'||!sb) return;
+      if(typeof sb==='undefined'||!sb){done(false,'guest');return;}
       sb.auth.getUser().then(function(r){
-        var user=r.data&&r.data.user; if(!user) return;
+        var user=r.data&&r.data.user; if(!user){done(false,'guest');return;}
         sb.from('profiles').select('role').eq('id',user.id).single().then(function(pr){
           ctx.role=pr.data&&pr.data.role;
           sb.from('subjects').select('id,branch_id').eq('name_ar',name).then(function(sr){
             var subs=sr.data||[];
             ctx.subjectIds=subs.map(function(s){return s.id;});
             ctx.branchIds=subs.map(function(s){return s.branch_id;}).filter(Boolean);
-            if(ctx.role==='admin'){showButton();return;}
-            if(ctx.role!=='teacher')return;
+            if(ctx.role==='admin'){done(true);return;}
+            if(ctx.role!=='teacher'){done(false,'role');return;}
             sb.from('teachers').select('*').eq('profile_id',user.id).then(function(tr){
               var t=(tr.data||[]).find(function(x){return ctx.subjectIds.indexOf(x.subject_id)>-1;});
-              if(t){ctx.teacher=t;showButton();}
-            });
-          });
-        });
-      }).catch(function(){});
-    }catch(e){}
+              if(t){ctx.teacher=t;done(true);}
+              else done(false,'other-teacher');
+            }).catch(function(){done(false,'error');});
+          }).catch(function(){done(false,'error');});
+        }).catch(function(){done(false,'error');});
+      }).catch(function(){done(false,'guest');});
+    }catch(e){done(false,'error');}
   }
   function showButton(){
-    var hero=document.querySelector('.sp-hero'); if(!hero||document.getElementById('section-admin-btn'))return;
-    var b=document.createElement('button');b.type='button';b.id='section-admin-btn';
-    b.className='btn btn-outline btn-lg';b.textContent='⚙ إدارة القسم';
-    b.addEventListener('click',function(){
-      if(window.AlManssaPin) window.AlManssaPin.require(openPanel); else openPanel();
-    });hero.appendChild(b);
+    /* المدخل الرئيسي زر «لوحة تحكم المعلم» الظاهر دائمًا في صفحة المادة؛
+       هنا نضيف عدّاد الطلبات عليه فقط، مع زر احتياطي لو غاب الزر. */
+    if(!document.getElementById('sp-teacher-btn')){
+      var hero=document.querySelector('.sp-hero'); if(!hero)return;
+      var b=document.createElement('button');b.type='button';b.id='sp-teacher-btn';
+      b.className='btn btn-outline btn-lg';b.textContent='🧑‍🏫 لوحة تحكم المعلم';
+      b.addEventListener('click',function(){openTeacherPanel(ctx.name);});
+      hero.appendChild(b);
+    }
     refreshRequestBadge();
   }
+  function openTeacherPanel(name){
+    checkPermission(name,function(ok,reason){
+      if(ok){
+        if(window.AlManssaPin) window.AlManssaPin.require(openPanel); else openPanel();
+        return;
+      }
+      var ui=window.AlManssaSubjectUI;
+      if(reason==='other-teacher'){
+        if(ui)ui.heroNote('أنت معلم مادة أخرى — لوحة تحكم المعلم هنا لمعلم مادة '+name+' فقط. افتح صفحة مادتك للوصول للوحتك.');
+      }else if(reason==='role'){
+        if(ui)ui.heroNote('لوحة تحكم المعلم لمعلم المادة والإدارة فقط.');
+      }else if(ui){
+        ui.goTeacherLogin('لوحة تحكم المعلم تفتح بعد تسجيل دخول معلم مادة '+name+' أو الإدارة، ثم إدخال الرمز السري.');
+      }
+    });
+  }
+  window.AlManssaTeacherPanel={open:openTeacherPanel};
   function requestBelongs(r){
     return r.subject_name===ctx.name ||
       (r.subject_id&&ctx.subjectIds.indexOf(r.subject_id)>-1) ||
       (r.branch_id&&ctx.branchIds.indexOf(r.branch_id)>-1);
   }
   function refreshRequestBadge(){
-    var b=document.getElementById('section-admin-btn');
+    var b=document.getElementById('sp-teacher-btn');
     if(!b||typeof sb==='undefined'||!sb)return;
     sb.from('registration_requests').select('id,subject_name,subject_id,branch_id,status')
       .then(function(r){
         if(r.error)return;
         var n=(r.data||[]).filter(function(x){
           return requestBelongs(x)&&x.status!=='accepted'&&x.status!=='rejected';}).length;
-        b.textContent='⚙ إدارة القسم'+(n?' ('+n+' طلب تسجيل جديد)':'');
+        b.textContent='🧑‍🏫 لوحة تحكم المعلم'+(n?' ('+n+' طلب تسجيل جديد)':'');
       }).catch(function(){});
   }
   function openPanel(){
     var el=document.getElementById('section-admin');
     if(!el){el=document.createElement('div');el.id='section-admin';el.setAttribute('role','dialog');document.body.appendChild(el);}
     el.innerHTML='<div class="sa-card"><button type="button" class="feat-close" id="sa-close">✕</button>'+
-      '<h2>إدارة قسم '+esc3(ctx.name)+'</h2><p class="muted">'+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
-      '<h3>طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
+      '<h2>🧑‍🏫 لوحة تحكم المعلم — '+esc3(ctx.name)+'</h2><p class="muted">إدارة قسم المادة: '+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
+      '<nav class="sa-nav" aria-label="أقسام لوحة تحكم المعلم">'+
+      '<button type="button" data-sa-go="sa-sec-requests">📥 طلبات المادة</button>'+
+      '<button type="button" data-sa-go="sa-sec-upload">⬆ رفع مواد / شروحات</button>'+
+      '<button type="button" data-sa-go="sa-sec-files">📚 ملفاتي</button>'+
+      '<button type="button" data-sa-go="sa-sec-groups">👥 المجموعات والدروس</button></nav>'+
+      '<h3 id="sa-sec-requests">📥 طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
       '<div id="sa-requests">جارٍ تحميل طلبات التسجيل…</div><p class="muted" id="sa-requests-note"></p>'+
+      '<h3 id="sa-sec-upload">⬆ رفع مواد / شروحات للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
+      '<input name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*">'+
+      '<button class="btn btn-gold" type="submit">رفع الملف</button><p class="muted" id="sa-note"></p></form>'+
+      '<h3 id="sa-sec-files">📚 الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
       '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
       '<label>المعلم<select name="teacher" id="sa-photo-teacher" required><option value="">جارٍ التحميل…</option></select></label>'+
       '<div class="sa-photo-preview"><img id="sa-photo-img" alt="معاينة صورة المعلم" hidden>'+
@@ -621,11 +718,7 @@
       '<div class="sa-photo-actions"><button class="btn btn-gold" type="submit">حفظ الصورة</button>'+
       '<button class="btn btn-outline" type="button" id="sa-photo-remove">إزالة الصورة</button></div>'+
       '<p class="muted" id="sa-photo-note"></p></form>'+
-      '<h3>رفع ملف للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
-      '<input name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*">'+
-      '<button class="btn btn-gold" type="submit">رفع</button><p class="muted" id="sa-note"></p></form>'+
-      '<h3>📚 الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
-      '<h3>إضافة مجموعة</h3><form id="sa-group" class="sp-upload"><input name="name" required placeholder="اسم المجموعة">'+
+      '<h3 id="sa-sec-groups">إضافة مجموعة</h3><form id="sa-group" class="sp-upload"><input name="name" required placeholder="اسم المجموعة">'+
       '<input name="grade" placeholder="الصف الدراسي"><input name="schedule" placeholder="المواعيد (مثال: السبت والثلاثاء 6 مساءً)">'+
       '<button class="btn btn-gold" type="submit">إضافة مجموعة</button></form>'+
       '<h3>إضافة درس</h3><form id="sa-lesson" class="sp-upload"><select name="group" id="sa-lesson-group" required></select>'+
@@ -635,6 +728,12 @@
       '<textarea name="body" placeholder="نص الإعلان"></textarea><button class="btn btn-gold" type="submit">نشر الإعلان</button></form></div>';
     el.hidden=false;
     document.getElementById('sa-close').addEventListener('click',function(){el.hidden=true;});
+    el.querySelectorAll('[data-sa-go]').forEach(function(b){
+      b.addEventListener('click',function(){
+        var t=document.getElementById(b.dataset.saGo);
+        if(t)t.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+    });
     loadRequests();loadFiles();loadGroups();loadSectionTeachers();wireForms();
   }
   function note(m){var n=document.getElementById('sa-note');if(n)n.textContent=m;}
