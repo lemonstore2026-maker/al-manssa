@@ -345,3 +345,19 @@ img { max-width: 100%; }
 
 /* Turquoise & Coral: small text on deep turquoise uses Soft Turquoise for contrast */
 .brand-sub, .boot-sub, .user-chip .who span { color: var(--soft); }
+
+/* ---------- توافق الجوال والآيباد والكمبيوتر ---------- */
+/* أهداف لمس لا تقل عن 44px على الشاشات اللمسية (جوال وآيباد) */
+@media (pointer: coarse), (max-width: 1180px) {
+  .btn-sm { min-height: 44px; }
+  .nav-item { min-height: 44px; }
+  .modal-close { width: 44px; height: 44px; }
+}
+/* الجوال: الشعار في سطر وأزرار الدخول/التسجيل في سطر كامل متساوٍ تحته */
+@media (max-width: 560px) {
+  .topbar-public { flex-wrap: wrap; row-gap: .7rem; padding-bottom: .5rem; }
+  .topbar-public .head-actions { flex: 1 1 100%; }
+  .topbar-public .head-actions .btn { flex: 1 1 0; min-height: 44px; }
+  .hero-inner { padding-top: 1.5rem; }
+  .hero-actions .btn { flex: 1 1 0; padding-inline: .6rem; white-space: nowrap; }
+}
