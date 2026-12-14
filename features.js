@@ -190,11 +190,150 @@
     answer: assistantAnswer
   };
 
+
+  /* ---------- سحب مجموعة الأزرار العائمة وحفظ مكانها على الجهاز ---------- */
+  var DOCK_POS_KEY = 'al-manssa-dock-pos-v1';
+  var dockSuppressClickUntil = 0;
+  function clampNum(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function dockEl() { return document.getElementById('feat-dock'); }
+  function applyDockPos(left, top, save) {
+    var dock = dockEl(); if (!dock) return;
+    var r = dock.getBoundingClientRect();
+    var maxL = Math.max(8, window.innerWidth - r.width - 8);
+    var maxT = Math.max(8, window.innerHeight - r.height - 8);
+    left = clampNum(left, 8, maxL); top = clampNum(top, 8, maxT);
+    dock.classList.add('dock-custom-pos');
+    dock.style.left = left + 'px'; dock.style.top = top + 'px';
+    dock.style.right = 'auto'; dock.style.bottom = 'auto';
+    if (save) {
+      try {
+        localStorage.setItem(DOCK_POS_KEY, JSON.stringify({
+          xr: maxL > 8 ? (left - 8) / (maxL - 8) : 0,
+          yr: maxT > 8 ? (top - 8) / (maxT - 8) : 0
+        }));
+      } catch (e) {}
+    }
+    positionOpenPanels();
+  }
+  function restoreDockPos() {
+    var dock = dockEl(); if (!dock) return;
+    var raw = null;
+    try { raw = localStorage.getItem(DOCK_POS_KEY); } catch (e) {}
+    if (!raw) return;
+    try {
+      var pos = JSON.parse(raw), r = dock.getBoundingClientRect();
+      var maxL = Math.max(8, window.innerWidth - r.width - 8);
+      var maxT = Math.max(8, window.innerHeight - r.height - 8);
+      applyDockPos(8 + clampNum(Number(pos.xr) || 0, 0, 1) * (maxL - 8),
+                   8 + clampNum(Number(pos.yr) || 0, 0, 1) * (maxT - 8), false);
+    } catch (e) {}
+  }
+  function resetDockPos() {
+    var dock = dockEl(); if (!dock) return;
+    try { localStorage.removeItem(DOCK_POS_KEY); } catch (e) {}
+    dock.classList.remove('dock-custom-pos');
+    dock.style.left = dock.style.top = dock.style.right = dock.style.bottom = '';
+    ['quran-panel','cal-panel','assistant-panel'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.width = el.style.maxHeight = '';
+    });
+    positionOpenPanels();
+  }
+  function positionPanel(el) {
+    var dock = dockEl(); if (!dock || !el || el.hidden) return;
+    var dr = dock.getBoundingClientRect();
+    var margin = 8, gap = 10;
+    var width = Math.min(el.id === 'cal-panel' ? 560 : 400, window.innerWidth - margin * 2);
+    el.style.width = width + 'px';
+    el.style.right = 'auto'; el.style.bottom = 'auto';
+    el.style.maxHeight = Math.min(window.innerHeight - margin * 2, 720) + 'px';
+    var pr = el.getBoundingClientRect();
+    var left = clampNum(dr.left, margin, Math.max(margin, window.innerWidth - width - margin));
+    var below = dr.bottom + gap, above = dr.top - gap - pr.height;
+    var top;
+    if (below + pr.height <= window.innerHeight - margin) top = below;
+    else if (above >= margin) top = above;
+    else top = clampNum(below, margin, Math.max(margin, window.innerHeight - pr.height - margin));
+    el.style.left = left + 'px'; el.style.top = top + 'px';
+  }
+  function positionOpenPanels() {
+    ['quran-panel','cal-panel','assistant-panel'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el && !el.hidden) positionPanel(el);
+    });
+  }
+  function wireDraggableDock() {
+    var dock = dockEl(); if (!dock) return;
+    restoreDockPos();
+    var drag = null;
+    dock.addEventListener('pointerdown', function (e) {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target.closest('#dock-reset')) return;
+      var r = dock.getBoundingClientRect();
+      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
+               left: r.left, top: r.top, moved: false };
+    });
+    dock.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+      if (!drag.moved && Math.hypot(dx, dy) < 8) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        dock.classList.add('dock-dragging');
+        try { dock.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      e.preventDefault();
+      applyDockPos(drag.left + dx, drag.top + dy, false);
+    });
+    function endDrag(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.moved) {
+        dockSuppressClickUntil = Date.now() + 350;
+        var r = dock.getBoundingClientRect();
+        applyDockPos(r.left, r.top, true);
+      }
+      dock.classList.remove('dock-dragging');
+      drag = null;
+    }
+    dock.addEventListener('pointerup', endDrag);
+    dock.addEventListener('pointercancel', endDrag);
+    dock.addEventListener('click', function (e) {
+      if (Date.now() < dockSuppressClickUntil) {
+        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+      }
+    }, true);
+    document.getElementById('dock-reset').addEventListener('click', function (e) {
+      e.stopPropagation(); resetDockPos();
+    });
+    var handle = document.getElementById('dock-handle');
+    handle.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 40 : 12, r = dock.getBoundingClientRect(), handled = true;
+      if (e.key === 'ArrowLeft') applyDockPos(r.left - step, r.top, true);
+      else if (e.key === 'ArrowRight') applyDockPos(r.left + step, r.top, true);
+      else if (e.key === 'ArrowUp') applyDockPos(r.left, r.top - step, true);
+      else if (e.key === 'ArrowDown') applyDockPos(r.left, r.top + step, true);
+      else if (e.key === 'Home') resetDockPos();
+      else handled = false;
+      if (handled) e.preventDefault();
+    });
+    var resizeTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (dock.classList.contains('dock-custom-pos')) restoreDockPos();
+        positionOpenPanels();
+      }, 120);
+    });
+  }
+
   function mount() {
     if (document.getElementById('feat-dock')) return;
     var dock = document.createElement('div');
     dock.id = 'feat-dock';
     dock.innerHTML =
+      '<div id="dock-handle" tabindex="0" role="button" aria-label="اسحب لتحريك أزرار القرآن والتقويم والمساعد الآلي، أو استخدم الأسهم، وزر الإرجاع للمكان الافتراضي" title="اسحب الأزرار وحطها في المكان اللي تختاره">' +
+      '<span aria-hidden="true">⠿</span><span>اسحب لتحريك الأزرار</span>' +
+      '<button type="button" id="dock-reset" aria-label="إرجاع الأزرار لمكانها الافتراضي" title="إرجاع الأزرار لمكانها الافتراضي">↺</button></div>' +
       '<button type="button" id="quran-fab" aria-haspopup="dialog" aria-label="فتح مشغل القرآن الكريم">' +
       '<span class="fab-ico" aria-hidden="true">🕌</span><span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
       '<span class="fab-play" id="quran-fab-play" aria-hidden="true">▶</span></button>' +
@@ -257,7 +396,7 @@
       '<button type="submit">اسأل</button></form>';
     document.body.appendChild(ap);
 
-    wireQuran(); wireCalendar(); wireAssistant();
+    wireQuran(); wireCalendar(); wireAssistant(); wireDraggableDock();
   }
 
   function audio() { return document.getElementById('q-audio'); }
@@ -332,6 +471,7 @@
       el.hidden = p === id ? !el.hidden : true;
     });
     if (id === 'cal-panel' && !document.getElementById(id).hidden) renderCalendar();
+    positionOpenPanels();
   }
   function wireCalendar() {
     document.getElementById('cal-fab').addEventListener('click', function () { togglePanel('cal-panel'); });
