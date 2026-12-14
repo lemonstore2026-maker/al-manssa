@@ -76,6 +76,26 @@ const SUB_STATUS = { paid: 'مدفوع', partially_paid: 'مدفوع جزئيً�
 const AUDIENCE_LABEL = { all: 'الجميع', parent: 'أولياء الأمور', student: 'الطلاب', teacher: 'المعلمون' };
 const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', accepted: 'تم القبول', rejected: 'مرفوض' };
 
+/* الهيكل الأكاديمي المصري: مرحلة ← صفوف ← مواد.
+   يُستخدم في استمارة التسجيل، وهو أيضًا البديل المحلي إذا لم تُحمَّل
+   الفروع/المواد من قاعدة البيانات بعد (قبل تشغيل migration.sql). */
+const ACADEMIC_STAGES = [
+  {
+    label: 'المرحلة الإعدادية',
+    grades: ['الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي'],
+    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم',
+      'الدراسات الاجتماعية', 'التربية الدينية', 'الحاسب الآلي وتكنولوجيا المعلومات'],
+  },
+  {
+    label: 'المرحلة الثانوية',
+    grades: ['الصف الأول الثانوي', 'الصف الثاني الثانوي', 'الصف الثالث الثانوي'],
+    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'الرياضيات',
+      'الفيزياء', 'الكيمياء', 'الأحياء', 'التاريخ', 'الجغرافيا',
+      'الفلسفة والمنطق', 'التربية الدينية', 'الحاسب الآلي'],
+  },
+];
+const stageByLabel = (label) => ACADEMIC_STAGES.find((x) => x.label === label) || null;
+
 /* ---------------- تنبيهات (توست) ---------------- */
 function toast(message, type) {
   const root = $('#toast-root');
@@ -244,7 +264,8 @@ const branchOptions = (withAll) => [
 ];
 const subjectOptions = () => [
   { value: '', label: '— اختر المادة —' },
-  ...state.subjects.map((s) => ({ value: s.id, label: `${s.name_ar} (${branchName(s.branch_id)})` })),
+  ...state.subjects.map((s) => ({ value: s.id,
+    label: `${s.name_ar}${s.stage_label ? ' — ' + s.stage_label : ''} (${branchName(s.branch_id)})` })),
 ];
 
 const emptyState = (title, sub, actionHTML) => `
@@ -316,14 +337,23 @@ async function renderPublic() {
             <input name="student_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
           <div class="field"><label>اسم ولي الأمر <span class="req">*</span></label>
             <input name="parent_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
+          <div class="field"><label>رقم الهاتف (واتساب) <span class="req">*</span></label>
+            <input name="phone" type="tel" required autocomplete="off" placeholder="01xxxxxxxxx"></div>
           <div class="form-row">
-            <div class="field"><label>رقم الهاتف (واتساب) <span class="req">*</span></label>
-              <input name="phone" type="tel" required autocomplete="off" placeholder="01xxxxxxxxx"></div>
+            <div class="field"><label>المرحلة <span class="req">*</span></label>
+              <select name="stage_label" id="reg-stage" required>
+                <option value="">— اختر المرحلة —</option>
+                ${ACADEMIC_STAGES.map((x) => `<option value="${esc(x.label)}">${esc(x.label)}</option>`).join('')}
+              </select></div>
             <div class="field"><label>الصف الدراسي <span class="req">*</span></label>
-              <input name="grade_label" required autocomplete="off" placeholder="مثال: الصف الأول الثانوي"></div>
+              <select name="grade_label" id="reg-grade" required disabled>
+                <option value="">— اختر المرحلة أولًا —</option>
+              </select></div>
           </div>
-          <div class="field"><label>الفرع المطلوب</label>
-            <select name="branch_id" id="reg-branch"><option value="">— اختر الفرع —</option></select></div>
+          <div class="field"><label>المادة / الفرع المطلوب <span class="req">*</span></label>
+            <select name="subject_choice" id="reg-subject" required disabled>
+              <option value="">— اختر المرحلة أولًا —</option>
+            </select></div>
           <div class="field"><label>ملاحظات</label>
             <textarea name="note" placeholder="أي معلومة تساعدنا في خدمتك أفضل (اختياري)"></textarea></div>
           <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إرسال طلب التسجيل</button>
@@ -351,6 +381,7 @@ async function renderPublic() {
   }));
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#registration-form').addEventListener('submit', submitRegistration);
+  setupRegAcademic();
 
   if (!CONFIGURED) {
     $('#branches-box').innerHTML = emptyState('الفروع ستظهر هنا بعد ربط قاعدة البيانات',
@@ -362,7 +393,7 @@ async function renderPublic() {
     const active = state.branches.filter((b) => b.is_active !== false);
     $('#branches-box').innerHTML = active.length ? `
       <div class="branch-grid">${active.map((b) => `
-        <article class="branch-card" style="border-top-color:${esc(b.color || '#1FA8A0')}">
+        <article class="branch-card" style="border-top-color:${esc(b.color || '#087F83')}">
           <span class="branch-star">★</span>
           <h3>${esc(b.name_ar)}</h3>
           ${b.branch_title ? `<div class="branch-title">${esc(b.branch_title)}</div>` : ''}
@@ -370,10 +401,14 @@ async function renderPublic() {
           <button type="button" class="btn btn-outline btn-sm" data-register-branch="${esc(b.id)}">اطلب التسجيل في هذا الفرع</button>
         </article>`).join('')}</div>`
       : emptyState('لا توجد فروع مفعّلة بعد', 'سيضيف مدير المنصة الفروع من لوحة التحكم، وستظهر هنا فورًا.');
-    $('#reg-branch').innerHTML = branchOptions(false)
-      .map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+    syncRegAcademic(true);
     $$('[data-register-branch]').forEach((btn) => btn.addEventListener('click', () => {
-      $('#reg-branch').value = btn.dataset.registerBranch;
+      const subj = state.subjects.find((x) => String(x.branch_id) === String(btn.dataset.registerBranch));
+      if (subj && subj.stage_label) {
+        $('#reg-stage').value = subj.stage_label;
+        syncRegAcademic(false);
+        $('#reg-subject').value = subj.id;
+      }
       document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
       $('#registration-form').elements.student_name.focus();
     }));
@@ -382,6 +417,41 @@ async function renderPublic() {
       'تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.');
     toastErr('تعذّر تحميل الفروع', err);
   }
+}
+
+/* خيارات المادة/الفرع لمرحلة: من قاعدة البيانات إن توفرت، وإلا من
+   الهيكل الأكاديمي المدمج حتى لا تكون القائمة فارغة أبدًا. */
+function regSubjectOptionsHTML(stageLabel) {
+  const dbSubjects = state.subjects.filter((x) => x.stage_label === stageLabel);
+  if (dbSubjects.length) {
+    return '<option value="">— اختر المادة / الفرع —</option>' + dbSubjects.map((x) =>
+      `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)} (${esc(branchName(x.branch_id))})</option>`).join('');
+  }
+  const stage = stageByLabel(stageLabel);
+  if (!stage) return '<option value="">— اختر المرحلة أولًا —</option>';
+  return '<option value="">— اختر المادة / الفرع —</option>' + stage.subjects.map((name) =>
+    `<option value="local|${esc(name)}" data-branch-id="" data-subject-name="${esc(name)}">${esc(name)}</option>`).join('');
+}
+function syncRegAcademic(keepSubject) {
+  const stageSel = $('#reg-stage'), gradeSel = $('#reg-grade'), subjectSel = $('#reg-subject');
+  if (!stageSel || !gradeSel || !subjectSel) return;
+  const stage = stageByLabel(stageSel.value);
+  const prevGrade = gradeSel.value, prevSubject = subjectSel.value;
+  gradeSel.disabled = !stage;
+  gradeSel.innerHTML = stage
+    ? '<option value="">— اختر الصف الدراسي —</option>' +
+      stage.grades.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('')
+    : '<option value="">— اختر المرحلة أولًا —</option>';
+  if (stage && stage.grades.includes(prevGrade)) gradeSel.value = prevGrade;
+  subjectSel.disabled = !stage;
+  subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value);
+  if (keepSubject && prevSubject) subjectSel.value = prevSubject;
+}
+function setupRegAcademic() {
+  const stageSel = $('#reg-stage');
+  if (!stageSel) return;
+  stageSel.addEventListener('change', () => syncRegAcademic(false));
+  syncRegAcademic(false);
 }
 
 function renderAuthBox() {
@@ -425,12 +495,18 @@ async function submitRegistration(e) {
   e.preventDefault();
   if (!sb) return;
   const f = e.target;
+  const subjectSel = f.elements.subject_choice;
+  const subjectOpt = subjectSel.options[subjectSel.selectedIndex];
+  const isLocalSubject = String(subjectSel.value).startsWith('local|');
   const payload = {
     student_name: f.elements.student_name.value.trim(),
     parent_name: f.elements.parent_name.value.trim(),
     phone: f.elements.phone.value.trim(),
-    grade_label: f.elements.grade_label.value.trim(),
-    branch_id: f.elements.branch_id.value || null,
+    stage_label: f.elements.stage_label.value || null,
+    grade_label: f.elements.grade_label.value || null,
+    subject_id: isLocalSubject ? null : (subjectSel.value || null),
+    subject_name: (subjectOpt && subjectOpt.dataset.subjectName) || null,
+    branch_id: (subjectOpt && subjectOpt.dataset.branchId) || null,
     note: f.elements.note.value.trim() || null,
     status: 'new',
   };
@@ -440,6 +516,7 @@ async function submitRegistration(e) {
     const { error } = await sb.from('registration_requests').insert(payload);
     if (error) throw error;
     f.reset();
+    syncRegAcademic(false);
     toastOk('تم استلام طلب التسجيل بنجاح ★ سيتواصل معك فريق المنصة قريبًا.');
   } catch (err) {
     toastErr('تعذّر إرسال طلب التسجيل، حاول مرة أخرى', err);
@@ -818,7 +895,8 @@ async function adminDashboard(root) {
           <div class="item-card"><div class="item-main">
             <div class="item-title">${esc(r.student_name)}</div>
             <div class="item-meta"><span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
-            <span>${esc(r.grade_label || '')}</span><span>${esc(branchName(r.branch_id))}</span></div></div>
+            <span>${esc(r.stage_label || '')}</span><span>${esc(r.grade_label || '')}</span>
+            <span>${esc(r.subject_name || subjectName(r.subject_id))}</span><span>${esc(branchName(r.branch_id))}</span></div></div>
             <div class="item-actions"><button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button></div>
           </div>`).join('')}</div>
           <button class="btn btn-ghost btn-sm mt" id="qa-requests">عرض كل الطلبات ←</button>`
@@ -888,7 +966,7 @@ function adminBranches(root) {
        <button class="btn" id="add-subject">+ مادة جديدة</button>`)}
     ${state.branches.length ? `<div class="list">${state.branches.map((b) => {
       const subs = state.subjects.filter((s) => s.branch_id === b.id);
-      return `<div class="item-card" style="border-inline-start:5px solid ${esc(b.color || '#1FA8A0')}">
+      return `<div class="item-card" style="border-inline-start:5px solid ${esc(b.color || '#087F83')}">
         <div class="item-main">
           <div class="item-title">${esc(b.name_ar)} ${b.is_active === false ? '<span class="chip danger">غير مفعّل</span>' : '<span class="chip green">مفعّل</span>'}</div>
           <div class="item-meta">
@@ -927,7 +1005,7 @@ function branchForm(branch) {
       { name: 'branch_title', label: 'العنوان التسويقي للفرع', value: branch && branch.branch_title, placeholder: 'مثال: الجنرال في اللغة الفرنسية' },
       { name: 'subject_name', label: 'المادة الأساسية', value: branch && branch.subject_name, placeholder: 'مثال: اللغة الفرنسية',
         hint: branch ? '' : 'سيتم إنشاء هذه المادة تلقائيًا داخل الفرع لتتمكن من تعيين المعلمين عليها.' },
-      { name: 'color', label: 'لون الفرع', type: 'text', value: (branch && branch.color) || '#1FA8A0', placeholder: '#1FA8A0' },
+      { name: 'color', label: 'لون الفرع', type: 'text', value: (branch && branch.color) || '#087F83', placeholder: '#087F83' },
       { name: 'is_active', label: 'الفرع مفعّل ويظهر في الصفحة العامة', type: 'checkbox', value: !branch || branch.is_active !== false },
     ],
     onSubmit: async (v) => {
@@ -1020,7 +1098,7 @@ function teacherForm(teacher) {
         hint: 'المادة إلزامية — اختر مادة موجودة أو أنشئ مادة جديدة من هنا مباشرة.' },
     ],
     extraHTML: `
-      <div id="new-subject-box" class="hidden" style="border:1.5px dashed var(--gold);border-radius:12px;padding:1rem;margin-bottom:1rem;background:#FDF6E0">
+      <div id="new-subject-box" class="hidden" style="border:1.5px dashed var(--gold);border-radius:12px;padding:1rem;margin-bottom:1rem;background:#FFF8EF">
         <b style="color:var(--navy)">مادة جديدة</b>
         <div class="field" style="margin-top:.6rem"><label>الفرع التابعة له المادة <span class="req">*</span></label>
           <select id="new-subject-branch">${branchOptions(false).map((o) =>
@@ -1124,8 +1202,12 @@ function studentForm(student, prefill, onSaved) {
         hint: 'كود مقترح تلقائيًا — يمكنك تعديله.' },
       { name: 'phone', label: 'رقم الهاتف', type: 'tel', value: base.phone, placeholder: '01xxxxxxxxx' },
       { name: 'branch_id', label: 'الفرع', type: 'select', value: base.branch_id || '', options: branchOptions(false) },
-      { name: 'grade_label', label: 'الصف الدراسي', value: base.grade_label, placeholder: 'مثال: الصف الأول الثانوي' },
-      { name: 'stage_label', label: 'المرحلة', value: base.stage_label, placeholder: 'مثال: المرحلة الثانوية' },
+      { name: 'stage_label', label: 'المرحلة', type: 'select', value: base.stage_label || '',
+        options: [{ value: '', label: '— اختر المرحلة —' },
+          ...ACADEMIC_STAGES.map((x) => ({ value: x.label, label: x.label }))] },
+      { name: 'grade_label', label: 'الصف الدراسي', type: 'select', value: base.grade_label || '',
+        options: [{ value: '', label: '— اختر الصف الدراسي —' },
+          ...ACADEMIC_STAGES.flatMap((x) => x.grades.map((g) => ({ value: g, label: g })))] },
       { name: 'is_active', label: 'الطالب نشط', type: 'checkbox', value: !student || student.is_active !== false },
     ],
     onSubmit: async (v) => {
@@ -1144,6 +1226,19 @@ function studentForm(student, prefill, onSaved) {
       }
       if (onSaved) await onSaved(saved);
       await refreshAdmin();
+    },
+    onOpen: (form) => {
+      const stageSel = form.elements.stage_label, gradeSel = form.elements.grade_label;
+      const syncGrades = () => {
+        const stage = stageByLabel(stageSel.value);
+        const prev = gradeSel.value;
+        const grades = stage ? stage.grades : ACADEMIC_STAGES.flatMap((x) => x.grades);
+        gradeSel.innerHTML = '<option value="">— اختر الصف الدراسي —</option>' +
+          grades.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+        if (grades.includes(prev)) gradeSel.value = prev;
+      };
+      stageSel.addEventListener('change', syncGrades);
+      syncGrades();
     },
   });
 }
@@ -1537,7 +1632,7 @@ async function saveAttendance(group, session, members, existing) {
     const result = $('#att-result');
     if (result && absentStudents.length) {
       result.innerHTML = `
-        <div class="panel" style="border-color:var(--gold);background:#FDF6E0;margin:0">
+        <div class="panel" style="border-color:var(--gold);background:#FFF8EF;margin:0">
           <h3>رسائل غياب واتساب جاهزة</h3>
           <p class="muted small">افتح كل رسالة وراجعها ثم اضغط «إرسال» بنفسك في واتساب — لا يُرسل شيء تلقائيًا.</p>
           <div class="list">${absentStudents.map((st) => `
@@ -1864,7 +1959,9 @@ function adminRequests(root) {
         <div class="item-meta">
           <span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
           ${r.phone ? `<span dir="ltr">${esc(r.phone)}</span>` : ''}
+          <span>${esc(r.stage_label || '')}</span>
           <span>${esc(r.grade_label || '')}</span>
+          <span>${esc(r.subject_name || subjectName(r.subject_id))}</span>
           <span>${esc(branchName(r.branch_id))}</span>
           ${r.note ? `<span>ملاحظة: ${esc(r.note)}</span>` : ''}
         </div></div>
@@ -1894,6 +1991,7 @@ function approveRequest(request) {
     full_name: request.student_name,
     phone: request.phone,
     grade_label: request.grade_label,
+    stage_label: request.stage_label,
     branch_id: request.branch_id,
   }, async (student) => {
     await updateRow('registration_requests', request.id, { status: 'accepted' });
