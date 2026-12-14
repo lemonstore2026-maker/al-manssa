@@ -324,6 +324,25 @@ img { max-width: 100%; }
 .stat.green { border-inline-start-color: var(--green); }
 .stat.navy { border-inline-start-color: var(--navy); }
 .stat.danger { border-inline-start-color: var(--danger); }
+.stat.warn { border-inline-start-color: #F05A5A; }
+/* بطاقة رقم قابلة للضغط تودي لقسمها */
+.stat-btn { font: inherit; text-align: start; cursor: pointer; width: 100%; }
+.stat-btn:hover { box-shadow: var(--shadow); transform: translateY(-1px); }
+.stat-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+/* عنوان لوحة + زر عرض الكل، وشرائح العدّادات */
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; margin-bottom: .8rem; }
+.panel-head h3 { margin: 0; }
+.count-chips { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: .9rem; }
+/* صف نشاط/مجريات قابل للضغط */
+.activity-row {
+  font: inherit; text-align: start; cursor: pointer; width: 100%;
+  background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: .8rem 1rem; box-shadow: var(--shadow-sm);
+  display: flex; gap: 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  color: var(--charcoal);
+}
+.activity-row:hover { border-color: var(--gold); box-shadow: var(--shadow); }
+.activity-row:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .stat .num { font-family: "Cairo", sans-serif; font-size: 1.9rem; font-weight: 900; color: var(--navy); line-height: 1.15; }
 .stat .lbl { color: var(--muted); font-weight: 700; font-size: .92rem; }
 .quick-actions { display: flex; gap: .7rem; flex-wrap: wrap; margin-bottom: 1.5rem; }

@@ -77,7 +77,7 @@ const ATT_LABEL = {
 };
 const SUB_STATUS = { paid: 'مدفوع', partially_paid: 'مدفوع جزئيًا', unpaid: 'غير مدفوع', pending: 'قيد الانتظار' };
 const AUDIENCE_LABEL = { all: 'الجميع', parent: 'أولياء الأمور', student: 'الطلاب', teacher: 'المعلمون' };
-const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', accepted: 'تم القبول', rejected: 'مرفوض' };
+const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', contacted: 'تم التواصل', accepted: 'تم القبول', rejected: 'مرفوض' };
 
 /* الهيكل الأكاديمي المصري: مرحلة ← صفوف ← مواد.
    يُستخدم في استمارة التسجيل، وهو أيضًا البديل المحلي إذا لم تُحمَّل
@@ -335,7 +335,7 @@ async function loadAdminData() {
     q('students', (x) => x.order('full_name')),
     q('parents', (x) => x.order('full_name')),
     q('groups', (x) => x.order('name')),
-    q('registration_requests', (x) => x.order('id', { ascending: false })),
+    q('registration_requests', (x) => x.order('created_at', { ascending: false })),
     loadProfiles(),
   ]);
   Object.assign(state, { teachers, students, parents, groups, requests });
@@ -1086,7 +1086,7 @@ function reqMarkSeen(ids) {
   try { localStorage.setItem(reqSeenKey(), JSON.stringify([...ids].slice(-300))); } catch (e) {}
 }
 async function fetchPendingRequests() {
-  const rows = await q('registration_requests', (x) => x.order('id', { ascending: false }).limit(50));
+  const rows = await q('registration_requests', (x) => x.order('created_at', { ascending: false }).limit(50));
   let pending = rows.filter((r) => !r.status || r.status === 'new' || r.status === 'pending');
   if (state.profile && state.profile.role === 'teacher') {
     const teacher = state.teachers.find((t) => t.profile_id === state.profile.id);
@@ -1115,7 +1115,7 @@ async function checkNewRequests(firstOpen) {
   let pending;
   try { pending = await fetchPendingRequests(); } catch (e) { return; }
   if (state.profile.role === 'admin') state.requests = await q('registration_requests',
-    (x) => x.order('id', { ascending: false })).catch(() => state.requests);
+    (x) => x.order('created_at', { ascending: false })).catch(() => state.requests);
   updateRequestBadge(pending.length);
   const seen = reqSeenIds();
   const fresh = pending.filter((r) => !seen.has(String(r.id)));
@@ -1396,33 +1396,162 @@ async function refreshAdmin() {
   await renderView();
 }
 
+/* لوحة تحكم الإدارة الرئيسية: نظرة شاملة فورية على كافة المجريات —
+   طلبات التسجيل، الحسابات الجديدة وبانتظار الاعتماد، مين لسه بلا
+   حساب مربوط، أرقام حقيقية من قاعدة البيانات وأحدث النشاطات.
+   كل رقم/بطاقة قابلة للضغط وتودي لقسمها. لا أرقام وهمية:
+   أي مصدر غير متاح يظهر «غير متاح» بدل رقم مخترع. */
 async function adminDashboard(root) {
   const today = todayISO();
-  const [todaySessions, subs] = await Promise.all([
+  const safeQ = async (table, build) => {
+    try { return await q(table, build); } catch (e) { return null; }
+  };
+  const [todaySessions, subs, files, payments] = await Promise.all([
     q('sessions', (x) => x.eq('session_date', today)),
-    q('subscriptions', (x) => x.order('id', { ascending: false })),
+    q('subscriptions', (x) => x.order('created_at', { ascending: false })),
+    safeQ('subject_files', (x) => x.order('created_at', { ascending: false })),
+    safeQ('payments', (x) => x.order('paid_at', { ascending: false }).limit(5)),
   ]);
-  let todayAbsences = [];
+  let todayAttendance = [];
   if (todaySessions.length) {
-    todayAbsences = await q('attendance', (x) => x.eq('status', 'absent')
-      .in('session_id', todaySessions.map((s) => s.id)));
+    todayAttendance = await q('attendance', (x) =>
+      x.in('session_id', todaySessions.map((s) => s.id)));
   }
+  const attCount = (status) => todayAttendance.filter((a) => a.status === status).length;
+  const todayAbsences = todayAttendance.filter((a) => a.status === 'absent');
+
+  const byDateDesc = (rows) => [...rows].sort((a, b) =>
+    String(b.created_at || '').localeCompare(String(a.created_at || '')));
+  const fmtShort = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('ar-EG',
+      { day: 'numeric', month: 'short', year: 'numeric' });
+  };
+
+  /* طلبات التسجيل بكل حالاتها، الأحدث أولًا */
+  const requests = byDateDesc(state.requests);
+  const isNewReq = (r) => !r.status || r.status === 'new' || r.status === 'pending';
+  const newRequests = requests.filter(isNewReq);
+  const acceptedRequests = requests.filter((r) => r.status === 'accepted');
+  const rejectedRequests = requests.filter((r) => r.status === 'rejected');
+  const otherRequests = requests.length - newRequests.length -
+    acceptedRequests.length - rejectedRequests.length;
+  const reqStatusChip = (r) => {
+    const status = r.status || 'new';
+    const cls = status === 'accepted' ? 'green' : status === 'rejected' ? 'danger' : 'gold';
+    return `<span class="chip ${cls}">${esc(REQUEST_STATUS[status] || status)}</span>`;
+  };
+  const requestCard = (r) => `
+    <div class="item-card"><div class="item-main">
+      <div class="item-title">${esc(r.student_name)} ${reqStatusChip(r)}</div>
+      <div class="item-meta">
+        <span>${esc(r.subject_name || subjectName(r.subject_id))}</span>
+        ${r.stage_label ? `<span>${esc(r.stage_label)}</span>` : ''}
+        ${r.grade_label ? `<span>${esc(r.grade_label)}</span>` : ''}
+        <span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
+        ${r.created_at ? `<span>${esc(fmtShort(r.created_at))}</span>` : ''}
+      </div></div>
+      ${r.status === 'accepted' || r.status === 'rejected' ? '' :
+        `<div class="item-actions"><button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button></div>`}
+    </div>`;
+
+  /* الحسابات: مين سجّل حسابًا جديدًا ومين بانتظار الاعتماد والربط */
+  const profiles = byDateDesc(state.profiles);
+  const pendingAccounts = profiles.filter((pr) =>
+    pr.role !== 'admin' && !linkedRecordOf(pr.id));
+  const pendingByType = (type) =>
+    pendingAccounts.filter((pr) => pr.requested_role === type).length;
+  const profileCard = (pr) => {
+    const linked = linkedRecordOf(pr.id);
+    const typeLabel = requestedTypeLabel(pr) || ROLE_LABEL[pr.role] || pr.role;
+    return `
+    <div class="item-card"><div class="item-main">
+      <div class="item-title">${esc(pr.full_name || pr.email || 'حساب بدون اسم')}
+        ${pr.role === 'admin' ? '<span class="chip green">مدير المنصة</span>'
+          : linked ? `<span class="chip green">مربوط بـ${esc(ACCOUNT_KINDS[linked.kind].label)}: ${esc(linked.record.full_name)}</span>`
+          : '<span class="chip warn">بانتظار الاعتماد والربط</span>'}</div>
+      <div class="item-meta">
+        <span>${esc(typeLabel)}</span>
+        ${pr.email ? `<span dir="ltr">${esc(pr.email)}</span>` : ''}
+        ${pr.created_at ? `<span>سجّل: ${esc(fmtShort(pr.created_at))}</span>` : ''}
+      </div></div>
+      ${pr.role !== 'admin' && !linked
+        ? '<div class="item-actions"><button class="btn btn-gold btn-sm" data-go="accounts">اعتماد وربط</button></div>' : ''}
+    </div>`;
+  };
+
+  /* مين مسجلش: سجلات في المنصة بلا حساب دخول مربوط بعد */
+  const noAccountStudents = state.students.filter((s) => !s.profile_id && s.is_active !== false);
+  const noAccountTeachers = state.teachers.filter((t) => !t.profile_id);
+  const noAccountParents = state.parents.filter((p) => !p.profile_id);
+  const noAccountList = byDateDesc([
+    ...noAccountStudents.map((s) => ({ kind: 'طالب', view: 'students', name: s.full_name,
+      meta: s.grade_label || s.stage_label || '', created_at: s.created_at })),
+    ...noAccountTeachers.map((t) => ({ kind: 'معلم', view: 'teachers', name: t.full_name,
+      meta: subjectName(t.subject_id), created_at: t.created_at })),
+    ...noAccountParents.map((p) => ({ kind: 'ولي أمر', view: 'parents', name: p.full_name,
+      meta: p.phone || '', created_at: p.created_at })),
+  ]);
+  const noAccountTotal = noAccountList.length;
+
+  /* أرقام المجريات */
+  const activeStudents = state.students.filter((s) => s.is_active !== false).length;
+  const activeGroups = state.groups.filter((g) => g.is_active !== false).length;
+  const distinctSubjects = new Set(state.subjects.map((s) => s.name_ar)).size;
   const unpaid = subs.filter((s) => Number(s.amount || 0) - Number(s.paid_amount || 0) > 0);
-  const unpaidSum = unpaid.reduce((sum, s) => sum + (Number(s.amount || 0) - Number(s.paid_amount || 0)), 0);
-  const newRequests = state.requests.filter((r) => !r.status || r.status === 'new' || r.status === 'pending');
+  const unpaidSum = unpaid.reduce((sum, s) =>
+    sum + (Number(s.amount || 0) - Number(s.paid_amount || 0)), 0);
+  const collectedSum = subs.reduce((sum, s) => sum + Number(s.paid_amount || 0), 0);
+
+  /* أحدث النشاطات الفعلية من كل مصدر متاح */
+  const activity = [];
+  requests.slice(0, 3).forEach((r) => activity.push({
+    date: r.created_at, view: 'requests',
+    text: `📥 طلب تسجيل: ${r.student_name} — ${r.subject_name || subjectName(r.subject_id)} (${REQUEST_STATUS[r.status || 'new'] || r.status})`,
+  }));
+  profiles.slice(0, 3).forEach((pr) => activity.push({
+    date: pr.created_at, view: 'accounts',
+    text: `👤 حساب جديد: ${pr.full_name || pr.email || 'بدون اسم'} — ${requestedTypeLabel(pr) || ROLE_LABEL[pr.role] || pr.role}`,
+  }));
+  if (files) files.slice(0, 2).forEach((f) => activity.push({
+    date: f.created_at, view: 'files',
+    text: `📚 ملف شرح: ${f.title || f.file_name || 'ملف'} — ${f.subject_name || ''}`,
+  }));
+  byDateDesc(state.groups).slice(0, 2).forEach((g) => activity.push({
+    date: g.created_at, view: 'groups',
+    text: `👥 مجموعة: ${g.name}${g.schedule_text ? ' — ' + g.schedule_text : ''}`,
+  }));
+  if (payments) payments.slice(0, 2).forEach((p) => {
+    const sub = subs.find((s) => String(s.id) === String(p.subscription_id));
+    activity.push({
+      date: p.paid_at || p.created_at, view: 'finance',
+      text: `💳 دفعة ${fmtMoney(p.amount)}${sub ? ' — ' + studentName(sub.student_id) : ''}`,
+    });
+  });
+  activity.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+
+  const statBtn = (num, lbl, view, cls) => `
+    <button type="button" class="stat stat-btn ${cls || ''}" data-go="${view}"
+      title="فتح القسم"><div class="num">${num}</div><div class="lbl">${lbl}</div></button>`;
+  const panelHead = (title, view, btnLabel) => `
+    <div class="panel-head"><h3>${title}</h3>
+    <button class="btn btn-ghost btn-sm" data-go="${view}">${btnLabel || 'عرض الكل ←'}</button></div>`;
 
   root.innerHTML = `
-    ${viewHead('لوحة تحكم المنصة', `اليوم: ${fmtDate(today)}`)}
+    ${viewHead('لوحة تحكم المنصة', `نظرة شاملة على كافة المجريات — اليوم: ${fmtDate(today)}`)}
     ${newRequests.length ? `<div class="req-alert" role="alert">
       <span>🔔 عندك <b>${newRequests.length} طلب تسجيل جديد</b> بانتظار المراجعة — أحدثها: ${esc(newRequests[0].student_name)} (${esc(newRequests[0].subject_name || subjectName(newRequests[0].subject_id))}).</span>
       <button class="btn btn-gold btn-sm" id="req-alert-go">عرض الطلبات الآن</button></div>` : ''}
     <div class="stats">
-      <div class="stat navy"><div class="num">${state.students.filter((s) => s.is_active !== false).length}</div><div class="lbl">طالب نشط</div></div>
-      <div class="stat green"><div class="num">${state.teachers.length}</div><div class="lbl">معلم</div></div>
-      <div class="stat"><div class="num">${state.groups.filter((g) => g.is_active !== false).length}</div><div class="lbl">مجموعة</div></div>
-      <div class="stat danger"><div class="num">${todayAbsences.length}</div><div class="lbl">غياب اليوم</div></div>
-      <div class="stat"><div class="num">${unpaid.length}</div><div class="lbl">اشتراك غير خالص (${fmtMoney(unpaidSum)})</div></div>
-      <div class="stat green"><div class="num">${newRequests.length}</div><div class="lbl">طلب تسجيل جديد</div></div>
+      ${statBtn(activeStudents, 'طالب نشط', 'students', 'navy')}
+      ${statBtn(state.teachers.length, 'معلم', 'teachers', 'green')}
+      ${statBtn(activeGroups, 'مجموعة مفعّلة', 'groups')}
+      ${statBtn(distinctSubjects, `مادة في ${state.branches.length} قسم`, 'branches')}
+      ${statBtn(files ? files.length : '—', files ? 'ملف شرح وتنزيل' : 'ملفات الشروحات (غير متاحة بعد)', 'files')}
+      ${statBtn(newRequests.length, 'طلب تسجيل جديد', 'requests', newRequests.length ? 'danger' : 'green')}
+      ${statBtn(pendingAccounts.length, 'حساب بانتظار الاعتماد', 'accounts', pendingAccounts.length ? 'warn' : 'green')}
+      ${statBtn(todayAbsences.length, 'غياب اليوم', 'attendance', 'danger')}
     </div>
     <div class="quick-actions">
       <button class="btn btn-gold btn-lg" id="qa-requests-top">📥 طلبات التسجيل${newRequests.length ? ` (${newRequests.length} جديد)` : ''}</button>
@@ -1437,7 +1566,91 @@ async function adminDashboard(root) {
     </div>
     <div class="grid-2">
       <div class="panel">
-        <h3>غياب اليوم</h3>
+        ${panelHead('📥 طلبات التسجيل المسجلة', 'requests')}
+        <div class="count-chips">
+          <span class="chip">الكل: ${requests.length}</span>
+          <span class="chip gold">جديدة بانتظار المراجعة: ${newRequests.length}</span>
+          <span class="chip green">مقبولة: ${acceptedRequests.length}</span>
+          <span class="chip danger">مرفوضة: ${rejectedRequests.length}</span>
+          ${otherRequests ? `<span class="chip warn">أخرى (تم التواصل): ${otherRequests}</span>` : ''}
+        </div>
+        ${requests.length
+          ? `<div class="list">${requests.slice(0, 5).map(requestCard).join('')}</div>`
+          : '<p class="muted">لا توجد طلبات تسجيل بعد. الطلبات الواردة من الصفحة العامة ستظهر هنا فور وصولها.</p>'}
+      </div>
+      <div class="panel">
+        ${panelHead('👤 الحسابات — مين سجّل ومين بانتظار الاعتماد', 'accounts', 'فتح الحسابات ←')}
+        <div class="count-chips">
+          <span class="chip">كل الحسابات: ${profiles.length}</span>
+          <span class="chip ${pendingAccounts.length ? 'warn' : 'green'}">بانتظار الاعتماد والربط: ${pendingAccounts.length}</span>
+          ${pendingByType('teacher') ? `<span class="chip gold">معلم جديد: ${pendingByType('teacher')}</span>` : ''}
+          ${pendingByType('student') ? `<span class="chip gold">طالب: ${pendingByType('student')}</span>` : ''}
+          ${pendingByType('parent') ? `<span class="chip gold">ولي أمر: ${pendingByType('parent')}</span>` : ''}
+        </div>
+        ${profiles.length
+          ? `<div class="list">${profiles.slice(0, 5).map(profileCard).join('')}</div>`
+          : '<p class="muted">لا حسابات مسجلة بعد. من ينشئ حسابًا من «إنشاء حساب» سيظهر هنا فورًا.</p>'}
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        ${panelHead('⏳ مين لسه ما سجّلش حساب', 'accounts', 'الحسابات والربط ←')}
+        <p class="muted small">مسجلون في المنصة لكن بلا حساب دخول مربوط بعد — إما لم ينشئوا حسابًا، أو أنشأوه ولم يُربط بسجلهم.</p>
+        <div class="count-chips">
+          <span class="chip ${noAccountStudents.length ? 'warn' : 'green'}">طلاب بلا حساب: ${noAccountStudents.length}</span>
+          <span class="chip ${noAccountTeachers.length ? 'warn' : 'green'}">معلمون بلا حساب: ${noAccountTeachers.length}</span>
+          <span class="chip ${noAccountParents.length ? 'warn' : 'green'}">أولياء أمور بلا حساب: ${noAccountParents.length}</span>
+          ${newRequests.length ? `<span class="chip gold">طلبات لم تُستكمل (بانتظار القبول): ${newRequests.length}</span>` : ''}
+        </div>
+        ${noAccountTotal
+          ? `<div class="list">${noAccountList.slice(0, 6).map((x) => `
+            <button type="button" class="activity-row" data-go="${x.view}">
+              <span><span class="chip warn">${esc(x.kind)}</span> <b>${esc(x.name)}</b>${x.meta ? ` — ${esc(x.meta)}` : ''}</span>
+              <span class="muted small">${esc(fmtShort(x.created_at))}</span>
+            </button>`).join('')}</div>
+            ${noAccountTotal > 6 ? `<p class="muted small mt">و${noAccountTotal - 6} آخرون — الربط من قسم «الحسابات».</p>` : ''}`
+          : '<p class="muted">كل المسجلين في المنصة لديهم حساب دخول مربوط. ★</p>'}
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>🕘 أحدث المجريات</h3></div>
+        ${activity.length
+          ? `<div class="list">${activity.slice(0, 8).map((a) => `
+            <button type="button" class="activity-row" data-go="${a.view}">
+              <span>${esc(a.text)}</span>
+              <span class="muted small">${esc(fmtShort(a.date))}</span>
+            </button>`).join('')}</div>`
+          : '<p class="muted">لا نشاط مسجل بعد — أول طلب تسجيل أو حساب أو ملف سيظهر هنا.</p>'}
+        ${files === null ? '<p class="muted small mt">ملحوظة: جدول ملفات الشروحات غير متاح بعد، فلا تظهر الملفات في النشاطات — شغّل supabase/subject-files.sql لتفعيله.</p>' : ''}
+        ${payments === null ? '<p class="muted small mt">ملحوظة: جدول المدفوعات غير متاح، فلا تظهر الدفعات في النشاطات.</p>' : ''}
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="panel">
+        ${panelHead('📅 اليوم والماليات', 'finance', 'فتح الماليات ←')}
+        <div class="list">
+          <button type="button" class="activity-row" data-go="attendance">
+            <span>حصص اليوم: <b>${todaySessions.length}</b>${todaySessions.length
+              ? ` — حاضر ${attCount('present')}، متأخر ${attCount('late')}، غائب ${attCount('absent')}${attCount('excused') ? `، بعذر ${attCount('excused')}` : ''}`
+              : ' (لا حصص مسجلة اليوم بعد)'}</span>
+            <span class="muted small">الحضور والغياب ←</span>
+          </button>
+          <button type="button" class="activity-row" data-go="finance">
+            <span>الاشتراكات: <b>${subs.length}</b> — غير خالصة ${unpaid.length} بمبلغ ${fmtMoney(unpaidSum)}، والمحصّل حتى الآن ${fmtMoney(collectedSum)}</span>
+            <span class="muted small">الماليات ←</span>
+          </button>
+          <button type="button" class="activity-row" data-go="files">
+            <span>ملفات الشروحات والتنزيلات: <b>${files ? files.length : 'غير متاحة بعد'}</b>${files && files[0]
+              ? ` — أحدثها: ${esc(files[0].title || files[0].file_name || 'ملف')} (${esc(files[0].subject_name || '')})` : ''}</span>
+            <span class="muted small">الملفات ←</span>
+          </button>
+          <button type="button" class="activity-row" data-go="branches">
+            <span>الأقسام والمواد: <b>${state.branches.length} قسم</b> و<b>${distinctSubjects} مادة</b> للمرحلتين الإعدادية والثانوية</span>
+            <span class="muted small">الأقسام والمواد ←</span>
+          </button>
+        </div>
+      </div>
+      <div class="panel">
+        ${panelHead('غياب اليوم', 'attendance', 'الحضور والغياب ←')}
         ${todayAbsences.length ? `<div class="list">${todayAbsences.map((a) => {
           const st = state.students.find((s) => s.id === a.student_id);
           const sess = todaySessions.find((s) => s.id === a.session_id);
@@ -1450,39 +1663,25 @@ async function adminDashboard(root) {
         }).join('')}</div>`
         : '<p class="muted">لا يوجد غياب مسجل اليوم حتى الآن. سجّل حضور حصص اليوم من قسم «الحضور والغياب».</p>'}
       </div>
-      <div class="panel">
-        <h3>أحدث طلبات التسجيل</h3>
-        ${newRequests.length ? `<div class="list">${newRequests.slice(0, 5).map((r) => `
-          <div class="item-card"><div class="item-main">
-            <div class="item-title">${esc(r.student_name)}</div>
-            <div class="item-meta"><span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
-            <span>${esc(r.stage_label || '')}</span><span>${esc(r.grade_label || '')}</span>
-            <span>${esc(r.subject_name || subjectName(r.subject_id))}</span><span>${esc(branchName(r.branch_id))}</span></div></div>
-            <div class="item-actions"><button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button></div>
-          </div>`).join('')}</div>
-          <button class="btn btn-ghost btn-sm mt" id="qa-requests">عرض كل الطلبات ←</button>`
-        : '<p class="muted">لا توجد طلبات تسجيل جديدة. الطلبات الواردة من الصفحة العامة ستظهر هنا.</p>'}
-      </div>
     </div>`;
 
+  $$('[data-go]', root).forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
   $('#qa-requests-top').addEventListener('click', () => go('requests'));
   const rag = $('#req-alert-go');
   if (rag) rag.addEventListener('click', () => go('requests'));
   $('#qa-teacher').addEventListener('click', () => teacherForm());
   $('#qa-student').addEventListener('click', () => studentForm());
   $('#qa-attendance').addEventListener('click', () => go('attendance'));
-  const qr = $('#qa-requests');
-  if (qr) qr.addEventListener('click', () => go('requests'));
   $('#qa-report').addEventListener('click', pickStudentForReport);
   $('#qa-accounts').addEventListener('click', () => go('accounts'));
   $('#qa-sections').addEventListener('click', () => go('branches'));
   $('#qa-group').addEventListener('click', () => groupForm());
   $('#qa-files').addEventListener('click', () => go('files'));
-  $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
+  $$('[data-absent-wa]', root).forEach((b) => b.addEventListener('click', () => {
     const st = state.students.find((s) => s.id === b.dataset.absentWa);
     if (st) absenceWhatsApp(st, today);
   }));
-  $$('[data-approve-req]').forEach((b) => b.addEventListener('click', () => {
+  $$('[data-approve-req]', root).forEach((b) => b.addEventListener('click', () => {
     const r = state.requests.find((x) => String(x.id) === b.dataset.approveReq);
     if (r) approveRequest(r);
   }));
