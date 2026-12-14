@@ -55,17 +55,20 @@ create table if not exists public.branches (
   name_ar      text not null,
   branch_title text unique,
   subject_name text,
-  color        text,  -- primary brand hex, e.g. '#1FA8A0' (turquoise; deep teal '#0E6B66')
+  color        text,  -- primary brand hex, e.g. '#087F83' (Deep Turquoise)
   is_active    boolean not null default true,
   created_at   timestamptz not null default now()
 );
 
+-- One row per subject per stage (المرحلة الإعدادية / المرحلة الثانوية);
+-- stage_label drives the registration form's stage -> grade -> subject filter.
 create table if not exists public.subjects (
-  id         uuid primary key default gen_random_uuid(),
-  branch_id  uuid not null references public.branches (id) on delete cascade,
-  name_ar    text not null,
-  created_at timestamptz not null default now(),
-  unique (branch_id, name_ar)
+  id          uuid primary key default gen_random_uuid(),
+  branch_id   uuid not null references public.branches (id) on delete cascade,
+  name_ar     text not null,
+  stage_label text check (stage_label in ('المرحلة الإعدادية', 'المرحلة الثانوية')),
+  created_at  timestamptz not null default now(),
+  unique (branch_id, name_ar, stage_label)
 );
 
 -- profile_id is nullable: the academy can register a teacher/student/parent
@@ -227,13 +230,27 @@ create table if not exists public.registration_requests (
   student_name text not null,
   parent_name  text,
   phone        text not null,
+  stage_label  text,
   grade_label  text,
+  subject_id   uuid references public.subjects (id) on delete set null,
+  subject_name text,
   branch_id    uuid references public.branches (id) on delete set null,
   note         text,
   status       text not null default 'new'
                check (status in ('new', 'contacted', 'accepted', 'rejected')),
   created_at   timestamptz not null default now()
 );
+
+-- Idempotent column upgrades (safe if an earlier version already ran).
+alter table public.subjects
+  add column if not exists stage_label text
+  check (stage_label in ('المرحلة الإعدادية', 'المرحلة الثانوية'));
+alter table public.subjects drop constraint if exists subjects_branch_id_name_ar_key;
+create unique index if not exists subjects_branch_name_stage_uidx
+  on public.subjects (branch_id, name_ar, stage_label);
+alter table public.registration_requests add column if not exists stage_label  text;
+alter table public.registration_requests add column if not exists subject_id   uuid references public.subjects (id) on delete set null;
+alter table public.registration_requests add column if not exists subject_name text;
 
 -- Indexes for the foreign keys / lookups the app and policies use most.
 create index if not exists idx_subjects_branch        on public.subjects (branch_id);
@@ -990,21 +1007,56 @@ create trigger guard_notification_update
   for each row execute function public.guard_notification_update();
 
 -- ============================================================================
--- 6. SEED — first branch: French «الجنرال في اللغة الفرنسية»
--- Identity: turquoise #1FA8A0 (stored in branches.color), deep teal #0E6B66, soft turquoise #75C9C0.
+-- 6. SEED — academic structure: branches per subject (French = «الجنرال في اللغة الفرنسية»)
+--    + subjects for المرحلة الإعدادية and المرحلة الثانوية (Egyptian curriculum).
+-- Identity: Turquoise & Coral – Modern Elegance; Deep Turquoise #087F83 (stored in branches.color), Soft Turquoise #A8DCD7, Coral Red #F05A5A, Warm Cream #FFF8EF, Charcoal #263238, Muted Gold #C6A15B.
 -- Idempotent via the unique constraints on branches(branch_title) and
--- subjects(branch_id, name_ar). Re-running never duplicates or overwrites.
+-- subjects(branch_id, name_ar, stage_label). Re-running never duplicates.
 -- ============================================================================
 
-insert into public.branches (name_ar, branch_title, subject_name, color, is_active)
-values ('فرع اللغة الفرنسية', 'الجنرال في اللغة الفرنسية', 'اللغة الفرنسية', '#1FA8A0', true)
+insert into public.branches (name_ar, branch_title, subject_name, color, is_active) values
+  ('فرع اللغة الفرنسية', 'الجنرال في اللغة الفرنسية', 'اللغة الفرنسية', '#087F83', true),
+  ('فرع اللغة العربية', 'اللغة العربية', 'اللغة العربية', '#087F83', true),
+  ('فرع اللغة الإنجليزية', 'اللغة الإنجليزية', 'اللغة الإنجليزية', '#087F83', true),
+  ('فرع الرياضيات', 'الرياضيات', 'الرياضيات', '#087F83', true),
+  ('فرع العلوم', 'العلوم', 'العلوم', '#087F83', true),
+  ('فرع الدراسات الاجتماعية', 'الدراسات الاجتماعية', 'الدراسات الاجتماعية', '#087F83', true),
+  ('فرع التربية الدينية', 'التربية الدينية', 'التربية الدينية', '#087F83', true),
+  ('فرع الحاسب الآلي', 'الحاسب الآلي', 'الحاسب الآلي', '#087F83', true),
+  ('فرع الفيزياء', 'الفيزياء', 'الفيزياء', '#087F83', true),
+  ('فرع الكيمياء', 'الكيمياء', 'الكيمياء', '#087F83', true),
+  ('فرع الأحياء', 'الأحياء', 'الأحياء', '#087F83', true),
+  ('فرع التاريخ', 'التاريخ', 'التاريخ', '#087F83', true),
+  ('فرع الجغرافيا', 'الجغرافيا', 'الجغرافيا', '#087F83', true),
+  ('فرع الفلسفة والمنطق', 'الفلسفة والمنطق', 'الفلسفة والمنطق', '#087F83', true)
 on conflict (branch_title) do nothing;
 
-insert into public.subjects (branch_id, name_ar)
-select b.id, 'اللغة الفرنسية'
-from public.branches b
-where b.branch_title = 'الجنرال في اللغة الفرنسية'
-on conflict (branch_id, name_ar) do nothing;
+-- Subjects per stage — Egyptian preparatory (إعدادي) and secondary (ثانوي).
+insert into public.subjects (branch_id, name_ar, stage_label)
+select b.id, v.subject_name, v.stage_label
+from (values
+  ('اللغة العربية', 'اللغة العربية', 'المرحلة الإعدادية'),
+  ('اللغة الإنجليزية', 'اللغة الإنجليزية', 'المرحلة الإعدادية'),
+  ('الرياضيات', 'الرياضيات', 'المرحلة الإعدادية'),
+  ('العلوم', 'العلوم', 'المرحلة الإعدادية'),
+  ('الدراسات الاجتماعية', 'الدراسات الاجتماعية', 'المرحلة الإعدادية'),
+  ('التربية الدينية', 'التربية الدينية', 'المرحلة الإعدادية'),
+  ('الحاسب الآلي', 'الحاسب الآلي وتكنولوجيا المعلومات', 'المرحلة الإعدادية'),
+  ('اللغة العربية', 'اللغة العربية', 'المرحلة الثانوية'),
+  ('اللغة الإنجليزية', 'اللغة الإنجليزية', 'المرحلة الثانوية'),
+  ('الجنرال في اللغة الفرنسية', 'اللغة الفرنسية', 'المرحلة الثانوية'),
+  ('الرياضيات', 'الرياضيات', 'المرحلة الثانوية'),
+  ('الفيزياء', 'الفيزياء', 'المرحلة الثانوية'),
+  ('الكيمياء', 'الكيمياء', 'المرحلة الثانوية'),
+  ('الأحياء', 'الأحياء', 'المرحلة الثانوية'),
+  ('التاريخ', 'التاريخ', 'المرحلة الثانوية'),
+  ('الجغرافيا', 'الجغرافيا', 'المرحلة الثانوية'),
+  ('الفلسفة والمنطق', 'الفلسفة والمنطق', 'المرحلة الثانوية'),
+  ('التربية الدينية', 'التربية الدينية', 'المرحلة الثانوية'),
+  ('الحاسب الآلي', 'الحاسب الآلي', 'المرحلة الثانوية')
+) as v(branch_title, subject_name, stage_label)
+join public.branches b on b.branch_title = v.branch_title
+on conflict (branch_id, name_ar, stage_label) do nothing;
 
 -- ============================================================================
 -- Done. Next: BOOTSTRAP-ADMIN.md — sign up in the app, then promote the
