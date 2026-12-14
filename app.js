@@ -54,6 +54,7 @@ const state = {
   view: 'dashboard',
   publicTab: 'login',     // login | signup
   managerLoginEmail: '',  // دخول مدير جارٍ: enterApp يتحقق أن الدور admin
+  appointManager: false,  // تعيين أول مدير جارٍ: enterApp يطالب بالدور من قاعدة البيانات
   branches: [],
   subjects: [],
   teachers: [],
@@ -773,6 +774,7 @@ function setupRegAcademic() {
    الاختيار طلبٌ يراه مدير المنصة في «الحسابات» ليعتمد ويربط —
    لا يمنح أي صلاحيات معلم/إدارة تلقائيًا قبل الاعتماد والربط. */
 const SIGNUP_TYPES = {
+  admin: { label: 'مدير المنصة', icon: '🔐' },
   student: { label: 'طالب', icon: '🧑‍🎓' },
   teacher: { label: 'معلم جديد', icon: '🧑‍🏫' },
   parent: { label: 'ولي أمر', icon: '👨‍👩‍👧' },
@@ -825,7 +827,9 @@ function setupSignupType() {
       form.elements.signup_subject.disabled = true;
     }
     const note = $('#signup-type-note');
-    if (note) note.textContent = type === 'teacher'
+    if (note) note.textContent = type === 'admin'
+      ? 'تعيين مدير المنصة مباشرة بالميل والباسورد والرمز السري: يعمل فورًا لو لا يوجد مدير للمنصة بعد. لو يوجد مدير، يبقى طلبك بانتظار اعتماده ولا تُمنح صلاحيات قبل ذلك.'
+      : type === 'teacher'
       ? 'حساب المعلم لا يمنح صلاحيات التدريس أو إدارة القسم تلقائيًا: سيراجع مدير المنصة طلبك ويربط حسابك بمادتك من قسم «الحسابات»، وبعدها تفتح لك لوحة تحكم المعلم.'
       : type === 'parent'
         ? 'بعد إنشاء الحساب سيربطه مدير المنصة بسجل ولي الأمر وأبنائك من قسم «الحسابات» لتظهر لك تقاريرهم وإشعاراتهم.'
@@ -867,6 +871,15 @@ function renderAuthBox() {
               <span>${SIGNUP_TYPES[k].label}</span>
             </label>`).join('')}
           </div></div>
+        <div data-signup-section="admin" hidden>
+          <div class="form-row">
+            <div class="field"><label>الرمز السري للإدارة <span class="req">*</span></label>
+              <input name="admin_pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 أرقام"></div>
+            <div class="field"><label>تأكيد الرمز السري <span class="req">*</span></label>
+              <input name="admin_pin_confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="أعد كتابة الرمز"></div>
+          </div>
+          <div class="hint">الرمز السري يُحفظ على جهازك ويُطلب في كل دخول لمدير المنصة.</div>
+        </div>
         <div data-signup-section="teacher" hidden>
           <div class="field"><label>المادة التي تدرّسها <span class="req">*</span></label>
             <select name="teacher_subject">${teacherSubjectOptionsHTML()}</select>
@@ -999,10 +1012,12 @@ function openManagerLogin(errorMsg, email) {
             maxlength="8" placeholder="أعد كتابة الرمز" aria-label="تأكيد الرمز السري"></div>`}
         <p class="manager-login-err" id="manager-login-err" role="alert">${esc(errorMsg || '')}</p>
         <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>🔐 دخول مدير المنصة</button>
+        <button type="button" class="btn btn-gold btn-block" id="manager-appoint-open">👑 تعيين مدير المنصة</button>
         <button type="button" class="btn btn-ghost btn-block" id="manager-login-general">لست مدير المنصة؟ تسجيل الدخول العام</button>
       </form>
     </div>`);
   $('#manager-login-form').addEventListener('submit', submitManagerLogin);
+  $('#manager-appoint-open').addEventListener('click', () => openAppointManager());
   $('#manager-login-general').addEventListener('click', () => {
     closeModal();
     state.publicTab = 'login';
@@ -1014,6 +1029,92 @@ function openManagerLogin(errorMsg, email) {
 }
 /* زر الفوتر في features.js يفتح نفس النموذج */
 window.AlManssaManagerLogin = () => openManagerLogin();
+
+/* تعيين مدير المنصة مباشرة: الاسم + الميل + الباسورد + الرمز السري.
+   قاعدة البيانات تقرر: أول مدير يُعيَّن فورًا، وبعد وجود مدير يبقى
+   الطلب بانتظار اعتماده (claim_first_admin في supabase/first-admin.sql). */
+function openAppointManager(errorMsg) {
+  openModal('👑 تعيين مدير المنصة', `
+    <div class="manager-login">
+      <p class="muted">عيّن مدير المنصة مباشرة بالميل والباسورد والرمز السري —
+        بلا أي خطوات إضافية. يعمل فورًا لو لا يوجد مدير للمنصة بعد؛
+        لو يوجد مدير، يصل طلبك إليه بانتظار الاعتماد.</p>
+      <form id="manager-appoint-form" novalidate>
+        <div class="field"><label>اسم مدير المنصة <span class="req">*</span></label>
+          <input name="full_name" required autocomplete="name"></div>
+        <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
+          <input name="email" type="email" required autocomplete="email" dir="ltr"
+            style="text-align:left" placeholder="admin@example.com"></div>
+        <div class="field"><label>كلمة المرور <span class="req">*</span></label>
+          <input name="password" type="password" required autocomplete="new-password" minlength="6">
+          <div class="hint">6 أحرف على الأقل. لو الحساب موجود أصلًا اكتب كلمة مروره الحالية.</div></div>
+        <div class="form-row">
+          <div class="field"><label>الرمز السري للإدارة <span class="req">*</span></label>
+            <input name="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 أرقام"></div>
+          <div class="field"><label>تأكيد الرمز السري <span class="req">*</span></label>
+            <input name="pin_confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="أعد كتابة الرمز"></div>
+        </div>
+        <p class="manager-login-err" id="manager-appoint-err" role="alert">${esc(errorMsg || '')}</p>
+        <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>👑 تعيين مدير المنصة</button>
+        <button type="button" class="btn btn-ghost btn-block" id="manager-appoint-back">عندي حساب مدير — تسجيل الدخول</button>
+      </form>
+    </div>`);
+  $('#manager-appoint-form').addEventListener('submit', submitAppointManager);
+  $('#manager-appoint-back').addEventListener('click', () => openManagerLogin());
+}
+
+async function submitAppointManager(e) {
+  e.preventDefault();
+  if (!sb) return;
+  const f = e.target;
+  const errEl = $('#manager-appoint-err');
+  const btn = f.querySelector('button[type="submit"]');
+  const email = f.elements.email.value.trim();
+  const fail = (msg) => { if (errEl) errEl.textContent = msg; };
+  fail('');
+  btn.disabled = true; btn.textContent = 'جارٍ التعيين…';
+  try {
+    if (window.AlManssaPin && window.AlManssaPin.verify) {
+      const pinCheck = await window.AlManssaPin.verify(
+        f.elements.pin.value, f.elements.pin_confirm.value);
+      if (!pinCheck.ok) { fail(pinCheck.error); return; }
+    }
+    state.managerLoginEmail = email;
+    state.appointManager = true;
+    const { data, error } = await sb.auth.signUp({
+      email,
+      password: f.elements.password.value,
+      options: { data: {
+        full_name: f.elements.full_name.value.trim(),
+        account_type: 'admin',
+      } },
+    });
+    if (error) {
+      /* الحساب موجود أصلًا: دخول ثم مطالبة بالتعيين من enterApp */
+      const signIn = await sb.auth.signInWithPassword({
+        email, password: f.elements.password.value,
+      });
+      if (signIn.error) {
+        state.managerLoginEmail = ''; state.appointManager = false;
+        if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
+        fail('تعذّر التعيين — تحقق من البريد الإلكتروني وكلمة المرور.');
+        return;
+      }
+      return; /* onAuthStateChange ← enterApp يكمل التعيين */
+    }
+    if (!data.session) {
+      state.managerLoginEmail = ''; state.appointManager = false;
+      fail('تم إنشاء الحساب — أكّد بريدك الإلكتروني أولًا، ثم ادخل من «دخول مدير المنصة» وسيكتمل التعيين.');
+      return;
+    }
+    /* onAuthStateChange ← enterApp: يعيّن أول مدير أو يوضح الانتظار */
+  } catch (err) {
+    state.managerLoginEmail = ''; state.appointManager = false;
+    fail('تعذّر تعيين مدير المنصة، حاول مرة أخرى.');
+  } finally {
+    btn.disabled = false; btn.textContent = '👑 تعيين مدير المنصة';
+  }
+}
 
 async function submitManagerLogin(e) {
   e.preventDefault();
@@ -1066,7 +1167,13 @@ async function submitSignup(e) {
     phone: f.elements.phone.value.trim(),
     account_type: type,
   };
-  if (type === 'teacher') {
+  if (type === 'admin') {
+    if (window.AlManssaPin && window.AlManssaPin.verify) {
+      const pinCheck = await window.AlManssaPin.verify(
+        f.elements.admin_pin.value, f.elements.admin_pin_confirm.value);
+      if (!pinCheck.ok) { toastErr(pinCheck.error); return; }
+    }
+  } else if (type === 'teacher') {
     meta.requested_subject = f.elements.teacher_subject.value || '';
     if (!meta.requested_subject) {
       toastErr('من فضلك اختر المادة التي تدرّسها.');
@@ -1089,13 +1196,19 @@ async function submitSignup(e) {
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'جارٍ إنشاء الحساب…';
   try {
+    if (type === 'admin') {
+      state.managerLoginEmail = f.elements.email.value.trim();
+      state.appointManager = true;
+    }
     const { data, error } = await sb.auth.signUp({
       email: f.elements.email.value.trim(),
       password: f.elements.password.value,
       options: { data: meta },
     });
     if (error) throw error;
-    const pendingMsg = type === 'teacher'
+    const pendingMsg = type === 'admin'
+      ? 'تم استلام طلب تعيين مدير المنصة ★ لو لا يوجد مدير بعد ستفتح لوحة الإدارة مباشرة، وإلا فطلبك بانتظار اعتماد المدير الحالي.'
+      : type === 'teacher'
       ? `تم إنشاء حسابك كمعلم جديد لمادة ${meta.requested_subject} ★ طلبك بانتظار اعتماد مدير المنصة وربط حسابك بمادتك من «الحسابات» — صلاحيات المعلم ولوحة تحكمه تفتح بعد الاعتماد.`
       : type === 'parent'
         ? 'تم إنشاء حسابك كولي أمر ★ سيربطه مدير المنصة بسجلك وأبنائك من «الحسابات» لتظهر لك تقاريرهم.'
@@ -1103,11 +1216,13 @@ async function submitSignup(e) {
     if (data.session) {
       toastOk(pendingMsg);
     } else {
+      state.managerLoginEmail = ''; state.appointManager = false;
       toastOk(pendingMsg + ' تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.');
       state.publicTab = 'login';
       renderPublic();
     }
   } catch (err) {
+    state.managerLoginEmail = ''; state.appointManager = false;
     toastErr('تعذّر إنشاء الحساب', err);
     btn.disabled = false; btn.textContent = 'إنشاء الحساب';
   }
@@ -1223,14 +1338,48 @@ async function enterApp(user) {
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
-    const { data: profile, error } = await sb.from('profiles')
+    let { data: profile, error } = await sb.from('profiles')
       .select('*').eq('id', user.id).maybeSingle();
     if (error) throw error;
     /* دخول من زر مدير المنصة: لا تفتح اللوحة إلا لحساب دوره admin */
     if (state.managerLoginEmail) {
       const managerEmail = state.managerLoginEmail;
+      const appointing = state.appointManager;
       state.managerLoginEmail = '';
-      if (!profile || profile.role !== 'admin') {
+      state.appointManager = false;
+      let effectiveProfile = profile;
+      if ((!effectiveProfile || effectiveProfile.role !== 'admin') && appointing) {
+        /* تعيين أول مدير: قاعدة البيانات تقرر فورًا أو انتظار اعتماد */
+        let claim = null;
+        try {
+          const { data: claimData, error: claimError } =
+            await sb.rpc('claim_first_admin');
+          if (claimError) throw claimError;
+          claim = claimData;
+        } catch (claimErr) {
+          if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
+          state.user = null; state.profile = null;
+          try { await sb.auth.signOut(); } catch (err) { /* نكمل للعامة */ }
+          await renderPublic();
+          openAppointManager('خطوة تركيب واحدة باقية: شغّل ملف supabase/first-admin.sql مرة واحدة في Supabase SQL Editor، ثم عيّن المدير من هنا مباشرة.');
+          return;
+        }
+        if (claim === 'appointed' || claim === 'already_admin') {
+          const { data: fresh } = await sb.from('profiles')
+            .select('*').eq('id', user.id).maybeSingle();
+          effectiveProfile = fresh || effectiveProfile;
+        } else {
+          if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
+          state.user = null; state.profile = null;
+          try { await sb.auth.signOut(); } catch (err) { /* نكمل للعامة */ }
+          await renderPublic();
+          openManagerLogin(
+            'وصل طلب تعيينك مديرًا للمنصة وهو بانتظار اعتماد مدير المنصة الحالي من قسم «الحسابات» — لا صلاحيات إدارة قبل الاعتماد.',
+            managerEmail);
+          return;
+        }
+      }
+      if (!effectiveProfile || effectiveProfile.role !== 'admin') {
         if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
         state.user = null;
         state.profile = null;
@@ -1245,6 +1394,7 @@ async function enterApp(user) {
       closeModal();
       state.view = 'dashboard';
       try { sessionStorage.removeItem(PENDING_FEATURE_KEY); } catch (err) {}
+      profile = effectiveProfile;
     }
     if (!profile) {
       $('#app').innerHTML = `
@@ -3159,8 +3309,10 @@ function openProfileRoleModal(profile) {
   const linked = linkedRecordOf(profile.id);
   /* حساب جديد غير مربوط: نفتح على النوع الذي طلبه عند إنشاء حسابه
      (معلم جديد/طالب/ولي أمر) ليكون الاعتماد والربط بضغطة واحدة. */
-  const initialRole = !linked && ACCOUNT_KINDS[profile.requested_role]
-    ? profile.requested_role : profile.role;
+  const initialRole = !linked && profile.requested_role === 'admin'
+    ? 'admin'
+    : !linked && ACCOUNT_KINDS[profile.requested_role]
+      ? profile.requested_role : profile.role;
   const recordOptions = (kind) => ACCOUNT_KINDS[kind].list().map((r) => ({
     value: r.id,
     label: `${r.full_name}${kind === 'teacher' ? ' — ' + subjectName(r.subject_id)

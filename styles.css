@@ -256,8 +256,9 @@ img { max-width: 100%; }
 .field .hint { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
-/* اختيار نوع الحساب عند إنشاء حساب جديد: طالب / معلم جديد / ولي أمر */
-.signup-type-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; }
+/* اختيار نوع الحساب: مدير المنصة / طالب / معلم جديد / ولي أمر */
+.signup-type-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+@media (max-width: 560px) { .signup-type-row { grid-template-columns: repeat(2, 1fr); } }
 .field label.signup-type-card {
   display: flex; flex-direction: column; align-items: center; gap: .25rem;
   margin-bottom: 0; font-size: 1rem;
