@@ -1,0 +1,103 @@
+/* المنصة — تثبيت التطبيق (PWA): تسجيل Service Worker وزر التثبيت وشرح الخطوات */
+(function () {
+  'use strict';
+  var deferredPrompt = null;
+  var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js').then(function (reg) {
+        reg.addEventListener('updatefound', function () {
+          var worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', function () {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              worker.postMessage('SKIP_WAITING');
+            }
+          });
+        });
+      }).catch(function () { /* التثبيت ميزة إضافية، المنصة تعمل بدونها */ });
+    });
+  }
+
+  function buttons() { return Array.prototype.slice.call(document.querySelectorAll('[data-pwa-install]')); }
+  function refreshButtons() {
+    buttons().forEach(function (b) {
+      b.hidden = installed;
+      if (!b.querySelector('.t')) b.textContent = '📲 ثبّت تطبيق المنصة';
+      b.setAttribute('aria-label', 'تثبيت تطبيق المنصة على الجوال');
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    refreshButtons();
+  });
+  window.addEventListener('appinstalled', function () {
+    installed = true;
+    deferredPrompt = null;
+    refreshButtons();
+    closeGuide();
+  });
+
+  function isIOS() {
+    return /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+
+  function closeGuide() {
+    var el = document.getElementById('pwa-guide');
+    if (el) el.remove();
+  }
+
+  function openGuide() {
+    closeGuide();
+    var ios = isIOS();
+    var steps = ios
+      ? '<li>افتح المنصة في متصفح <b>Safari</b>.</li>' +
+        '<li>اضغط زر <b>المشاركة</b> ⬆️ أسفل الشاشة.</li>' +
+        '<li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li>' +
+        '<li>هتلاقي أيقونة «المنصة» على شاشتك، افتحها كأي تطبيق.</li>'
+      : '<li>افتح قائمة المتصفح <b>⋮</b> أعلى الشاشة.</li>' +
+        '<li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>' +
+        '<li>أكّد التثبيت، وهتلاقي أيقونة «المنصة» على شاشتك.</li>' +
+        '<li>افتحها كأي تطبيق، بملء الشاشة ومن غير شريط متصفح.</li>';
+    var wrap = document.createElement('div');
+    wrap.id = 'pwa-guide';
+    wrap.className = 'pwa-guide-backdrop';
+    wrap.innerHTML =
+      '<div class="pwa-guide" role="dialog" aria-modal="true" aria-label="تثبيت تطبيق المنصة">' +
+      '<button type="button" class="pwa-guide-x" aria-label="إغلاق">✕</button>' +
+      '<img src="assets/icons/icon-192.png" alt="" width="72" height="72" />' +
+      '<h2>📲 ثبّت تطبيق المنصة</h2>' +
+      '<p>ثبّت المنصة على جوالك ' + (ios ? '(آيفون)' : '(أندرويد)') + ' في خطوات بسيطة:</p>' +
+      '<ol>' + steps + '</ol>' +
+      '<button type="button" class="pwa-guide-ok">تمام، فهمت</button>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    wrap.addEventListener('click', function (e) {
+      if (e.target === wrap || e.target.closest('.pwa-guide-x,.pwa-guide-ok')) closeGuide();
+    });
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-pwa-install]');
+    if (!btn) return;
+    e.preventDefault();
+    if (installed) return;
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function (choice) {
+        if (choice.outcome !== 'accepted') openGuide();
+        deferredPrompt = null;
+      }).catch(openGuide);
+    } else {
+      openGuide();
+    }
+  });
+
+  /* أزرار الهيدر تُرسم ديناميكيًا في app.js، فبنراقب ظهورها */
+  new MutationObserver(refreshButtons).observe(document.documentElement, { childList: true, subtree: true });
+  refreshButtons();
+})();

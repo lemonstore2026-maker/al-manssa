@@ -10,7 +10,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
-  <link rel="apple-touch-icon" href="assets/logo/logo-symbol-app-icon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="المنصة" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="pwa.css" />
   <meta property="og:title" content="روابط المنصة" />
   <meta property="og:description" content="كل روابط المنصة في مكان واحد — جرّب المنصة وسجّل طالبك." />
   <meta property="og:image" content="assets/logo/logo-symbol-app-icon.svg" />
@@ -94,6 +100,11 @@
     <p class="sub">تعليم منظم، ومتابعة أولًا بأول — كل المواد في منصة واحدة لطلاب الإعدادية والثانوية.</p>
 
     <nav class="links" aria-label="روابط المنصة">
+      <button type="button" class="pwa-install-banner" data-pwa-install>
+        <span style="font-size:1.9rem">📲</span>
+        <span><span class="t">ثبّت تطبيق المنصة</span>
+        <span class="d">على جوالك بأيقونة على الشاشة الرئيسية، يفتح كأي تطبيق</span></span>
+      </button>
       <a class="link primary" href="/">
         <span class="icon">🏠</span>
         <span class="txt"><span class="t">المنصة الرئيسية</span>
@@ -156,6 +167,7 @@
     </footer>
   </main>
 
+  <script src="pwa.js" defer></script>
   <script>
     (function () {
       var pageUrl = "https://al-manssa.vercel.app/links";

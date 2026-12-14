@@ -1,0 +1,21 @@
+/* المنصة — زر تثبيت التطبيق ونافذة شرح الخطوات */
+.btn-pwa-install{background:#F05A5A!important;border-color:#F05A5A!important;color:#fff!important;font-weight:800}
+.btn-pwa-install:hover{filter:brightness(1.06)}
+.pwa-install-banner{display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;
+  font-family:inherit;background:#087F83;color:#fff;border:2px solid #087F83;border-radius:18px;
+  padding:16px 18px;box-shadow:0 8px 22px rgba(8,127,131,.25)}
+.pwa-install-banner .t{display:block;font-weight:900;font-size:1.1rem}
+.pwa-install-banner .d{display:block;color:rgba(255,255,255,.88);font-weight:600;font-size:.88rem;line-height:1.6}
+.pwa-guide-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(38,50,56,.55);
+  display:flex;align-items:center;justify-content:center;padding:18px}
+.pwa-guide{position:relative;background:#FFF8EF;color:#263238;border-radius:24px;max-width:430px;width:100%;
+  padding:26px 24px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.3);
+  font-family:"Cairo","IBM Plex Sans Arabic",system-ui,sans-serif}
+.pwa-guide img{border-radius:18px}
+.pwa-guide h2{color:#087F83;font-size:1.35rem;margin:12px 0 6px}
+.pwa-guide p{font-weight:700;color:#546e7a}
+.pwa-guide ol{text-align:right;margin:16px 6px;line-height:2;font-weight:600}
+.pwa-guide-x{position:absolute;top:12px;inset-inline-end:12px;background:#fff;border:2px solid rgba(8,127,131,.2);
+  width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:1rem;color:#263238}
+.pwa-guide-ok{background:#F05A5A;color:#fff;border:0;font:inherit;font-weight:900;font-size:1.02rem;
+  padding:13px 36px;border-radius:999px;cursor:pointer;margin-top:6px}

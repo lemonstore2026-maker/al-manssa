@@ -450,6 +450,7 @@ async function renderPublic(opts) {
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
         <a class="btn btn-outline btn-sm" href="#howto">طريقة الاستخدام</a>
         <a class="btn btn-outline btn-sm" href="#faq">الأسئلة الشائعة</a>
+        <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق المنصة</button>
         ${state.profile ? `${panelReturnBtn('btn-sm')}
         <button type="button" class="btn btn-outline btn-sm" data-public-logout>خروج</button>`
         : `<a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
@@ -1613,6 +1614,7 @@ function renderShell() {
           <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
             <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
           <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
+          <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق المنصة</button>
           ${['admin', 'teacher'].includes(p.role)
             ? '<button type="button" class="btn btn-gold btn-sm" id="back-platform-btn">🏠 العودة إلى المنصة</button>' : ''}
           <button type="button" class="btn btn-outline btn-sm" id="logout-btn"
