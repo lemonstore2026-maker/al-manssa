@@ -126,3 +126,8 @@
 .sa-card{box-sizing:border-box}
 #section-admin-btn{background:transparent;border:1.5px solid #A8DCD7;color:#FFF8EF}
 @media (max-width:640px){#section-admin{padding:10px}.sa-card{padding:18px 14px;margin:10px auto}}
+/* بوابة الدخول بالرمز السري */
+body.pin-locked #app,body.pin-locked #quran-fab,body.pin-locked #cal-fab{visibility:hidden}
+body.pin-locked{overflow:hidden}
+#pin-gate{background:#087F83}
+.pin-logo{display:block;width:min(280px,90%);margin:0 auto 10px}

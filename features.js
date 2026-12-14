@@ -15,10 +15,11 @@
   'use strict';
   var RECITERS = [
     { id: 'minshawi', name: 'محمد صديق المنشاوي', base: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/' },
+    { id: 'banna', name: 'محمود علي البنا', base: 'https://cdn.mp3quran.net/audio/mahmoud-banna/r1/' },
+    { id: 'husary', name: 'محمود خليل الحصري', base: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r1/' },
     { id: 'basit', name: 'عبد الباسط عبد الصمد', base: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/' },
-    { id: 'afasy', name: 'مشاري راشد العفاسي', base: 'https://cdn.mp3quran.net/audio/mishary-alafasy/r1/' },
-    { id: 'maher', name: 'ماهر المعيقلي', base: 'https://cdn.mp3quran.net/audio/maher-muaiqly/r1/' },
-    { id: 'ghamdi', name: 'سعد الغامدي', base: 'https://cdn.mp3quran.net/audio/saad-ghamdi/r1/' }
+    { id: 'ayyub', name: 'محمد أيوب', base: 'https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/' },
+    { id: 'jaber', name: 'علي جابر', base: 'https://cdn.mp3quran.net/audio/ali-jaber/r1/' }
   ];
   var SURAHS = ['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
   var FEATURED = [1, 18, 36, 55, 56, 67, 112];
@@ -120,7 +121,7 @@
       '<p class="cal-note">المناسبات الإسلامية بعلامة * تواريخ حسابية تقريبية، والتأكيد النهائي لدار الإفتاء المصرية. إجازات رسمية قد تُرحَّل بقرار مجلس الوزراء.</p>';
     document.body.appendChild(cp);
 
-    wireQuran(); wireCalendar(); injectCalendarSection();
+    wireQuran(); wireCalendar();
   }
 
   function audio() { return document.getElementById('q-audio'); }
@@ -236,35 +237,6 @@
         ' — ' + CAT[e.cat] + '</small></div></li>';
     }).join('') : '<li>لا مناسبات قادمة مسجلة.</li>';
   }
-  /* قسم تقويم داخل الصفحة العامة بعد قسم المواد */
-  function injectCalendarSection() {
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      var anchor = document.getElementById('branches');
-      if (anchor && !document.getElementById('calendar-section')) {
-        var sec = document.createElement('section');
-        sec.className = 'section'; sec.id = 'calendar-section';
-        var today = dstr(new Date());
-        var up = EVENTS.filter(function (e) { return e.date >= today; }).slice(0, 4);
-        sec.innerHTML = '<div class="section-head"><h2>التقويم</h2>' +
-          '<p>مواعيد الدراسة والامتحانات والمناسبات الإسلامية والقومية في مصر.</p><div class="gold-rule"></div></div>' +
-          '<ul class="cal-up cal-up-section">' + up.map(function (e) {
-            var dt = new Date(e.date + 'T12:00:00');
-            return '<li><span class="cal-dot cat-' + e.cat + '"></span><div><strong>' + esc(e.title) + (e.approx ? ' *' : '') +
-              '</strong><small>' + DAYS[dt.getDay()] + ' ' + dt.getDate() + ' ' + MONTHS[dt.getMonth()] + ' ' + dt.getFullYear() +
-              ' — ' + CAT[e.cat] + '</small></div></li>';
-          }).join('') + '</ul>' +
-          '<div class="imsakia"><strong>إمساكية رمضان</strong><span>قريبًا — تُنشر قبل رمضان بمواقيت الإمساك والإفطار.</span></div>' +
-          '<p style="text-align:center"><button type="button" class="btn btn-gold" id="open-cal-section">افتح التقويم الكامل</button></p>';
-        anchor.after(sec);
-        document.getElementById('open-cal-section').addEventListener('click', function () { togglePanel('cal-panel'); });
-        clearInterval(iv);
-      }
-      if (tries > 40) clearInterval(iv);
-    }, 300);
-  }
-
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount);
   else mount();
 })();
@@ -467,58 +439,68 @@
   }
   window.addEventListener('hashchange', checkHash);
 
-  /* ---------- دخول الإدارة برقم سري ---------- */
+  /* ---------- بوابة الدخول للمنصة بالرمز السري ---------- */
   var PIN_KEY = 'al-manssa-admin-pin-hash';
+  var afterUnlock = null;
   function hashPin(pin) {
     var data = new TextEncoder().encode('al-manssa::' + pin);
     return crypto.subtle.digest('SHA-256', data).then(function (buf) {
       return Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
     });
   }
-  function openPinGate() {
+  function isUnlocked() { return sessionStorage.getItem('al-manssa-admin-unlocked') === '1'; }
+  function openPinGate(after) {
+    afterUnlock = after || null;
     var el = document.getElementById('pin-gate');
     if (!el) {
       el = document.createElement('div'); el.id = 'pin-gate';
-      el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'دخول الإدارة');
+      el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+      el.setAttribute('aria-label', 'أدخل الرمز السري للدخول');
       document.body.appendChild(el);
     }
     var hasPin = !!localStorage.getItem(PIN_KEY);
     el.innerHTML =
-      '<div class="pin-card"><button type="button" class="feat-close" id="pin-close" aria-label="إغلاق">✕</button>' +
-      '<div class="pin-lock" aria-hidden="true">🔐</div><h2>دخول الإدارة</h2>' +
-      '<p class="muted">' + (hasPin ? 'أدخل الرقم السري للإدارة للمتابعة إلى تسجيل الدخول.'
-        : 'أول مرة: عيّن الرقم السري للإدارة (4–8 أرقام) وسيُطلب في كل جلسة.') + '</p>' +
+      '<div class="pin-card">' +
+      '<img class="pin-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة" />' +
+      '<div class="pin-lock" aria-hidden="true">🔐</div><h2>أدخل الرمز السري للدخول</h2>' +
+      '<p class="muted">' + (hasPin ? 'المنصة محمية برمز سري. أدخله للمتابعة.'
+        : 'أول مرة: عيّن الرمز السري للدخول إلى المنصة (4–8 أرقام) وسيُطلب عند كل دخول جديد.') + '</p>' +
       '<form id="pin-form"><input id="pin-input" type="password" inputmode="numeric" autocomplete="off" ' +
-      'placeholder="الرقم السري" aria-label="الرقم السري" maxlength="8">' +
-      (hasPin ? '' : '<input id="pin-confirm" type="password" inputmode="numeric" autocomplete="off" placeholder="تأكيد الرقم السري" aria-label="تأكيد الرقم السري" maxlength="8">') +
+      'placeholder="الرمز السري" aria-label="الرمز السري" maxlength="8">' +
+      (hasPin ? '' : '<input id="pin-confirm" type="password" inputmode="numeric" autocomplete="off" placeholder="تأكيد الرمز السري" aria-label="تأكيد الرمز السري" maxlength="8">') +
       '<p class="pin-err" id="pin-err" role="alert"></p>' +
-      '<button type="submit" class="btn btn-gold btn-block btn-lg">' + (hasPin ? 'دخول' : 'تعيين الرقم السري والدخول') + '</button></form>' +
-      '<small class="muted">الحماية الفعلية لحساب الإدارة هي تسجيل الدخول وصلاحيات قاعدة البيانات؛ الرقم السري بوابة إضافية.</small></div>';
+      '<button type="submit" class="btn btn-gold btn-block btn-lg">' + (hasPin ? 'دخول المنصة' : 'تعيين الرمز والدخول') + '</button></form></div>';
     el.hidden = false;
+    document.body.classList.add('pin-locked');
     document.getElementById('pin-input').focus();
-    document.getElementById('pin-close').addEventListener('click', function () { el.hidden = true; });
     document.getElementById('pin-form').addEventListener('submit', function (e) {
       e.preventDefault();
       var pin = document.getElementById('pin-input').value.trim();
       var err = document.getElementById('pin-err');
-      if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'الرقم السري من 4 إلى 8 أرقام.'; return; }
+      if (!/^\d{4,8}$/.test(pin)) { err.textContent = 'الرمز السري من 4 إلى 8 أرقام.'; return; }
       hashPin(pin).then(function (h) {
         if (!hasPin) {
           if (pin !== document.getElementById('pin-confirm').value.trim()) {
-            err.textContent = 'الرقمان غير متطابقين.'; return;
+            err.textContent = 'الرمزان غير متطابقين.'; return;
           }
           localStorage.setItem(PIN_KEY, h);
           unlock(el);
         } else if (h === localStorage.getItem(PIN_KEY)) unlock(el);
-        else err.textContent = 'رقم سري غير صحيح.';
+        else err.textContent = 'رمز سري غير صحيح.';
       });
     });
   }
   function unlock(el) {
     sessionStorage.setItem('al-manssa-admin-unlocked', '1');
+    document.body.classList.remove('pin-locked'); document.documentElement.classList.remove('pin-locked');
+    document.body.classList.add('pin-unlocked');
     el.hidden = true;
-    var auth = document.getElementById('auth');
-    if (auth) auth.scrollIntoView({ behavior: 'smooth' });
+    checkHash();
+    if (afterUnlock === 'auth') {
+      var auth = document.getElementById('auth');
+      if (auth) auth.scrollIntoView({ behavior: 'smooth' });
+    }
+    afterUnlock = null;
   }
   function injectAdminEntry() {
     var tries = 0;
@@ -529,7 +511,12 @@
         var b = document.createElement('button');
         b.type = 'button'; b.id = 'admin-entry'; b.className = 'admin-entry';
         b.textContent = '🔐 دخول الإدارة';
-        b.addEventListener('click', openPinGate);
+        b.addEventListener('click', function () {
+          if (isUnlocked()) {
+            var auth = document.getElementById('auth');
+            if (auth) auth.scrollIntoView({ behavior: 'smooth' });
+          } else openPinGate('auth');
+        });
         footer.appendChild(b);
         clearInterval(iv);
       }
@@ -537,7 +524,8 @@
     }, 300);
   }
   injectAdminEntry();
-  checkHash();
+  if (isUnlocked()) { document.body.classList.add('pin-unlocked'); checkHash(); }
+  else openPinGate();
 })();
 
 /* ===== إدارة القسم: الأدمن الرئيسي كل شيء، والمعلم قسمه فقط ===== */
