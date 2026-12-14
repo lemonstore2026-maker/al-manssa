@@ -160,3 +160,11 @@ body.pin-locked{overflow:hidden}
  color:#087F83;background:#fff;border-radius:999px;padding:8px 14px}
 .sa-nav button:hover{background:#A8DCD7}
 @media (max-width:640px){.sp-actions .btn{flex:1 1 42%}}
+
+/* مجموعات القسم ومواعيدها داخل لوحة تحكم المعلم */
+.sa-groups{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.6rem}
+.sa-group{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;
+  background:#fff;border:1px solid var(--border,#A8DCD7);border-radius:14px;padding:.7rem .9rem}
+.sa-enroll{flex-basis:100%}
+.sa-days{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
+.sa-days label{display:inline-flex;gap:.35rem;align-items:center;font-weight:600}

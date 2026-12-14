@@ -379,7 +379,7 @@
         }
         Promise.all([
           fetchTeachers(),
-          sb.from('groups').select('name,branch_id,stage_label,grade_label').in('branch_id', branchIds)
+          sb.from('groups').select('name,branch_id,subject_id,stage_label,grade_label,schedule_text,is_active').in('subject_id', subjectIds)
         ]).then(function (r) {
           var teachers = (r[0] || []), groups = ((r[1] && r[1].data) || []);
           /* صورة مرفوعة للأستاذ سيد تحل محل الثابتة في بطاقته */
@@ -402,8 +402,8 @@
                 '<div><h3>' + esc2(t.full_name || 'معلم المادة') + '</h3>' +
                 '<p class="muted">معلم ' + esc2(name) + ' في المنصة</p></div></div>';
             }).join('') + '</div>' : '') +
-            (groups.length ? '<h4>المجموعات</h4><ul class="sp-list">' + groups.map(function (g) {
-              return '<li>' + esc2(g.name || 'مجموعة') + (g.grade_label ? ' — ' + esc2(g.grade_label) : '') + '</li>'; }).join('') + '</ul>' : '');
+            (groups.filter(function(g){return g.is_active!==false;}).length ? '<h4>المجموعات والمواعيد</h4><ul class="sp-list">' + groups.filter(function(g){return g.is_active!==false;}).map(function (g) {
+              return '<li><strong>' + esc2(g.name || 'مجموعة') + '</strong>' + (g.grade_label ? ' — ' + esc2(g.grade_label) : '') + (g.schedule_text ? '<br><span>🗓️ ' + esc2(g.schedule_text) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '');
         }).catch(function () { box.innerHTML = fallback; });
       }).catch(function () { box.innerHTML = fallback; });
     } catch (e) { box.innerHTML = fallback; }
@@ -703,7 +703,7 @@
       '<button type="button" data-sa-go="sa-sec-requests">📥 طلبات المادة</button>'+
       '<button type="button" data-sa-go="sa-sec-upload">⬆ رفع مواد / شروحات</button>'+
       '<button type="button" data-sa-go="sa-sec-files">📚 ملفاتي</button>'+
-      '<button type="button" data-sa-go="sa-sec-groups">👥 المجموعات والدروس</button></nav>'+
+      '<button type="button" data-sa-go="sa-sec-groups">👥 المجموعات والمواعيد</button></nav>'+
       '<h3 id="sa-sec-requests">📥 طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
       '<div id="sa-requests">جارٍ تحميل طلبات التسجيل…</div><p class="muted" id="sa-requests-note"></p>'+
       '<h3 id="sa-sec-upload">⬆ رفع مواد / شروحات للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
@@ -718,9 +718,18 @@
       '<div class="sa-photo-actions"><button class="btn btn-gold" type="submit">حفظ الصورة</button>'+
       '<button class="btn btn-outline" type="button" id="sa-photo-remove">إزالة الصورة</button></div>'+
       '<p class="muted" id="sa-photo-note"></p></form>'+
-      '<h3 id="sa-sec-groups">إضافة مجموعة</h3><form id="sa-group" class="sp-upload"><input name="name" required placeholder="اسم المجموعة">'+
-      '<input name="grade" placeholder="الصف الدراسي"><input name="schedule" placeholder="المواعيد (مثال: السبت والثلاثاء 6 مساءً)">'+
-      '<button class="btn btn-gold" type="submit">إضافة مجموعة</button></form>'+
+      '<h3 id="sa-sec-groups">👥 مجموعات القسم ومواعيدها</h3><div id="sa-groups-list">جارٍ تحميل المجموعات…</div>'+
+      '<h4 id="sa-group-form-title">إضافة مجموعة جديدة</h4><form id="sa-group" class="sp-upload"><input type="hidden" name="gid">'+
+      '<input name="name" required placeholder="اسم المجموعة">'+
+      '<input name="grade" placeholder="الصف الدراسي">'+
+      '<div class="sa-days" role="group" aria-label="أيام الحصص">'+
+      ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(function(d){
+        return '<label><input type="checkbox" data-sa-day="'+d+'"> '+d+'</label>';}).join('')+'</div>'+
+      '<label>وقت الحصة <input name="time" type="time"></label>'+
+      '<input name="schedule" placeholder="مواعيد نصًا / ملاحظة (مثال: السبت والثلاثاء 6 مساءً)">'+
+      '<button class="btn btn-gold" type="submit" id="sa-group-submit">إضافة مجموعة</button>'+
+      '<button class="btn btn-ghost" type="button" id="sa-group-cancel" hidden>إلغاء التعديل</button>'+
+      '<p class="muted" id="sa-group-note"></p></form>'+
       '<h3>إضافة درس</h3><form id="sa-lesson" class="sp-upload"><select name="group" id="sa-lesson-group" required></select>'+
       '<input name="title" required placeholder="عنوان الدرس"><textarea name="body" placeholder="محتوى/رابط الدرس"></textarea>'+
       '<button class="btn btn-gold" type="submit">إضافة درس</button></form>'+
@@ -861,11 +870,93 @@
       });});
     }).catch(function(){box.innerHTML='<p class="muted">الملفات قريبًا.</p>';});
   }
+  var sectionGroups=[];
+  function groupNote(m){var n=document.getElementById('sa-group-note');if(n)n.textContent=m||'';}
   function loadGroups(){
-    var sel=document.getElementById('sa-lesson-group');if(!sel)return;
-    sb.from('groups').select('id,name').in('branch_id',ctx.branchIds).then(function(r){
-      sel.innerHTML=(r.data||[]).map(function(g){return '<option value="'+g.id+'">'+esc3(g.name)+'</option>';}).join('')||'<option value="">لا مجموعات بعد</option>';
-    }).catch(function(){sel.innerHTML='<option value="">لا مجموعات بعد</option>';});
+    var sel=document.getElementById('sa-lesson-group');
+    var box=document.getElementById('sa-groups-list');
+    sb.from('groups').select('*').in('subject_id',ctx.subjectIds).order('name').then(function(r){
+      sectionGroups=(r.data||[]);
+      if(sel)sel.innerHTML=sectionGroups.map(function(g){return '<option value="'+g.id+'">'+esc3(g.name)+'</option>';}).join('')||'<option value="">لا مجموعات بعد</option>';
+      if(!box)return;
+      if(r.error){box.innerHTML='<p class="muted">تعذّر تحميل المجموعات: '+esc3(r.error.message)+'</p>';return;}
+      box.innerHTML=sectionGroups.length?'<ul class="sa-groups">'+sectionGroups.map(function(g){
+        return '<li class="sa-group"><div class="sa-request-main"><strong>'+esc3(g.name)+'</strong>'+
+          (g.is_active===false?' <span class="chip danger">غير مفعّلة</span>':'')+
+          '<small>'+esc3([g.grade_label,g.schedule_text?'🗓️ '+g.schedule_text:''].filter(Boolean).join(' · ')||'لا مواعيد بعد')+'</small></div>'+
+          '<div class="sa-request-actions">'+
+          '<button type="button" class="btn btn-outline btn-sm" data-sa-enroll="'+g.id+'">طلاب المجموعة</button>'+
+          '<button type="button" class="btn btn-ghost btn-sm" data-sa-edit-group="'+g.id+'">تعديل المواعيد</button>'+
+          '<button type="button" class="btn btn-ghost btn-sm" data-sa-del-group="'+g.id+'" style="color:var(--danger,#F05A5A)">حذف</button></div>'+
+          '<div class="sa-enroll" id="sa-enroll-'+g.id+'" hidden></div></li>';
+      }).join('')+'</ul>'
+      :'<p class="muted">لا مجموعات لهذا القسم بعد — أضف أول مجموعة بمواعيدها من النموذج التالي، وستظهر للطلاب وأولياء الأمور.</p>';
+      box.querySelectorAll('[data-sa-edit-group]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var g=sectionGroups.filter(function(x){return String(x.id)===b.dataset.saEditGroup;})[0];
+          if(!g)return;
+          var f=document.getElementById('sa-group');
+          f.elements.gid.value=g.id;f.elements.name.value=g.name||'';
+          f.elements.grade.value=g.grade_label||'';f.elements.schedule.value=g.schedule_text||'';
+          f.querySelectorAll('[data-sa-day]').forEach(function(c){c.checked=false;});
+          document.getElementById('sa-group-form-title').textContent='تعديل مجموعة: '+g.name;
+          document.getElementById('sa-group-submit').textContent='حفظ التعديلات';
+          document.getElementById('sa-group-cancel').hidden=false;
+          f.scrollIntoView({behavior:'smooth',block:'center'});
+        });
+      });
+      box.querySelectorAll('[data-sa-del-group]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var g=sectionGroups.filter(function(x){return String(x.id)===b.dataset.saDelGroup;})[0];
+          if(!g||!confirm('حذف مجموعة «'+g.name+'» ومواعيدها؟'))return;
+          sb.from('groups').delete().eq('id',g.id).then(function(r2){
+            groupNote(r2.error?'تعذّر الحذف: '+r2.error.message:'تم حذف المجموعة.');
+            loadGroups();
+          });
+        });
+      });
+      box.querySelectorAll('[data-sa-enroll]').forEach(function(b){
+        b.addEventListener('click',function(){toggleEnroll(b.dataset.saEnroll);});
+      });
+    }).catch(function(){
+      if(sel)sel.innerHTML='<option value="">لا مجموعات بعد</option>';
+      if(box)box.innerHTML='<p class="muted">تعذّر تحميل المجموعات.</p>';
+    });
+  }
+  function toggleEnroll(gid){
+    var box=document.getElementById('sa-enroll-'+gid);if(!box)return;
+    if(!box.hidden){box.hidden=true;return;}
+    box.hidden=false;box.innerHTML='<p class="muted">جارٍ تحميل الطلاب…</p>';
+    Promise.all([
+      sb.from('students').select('id,full_name,grade_label,code').eq('is_active',true).order('full_name'),
+      sb.from('group_students').select('student_id').eq('group_id',gid)
+    ]).then(function(rs){
+      var enrolled={};((rs[1].data)||[]).forEach(function(e){enrolled[e.student_id]=true;});
+      var students=(rs[0].data)||[];
+      if(rs[0].error||!students.length){
+        box.innerHTML='<p class="muted">قائمة الطلاب غير متاحة لهذا الحساب بعد — شغّل supabase/teacher-group-students.sql في Supabase SQL Editor، أو سجّل الطلاب من لوحة الإدارة الرئيسية.</p>';
+        return;
+      }
+      box.innerHTML='<div class="check-list">'+students.map(function(st){
+        return '<label><input type="checkbox" data-sa-student="'+st.id+'"'+(enrolled[st.id]?' checked':'')+'> '+
+          esc3(st.full_name)+' <span class="muted small">'+esc3(st.grade_label||'')+(st.code?' — '+esc3(st.code):'')+'</span></label>';
+      }).join('')+'</div><button type="button" class="btn btn-gold btn-sm" data-sa-save-enroll="'+gid+'">حفظ طلاب المجموعة</button>';
+      box.querySelector('[data-sa-save-enroll]').addEventListener('click',function(){
+        var chosen={};box.querySelectorAll('[data-sa-student]').forEach(function(c){if(c.checked)chosen[c.dataset.saStudent]=true;});
+        var ops=[];
+        Object.keys(chosen).forEach(function(sid){
+          if(!enrolled[sid])ops.push(sb.from('group_students').insert({group_id:gid,student_id:sid}));
+        });
+        Object.keys(enrolled).forEach(function(sid){
+          if(!chosen[sid])ops.push(sb.from('group_students').delete().eq('group_id',gid).eq('student_id',sid));
+        });
+        Promise.all(ops).then(function(results){
+          var err=results.filter(function(x){return x&&x.error;})[0];
+          groupNote(err?'تعذّر الحفظ: '+err.error.message+' — تأكد من تشغيل supabase/teacher-group-students.sql.':'تم حفظ طلاب المجموعة ✅');
+          if(!err)box.hidden=true;
+        });
+      });
+    }).catch(function(){box.innerHTML='<p class="muted">تعذّر تحميل الطلاب.</p>';});
   }
   /* ===== صورة المعلم لكل قسم ===== */
   var sectionTeachers=[],photoReady=false,previewUrl='';
@@ -978,12 +1069,31 @@
         });
       });
     });
-    document.getElementById('sa-group').addEventListener('submit',function(e){
+    var groupFormEl=document.getElementById('sa-group');
+    function resetGroupForm(){
+      groupFormEl.reset();groupFormEl.elements.gid.value='';
+      document.getElementById('sa-group-form-title').textContent='إضافة مجموعة جديدة';
+      document.getElementById('sa-group-submit').textContent='إضافة مجموعة';
+      document.getElementById('sa-group-cancel').hidden=true;
+    }
+    document.getElementById('sa-group-cancel').addEventListener('click',resetGroupForm);
+    groupFormEl.addEventListener('submit',function(e){
       e.preventDefault();var fd=new FormData(e.target);
-      sb.from('groups').insert({name:fd.get('name'),grade_label:fd.get('grade')||null,
-        schedule_text:fd.get('schedule')||null,branch_id:ctx.branchIds[0]||null,
-        subject_id:ctx.subjectIds[0]||null,teacher_id:ctx.teacher?ctx.teacher.id:null}).then(function(r){
-        note(r.error?'تعذّر: '+r.error.message:'تمت إضافة المجموعة ✅');loadGroups();
+      var days=[];e.target.querySelectorAll('[data-sa-day]').forEach(function(c){if(c.checked)days.push(c.dataset.saDay);});
+      var time='';
+      if(fd.get('time')){var t=String(fd.get('time')).split(':');var h=Number(t[0]);
+        time=((h+11)%12+1)+(Number(t[1])?':'+t[1]:'')+' '+(h>=12?'مساءً':'صباحًا');}
+      var schedule=[days.join(' وال'),time,String(fd.get('schedule')||'').trim()].filter(Boolean).join(' — ')||null;
+      var payload={name:fd.get('name'),grade_label:fd.get('grade')||null,schedule_text:schedule};
+      var gid=fd.get('gid');
+      var op=gid
+        ? sb.from('groups').update(payload).eq('id',gid)
+        : sb.from('groups').insert(Object.assign(payload,{branch_id:ctx.branchIds[0]||null,
+            subject_id:ctx.subjectIds[0]||null,teacher_id:ctx.teacher?ctx.teacher.id:null}));
+      op.then(function(r){
+        groupNote(r.error?'تعذّر: '+r.error.message:(gid?'تم حفظ تعديلات المجموعة ✅':'تمت إضافة المجموعة ✅ تظهر الآن بمواعيدها للطلاب وأولياء الأمور.'));
+        if(!r.error)resetGroupForm();
+        loadGroups();
       });
     });
     document.getElementById('sa-lesson').addEventListener('submit',function(e){

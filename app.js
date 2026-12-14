@@ -1052,7 +1052,7 @@ const NAV_BY_ROLE = {
     ['teachers', 'المعلمون'], ['students', 'الطلاب'], ['parents', 'أولياء الأمور'],
     ['accounts', 'الحسابات'],
     ['groups', 'المجموعات'], ['attendance', 'الحضور والغياب'], ['finance', 'الماليات'],
-    ['content', 'المحتوى والامتحانات'], ['announcements', 'الإعلانات'],
+    ['content', 'المحتوى والامتحانات'], ['files', 'الملفات والشروحات'], ['announcements', 'الإعلانات'],
   ],
   teacher: [
     ['dashboard', 'لوحتي'], ['groups', 'مجموعاتي'], ['attendance', 'الحضور والغياب'],
@@ -1381,6 +1381,7 @@ async function renderAdminView(root) {
   if (v === 'attendance') return attendanceView(root, state.groups);
   if (v === 'finance') return adminFinance(root);
   if (v === 'content') return contentView(root, state.groups, true);
+  if (v === 'files') return adminFiles(root);
   if (v === 'announcements') return announcementsView(root, true);
   if (v === 'requests') return adminRequests(root);
   if (v === 'accounts') return adminAccounts(root);
@@ -1430,6 +1431,8 @@ async function adminDashboard(root) {
       <button class="btn btn-outline btn-lg" id="qa-report">تقرير واتساب لولي أمر</button>
       <button class="btn btn-outline btn-lg" id="qa-accounts">الحسابات والربط</button>
       <button class="btn btn-lg" id="qa-sections">⚙ إدارة الأقسام والمواد</button>
+      <button class="btn btn-gold btn-lg" id="qa-group">👥 + مجموعة ومواعيد</button>
+      <button class="btn btn-outline btn-lg" id="qa-files">📚 الملفات والشروحات</button>
     </div>
     <div class="grid-2">
       <div class="panel">
@@ -1472,6 +1475,8 @@ async function adminDashboard(root) {
   $('#qa-report').addEventListener('click', pickStudentForReport);
   $('#qa-accounts').addEventListener('click', () => go('accounts'));
   $('#qa-sections').addEventListener('click', () => go('branches'));
+  $('#qa-group').addEventListener('click', () => groupForm());
+  $('#qa-files').addEventListener('click', () => go('files'));
   $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
     const st = state.students.find((s) => s.id === b.dataset.absentWa);
     if (st) absenceWhatsApp(st, today);
@@ -1968,6 +1973,27 @@ async function adminGroups(root) {
   }));
 }
 
+
+/* مواعيد المجموعة: أيام + وقت تُركَّب في schedule_text (بلا أعمدة جديدة) */
+const WEEK_DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+function scheduleDaysHTML() {
+  return `<div class="field"><label>أيام الحصص</label><div class="check-list" style="display:flex;flex-wrap:wrap;gap:.6rem">
+    ${WEEK_DAYS.map((d) => `<label><input type="checkbox" data-sched-day="${d}"> ${d}</label>`).join('')}
+  </div><div class="hint">اختر الأيام ووقت الحصة، أو اكتب المواعيد نصًا في الحقل التالي.</div></div>`;
+}
+function composeSchedule(form, freeText) {
+  const days = $$('#modal-root [data-sched-day]').filter((c) => c.checked).map((c) => c.dataset.schedDay);
+  const timeEl = form && form.elements.schedule_time;
+  let time = '';
+  if (timeEl && timeEl.value) {
+    const [h, m] = timeEl.value.split(':').map(Number);
+    const suffix = h >= 12 ? 'مساءً' : 'صباحًا';
+    time = `${((h + 11) % 12) + 1}${m ? ':' + String(m).padStart(2, '0') : ''} ${suffix}`;
+  }
+  const parts = [days.join(' وال'), time, (freeText || '').trim()].filter(Boolean);
+  return parts.length ? parts.join(' — ') : null;
+}
+
 function groupForm(group) {
   openFormModal({
     title: group ? `تعديل مجموعة: ${group.name}` : 'مجموعة جديدة',
@@ -1980,20 +2006,94 @@ function groupForm(group) {
         options: [{ value: '', label: '— اختر المعلم —' },
           ...state.teachers.map((t) => ({ value: t.id, label: `${t.full_name} (${subjectName(t.subject_id)})` }))] },
       { name: 'grade_label', label: 'الصف الدراسي', value: group && group.grade_label },
-      { name: 'schedule_text', label: 'مواعيد الحصص', value: group && group.schedule_text, placeholder: 'مثال: السبت والثلاثاء 6 مساءً' },
+      { name: 'schedule_time', label: 'وقت الحصة', type: 'time' },
+      { name: 'schedule_text', label: 'مواعيد الحصص (نص حر / ملاحظة)', value: group && group.schedule_text, placeholder: 'مثال: السبت والثلاثاء 6 مساءً' },
       { name: 'is_active', label: 'المجموعة مفعّلة', type: 'checkbox', value: !group || group.is_active !== false },
     ],
-    onSubmit: async (v) => {
+    extraHTML: scheduleDaysHTML(),
+    onSubmit: async (v, form) => {
       const payload = {
         name: v.name, branch_id: v.branch_id || null, subject_id: v.subject_id || null,
         teacher_id: v.teacher_id || null, grade_label: v.grade_label || null,
-        schedule_text: v.schedule_text || null, is_active: v.is_active,
+        schedule_text: composeSchedule(form, v.schedule_text), is_active: v.is_active,
       };
       if (group) { await updateRow('groups', group.id, payload); toastOk('تم حفظ تعديلات المجموعة'); }
       else { await insertRow('groups', payload); toastOk('تم إنشاء المجموعة ★'); }
       await refreshAdmin();
     },
   });
+}
+
+
+/* مجموعة المعلم: قسمه فقط — المادة والفرع والمعلم ثابتون من سجله */
+function teacherGroupForm(teacher, group) {
+  openFormModal({
+    title: group ? `تعديل مجموعة: ${group.name}` : 'مجموعة جديدة في مادتك',
+    submitLabel: group ? 'حفظ التعديلات' : 'إنشاء المجموعة',
+    fields: [
+      { name: 'name', label: 'اسم المجموعة', required: true, value: group && group.name, placeholder: 'مثال: أولى ثانوي (أ)' },
+      { name: 'grade_label', label: 'الصف الدراسي', value: group && group.grade_label },
+      { name: 'schedule_time', label: 'وقت الحصة', type: 'time' },
+      { name: 'schedule_text', label: 'مواعيد الحصص (نص حر / ملاحظة)', value: group && group.schedule_text, placeholder: 'مثال: السبت والثلاثاء 6 مساءً' },
+      { name: 'is_active', label: 'المجموعة مفعّلة', type: 'checkbox', value: !group || group.is_active !== false },
+    ],
+    extraHTML: scheduleDaysHTML(),
+    onSubmit: async (v, form) => {
+      const payload = {
+        name: v.name, grade_label: v.grade_label || null,
+        schedule_text: composeSchedule(form, v.schedule_text), is_active: v.is_active,
+        subject_id: teacher.subject_id, branch_id: subjectBranchId(teacher.subject_id),
+        teacher_id: teacher.id,
+      };
+      if (group) { await updateRow('groups', group.id, payload); toastOk('تم حفظ تعديلات المجموعة'); }
+      else { await insertRow('groups', payload); toastOk('تم إنشاء المجموعة ★ تظهر الآن لطلابك وأولياء أمورهم بمواعيدها'); }
+      state.groups = await q('groups', (x) => x.order('name'));
+      renderView();
+    },
+  });
+}
+
+/* ملفات كل المواد — الإدارة الرئيسية تتحكم في كل شيء */
+async function adminFiles(root) {
+  let files = [];
+  try {
+    files = await q('subject_files', (x) => x.order('created_at', { ascending: false }));
+  } catch (e) {
+    root.innerHTML = `${viewHead('الملفات والشروحات')}
+      ${emptyState('جدول الملفات غير متاح بعد', 'شغّل supabase/subject-files.sql في Supabase SQL Editor أولًا، ثم عد هنا.')}`;
+    return;
+  }
+  const filter = state.filters.files || '';
+  const subjects = Array.from(new Set(files.map((f) => f.subject_name).filter(Boolean))).sort();
+  const list = files.filter((f) => !filter || f.subject_name === filter);
+  root.innerHTML = `
+    ${viewHead('الملفات والشروحات', 'كل ملفات الشروحات والتنزيلات في كل المواد — عرض وتنزيل وحذف من الإدارة الرئيسية. الرفع من صفحة المادة أو لوحة تحكم معلمها.')}
+    <div class="toolbar"><div class="field"><label>تصفية حسب المادة</label>
+      <select id="files-filter"><option value="">كل المواد</option>
+      ${subjects.map((n) => `<option value="${esc(n)}"${n === filter ? ' selected' : ''}>${esc(n)}</option>`).join('')}
+      </select></div></div>
+    ${list.length ? `<div class="list">${list.map((f) => {
+      const url = sb.storage.from('subject-files').getPublicUrl(f.file_path).data.publicUrl;
+      return `<div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(f.title || f.file_name || 'ملف')}</div>
+        <div class="item-meta"><span class="chip gold">${esc(f.subject_name || '')}</span>
+        ${f.file_name ? `<span>${esc(f.file_name)}</span>` : ''}
+        ${f.created_at ? `<span>${esc(fmtDate(String(f.created_at).slice(0, 10)))}</span>` : ''}</div></div>
+        <div class="item-actions">
+          <a class="btn btn-outline btn-sm" href="${esc(url)}" target="_blank" rel="noopener">عرض / تنزيل</a>
+          <button class="btn btn-ghost btn-sm" data-del-file="${esc(f.id)}" data-path="${esc(f.file_path)}" style="color:var(--danger)">حذف</button>
+        </div></div>`;
+    }).join('')}</div>`
+    : emptyState('لا ملفات هنا بعد', filter ? 'جرّب مادة أخرى.' : 'الملفات التي يرفعها المعلمون من صفحات موادهم ستظهر هنا.')}`;
+  $('#files-filter').addEventListener('change', (e) => { state.filters.files = e.target.value; renderView(); });
+  $$('[data-del-file]').forEach((b) => b.addEventListener('click', () => {
+    confirmModal('حذف الملف', 'سيتم حذف هذا الملف من المنصة نهائيًا.', 'حذف الملف', async () => {
+      await sb.storage.from('subject-files').remove([b.dataset.path]);
+      await deleteRow('subject_files', b.dataset.delFile);
+      toastOk('تم حذف الملف');
+      renderView();
+    });
+  }));
 }
 
 function enrollForm(group, allEnrollments) {
@@ -2989,7 +3089,8 @@ async function renderTeacherView(root) {
       ? await q('group_students', (x) => x.in('group_id', myGroups.map((g) => g.id)))
       : [];
     root.innerHTML = `
-      ${viewHead('مجموعاتي', `مادة ${subjectName(teacher.subject_id)} — ${branchName(subjectBranchId(teacher.subject_id))}`)}
+      ${viewHead('مجموعاتي والمواعيد', `مادة ${subjectName(teacher.subject_id)} — أضف مجموعاتك بمواعيدها وعدّلها؛ تظهر لطلابك وأولياء أمورهم.`,
+        '<button class="btn btn-gold" id="t-add-group">+ مجموعة جديدة</button>')}
       ${myGroups.length ? `<div class="list">${myGroups.map((g) => `
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(g.name)}</div>
@@ -3002,8 +3103,24 @@ async function renderTeacherView(root) {
           <div class="item-actions">
             <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
             <button class="btn btn-outline btn-sm" data-content-group="${esc(g.id)}">+ درس / واجب</button>
+            <button class="btn btn-ghost btn-sm" data-edit-my-group="${esc(g.id)}">تعديل المواعيد</button>
+            <button class="btn btn-ghost btn-sm" data-del-my-group="${esc(g.id)}" style="color:var(--danger)">حذف</button>
           </div></div>`).join('')}</div>`
-      : emptyState('لا توجد مجموعات مسندة إليك بعد', 'ستظهر مجموعاتك هنا فور إسنادها إليك من إدارة المنصة.')}`;
+      : emptyState('لا توجد مجموعات بعد', 'أنشئ أول مجموعة في مادتك بمواعيدها من الزر التالي، أو ستظهر هنا فور إسنادها إليك من إدارة المنصة.',
+          '<button class="btn btn-gold" id="t-add-group-empty">+ مجموعة جديدة</button>')}`;
+    const tag = $('#t-add-group'); if (tag) tag.addEventListener('click', () => teacherGroupForm(teacher));
+    const tage = $('#t-add-group-empty'); if (tage) tage.addEventListener('click', () => teacherGroupForm(teacher));
+    $$('[data-edit-my-group]').forEach((b) => b.addEventListener('click', () =>
+      teacherGroupForm(teacher, myGroups.find((x) => String(x.id) === b.dataset.editMyGroup))));
+    $$('[data-del-my-group]').forEach((b) => b.addEventListener('click', () => {
+      const g = myGroups.find((x) => String(x.id) === b.dataset.delMyGroup);
+      confirmModal('حذف المجموعة', `سيتم حذف مجموعة «${g.name}» ومواعيدها.`, 'حذف المجموعة', async () => {
+        await deleteRow('groups', g.id);
+        toastOk('تم حذف المجموعة');
+        state.groups = await q('groups', (x) => x.order('name'));
+        renderView();
+      });
+    }));
     $$('[data-att-group]').forEach((b) => b.addEventListener('click', () => {
       state.attendanceGroupId = b.dataset.attGroup;
       state.attendanceSessionId = '';
@@ -3329,7 +3446,7 @@ async function renderParentView(root) {
             ${child.code ? `<span class="chip gold">${esc(child.code)}</span>` : ''}</div>
           <div class="item-meta">
             <span>${esc(child.grade_label || '')}${child.branch_id ? ' — ' + esc(branchName(child.branch_id)) : ''}</span>
-            <span>المجموعات: ${groups.length ? groups.map((g) => esc(g.name)).join('، ') : 'غير مسجل بعد'}</span>
+            <span>المجموعات والمواعيد: ${groups.length ? groups.map((g) => esc(g.name) + (g.schedule_text ? ' (' + esc(g.schedule_text) + ')' : '')).join('، ') : 'غير مسجل بعد'}</span>
             <span>الحضور: حاضر ${counts.present || 0} | غائب ${counts.absent || 0} | متأخر ${counts.late || 0}</span>
             ${subs.length ? `<span>اشتراك ${esc(subs[0].month_label)}: ${rest > 0
               ? 'متبقي <b class="money">' + fmtMoney(rest) + '</b>' : 'خالص ✓'}</span>` : ''}
