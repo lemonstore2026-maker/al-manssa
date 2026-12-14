@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-label="الشعار الرئيسي للمنصة">
+<title>الشعار الرئيسي للمنصة</title>
+
+<g transform="translate(80 15) scale(1.0)">
+<g stroke-linecap="round" stroke-linejoin="round">
+  <path d="M18 38 L100 8 L182 38 L100 68 Z" fill="#087F83"/>
+  <path d="M43 48 L43 76 Q100 108 157 76 L157 48" fill="none" stroke="#087F83" stroke-width="8"/>
+  <path d="M182 38 L182 79" fill="none" stroke="#C6A15B" stroke-width="5"/>
+  <circle cx="182" cy="87" r="7" fill="#F05A5A"/>
+  <path d="M12 120 Q52 91 96 123 L100 144 Q55 112 12 145 Z" fill="#087F83"/>
+  <path d="M188 120 Q148 91 104 123 L100 144 Q145 112 188 145 Z" fill="#F05A5A"/>
+  <circle cx="76" cy="91" r="11" fill="#A8DCD7" stroke="#087F83" stroke-width="3"/>
+  <circle cx="100" cy="84" r="14" fill="#F05A5A"/>
+  <circle cx="124" cy="91" r="11" fill="#263238"/>
+</g></g>
+<text x="180" y="235" text-anchor="middle"
+ font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="76" font-weight="800" fill="#087F83">المنصة</text>
+<text x="180" y="274" text-anchor="middle"
+ font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="22" font-weight="600" fill="#263238">منصة تعليمية متكاملة</text>
+
+</svg>
