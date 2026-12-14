@@ -1,5 +1,5 @@
 /* ============================================================
-   «المنصة» — منصة إدارة الأكاديمية (الجنرال في اللغة الفرنسية)
+   «المنصة» — منصة إدارة الأكاديمية التعليمية الشاملة
    تطبيق ثابت بلا خطوة بناء، متصل بـ Supabase (Auth + Postgres + RLS).
    كل البيانات حقيقية من قاعدة البيانات — لا توجد أي بيانات تجريبية.
    ============================================================ */
@@ -299,7 +299,7 @@ async function renderPublic() {
       <a class="brand" href="#" id="brand-home">
         <span class="brand-mark">★</span>
         <span><span class="brand-name">المنصة</span><br>
-        <span class="brand-sub">الجنرال في اللغة الفرنسية</span></span>
+        <span class="brand-sub">أكاديمية تعليمية شاملة</span></span>
       </a>
       <div class="head-actions">
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
@@ -307,25 +307,25 @@ async function renderPublic() {
       </div>
     </div>
     <div class="hero-inner">
-      <h1>الجنرال في <span class="gold">اللغة الفرنسية</span></h1>
+      <h1>المنصة</h1>
       <p class="hero-lead">
-        منصة واحدة لإدارة الأكاديمية بالكامل: فروع ومجموعات وحضور واشتراكات
-        وتقارير فورية لولي الأمر أولًا بأول.
+        أكاديمية تعليمية شاملة لطلاب المرحلتين الإعدادية والثانوية:
+        مواد ومجموعات وحضور واشتراكات وتقارير فورية لولي الأمر أولًا بأول.
       </p>
       <div class="hero-actions">
         <a class="btn btn-gold btn-lg" href="#register">سجّل ابنك الآن</a>
-        <a class="btn btn-outline btn-lg" href="#branches">تعرّف على الفروع</a>
+        <a class="btn btn-outline btn-lg" href="#branches">تعرّف على المواد</a>
       </div>
     </div>
   </header>
   ${setupNoticeHTML()}
   <section class="section" id="branches">
     <div class="section-head">
-      <h2>فروع المنصة</h2>
-      <p>كل فرع له هويته ومادته ومجموعاته الخاصة، وكلها تحت إدارة واحدة.</p>
+      <h2>مواد المنصة</h2>
+      <p>اختر المادة وسجّل ابنك فيها مباشرة — كل المواد تحت إدارة واحدة ومتابعة أولًا بأول.</p>
       <div class="gold-rule"></div>
     </div>
-    <div id="branches-box">${loadingHTML('جارٍ تحميل الفروع…')}</div>
+    <div id="branches-box">${loadingHTML('جارٍ تحميل المواد…')}</div>
   </section>
   <section class="section" style="padding-top:0">
     <div class="two-col">
@@ -350,7 +350,7 @@ async function renderPublic() {
                 <option value="">— اختر المرحلة أولًا —</option>
               </select></div>
           </div>
-          <div class="field"><label>المادة / الفرع المطلوب <span class="req">*</span></label>
+          <div class="field"><label>المادة المطلوبة <span class="req">*</span></label>
             <select name="subject_choice" id="reg-subject" required disabled>
               <option value="">— اختر المرحلة أولًا —</option>
             </select></div>
@@ -369,7 +369,7 @@ async function renderPublic() {
     </div>
   </section>
   <footer class="footer">
-    <span class="gold">المنصة</span> — الجنرال في اللغة الفرنسية ★
+    <span class="gold">المنصة</span> ★ أكاديمية تعليمية شاملة
     متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.
   </footer>`;
 
@@ -384,52 +384,96 @@ async function renderPublic() {
   setupRegAcademic();
 
   if (!CONFIGURED) {
-    $('#branches-box').innerHTML = emptyState('الفروع ستظهر هنا بعد ربط قاعدة البيانات',
-      'أكمل خطوة الإعداد في الأعلى ثم أعد تحميل الصفحة.');
+    renderSubjectButtons(publicSubjects());
     return;
   }
   try {
     await loadCoreData();
-    const active = state.branches.filter((b) => b.is_active !== false);
-    $('#branches-box').innerHTML = active.length ? `
-      <div class="branch-grid">${active.map((b) => `
-        <article class="branch-card" style="border-top-color:${esc(b.color || '#087F83')}">
-          <span class="branch-star">★</span>
-          <h3>${esc(b.name_ar)}</h3>
-          ${b.branch_title ? `<div class="branch-title">${esc(b.branch_title)}</div>` : ''}
-          ${b.subject_name ? `<div class="branch-subject">المادة: ${esc(b.subject_name)}</div>` : ''}
-          <button type="button" class="btn btn-outline btn-sm" data-register-branch="${esc(b.id)}">اطلب التسجيل في هذا الفرع</button>
-        </article>`).join('')}</div>`
-      : emptyState('لا توجد فروع مفعّلة بعد', 'سيضيف مدير المنصة الفروع من لوحة التحكم، وستظهر هنا فورًا.');
-    syncRegAcademic(true);
-    $$('[data-register-branch]').forEach((btn) => btn.addEventListener('click', () => {
-      const subj = state.subjects.find((x) => String(x.branch_id) === String(btn.dataset.registerBranch));
-      if (subj && subj.stage_label) {
-        $('#reg-stage').value = subj.stage_label;
-        syncRegAcademic(false);
-        $('#reg-subject').value = subj.id;
-      }
-      document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
-      $('#registration-form').elements.student_name.focus();
-    }));
   } catch (err) {
-    $('#branches-box').innerHTML = emptyState('تعذّر تحميل الفروع الآن',
-      'تحقق من الاتصال بالإنترنت ثم أعد تحميل الصفحة.');
-    toastErr('تعذّر تحميل الفروع', err);
+    toastErr('تعذّر تحميل المواد من قاعدة البيانات، وتظهر القائمة الأساسية', err);
   }
+  renderSubjectButtons(publicSubjects());
+  syncRegAcademic(true);
 }
 
-/* خيارات المادة/الفرع لمرحلة: من قاعدة البيانات إن توفرت، وإلا من
+/* مواد الصفحة العامة: أسماء المواد مباشرة (بلا كروت فروع).
+   تُجمَّع المادة الواحدة عبر المرحلتين في زر واحد، مع الاحتفاظ
+   بمعرّف المادة لكل مرحلة لاختيارها في استمارة التسجيل. */
+const SUBJECT_ALIAS = { 'الحاسب الآلي وتكنولوجيا المعلومات': 'الحاسب الآلي' };
+const subjectDisplayName = (name) => SUBJECT_ALIAS[name] || name;
+function publicSubjects() {
+  const order = [];
+  ACADEMIC_STAGES.forEach((st) => st.subjects.forEach((n) => {
+    const d = subjectDisplayName(n);
+    if (!order.includes(d)) order.push(d);
+  }));
+  const byName = new Map();
+  const add = (name, stageLabel, subjectId) => {
+    const display = subjectDisplayName(name);
+    if (!byName.has(display)) byName.set(display, { name: display, byStage: {} });
+    if (stageLabel && !(stageLabel in byName.get(display).byStage)) {
+      byName.get(display).byStage[stageLabel] = subjectId || '';
+    }
+  };
+  const activeBranchIds = new Set(state.branches.filter((b) => b.is_active !== false).map((b) => String(b.id)));
+  const dbSubjects = state.subjects.filter((x) => !x.branch_id || !state.branches.length || activeBranchIds.has(String(x.branch_id)));
+  if (dbSubjects.length) {
+    dbSubjects.forEach((x) => add(x.name_ar, x.stage_label, x.id));
+  } else {
+    ACADEMIC_STAGES.forEach((st) => st.subjects.forEach((n) => add(n, st.label, '')));
+  }
+  return [...byName.values()].sort((a, b) => {
+    const ia = order.indexOf(a.name), ib = order.indexOf(b.name);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.name.localeCompare(b.name, 'ar');
+  });
+}
+function renderSubjectButtons(subjects) {
+  const box = $('#branches-box');
+  if (!box) return;
+  if (!subjects.length) {
+    box.innerHTML = emptyState('لا توجد مواد متاحة بعد', 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.');
+    return;
+  }
+  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد المنصة">${subjects.map((x) => `
+    <button type="button" class="subject-btn" role="listitem" data-register-subject="${esc(x.name)}"
+      title="سجّل في المادة: ${esc(x.name)}">${esc(x.name)}</button>`).join('')}</div>`;
+  $$('[data-register-subject]').forEach((btn) => btn.addEventListener('click', () => {
+    const item = subjects.find((x) => x.name === btn.dataset.registerSubject);
+    $$('.subject-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+    if (item) {
+      const stages = Object.keys(item.byStage);
+      const current = $('#reg-stage').value;
+      /* مادة في المرحلتين: نبقي مرحلة ولي الأمر إن اختارها، وإلا الثانوية افتراضيًا
+         (وتغيير المرحلة بعدها يُبقي المادة مختارة). */
+      const stage = stages.includes(current) ? current
+        : (stages.includes('المرحلة الثانوية') ? 'المرحلة الثانوية' : stages[0]);
+      if (stage) {
+        $('#reg-stage').value = stage;
+        syncRegAcademic(false);
+        const wantedId = item.byStage[stage];
+        const sel = $('#reg-subject');
+        const match = [...sel.options].find((o) =>
+          (wantedId && String(o.value) === String(wantedId)) ||
+          subjectDisplayName(o.dataset.subjectName || '') === item.name);
+        if (match) sel.value = match.value;
+      }
+    }
+    document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
+    $('#registration-form').elements.student_name.focus({ preventScroll: true });
+  }));
+}
+
+/* خيارات المادة لمرحلة: من قاعدة البيانات إن توفرت، وإلا من
    الهيكل الأكاديمي المدمج حتى لا تكون القائمة فارغة أبدًا. */
 function regSubjectOptionsHTML(stageLabel) {
   const dbSubjects = state.subjects.filter((x) => x.stage_label === stageLabel);
   if (dbSubjects.length) {
-    return '<option value="">— اختر المادة / الفرع —</option>' + dbSubjects.map((x) =>
-      `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)} (${esc(branchName(x.branch_id))})</option>`).join('');
+    return '<option value="">— اختر المادة —</option>' + dbSubjects.map((x) =>
+      `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)}</option>`).join('');
   }
   const stage = stageByLabel(stageLabel);
   if (!stage) return '<option value="">— اختر المرحلة أولًا —</option>';
-  return '<option value="">— اختر المادة / الفرع —</option>' + stage.subjects.map((name) =>
+  return '<option value="">— اختر المادة —</option>' + stage.subjects.map((name) =>
     `<option value="local|${esc(name)}" data-branch-id="" data-subject-name="${esc(name)}">${esc(name)}</option>`).join('');
 }
 function syncRegAcademic(keepSubject) {
@@ -437,6 +481,8 @@ function syncRegAcademic(keepSubject) {
   if (!stageSel || !gradeSel || !subjectSel) return;
   const stage = stageByLabel(stageSel.value);
   const prevGrade = gradeSel.value, prevSubject = subjectSel.value;
+  const prevSubjectName = subjectSel.selectedOptions[0]
+    ? subjectDisplayName(subjectSel.selectedOptions[0].dataset.subjectName || '') : '';
   gradeSel.disabled = !stage;
   gradeSel.innerHTML = stage
     ? '<option value="">— اختر الصف الدراسي —</option>' +
@@ -445,7 +491,12 @@ function syncRegAcademic(keepSubject) {
   if (stage && stage.grades.includes(prevGrade)) gradeSel.value = prevGrade;
   subjectSel.disabled = !stage;
   subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value);
-  if (keepSubject && prevSubject) subjectSel.value = prevSubject;
+  if (prevSubject) subjectSel.value = prevSubject;
+  if (!subjectSel.value && prevSubjectName) {
+    const match = [...subjectSel.options].find((o) =>
+      subjectDisplayName(o.dataset.subjectName || '') === prevSubjectName);
+    if (match) subjectSel.value = match.value;
+  }
 }
 function setupRegAcademic() {
   const stageSel = $('#reg-stage');
@@ -652,7 +703,7 @@ function renderShell() {
         <a class="brand" href="#" id="shell-home">
           <span class="brand-mark">★</span>
           <span><span class="brand-name">المنصة</span><br>
-          <span class="brand-sub">الجنرال في اللغة الفرنسية</span></span>
+          <span class="brand-sub">أكاديمية تعليمية شاملة</span></span>
         </a>
         <div class="user-chip">
           <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
@@ -721,7 +772,7 @@ async function studentParentLinks(studentId) {
 
 async function buildStudentReport(student) {
   const lines = [
-    '★ تقرير متابعة من «المنصة» — الجنرال في اللغة الفرنسية ★',
+    '★ تقرير متابعة من «المنصة» ★',
     `الطالب: ${student.full_name}${student.code ? ` (كود: ${student.code})` : ''}`,
   ];
   if (student.grade_label) lines.push(`الصف: ${student.grade_label}${student.stage_label ? ' — ' + student.stage_label : ''}`);
@@ -805,7 +856,7 @@ async function reportForParent(parent, children) {
   if (!kids.length) {
     openWhatsAppReport({
       title: `رسالة واتساب — ${parent.full_name}`, phone: parent.phone,
-      text: `السلام عليكم أستاذ/ة ${parent.full_name}،\nمعكم إدارة «المنصة» — الجنرال في اللغة الفرنسية.\n`,
+      text: `السلام عليكم أستاذ/ة ${parent.full_name}،\nمعكم إدارة «المنصة».\n`,
     });
     return;
   }
@@ -948,7 +999,7 @@ async function absenceWhatsApp(student, dateISO) {
   const parent = parents[0];
   const text = [
     'السلام عليكم' + (parent ? ` أستاذ/ة ${parent.full_name}` : '') + '،',
-    `نحيطكم علمًا بأن الطالب ${student.full_name} كان غائبًا اليوم (${fmtDate(dateISO || todayISO())}) عن حصته في «المنصة» — الجنرال في اللغة الفرنسية.`,
+    `نحيطكم علمًا بأن الطالب ${student.full_name} كان غائبًا اليوم (${fmtDate(dateISO || todayISO())}) عن حصته في «المنصة».`,
     'نرجو إفادتنا بسبب الغياب، ونتمنى له دوام الصحة والتوفيق.',
     'إدارة المنصة ★',
   ].join('\n');
@@ -1968,7 +2019,7 @@ function adminRequests(root) {
         ${done ? '' : `<div class="item-actions">
           <button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button>
           ${r.phone ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
-            href="${esc(waLink(r.phone, `السلام عليكم أستاذ/ة ${r.parent_name || ''}، معكم إدارة «المنصة» — الجنرال في اللغة الفرنسية بخصوص طلب تسجيل الطالب ${r.student_name}.`))}">تواصل واتساب</a>` : ''}
+            href="${esc(waLink(r.phone, `السلام عليكم أستاذ/ة ${r.parent_name || ''}، معكم إدارة «المنصة» بخصوص طلب تسجيل الطالب ${r.student_name}.`))}">تواصل واتساب</a>` : ''}
           <button class="btn btn-ghost btn-sm" data-reject-req="${esc(r.id)}" style="color:var(--danger)">رفض</button>
         </div>`}</div>`;
     }).join('')}</div>`
