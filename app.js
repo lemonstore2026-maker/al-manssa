@@ -96,6 +96,68 @@ const ACADEMIC_STAGES = [
 ];
 const stageByLabel = (label) => ACADEMIC_STAGES.find((x) => x.label === label) || null;
 
+/* أيقونات الهوية — مكتبة SVG الخاصة بالمنصة (خطوط currentColor) */
+const ICON_PATHS = {
+  "arabic": "<path d=\"M3 5.5c2.5-1 5.5-1 9 1 3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z\"/><path d=\"M12 6.5v13\"/><path d=\"M19 2.5l2.5 2.5-6 6-3 .5.5-3z\"/>",
+  "english": "<path d=\"M4 20L12 4l8 16\"/><path d=\"M7.2 14h9.6\"/>",
+  "french": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v11c-4 1.5-8-1.5-12 0z\"/>",
+  "math": "<path d=\"M4 20h16L4 4z\"/><path d=\"M4 16h4v4\"/>",
+  "science": "<path d=\"M9.5 3h5\"/><path d=\"M10.5 3v6L5.2 18.2A2 2 0 0 0 6.9 21h10.2a2 2 0 0 0 1.7-2.8L13.5 9V3\"/><path d=\"M7.5 15.5h9\"/>",
+  "physics": "<circle cx=\"12\" cy=\"12\" r=\"1.8\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.5\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.5\" transform=\"rotate(60 12 12)\"/><ellipse cx=\"12\" cy=\"12\" rx=\"9\" ry=\"3.5\" transform=\"rotate(-60 12 12)\"/>",
+  "chemistry": "<path d=\"M9 3h6\"/><path d=\"M10 3v12a2 2 0 0 0 4 0V3\"/><path d=\"M10 11h4\"/><circle cx=\"18.5\" cy=\"7\" r=\"1.5\"/><circle cx=\"19.5\" cy=\"14\" r=\"1\"/>",
+  "biology": "<path d=\"M5 19C5 10 10 5 20 4c0 10-5 15-15 15z\"/><path d=\"M5 19l9-9\"/>",
+  "geography": "<path d=\"M9 4L3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z\"/><path d=\"M9 4v13.5M15 6.5V20\"/>",
+  "history": "<path d=\"M2.5 9h19L12 3z\"/><path d=\"M3 21h18M5.5 9v12M10 9v12M14 9v12M18.5 9v12\"/>",
+  "religion": "<path d=\"M13.5 4a8 8 0 1 0 6.5 12.5A7 7 0 0 1 13.5 4z\"/><polygon points=\"19.5,2.9 20.15,4.61 21.97,4.7 20.55,5.84 21.03,7.6 19.5,6.6 17.97,7.6 18.45,5.84 17.03,4.7 18.85,4.61\"/>",
+  "social": "<circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 20a6 6 0 0 1 12 0\"/><circle cx=\"17\" cy=\"9\" r=\"2.5\"/><path d=\"M16 14.2a5 5 0 0 1 5 5\"/>",
+  "computer": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M8 20h8M12 16v4\"/><path d=\"M9.5 8l-2 2 2 2M14.5 8l2 2-2 2M13 7.5l-2 5\"/>",
+  "philosophy": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>",
+  "present": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M8 12.5l2.5 2.5L16 9.5\"/>",
+  "absent": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M9 9l6 6M15 9l-6 6\"/>",
+  "late": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M12 7v5l2.5 1.5\"/>",
+  "excused": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\"/><path d=\"M8 9h8M8 12h8M8 15h5\"/>",
+  "pending": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>",
+  "home": "<path d=\"M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z\"/>",
+  "groups": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2A6.5 6.5 0 0 1 21.5 20\"/>",
+  "attendance": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"16.5\" rx=\"2\"/><path d=\"M3 9.5h18M8 3v3M16 3v3M9 15l2 2 4-4\"/>",
+  "payments": "<rect x=\"2.5\" y=\"5\" width=\"19\" height=\"14\" rx=\"2\"/><path d=\"M2.5 10h19M6 15h4\"/>",
+  "schedule": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"17\" rx=\"2\"/><path d=\"M3 9h18M8 2v4M16 2v4M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01\"/>",
+  "settings": "<path d=\"M4 6h8M16 6h4M4 12h2M10 12h10M4 18h10M18 18h2\"/><circle cx=\"14\" cy=\"6\" r=\"2\"/><circle cx=\"8\" cy=\"12\" r=\"2\"/><circle cx=\"16\" cy=\"18\" r=\"2\"/>",
+  "logout": "<path d=\"M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/><path d=\"M16 17l5-5-5-5M21 12H9\"/>",
+  "bell": "<path d=\"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9\"/><path d=\"M13.7 21a2 2 0 0 1-3.4 0\"/>",
+  "search": "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-4-4\"/>",
+  "chat": "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z\"/>",
+  "book": "<path d=\"M2 4.5h6a4 4 0 0 1 4 4V20a3 3 0 0 0-3-3H2zM22 4.5h-6a4 4 0 0 0-4 4V20a3 3 0 0 1 3-3h7z\"/>",
+  "exams": "<rect x=\"8\" y=\"3\" width=\"8\" height=\"4\" rx=\"1\"/><path d=\"M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2\"/><path d=\"M9 13h6M9 17h4\"/>",
+  "homework": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13l2 2 4-4\"/>",
+  "profile": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>",
+  "reports": "<path d=\"M3 3v18h18\"/><path d=\"M7 15v-4M12 15V8M17 15v-6\"/>",
+  "german": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 8c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 11.5c4-1.5 8 1.5 12 0V15c-4 1.5-8-1.5-12 0z\"/>"
+};
+const icon = (name, cls) => ICON_PATHS[name]
+  ? `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`
+  : `<img class="ico ${cls || ''}" src="assets/${name}.svg" alt="" aria-hidden="true" loading="lazy">`;
+const SUBJECT_ICON = {
+  'اللغة العربية': 'arabic', 'اللغة الإنجليزية': 'english',
+  'اللغة الفرنسية': 'french', 'اللغة الألمانية': 'german',
+  'الرياضيات': 'math', 'العلوم': 'science',
+  'الدراسات الاجتماعية': 'social', 'التربية الدينية': 'religion',
+  'الحاسب الآلي': 'computer', 'الفيزياء': 'physics',
+  'الكيمياء': 'chemistry', 'الأحياء': 'biology',
+  'التاريخ': 'history', 'الجغرافيا': 'geography',
+  'الفلسفة والمنطق': 'philosophy',
+};
+const NAV_ICON = {
+  dashboard: 'home', requests: 'pending', branches: 'book',
+  teachers: 'roles/teacher', students: 'roles/student', parents: 'roles/parent',
+  groups: 'groups', 'my-groups': 'groups',
+  attendance: 'attendance', 'my-attendance': 'attendance',
+  finance: 'payments', 'my-subscriptions': 'payments',
+  content: 'exams', 'my-content': 'book',
+  notifications: 'bell', announcements: 'chat', children: 'roles/student',
+};
+const attIconPath = (status) => ({ present: 'present', absent: 'absent', late: 'late', excused: 'excused' }[status] || 'pending');
+
 /* ---------------- تنبيهات (توست) ---------------- */
 function toast(message, type) {
   const root = $('#toast-root');
@@ -330,7 +392,7 @@ async function renderPublic() {
   <section class="section" style="padding-top:0">
     <div class="two-col">
       <div class="card" id="register">
-        <h2>طلب تسجيل طالب جديد</h2>
+        <h2>${icon('roles/student', 'ico-head')}طلب تسجيل طالب جديد</h2>
         <p class="muted">املأ البيانات وسيتواصل معك فريق المنصة لتأكيد التسجيل وتحديد المجموعة المناسبة.</p>
         <form id="registration-form">
           <div class="field"><label>اسم الطالب <span class="req">*</span></label>
@@ -436,7 +498,7 @@ function renderSubjectButtons(subjects) {
   }
   box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد المنصة">${subjects.map((x) => `
     <button type="button" class="subject-btn" role="listitem" data-register-subject="${esc(x.name)}"
-      title="سجّل في المادة: ${esc(x.name)}">${esc(x.name)}</button>`).join('')}</div>`;
+      title="سجّل في المادة: ${esc(x.name)}">${SUBJECT_ICON[x.name] ? icon(SUBJECT_ICON[x.name], 'ico-subject') : ''}<span>${esc(x.name)}</span></button>`).join('')}</div>`;
   $$('[data-register-subject]').forEach((btn) => btn.addEventListener('click', () => {
     const item = subjects.find((x) => x.name === btn.dataset.registerSubject);
     $$('.subject-btn').forEach((b) => b.classList.toggle('selected', b === btn));
@@ -706,18 +768,19 @@ function renderShell() {
           <span class="brand-sub">أكاديمية تعليمية شاملة</span></span>
         </a>
         <div class="user-chip">
+          ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}
           <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
             <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
           <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
           <button type="button" class="btn btn-outline btn-sm" id="logout-btn"
-            style="color:var(--cream);border-color:rgba(245,243,237,.55)">خروج</button>
+            style="color:var(--cream);border-color:rgba(245,243,237,.55)">${icon('logout', 'ico-sm')}خروج</button>
         </div>
       </div>
     </header>
     <nav class="app-nav" aria-label="أقسام المنصة"><div class="app-nav-in">
       ${nav.map(([key, label]) => `
         <button type="button" class="nav-item${state.view === key ? ' active' : ''}" data-view="${key}">
-          ${esc(label)}${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
+          ${NAV_ICON[key] ? icon(NAV_ICON[key], 'ico-sm') : ''}${esc(label)}${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
         </button>`).join('')}
     </div></nav>
     <main class="app-main" id="view-root">${loadingHTML()}</main>
@@ -1568,6 +1631,7 @@ async function attendanceView(root, groups) {
               return `<div class="att-row" data-att-row="${esc(s.id)}">
                 <span class="att-name">${esc(s.full_name)}
                   ${s.code ? `<span class="muted small">(${esc(s.code)})</span>` : ''}</span>
+                <span class="att-ico" data-att-ico>${icon(attIconPath(status), 'ico-att')}</span>
                 <select data-att-status data-status="${esc(status)}" aria-label="حالة حضور ${esc(s.full_name)}">
                   ${Object.keys(ATT_LABEL).map((k) =>
                     `<option value="${k}"${k === status ? ' selected' : ''}>${ATT_LABEL[k]}</option>`).join('')}
@@ -1609,6 +1673,8 @@ async function attendanceView(root, groups) {
   const nse = $('#new-session-empty'); if (nse) nse.addEventListener('click', newSession);
   $$('[data-att-status]').forEach((sel) => sel.addEventListener('change', () => {
     sel.dataset.status = sel.value;
+    const icoBox = sel.closest('.att-row') && sel.closest('.att-row').querySelector('[data-att-ico]');
+    if (icoBox) icoBox.innerHTML = icon(attIconPath(sel.value), 'ico-att');
   }));
   $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
     const st = state.students.find((s) => String(s.id) === b.dataset.absentWa);

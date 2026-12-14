@@ -375,3 +375,23 @@ img { max-width: 100%; }
 @media (max-width: 560px) {
   .subject-btn { min-height: 46px; padding: .5rem .85rem; font-size: .92rem; }
 }
+
+/* ---------- أيقونات الهوية SVG ---------- */
+.ico { display: inline-block; vertical-align: middle; flex: none; }
+.ico-subject { width: 34px; height: 34px; }
+.ico-role { width: 40px; height: 40px; border-radius: 50%; background: var(--cream); padding: 3px; }
+.ico-head { width: 34px; height: 34px; margin-inline-end: .45rem; }
+.ico-sm { width: 20px; height: 20px; margin-inline-end: .35rem; }
+.ico-att { width: 30px; height: 30px; }
+.att-ico { display: inline-flex; align-items: center; }
+.subject-btn { flex-direction: column; gap: .3rem; min-height: 84px; }
+.nav-item { display: inline-flex; align-items: center; }
+.btn-wa::before {
+  content: ""; width: 18px; height: 18px; flex: none; margin-inline-end: .4rem;
+  background: url("assets/interface/message.svg") center / contain no-repeat;
+  filter: brightness(0) invert(1);
+}
+@media (max-width: 1180px) {
+  .subject-btn { flex-direction: row; min-height: 52px; }
+  .ico-subject { width: 28px; height: 28px; }
+}
