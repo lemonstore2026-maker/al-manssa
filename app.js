@@ -379,6 +379,45 @@ function setupNoticeHTML() {
   </div>`;
 }
 
+/* شريط المزايا في الواجهة: كل زر يفتح قسمه الحقيقي.
+   «المواد» قسم عام، والباقي أقسام داخل اللوحات حسب الدور —
+   الزائر يُوجَّه لتسجيل الدخول/إنشاء حساب وتُحفظ وجهته ليصل
+   إليها مباشرة بعد الدخول (لا أزرار ميتة). */
+const FEATURE_LABEL = {
+  subjects: 'جميع المواد الدراسية', attendance: 'الحضور والغياب',
+  groups: 'المواعيد والمجموعات', subscriptions: 'الاشتراكات',
+  exams: 'الامتحانات والواجبات', reports: 'تقارير فورية لولي الأمر',
+};
+/* وجهة كل ميزة لكل دور (أقسام موجودة فعليًا في اللوحات) */
+const FEATURE_VIEW = {
+  attendance:    { admin: 'attendance', teacher: 'attendance', student: 'my-attendance', parent: 'children' },
+  groups:        { admin: 'groups',     teacher: 'groups',     student: 'my-groups',     parent: 'children' },
+  subscriptions: { admin: 'finance',    teacher: 'dashboard',  student: 'my-subscriptions', parent: 'children' },
+  exams:         { admin: 'content',    teacher: 'content',    student: 'my-content',    parent: 'children' },
+  reports:       { admin: 'parents',    teacher: 'dashboard',  student: 'my-attendance', parent: 'notifications' },
+};
+const PENDING_FEATURE_KEY = 'al-manssa-pending-feature';
+function setPendingFeature(feature) {
+  try { sessionStorage.setItem(PENDING_FEATURE_KEY, feature); } catch (err) {}
+}
+function takePendingFeature() {
+  try {
+    const f = sessionStorage.getItem(PENDING_FEATURE_KEY);
+    sessionStorage.removeItem(PENDING_FEATURE_KEY);
+    return f && FEATURE_VIEW[f] ? f : '';
+  } catch (err) { return ''; }
+}
+/* تطبيق وجهة محفوظة بعد دخول ناجح: يضبط القسم والتبويب الفرعي */
+function applyPendingFeature(role) {
+  const feature = takePendingFeature();
+  if (!feature) return false;
+  const view = (FEATURE_VIEW[feature] || {})[role] || 'dashboard';
+  if (feature === 'subscriptions' && role === 'admin') state.financeTab = 'subscriptions';
+  if (feature === 'exams' && (role === 'admin' || role === 'teacher')) state.contentTab = 'exams';
+  state.view = view;
+  return true;
+}
+
 async function renderPublic() {
   state.user = null;
   state.profile = null;
@@ -392,6 +431,7 @@ async function renderPublic() {
       <div class="head-actions">
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
         <a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
+        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 إدارة المنصة</button>
       </div>
     </div>
     <div class="hero-inner">
@@ -407,6 +447,7 @@ async function renderPublic() {
           <a class="btn btn-gold btn-lg" href="#register">ابدأ الآن ←</a>
           <a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
           <a class="btn btn-outline btn-lg" href="#auth" data-auth-tab="signup">إنشاء حساب جديد</a>
+          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 إدارة المنصة</button>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -417,12 +458,12 @@ async function renderPublic() {
       </div>
     </div>
     <ul class="hero-features">
-      <li><span class="hf-ico">📖</span>جميع المواد الدراسية</li>
-      <li><span class="hf-ico">👥</span>الحضور والغياب</li>
-      <li><span class="hf-ico">🗓️</span>المواعيد والمجموعات</li>
-      <li><span class="hf-ico">💳</span>الاشتراكات</li>
-      <li><span class="hf-ico">✅</span>الامتحانات والواجبات</li>
-      <li><span class="hf-ico">📊</span>تقارير فورية لولي الأمر</li>
+      <li><button type="button" class="hf-btn" data-feature="subjects"><span class="hf-ico">📖</span>جميع المواد الدراسية</button></li>
+      <li><button type="button" class="hf-btn" data-feature="attendance"><span class="hf-ico">👥</span>الحضور والغياب</button></li>
+      <li><button type="button" class="hf-btn" data-feature="groups"><span class="hf-ico">🗓️</span>المواعيد والمجموعات</button></li>
+      <li><button type="button" class="hf-btn" data-feature="subscriptions"><span class="hf-ico">💳</span>الاشتراكات</button></li>
+      <li><button type="button" class="hf-btn" data-feature="exams"><span class="hf-ico">✅</span>الامتحانات والواجبات</button></li>
+      <li><button type="button" class="hf-btn" data-feature="reports"><span class="hf-ico">📊</span>تقارير فورية لولي الأمر</button></li>
     </ul>
   </header>
   ${setupNoticeHTML()}
@@ -492,6 +533,39 @@ async function renderPublic() {
   };
   $$('#auth [data-tab]').forEach((b) => b.addEventListener('click', () => setAuthTab(b.dataset.tab)));
   $$('[data-auth-tab]').forEach((a) => a.addEventListener('click', () => setAuthTab(a.dataset.authTab)));
+  /* زر إدارة المنصة الظاهر في الواجهة: الرمز السري أولًا ثم تسجيل
+     دخول الإدارة، وبعده تفتح لوحة الإدارة الرئيسية كما هو قائم.
+     الصفحات العامة نفسها مفتوحة بلا بوابة رمز. */
+  $$('[data-admin-entry]').forEach((b) => b.addEventListener('click', () => {
+    setAuthTab('login');
+    const goAuth = () => {
+      const auth = $('#auth');
+      if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast('سجّل دخولك بحساب الإدارة وستفتح لوحة إدارة المنصة مباشرة.');
+    };
+    if (window.AlManssaPin) window.AlManssaPin.require(goAuth);
+    else goAuth();
+  }));
+  /* أزرار شريط المزايا: المواد قسم عام، والباقي بعد تسجيل الدخول */
+  $$('[data-feature]').forEach((b) => b.addEventListener('click', () => {
+    const feature = b.dataset.feature;
+    if (feature === 'subjects') {
+      const el = $('#branches');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    if (state.profile) { /* مسجل أصلًا: افتح قسمه مباشرة */
+      setPendingFeature(feature);
+      applyPendingFeature(state.profile.role);
+      go(state.view);
+      return;
+    }
+    setPendingFeature(feature);
+    setAuthTab('login');
+    const auth = $('#auth');
+    if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast(`«${FEATURE_LABEL[feature]}» قسم داخل المنصة — سجّل دخولك أو أنشئ حسابًا جديدًا وستصل إليه مباشرة.`);
+  }));
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#registration-form').addEventListener('submit', submitRegistration);
   setupRegAcademic();
@@ -1107,6 +1181,8 @@ async function enterApp(user) {
       state.students = await q('students', (x) => x.order('full_name'));
       state.parents = await q('parents', (x) => x.order('full_name'));
     }
+    /* وجهة محفوظة من شريط المزايا: افتح القسم المطلوب مباشرة */
+    applyPendingFeature(profile.role);
     renderShell();
     await renderView();
     if (profile.role === 'admin' || profile.role === 'teacher') startRequestNotifications();
