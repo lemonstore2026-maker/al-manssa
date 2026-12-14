@@ -395,3 +395,10 @@ img { max-width: 100%; }
   .subject-btn { flex-direction: row; min-height: 52px; }
   .ico-subject { width: 28px; height: 28px; }
 }
+
+/* ---------- الشعار ---------- */
+.brand-plate { display: inline-flex; align-items: center; background: var(--cream, #FFF8EF); border-radius: 14px; padding: .3rem .7rem; }
+.brand-logo { height: 52px; width: auto; max-width: min(240px, 52vw); display: block; }
+.footer-logo { height: 96px; width: auto; max-width: 70vw; display: block; margin: 0 auto .8rem; }
+.boot-logo { width: min(240px, 68vw); height: auto; display: block; margin-bottom: .6rem; }
+@media (max-width: 560px) { .brand-logo { height: 42px; } .footer-logo { height: 80px; } }

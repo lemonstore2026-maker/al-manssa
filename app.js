@@ -359,9 +359,7 @@ async function renderPublic() {
   <header class="hero">
     <div class="topbar-public">
       <a class="brand" href="#" id="brand-home">
-        <span class="brand-mark">★</span>
-        <span><span class="brand-name">المنصة</span><br>
-        <span class="brand-sub">أكاديمية تعليمية شاملة</span></span>
+        <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة — أكاديمية تعليمية شاملة" /></span>
       </a>
       <div class="head-actions">
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
@@ -431,8 +429,8 @@ async function renderPublic() {
     </div>
   </section>
   <footer class="footer">
-    <span class="gold">المنصة</span> ★ أكاديمية تعليمية شاملة
-    متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.
+    <img class="footer-logo" src="assets/logo/logo-white.svg" alt="المنصة" />
+    <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
   </footer>`;
 
   renderAuthBox();
@@ -720,8 +718,8 @@ const NAV_BY_ROLE = {
 
 async function enterApp(user) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><div class="boot-badge">★</div>
-    <div class="boot-name">المنصة</div><div class="spinner"></div>
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/logo-white.svg" alt="المنصة" />
+    <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
     const { data: profile, error } = await sb.from('profiles')
@@ -763,9 +761,7 @@ function renderShell() {
     <header class="app-header">
       <div class="app-header-in">
         <a class="brand" href="#" id="shell-home">
-          <span class="brand-mark">★</span>
-          <span><span class="brand-name">المنصة</span><br>
-          <span class="brand-sub">أكاديمية تعليمية شاملة</span></span>
+          <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة — أكاديمية تعليمية شاملة" /></span>
         </a>
         <div class="user-chip">
           ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}
