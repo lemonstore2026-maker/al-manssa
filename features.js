@@ -71,16 +71,137 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function dstr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 
+  /* ---------- المساعد الآلي: إجابات محلية من محتوى المنصة، بلا مفاتيح ولا تكلفة ---------- */
+  function normAr(t) {
+    return String(t || '').toLowerCase()
+      .replace(/[ً-ٰٟ]/g, '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+      .replace(/[^a-z0-9\u0600-\u06FF ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function subjectsAnswer() {
+    var names = [];
+    try {
+      if (typeof state !== 'undefined' && state.subjects && state.subjects.length) {
+        state.subjects.forEach(function (s) { if (names.indexOf(s.name_ar) < 0) names.push(s.name_ar); });
+      }
+    } catch (e) {}
+    if (!names.length) names = ['اللغة العربية','اللغة الإنجليزية','اللغة الفرنسية (الجنرال)','اللغة الألمانية','اللغة الإيطالية','اللغة الإسبانية','الرياضيات','العلوم','الفيزياء','الكيمياء','الأحياء','التاريخ','الجغرافيا'];
+    return 'مواد المنصة للمرحلتين الإعدادية والثانوية: ' + names.join('، ') +
+      '. اضغط أي مادة في قسم «مواد المنصة» لفتح صفحتها والتسجيل فيها مباشرة.';
+  }
+  var ASSISTANT_INTENTS = [
+    { k: ['سجل', 'تسجيل', 'التحاق', 'اشترك', 'ابني', 'طالب جديد'],
+      a: 'للتسجيل: من «مواد المنصة» اضغط المادة، أو املأ «طلب تسجيل طالب جديد» (اسم الطالب وولي الأمر ورقم واتساب، ثم المرحلة والصف والمادة) واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة المنصة ولمعلم المادة، وسيتواصل معك فريق المنصة لتأكيد التسجيل والمجموعة.',
+      links: [['طلب تسجيل طالب', 'register'], ['مواد المنصة', 'branches'], ['طريقة الاستخدام', 'howto']] },
+    { k: ['مواد', 'ماده', 'مواد المنصه', 'فرنسي', 'الجنرال', 'مراحل', 'اعدادي', 'ثانوي'],
+      a: subjectsAnswer, links: [['مواد المنصة', 'branches'], ['طلب تسجيل طالب', 'register']] },
+    { k: ['دخول', 'تسجيل الدخول', 'حساب', 'انشاء حساب', 'باسورد', 'كلمه المرور', 'نسيت'],
+      a: 'إنشاء الحساب من «إنشاء حساب جديد» واختر نوعك: طالب أو معلم جديد أو ولي أمر. بعد اعتماد مدير المنصة وربط حسابك ببياناتك تفتح لوحتك عند تسجيل الدخول. مدير المنصة يدخل من زر «🔐 دخول مدير المنصة» بالميل وكلمة المرور والرمز السري. لو نسيت كلمة المرور تواصل مع إدارة المنصة، ولا تشاركها مع أحد.',
+      links: [['تسجيل الدخول / إنشاء حساب', 'auth'], ['الأسئلة الشائعة', 'faq']] },
+    { k: ['مجموعه', 'مجموعات', 'مواعيد', 'ميعاد', 'حصه', 'حصص'],
+      a: 'مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة بعد الدخول وربط الحساب. المعلم يدير مجموعات مادته ومواعيدها وطلابها من «لوحة تحكم المعلم»، ومدير المنصة يدير كل المواد والمجموعات من «⚙️ إدارة المواد والمجموعات».',
+      links: [['مواد المنصة', 'branches'], ['طريقة الاستخدام', 'howto']] },
+    { k: ['شرح', 'شروحات', 'ملف', 'ملفات', 'تنزيل', 'تحميل', 'مذكره'],
+      a: 'الشروحات والتنزيلات في صفحة كل مادة من زر «📚 الشروحات والتنزيلات» — عرض وتنزيل مباشر. المعلم يرفع ملفات مادته من «⬆ رفع مواد / شروحات» أو لوحة تحكمه.',
+      links: [['مواد المنصة', 'branches'], ['الأسئلة الشائعة', 'faq']] },
+    { k: ['معلم', 'مدرس', 'تدريس', 'لوحه تحكم المعلم'],
+      a: 'المعلم الجديد ينشئ حسابًا ويختار «معلم جديد» ويحدد مادته. بعد اعتماد مدير المنصة وربط حسابه بمادته، يفتح صفحة مادته ويضغط «🧑‍🏫 لوحة تحكم المعلم» ويدخل الرمز السري لإدارة طلبات مادته ومجموعاته وطلابه وملفاته — صلاحيته لقسمه فقط.',
+      links: [['إنشاء حساب', 'auth'], ['طريقة الاستخدام', 'howto']] },
+    { k: ['ولي امر', 'ابني', 'حضور', 'غياب', 'اشتراك', 'متابعه', 'تقرير'],
+      a: 'ولي الأمر ينشئ حسابًا ويختار «ولي أمر» ويكتب اسم ابنه. بعد ربط الإدارة لحسابه بابنه يتابع من لوحته مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته وإشعارات المنصة. عند الغياب يصل إشعار داخل المنصة، ورسالة الواتساب يرسلها المعلم أو الإدارة بأنفسهم.',
+      links: [['إنشاء حساب', 'auth'], ['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
+    { k: ['مدير', 'اداره', 'الرمز', 'رمز سري', 'لوحه الاداره', 'اعتماد'],
+      a: 'مدير المنصة يدخل من «🔐 دخول مدير المنصة» بالميل وكلمة المرور والرمز السري. من لوحته: طلبات التسجيل، الحسابات والاعتماد والربط، و«⚙️ إدارة المواد والمجموعات» بزر إدارة على بطاقة كل مادة وكل مدرس. وزر «🏠 العودة إلى المنصة» يرجعه للصفحة العامة مع بقاء دخوله، و«👑 لوحة الإدارة» يعيده للوحة دون رمز جديد في نفس الجلسة.',
+      links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
+    { k: ['قران', 'مشغل', 'قارئ', 'سوره', 'منشاوي'],
+      a: 'زر «القرآن» في الأزرار العائمة يفتح مشغل القرآن الكريم: اختر القارئ من ستة قراء (المنشاوي، محمود علي البنا، الحصري، عبد الباسط، محمد أيوب، علي جابر) واختر السورة واستمع.',
+      links: [] },
+    { k: ['تقويم', 'مناسبات', 'اجازه', 'امتحان', 'رمضان'],
+      a: 'زر «التقويم» في الأزرار العائمة يعرض مواعيد الدراسة والامتحانات والمناسبات الإسلامية والقومية في مصر، مع المناسبات القادمة.',
+      links: [] },
+    { k: ['سعر', 'اسعار', 'فلوس', 'دفع', 'اشتراكات', 'كام'],
+      a: 'الأسعار والاشتراكات تُؤكَّد مع إدارة المنصة عند قبول التسجيل وتحديد المجموعة، وتظهر اشتراكات الطالب داخل لوحة الطالب وولي الأمر بعد ربط الحساب. املأ طلب التسجيل وسيتواصل معك فريق المنصة بالتفاصيل.',
+      links: [['طلب تسجيل طالب', 'register'], ['الأسئلة الشائعة', 'faq']] },
+    { k: ['استخدام', 'طريقه', 'ازاي', 'كيف', 'شرح المنصه', 'اسئله', 'شائعه'],
+      a: 'قسم «طريقة استخدام المنصة والتسجيل» فيه خطوات الطالب وولي الأمر والمعلم والمدير، وقسم «الأسئلة الشائعة» فيه إجابات التسجيل والدخول والمواد والمجموعات والملفات والمتابعة.',
+      links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
+    { k: ['سلام', 'اهلا', 'مرحبا', 'هاي'],
+      a: 'أهلًا بك في «المنصة» ★ اسألني عن التسجيل أو المواد أو الدخول أو المجموعات والمواعيد أو الشروحات، أو اضغط سؤالًا مقترحًا بالأسفل.',
+      links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] }
+  ];
+  var ASSISTANT_SUGGESTIONS = ['كيف أسجّل ابني؟', 'ما المواد المتاحة؟', 'كيف أنشئ حسابًا؟',
+    'أين الشروحات والتنزيلات؟', 'مواعيد المجموعات؟', 'أنا معلم جديد، كيف أبدأ؟', 'طريقة استخدام المنصة'];
+  function assistantAnswer(text) {
+    var t = normAr(text), best = null, bestScore = 0;
+    ASSISTANT_INTENTS.forEach(function (it) {
+      var score = 0;
+      it.k.forEach(function (k) { if (t.indexOf(normAr(k)) > -1) score += normAr(k).length; });
+      if (score > bestScore) { bestScore = score; best = it; }
+    });
+    if (!best) return {
+      a: 'لم أفهم سؤالك تمامًا. جرّب كلمات مثل: التسجيل، المواد، إنشاء حساب، المجموعات والمواعيد، الشروحات، ولي الأمر، المعلم. أو افتح «طريقة الاستخدام» و«الأسئلة الشائعة».',
+      links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq'], ['طلب تسجيل طالب', 'register']]
+    };
+    return { a: typeof best.a === 'function' ? best.a() : best.a, links: best.links || [] };
+  }
+  function assistantSay(who, text, links) {
+    var log = document.getElementById('assistant-log');
+    if (!log) return;
+    var div = document.createElement('div');
+    div.className = 'assistant-msg ' + who;
+    div.innerHTML = '<p>' + esc(text) + '</p>' + (links && links.length
+      ? '<div class="assistant-links">' + links.map(function (l) {
+          return '<button type="button" data-assistant-go="' + l[1] + '">' + esc(l[0]) + ' ←</button>';
+        }).join('') + '</div>' : '');
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    div.querySelectorAll('[data-assistant-go]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        document.getElementById('assistant-panel').hidden = true;
+        var el = document.getElementById(b.dataset.assistantGo);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+  function wireAssistant() {
+    document.getElementById('assistant-fab').addEventListener('click', function () { togglePanel('assistant-panel'); });
+    document.querySelectorAll('[data-assistant-q]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        assistantSay('user', b.dataset.assistantQ);
+        var r = assistantAnswer(b.dataset.assistantQ);
+        assistantSay('bot', r.a, r.links);
+      });
+    });
+    document.getElementById('assistant-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var input = document.getElementById('assistant-input');
+      var text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      assistantSay('user', text);
+      var r = assistantAnswer(text);
+      assistantSay('bot', r.a, r.links);
+    });
+    assistantSay('bot', 'أهلًا بك في «المنصة» ★ أنا المساعد الآلي. اسألني عن التسجيل والمواد والدخول والمجموعات والشروحات، أو اضغط سؤالًا مقترحًا.',
+      [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']]);
+  }
+  window.AlManssaAssistant = {
+    open: function () { togglePanel('assistant-panel'); },
+    answer: assistantAnswer
+  };
+
   function mount() {
     if (document.getElementById('feat-dock')) return;
     var dock = document.createElement('div');
     dock.id = 'feat-dock';
     dock.innerHTML =
       '<button type="button" id="quran-fab" aria-haspopup="dialog" aria-label="فتح مشغل القرآن الكريم">' +
-      '<span class="fab-ico" aria-hidden="true">۞</span><span class="fab-txt">القرآن الكريم<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
+      '<span class="fab-ico" aria-hidden="true">🕌</span><span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
       '<span class="fab-play" id="quran-fab-play" aria-hidden="true">▶</span></button>' +
       '<button type="button" id="cal-fab" aria-haspopup="dialog" aria-label="فتح التقويم">' +
-      '<span class="fab-ico" aria-hidden="true">▦</span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>';
+      '<span class="fab-ico" aria-hidden="true">📅</span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
+      '<button type="button" id="assistant-fab" aria-haspopup="dialog" aria-label="فتح المساعد الآلي للمنصة">' +
+      '<span class="fab-ico" aria-hidden="true">🤖</span><span class="fab-txt">المساعد الآلي<small>اسأل عن المنصة</small></span></button>';
     document.body.appendChild(dock);
 
     var qp = document.createElement('div');
@@ -121,7 +242,22 @@
       '<p class="cal-note">المناسبات الإسلامية بعلامة * تواريخ حسابية تقريبية، والتأكيد النهائي لدار الإفتاء المصرية. إجازات رسمية قد تُرحَّل بقرار مجلس الوزراء.</p>';
     document.body.appendChild(cp);
 
-    wireQuran(); wireCalendar();
+    var ap = document.createElement('div');
+    ap.id = 'assistant-panel'; ap.hidden = true; ap.setAttribute('role', 'dialog'); ap.setAttribute('aria-label', 'المساعد الآلي للمنصة');
+    ap.innerHTML =
+      '<div class="feat-head"><div><strong>🤖 المساعد الآلي</strong><small>إجابات فورية عن التسجيل والمواد والدخول والمجموعات والشروحات</small></div>' +
+      '<button type="button" class="feat-close" data-close="assistant-panel" aria-label="إغلاق">✕</button></div>' +
+      '<div id="assistant-log" aria-live="polite"></div>' +
+      '<div class="assistant-suggestions">' +
+      ASSISTANT_SUGGESTIONS.map(function (q) {
+        return '<button type="button" data-assistant-q="' + esc(q) + '">' + esc(q) + '</button>';
+      }).join('') + '</div>' +
+      '<form id="assistant-form"><input id="assistant-input" autocomplete="off" ' +
+      'placeholder="اكتب سؤالك… مثال: كيف أسجّل ابني؟" aria-label="سؤالك للمساعد الآلي">' +
+      '<button type="submit">اسأل</button></form>';
+    document.body.appendChild(ap);
+
+    wireQuran(); wireCalendar(); wireAssistant();
   }
 
   function audio() { return document.getElementById('q-audio'); }
@@ -191,7 +327,7 @@
   }
 
   function togglePanel(id) {
-    ['quran-panel', 'cal-panel'].forEach(function (p) {
+    ['quran-panel', 'cal-panel', 'assistant-panel'].forEach(function (p) {
       var el = document.getElementById(p);
       el.hidden = p === id ? !el.hidden : true;
     });
@@ -722,6 +858,7 @@
     var el=document.getElementById('section-admin');
     if(!el){el=document.createElement('div');el.id='section-admin';el.setAttribute('role','dialog');document.body.appendChild(el);}
     el.innerHTML='<div class="sa-card"><button type="button" class="feat-close" id="sa-close">✕</button>'+
+      '<button type="button" class="btn btn-gold btn-sm" id="sa-back-platform">🏠 العودة إلى المنصة</button>'+
       '<h2>🧑‍🏫 لوحة تحكم المعلم — '+esc3(ctx.name)+'</h2><p class="muted">إدارة قسم المادة: '+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
       '<nav class="sa-nav" aria-label="أقسام لوحة تحكم المعلم">'+
       '<button type="button" data-sa-go="sa-sec-requests">📥 طلبات المادة</button>'+
@@ -761,6 +898,11 @@
       '<textarea name="body" placeholder="نص الإعلان"></textarea><button class="btn btn-gold" type="submit">نشر الإعلان</button></form></div>';
     el.hidden=false;
     document.getElementById('sa-close').addEventListener('click',function(){el.hidden=true;});
+    document.getElementById('sa-back-platform').addEventListener('click',function(){
+      el.hidden=true;
+      if(typeof window.AlManssaBackToPlatform==='function')window.AlManssaBackToPlatform();
+      else window.scrollTo({top:0,behavior:'smooth'});
+    });
     el.querySelectorAll('[data-sa-go]').forEach(function(b){
       b.addEventListener('click',function(){
         var t=document.getElementById(b.dataset.saGo);

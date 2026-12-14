@@ -53,6 +53,10 @@ const state = {
   profile: null,          // { id, full_name, phone, role }
   view: 'dashboard',
   publicTab: 'login',     // login | signup
+  publicBrowse: false,    // تصفح الصفحة العامة مع بقاء الجلسة مسجلة (بلا خروج)
+  manageSubjectId: '',    // المادة المفتوحة في «إدارة المواد والمجموعات»
+  manageTeacherId: '',    // المدرس المفتوح في «إدارة المواد والمجموعات»
+  manageSearch: '',
   managerLoginEmail: '',  // دخول مدير جارٍ: enterApp يتحقق أن الدور admin
   appointManager: false,  // تعيين أول مدير جارٍ: enterApp يطالب بالدور من قاعدة البيانات
   branches: [],
@@ -172,7 +176,7 @@ const SUBJECT_ICON = {
 const NAV_ICON = {
   dashboard: 'home', requests: 'pending', branches: 'book',
   teachers: 'roles/teacher', students: 'roles/student', parents: 'roles/parent',
-  groups: 'groups', 'my-groups': 'groups',
+  groups: 'groups', 'my-groups': 'groups', manage: 'groups',
   attendance: 'attendance', 'my-attendance': 'attendance',
   finance: 'payments', 'my-subscriptions': 'payments',
   content: 'exams', 'my-content': 'book',
@@ -420,9 +424,21 @@ function applyPendingFeature(role) {
   return true;
 }
 
-async function renderPublic() {
-  state.user = null;
-  state.profile = null;
+/* زر الرجوع للوحة من الصفحة العامة لمن جلساته ما تزال مسجلة */
+const panelReturnLabel = () => !state.profile ? ''
+  : state.profile.role === 'admin' ? '👑 لوحة الإدارة'
+  : state.profile.role === 'teacher' ? '🧑‍🏫 لوحتي' : '🏠 لوحتي';
+const panelReturnBtn = (cls) => state.profile
+  ? `<button type="button" class="btn btn-admin ${cls}" data-return-panel>${panelReturnLabel()}</button>` : '';
+
+async function renderPublic(opts) {
+  /* العودة للمنصة من اللوحة: نبقي الجلسة والملف كما هما بلا خروج.
+     أي عرض عام آخر (خروج/فشل دخول) يمسح الجلسة من الحالة كالمعتاد. */
+  if (!opts || !opts.keepSession) {
+    state.user = null;
+    state.profile = null;
+    state.publicBrowse = false;
+  }
   const app = $('#app');
   app.innerHTML = `
   <header class="hero">
@@ -432,8 +448,12 @@ async function renderPublic() {
       </a>
       <div class="head-actions">
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
-        <a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
-        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير المنصة</button>
+        <a class="btn btn-outline btn-sm" href="#howto">طريقة الاستخدام</a>
+        <a class="btn btn-outline btn-sm" href="#faq">الأسئلة الشائعة</a>
+        ${state.profile ? `${panelReturnBtn('btn-sm')}
+        <button type="button" class="btn btn-outline btn-sm" data-public-logout>خروج</button>`
+        : `<a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
+        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير المنصة</button>`}
       </div>
     </div>
     <div class="hero-inner">
@@ -447,10 +467,12 @@ async function renderPublic() {
         </p>
         <div class="hero-actions">
           <a class="btn btn-gold btn-lg" href="#register">ابدأ الآن ←</a>
-          <a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
+          ${state.profile ? panelReturnBtn('btn-lg')
+          : `<a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
           <a class="btn btn-outline btn-lg" href="#auth" data-auth-tab="signup">إنشاء حساب جديد</a>
-          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 دخول مدير المنصة</button>
+          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 دخول مدير المنصة</button>`}
         </div>
+        ${state.profile ? `<p class="hero-session">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> — تصفح المنصة بحرية، وزر «${panelReturnLabel()}» يرجعك للوحتك مباشرة دون تسجيل خروج أو رمز جديد.</p>` : ''}
       </div>
       <div class="hero-visual" aria-hidden="true">
         <img class="hero-logo" src="assets/logo/logo-primary-stacked.svg" alt="" />
@@ -522,9 +544,101 @@ async function renderPublic() {
       </div>
     </div>
   </section>
+  <section class="section" id="howto" style="padding-top:0">
+    <div class="section-head">
+      <h2>طريقة استخدام المنصة والتسجيل</h2>
+      <p>خطوات واضحة لكل دور — اختر دورك وامشِ على الخطوات بالترتيب.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="howto-grid">
+      <article class="howto-card">
+        <h3>🎓 الطالب</h3>
+        <ol>
+          <li>من «مواد المنصة» اضغط المادة التي تريدها، أو املأ «طلب تسجيل طالب جديد» مباشرة.</li>
+          <li>اختر المرحلة (إعدادية/ثانوية) ثم الصف ثم المادة، واكتب اسمك واسم ولي الأمر ورقم واتساب.</li>
+          <li>أرسل الطلب — سيصل لإدارة المنصة ولمعلم المادة، وسيتواصل معك فريق المنصة لتأكيد التسجيل والمجموعة.</li>
+          <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «طالب» بنفس بياناتك، وبعد ربط الإدارة لحسابك ستفتح لوحتك: مجموعاتك ومواعيدها وحضورك واشتراكاتك والدروس والامتحانات.</li>
+          <li>الشروحات والتنزيلات تجدها في صفحة كل مادة من زر «📚 الشروحات والتنزيلات».</li>
+        </ol>
+        <a class="btn btn-gold btn-sm" href="#register">ابدأ طلب التسجيل</a>
+      </article>
+      <article class="howto-card">
+        <h3>👨‍👩‍👧 ولي الأمر</h3>
+        <ol>
+          <li>سجّل ابنك من «طلب تسجيل طالب جديد» واكتب رقم واتساب صحيحًا للتواصل.</li>
+          <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «ولي أمر» واكتب اسم ابنك لتسهيل الربط.</li>
+          <li>بعد اعتماد الإدارة وربط حسابك بابنك، تابع من لوحتك: مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته.</li>
+          <li>تقارير الحضور والغياب تصل داخل المنصة، ورسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</li>
+        </ol>
+        <a class="btn btn-gold btn-sm" href="#auth" data-auth-tab="signup">إنشاء حساب ولي أمر</a>
+      </article>
+      <article class="howto-card">
+        <h3>🧑‍🏫 المعلم</h3>
+        <ol>
+          <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «معلم جديد» وحدد مادتك الأساسية.</li>
+          <li>طلبك يصل لمدير المنصة في «الحسابات»؛ بعد اعتماده وربط حسابك بمادتك تفتح لوحة تحكم المعلم.</li>
+          <li>من صفحة مادتك اضغط «🧑‍🏫 لوحة تحكم المعلم» وأدخل الرمز السري: طلبات مادتك، مجموعاتك ومواعيدها وطلابها، رفع الشروحات وملفاتك وصورتك.</li>
+          <li>سجّل الحضور والغياب من لوحتك، وأرسل تقرير ولي الأمر بالواتساب من الزر الجاهز.</li>
+          <li>صلاحيتك لقسم مادتك فقط، وزر «🏠 العودة إلى المنصة» يرجعك للصفحة العامة دون تسجيل خروج.</li>
+        </ol>
+        <a class="btn btn-gold btn-sm" href="#auth" data-auth-tab="signup">إنشاء حساب معلم</a>
+      </article>
+      <article class="howto-card">
+        <h3>👑 مدير المنصة</h3>
+        <ol>
+          <li>ادخل من زر «🔐 دخول مدير المنصة» بالميل وكلمة المرور والرمز السري، فتفتح لوحة الإدارة الرئيسية.</li>
+          <li>من لوحة التحكم تابع طلبات التسجيل والحسابات الجديدة ومن لم يسجل حسابًا بعد وأحدث النشاطات.</li>
+          <li>«⚙️ إدارة المواد والمجموعات»: زر إدارة على بطاقة كل مادة وكل مدرس يدخلك مجموعاته ومواعيده وطلابه وملفاته وطلباته.</li>
+          <li>اعتمد المعلمين واربط الحسابات من «الحسابات»، وراجع الملفات والماليات والحضور من أقسامها.</li>
+          <li>«🏠 العودة إلى المنصة» يرجعك للصفحة العامة مع بقاء دخولك، و«👑 لوحة الإدارة» يعيدك للوحة دون رمز جديد في نفس الجلسة.</li>
+        </ol>
+        ${state.profile ? panelReturnBtn('btn-sm') : '<button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير المنصة</button>'}
+      </article>
+    </div>
+  </section>
+  <section class="section" id="faq" style="padding-top:0">
+    <div class="section-head">
+      <h2>الأسئلة الشائعة</h2>
+      <p>إجابات سريعة عن التسجيل والدخول والمواد والمجموعات والملفات والمتابعة.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="faq-list">
+      <details><summary>كيف أسجّل ابني في مادة؟</summary>
+        <p>من «مواد المنصة» اضغط المادة، أو املأ «طلب تسجيل طالب جديد»: اسم الطالب وولي الأمر ورقم واتساب، ثم المرحلة والصف والمادة، واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة المنصة ولمعلم المادة، وسيتواصل معك فريق المنصة لتأكيد التسجيل وتحديد المجموعة المناسبة.</p></details>
+      <details><summary>ما الفرق بين طلب التسجيل وإنشاء الحساب؟</summary>
+        <p>طلب التسجيل هو طلب التحاق الطالب بمادة، وتصل نتيجته بالتواصل معك. إنشاء الحساب هو حساب دخولك للمنصة (طالب/معلم جديد/ولي أمر) لمتابعة اللوحة بعد اعتماد الإدارة وربط حسابك ببياناتك.</p></details>
+      <details><summary>أنشأت حسابًا ولم تفتح لوحتي، لماذا؟</summary>
+        <p>لأن الحساب يحتاج اعتماد مدير المنصة وربطه ببياناتك من قسم «الحسابات» — خاصة المعلم الجديد وولي الأمر. بعد الربط سجّل دخولك وستفتح لوحتك حسب دورك.</p></details>
+      <details><summary>ما المواد والمراحل المتاحة؟</summary>
+        <p>المنصة للمرحلتين الإعدادية والثانوية، وموادها ظاهرة كلها في قسم «مواد المنصة» — منها اللغة العربية والإنجليزية والفرنسية (فرع «الجنرال») والألمانية والإيطالية والإسبانية والرياضيات والعلوم والفيزياء والكيمياء والأحياء والتاريخ والجغرافيا وغيرها. اضغط أي مادة لفتح صفحتها والتسجيل فيها.</p></details>
+      <details><summary>كيف أعرف مواعيد مجموعتي؟</summary>
+        <p>مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة في «مجموعاتي/أبنائي» بعد تسجيل الدخول وربط الحساب.</p></details>
+      <details><summary>أين أجد الشروحات والملفات؟</summary>
+        <p>في صفحة كل مادة من زر «📚 الشروحات والتنزيلات» — عرض وتنزيل مباشر. المعلم يرفع ملفات مادته من «⬆ رفع مواد / شروحات» أو من لوحة تحكمه، ومدير المنصة يراجع ملفات كل المواد من لوحته.</p></details>
+      <details><summary>كيف أتابع حضور ابني وغيابه واشتراكاته؟</summary>
+        <p>بحساب ولي الأمر بعد ربطه بابنك: لوحتك تعرض مجموعاته وحضوره وغيابه واشتراكاته وإشعارات المنصة. عند تسجيل غياب يصل إشعار داخل المنصة، ورسالة الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</p></details>
+      <details><summary>أنا معلم جديد، كيف أبدأ؟</summary>
+        <p>أنشئ حسابًا واختر «معلم جديد» وحدد مادتك. بعد اعتماد مدير المنصة وربط حسابك بمادتك، افتح صفحة مادتك واضغط «🧑‍🏫 لوحة تحكم المعلم» وأدخل الرمز السري لإدارة مجموعاتك وطلابك وملفاتك وطلبات مادتك فقط.</p></details>
+      <details><summary>ما الرمز السري؟ ولمن هو؟</summary>
+        <p>الرمز السري للإدارة والمعلمين فقط قبل فتح لوحاتهما، ويُحفظ على جهازك. الصفحات العامة والتسجيل مفتوحة للجميع بلا رمز.</p></details>
+      <details><summary>كيف يدخل مدير المنصة؟ وكيف يرجع للصفحة العامة؟</summary>
+        <p>من زر «🔐 دخول مدير المنصة» بالميل وكلمة المرور والرمز السري. ومن لوحة الإدارة زر «🏠 العودة إلى المنصة» يرجعه للصفحة العامة مع بقاء دخوله، وزر «👑 لوحة الإدارة» في الأعلى يعيده للوحة مباشرة دون رمز جديد في نفس الجلسة.</p></details>
+      <details><summary>ما زرا «القرآن» و«التقويم»؟</summary>
+        <p>زر «القرآن» يفتح مشغل القرآن الكريم بستة قراء تختار منهم القارئ والسورة. وزر «التقويم» يعرض مواعيد الدراسة والمناسبات الإسلامية والقومية في مصر.</p></details>
+      <details><summary>نسيت كلمة المرور، ماذا أفعل؟</summary>
+        <p>تواصل مع إدارة المنصة من رقم الواتساب المسجل لديها لإعادة تعيين كلمة مرور حسابك، ولا تشارك كلمة مرورك أو الرمز السري مع أي شخص.</p></details>
+    </div>
+  </section>
   <footer class="footer">
     <img class="footer-logo" src="assets/logo/logo-white.svg" alt="المنصة" />
     <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
+    <nav class="footer-links" aria-label="روابط المنصة">
+      <a href="#branches">مواد المنصة</a><a href="#register">طلب تسجيل طالب</a>
+      <a href="#howto">طريقة استخدام المنصة والتسجيل</a><a href="#faq">الأسئلة الشائعة</a>
+    </nav>
+    ${state.profile
+      ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`
+      : `<button type="button" id="admin-entry" class="admin-entry" data-admin-entry>🔐 دخول مدير المنصة</button>`}
     <div class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></div>
   </footer>`;
 
@@ -540,6 +654,8 @@ async function renderPublic() {
      المخصص (إيميل + كلمة مرور + الرمز السري في تدفق واحد).
      الصفحات العامة نفسها مفتوحة بلا بوابة رمز. */
   $$('[data-admin-entry]').forEach((b) => b.addEventListener('click', () => openManagerLogin()));
+  $$('[data-return-panel]').forEach((b) => b.addEventListener('click', () => returnToPanel()));
+  $$('[data-public-logout]').forEach((b) => b.addEventListener('click', () => logout()));
   /* أزرار شريط المزايا: المواد قسم عام، والباقي بعد تسجيل الدخول */
   $$('[data-feature]').forEach((b) => b.addEventListener('click', () => {
     const feature = b.dataset.feature;
@@ -845,6 +961,16 @@ function setupSignupType() {
 function renderAuthBox() {
   const box = $('#auth-box');
   if (!box) return;
+  if (state.profile) {
+    box.innerHTML = `
+      <h2>أهلًا، ${esc(state.profile.full_name || '')}</h2>
+      <p class="muted">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> وتتصفح المنصة دون تسجيل خروج من لوحتك.</p>
+      <button type="button" class="btn btn-admin btn-block btn-lg" data-return-panel>${panelReturnLabel()}</button>
+      <button type="button" class="btn btn-outline btn-block" data-public-logout style="margin-top:.6rem">تسجيل الخروج</button>`;
+    $$('[data-return-panel]', box).forEach((b) => b.addEventListener('click', () => returnToPanel()));
+    $$('[data-public-logout]', box).forEach((b) => b.addEventListener('click', () => logout()));
+    return;
+  }
   if (state.publicTab === 'login') {
     box.innerHTML = `
       <h2>أهلًا بعودتك</h2>
@@ -1228,7 +1354,26 @@ async function submitSignup(e) {
   }
 }
 
+/* العودة للمنصة العامة مع بقاء جلسة المدير/المعلم مسجلة:
+   لا signOut ولا قفل للرمز، فيرجع للوحته مباشرة في نفس الجلسة. */
+async function backToPlatform() {
+  if (!state.user || !state.profile) { renderPublic(); return; }
+  state.publicBrowse = true;
+  closeModal();
+  await renderPublic({ keepSession: true });
+  window.scrollTo({ top: 0 });
+  toast(`🏠 أنت الآن في المنصة وما زلت مسجلًا كـ${ROLE_LABEL[state.profile.role] || state.profile.role} — زر «${panelReturnLabel()}» في الأعلى يرجعك للوحتك.`);
+}
+async function returnToPanel() {
+  if (!state.user) { renderPublic(); return; }
+  state.publicBrowse = false;
+  await enterApp(state.user); /* الرمز مفتوح في الجلسة فلا يُطلب من جديد */
+}
+window.AlManssaBackToPlatform = backToPlatform;
+window.AlManssaReturnToPanel = returnToPanel;
+
 async function logout() {
+  state.publicBrowse = false;
   stopRequestNotifications();
   try { sessionStorage.removeItem('al-manssa-admin-unlocked'); } catch (err) {}
   try { await sb.auth.signOut(); } catch (err) { /* نتجاهل ونعود للعامة */ }
@@ -1242,7 +1387,8 @@ async function logout() {
    ============================================================ */
 const NAV_BY_ROLE = {
   admin: [
-    ['dashboard', 'لوحة التحكم'], ['requests', 'طلبات التسجيل'], ['branches', 'إدارة الأقسام والمواد'],
+    ['dashboard', 'لوحة التحكم'], ['requests', 'طلبات التسجيل'], ['manage', 'إدارة المواد والمجموعات'],
+    ['branches', 'إدارة الأقسام والمواد'],
     ['teachers', 'المعلمون'], ['students', 'الطلاب'], ['parents', 'أولياء الأمور'],
     ['accounts', 'الحسابات'],
     ['groups', 'المجموعات'], ['attendance', 'الحضور والغياب'], ['finance', 'الماليات'],
@@ -1457,6 +1603,8 @@ function renderShell() {
           <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
             <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
           <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
+          ${['admin', 'teacher'].includes(p.role)
+            ? '<button type="button" class="btn btn-gold btn-sm" id="back-platform-btn">🏠 العودة إلى المنصة</button>' : ''}
           <button type="button" class="btn btn-outline btn-sm" id="logout-btn"
             style="color:var(--cream);border-color:rgba(245,243,237,.55)">${icon('logout', 'ico-sm')}خروج</button>
         </div>
@@ -1471,6 +1619,8 @@ function renderShell() {
     <main class="app-main" id="view-root">${loadingHTML()}</main>
   </div>`;
   $('#logout-btn').addEventListener('click', logout);
+  const backBtn = $('#back-platform-btn');
+  if (backBtn) backBtn.addEventListener('click', () => backToPlatform());
   $('#shell-home').addEventListener('click', (e) => { e.preventDefault(); go('dashboard'); });
   $$('.nav-item').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
 }
@@ -1622,6 +1772,9 @@ async function reportForParent(parent, children) {
 async function renderAdminView(root) {
   const v = state.view;
   if (v === 'dashboard') return adminDashboard(root);
+  if (v === 'manage') return adminManage(root);
+  if (v === 'subject-manage') return adminSubjectManage(root);
+  if (v === 'teacher-manage') return adminTeacherManage(root);
   if (v === 'branches') return adminBranches(root);
   if (v === 'teachers') return adminTeachers(root);
   if (v === 'students') return adminStudents(root);
@@ -1808,6 +1961,7 @@ async function adminDashboard(root) {
       <button class="btn btn-green btn-lg" id="qa-attendance">تسجيل حضور اليوم</button>
       <button class="btn btn-outline btn-lg" id="qa-report">تقرير واتساب لولي أمر</button>
       <button class="btn btn-outline btn-lg" id="qa-accounts">الحسابات والربط</button>
+      <button class="btn btn-gold btn-lg" id="qa-manage">⚙️ إدارة المواد والمجموعات</button>
       <button class="btn btn-lg" id="qa-sections">⚙ إدارة الأقسام والمواد</button>
       <button class="btn btn-gold btn-lg" id="qa-group">👥 + مجموعة ومواعيد</button>
       <button class="btn btn-outline btn-lg" id="qa-files">📚 الملفات والشروحات</button>
@@ -1922,6 +2076,7 @@ async function adminDashboard(root) {
   $('#qa-attendance').addEventListener('click', () => go('attendance'));
   $('#qa-report').addEventListener('click', pickStudentForReport);
   $('#qa-accounts').addEventListener('click', () => go('accounts'));
+  $('#qa-manage').addEventListener('click', () => go('manage'));
   $('#qa-sections').addEventListener('click', () => go('branches'));
   $('#qa-group').addEventListener('click', () => groupForm());
   $('#qa-files').addEventListener('click', () => go('files'));
@@ -1987,10 +2142,11 @@ function adminBranches(root) {
           <div class="item-meta">
             ${b.branch_title ? `<span>${esc(b.branch_title)}</span>` : ''}
             ${b.subject_name ? `<span>المادة الأساسية: ${esc(b.subject_name)}</span>` : ''}
-            <span>مواد الفرع: ${subs.length ? subs.map((s) => esc(s.name_ar)).join('، ') : 'لا توجد مواد بعد'}</span>
+            <span>مواد الفرع: ${subs.length ? subs.map((s) => esc(s.name_ar) + (s.stage_label ? ' (' + esc(s.stage_label) + ')' : '')).join('، ') : 'لا توجد مواد بعد'}</span>
           </div>
         </div>
         <div class="item-actions">
+          ${subs.map((s) => `<button class="btn btn-admin btn-sm" data-manage-subject="${esc(s.id)}">⚙️ إدارة ${esc(s.name_ar)}${s.stage_label ? ' — ' + esc(s.stage_label) : ''}</button>`).join('')}
           <button class="btn btn-outline btn-sm" data-add-subject="${esc(b.id)}">+ مادة لهذا الفرع</button>
           <button class="btn btn-ghost btn-sm" data-edit-branch="${esc(b.id)}">تعديل</button>
           <button class="btn btn-ghost btn-sm" data-del-branch="${esc(b.id)}" style="color:var(--danger)">حذف</button>
@@ -2002,6 +2158,9 @@ function adminBranches(root) {
   bind('#add-branch'); bind('#add-branch-empty');
   $('#add-subject').addEventListener('click', () => subjectForm());
   $$('[data-add-subject]').forEach((b) => b.addEventListener('click', () => subjectForm(b.dataset.addSubject)));
+  $$('[data-manage-subject]').forEach((b) => b.addEventListener('click', () => {
+    state.manageSubjectId = b.dataset.manageSubject; go('subject-manage');
+  }));
   $$('[data-edit-branch]').forEach((b) => b.addEventListener('click', () =>
     branchForm(state.branches.find((x) => String(x.id) === b.dataset.editBranch))));
   $$('[data-del-branch]').forEach((b) => b.addEventListener('click', () => {
@@ -2059,6 +2218,267 @@ function subjectForm(branchId) {
   });
 }
 
+/* ============================================================
+   إدارة المواد والمجموعات — المدير الرئيسي يدير كل مادة وكل مدرس
+   من بطاقته مباشرة: مجموعات ومواعيد وطلاب وملفات وطلبات.
+   صلاحيات المعلم لقسمه فقط كما هي (هذه الشاشات للإدارة فقط).
+   ============================================================ */
+function manageGroupCardHTML(g, enrollments) {
+  const count = enrollments.filter((e) => String(e.group_id) === String(g.id)).length;
+  return `<div class="item-card"><div class="item-main">
+    <div class="item-title">${esc(g.name)}${g.is_active === false ? ' <span class="chip danger">غير مفعّلة</span>' : ''}</div>
+    <div class="item-meta">
+      <span class="chip gold">${esc(subjectName(g.subject_id))}</span>
+      <span>المعلم: ${esc(teacherName(g.teacher_id))}</span>
+      ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
+      <span>🗓️ ${esc(g.schedule_text || 'المواعيد غير محددة بعد')}</span>
+      <span class="chip green">${count} طالب</span>
+    </div></div>
+    <div class="item-actions">
+      <button class="btn btn-green btn-sm" data-mg-att="${esc(g.id)}">تسجيل الحضور</button>
+      <button class="btn btn-outline btn-sm" data-mg-enroll="${esc(g.id)}">طلاب المجموعة</button>
+      <button class="btn btn-ghost btn-sm" data-mg-edit="${esc(g.id)}">تعديل والمواعيد</button>
+      <button class="btn btn-ghost btn-sm" data-mg-del="${esc(g.id)}" style="color:var(--danger)">حذف</button>
+    </div></div>`;
+}
+function bindManageGroupCards(enrollments) {
+  $$('[data-mg-att]').forEach((b) => b.addEventListener('click', () => {
+    state.attendanceGroupId = b.dataset.mgAtt; state.attendanceSessionId = ''; go('attendance');
+  }));
+  $$('[data-mg-enroll]').forEach((b) => b.addEventListener('click', () =>
+    enrollForm(state.groups.find((x) => String(x.id) === b.dataset.mgEnroll), enrollments)));
+  $$('[data-mg-edit]').forEach((b) => b.addEventListener('click', () =>
+    groupForm(state.groups.find((x) => String(x.id) === b.dataset.mgEdit))));
+  $$('[data-mg-del]').forEach((b) => b.addEventListener('click', () => {
+    const g = state.groups.find((x) => String(x.id) === b.dataset.mgDel);
+    confirmModal('حذف المجموعة', `سيتم حذف مجموعة «${g.name}».`, 'حذف المجموعة',
+      async () => { await deleteRow('groups', g.id); toastOk('تم حذف المجموعة'); await refreshAdmin(); });
+  }));
+}
+function bindManageNav() {
+  $$('[data-manage-subject]').forEach((b) => b.addEventListener('click', () => {
+    state.manageSubjectId = b.dataset.manageSubject; go('subject-manage');
+  }));
+  $$('[data-manage-teacher]').forEach((b) => b.addEventListener('click', () => {
+    state.manageTeacherId = b.dataset.manageTeacher; go('teacher-manage');
+  }));
+  $$('[data-manage-home]').forEach((b) => b.addEventListener('click', () => go('manage')));
+}
+
+async function adminManage(root) {
+  const enrollments = await q('group_students').catch(() => []);
+  const term = (state.manageSearch || '').trim();
+  const match = (txt) => !term || String(txt || '').includes(term);
+  const subjects = state.subjects.filter((s) => match(s.name_ar) || match(s.stage_label));
+  const teachers = state.teachers.filter((t) => match(t.full_name) || match(subjectName(t.subject_id)));
+  const groupsOfSubject = (sid) => state.groups.filter((g) => String(g.subject_id) === String(sid));
+  const groupsOfTeacher = (tid) => state.groups.filter((g) => String(g.teacher_id) === String(tid));
+  const studentsIn = (groups) => new Set(enrollments
+    .filter((e) => groups.some((g) => String(g.id) === String(e.group_id)))
+    .map((e) => String(e.student_id))).size;
+  root.innerHTML = `
+    ${viewHead('⚙️ إدارة المواد والمجموعات',
+      'كل مادة وكل مدرس في بطاقته: اضغط «إدارة» على البطاقة نفسها لتدخل مجموعاته ومواعيده وطلابه وملفاته وطلباته بصلاحية المدير الرئيسي.',
+      `<button class="btn btn-gold" id="mg-add-group">+ مجموعة جديدة</button>
+       <button class="btn" id="mg-add-teacher">+ معلم جديد</button>`)}
+    <div class="toolbar"><div class="field"><label>بحث عن مادة أو مدرس</label>
+      <input id="mg-search" value="${esc(term)}" placeholder="مثال: اللغة الفرنسية أو اسم المدرس"></div></div>
+    <h3 class="manage-h">📚 المواد (${subjects.length})</h3>
+    ${subjects.length ? `<div class="list">${subjects.map((s) => {
+      const gs = groupsOfSubject(s.id);
+      const ts = state.teachers.filter((t) => String(t.subject_id) === String(s.id));
+      const reqs = state.requests.filter((r) => String(r.subject_id) === String(s.id) &&
+        (!r.status || r.status === 'new' || r.status === 'pending'));
+      return `<div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(s.name_ar)}${s.stage_label ? ` <span class="chip">${esc(s.stage_label)}</span>` : ''}</div>
+        <div class="item-meta">
+          <span>${esc(branchName(s.branch_id))}</span>
+          <span>المدرسون: ${ts.length ? ts.map((t) => esc(t.full_name)).join('، ') : 'لا مدرس بعد'}</span>
+          <span class="chip green">${gs.length} مجموعة</span>
+          <span>${studentsIn(gs)} طالب في المجموعات</span>
+          ${reqs.length ? `<span class="chip danger">${reqs.length} طلب تسجيل جديد</span>` : ''}
+        </div></div>
+        <div class="item-actions">
+          <button class="btn btn-admin" data-manage-subject="${esc(s.id)}">⚙️ إدارة المادة ومجموعاتها</button>
+          <button class="btn btn-outline btn-sm" data-mg-new-group-subject="${esc(s.id)}">+ مجموعة</button>
+        </div></div>`;
+    }).join('')}</div>`
+    : emptyState('لا مواد مطابقة', term ? 'جرّب كلمة بحث أخرى.' : 'أضف المواد من «إدارة الأقسام والمواد» أولًا.')}
+    <h3 class="manage-h">🧑‍🏫 المدرسون (${teachers.length})</h3>
+    ${teachers.length ? `<div class="list">${teachers.map((t) => {
+      const gs = groupsOfTeacher(t.id);
+      return `<div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(t.full_name)}</div>
+        <div class="item-meta">
+          <span class="chip gold">${esc(subjectName(t.subject_id))}</span>
+          <span>${esc(branchName(subjectBranchId(t.subject_id)))}</span>
+          <span class="chip green">${gs.length} مجموعة</span>
+          <span>${studentsIn(gs)} طالب في مجموعاته</span>
+          ${accountChipHTML(t)}
+        </div></div>
+        <div class="item-actions">
+          <button class="btn btn-admin" data-manage-teacher="${esc(t.id)}">⚙️ إدارة المدرس ومجموعاته</button>
+          <button class="btn btn-outline btn-sm" data-mg-new-group-teacher="${esc(t.id)}">+ مجموعة</button>
+        </div></div>`;
+    }).join('')}</div>`
+    : emptyState('لا مدرسون مطابقون', term ? 'جرّب كلمة بحث أخرى.' : 'أضف أول مدرس من زر «+ معلم جديد».')}`;
+  $('#mg-add-group').addEventListener('click', () => groupForm());
+  $('#mg-add-teacher').addEventListener('click', () => teacherForm());
+  const search = $('#mg-search');
+  search.addEventListener('input', () => {
+    state.manageSearch = search.value;
+    clearTimeout(search._t);
+    search._t = setTimeout(async () => {
+      await renderView();
+      const el = $('#mg-search');
+      if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+    }, 350);
+  });
+  bindManageNav();
+  $$('[data-mg-new-group-subject]').forEach((b) => b.addEventListener('click', () => {
+    const s = state.subjects.find((x) => String(x.id) === b.dataset.mgNewGroupSubject);
+    groupForm(null, { subject_id: s.id, branch_id: s.branch_id });
+  }));
+  $$('[data-mg-new-group-teacher]').forEach((b) => b.addEventListener('click', () => {
+    const t = state.teachers.find((x) => String(x.id) === b.dataset.mgNewGroupTeacher);
+    groupForm(null, { teacher_id: t.id, subject_id: t.subject_id, branch_id: subjectBranchId(t.subject_id) });
+  }));
+}
+
+async function adminSubjectManage(root) {
+  const subject = state.subjects.find((s) => String(s.id) === String(state.manageSubjectId));
+  if (!subject) { go('manage'); return; }
+  const [enrollments, files] = await Promise.all([
+    q('group_students').catch(() => []),
+    q('subject_files', (x) => x.eq('subject_name', subject.name_ar)
+      .order('created_at', { ascending: false })).catch(() => null),
+  ]);
+  const groups = state.groups.filter((g) => String(g.subject_id) === String(subject.id));
+  const teachers = state.teachers.filter((t) => String(t.subject_id) === String(subject.id));
+  const requests = state.requests.filter((r) => String(r.subject_id) === String(subject.id) ||
+    (r.subject_name === subject.name_ar && (!subject.stage_label || !r.stage_label || r.stage_label === subject.stage_label)));
+  const openRequests = requests.filter((r) => !r.status || r.status === 'new' || r.status === 'pending');
+  root.innerHTML = `
+    ${viewHead(`⚙️ إدارة مادة: ${subject.name_ar}${subject.stage_label ? ' — ' + subject.stage_label : ''}`,
+      `${branchName(subject.branch_id)} — مجموعات المادة ومواعيدها وطلابها ومدرسوها وملفاتها وطلبات تسجيلها، بصلاحية المدير الرئيسي.`,
+      `<button class="btn btn-outline" data-manage-home>← كل المواد والمدرسين</button>
+       <button class="btn btn-gold" id="sm-add-group">+ مجموعة لهذه المادة</button>
+       <button class="btn" id="sm-add-teacher">+ معلم لهذه المادة</button>`)}
+    <div class="stats">
+      <div class="stat"><div class="num">${groups.length}</div><div class="lbl">مجموعة</div></div>
+      <div class="stat"><div class="num">${teachers.length}</div><div class="lbl">مدرس</div></div>
+      <div class="stat"><div class="num">${openRequests.length}</div><div class="lbl">طلب تسجيل جديد</div></div>
+      <div class="stat"><div class="num">${files ? files.length : '—'}</div><div class="lbl">ملف شرح</div></div>
+    </div>
+    <h3 class="manage-h">👥 مجموعات المادة ومواعيدها</h3>
+    ${groups.length ? `<div class="list">${groups.map((g) => manageGroupCardHTML(g, enrollments)).join('')}</div>`
+      : emptyState('لا مجموعات لهذه المادة بعد', 'أنشئ أول مجموعة بمواعيدها واربطها بمدرس وطلابها.',
+          '<button class="btn btn-gold" id="sm-add-group-empty">+ مجموعة لهذه المادة</button>')}
+    <h3 class="manage-h">🧑‍🏫 مدرسو المادة</h3>
+    ${teachers.length ? `<div class="list">${teachers.map((t) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(t.full_name)}</div>
+        <div class="item-meta"><span class="chip gold">${esc(subject.name_ar)}</span>
+        <span>${state.groups.filter((g) => String(g.teacher_id) === String(t.id)).length} مجموعة</span>
+        ${accountChipHTML(t)}</div></div>
+        <div class="item-actions">
+          <button class="btn btn-admin btn-sm" data-manage-teacher="${esc(t.id)}">⚙️ إدارة المدرس ومجموعاته</button>
+        </div></div>`).join('')}</div>`
+      : emptyState('لا مدرس لهذه المادة بعد', 'أضف مدرسًا وحدد هذه المادة مادته الأساسية.')}
+    <h3 class="manage-h">📥 طلبات تسجيل المادة (${openRequests.length} جديد)</h3>
+    ${requests.length ? `<div class="list">${requests.slice(0, 10).map((r) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(r.student_name)}</div>
+        <div class="item-meta"><span>${esc(r.grade_label || r.stage_label || '')}</span>
+        <span class="chip">${esc(REQUEST_STATUS[r.status || 'new'] || r.status)}</span>
+        ${r.phone ? `<span dir="ltr">${esc(r.phone)}</span>` : ''}</div></div>
+        <div class="item-actions"><button class="btn btn-outline btn-sm" data-sm-requests>فتح طلبات التسجيل</button></div>
+      </div>`).join('')}</div>`
+      : emptyState('لا طلبات تسجيل لهذه المادة بعد', 'طلبات الطلاب من الصفحة العامة ستظهر هنا وفي «طلبات التسجيل».')}
+    <h3 class="manage-h">📚 ملفات وشروحات المادة</h3>
+    ${files === null ? emptyState('جدول الملفات غير متاح بعد', 'شغّل supabase/subject-files.sql في Supabase SQL Editor أولًا.')
+      : files.length ? `<div class="list">${files.map((f) => {
+        const url = sb.storage.from('subject-files').getPublicUrl(f.file_path).data.publicUrl;
+        return `<div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(f.title || f.file_name || 'ملف')}</div>
+          <div class="item-meta">${f.file_name ? `<span>${esc(f.file_name)}</span>` : ''}
+          ${f.created_at ? `<span>${esc(fmtDate(String(f.created_at).slice(0, 10)))}</span>` : ''}</div></div>
+          <div class="item-actions">
+            <a class="btn btn-outline btn-sm" href="${esc(url)}" target="_blank" rel="noopener">عرض / تنزيل</a>
+            <button class="btn btn-ghost btn-sm" data-sm-del-file="${esc(f.id)}" data-path="${esc(f.file_path)}" style="color:var(--danger)">حذف</button>
+          </div></div>`;
+      }).join('')}</div>`
+      : emptyState('لا ملفات لهذه المادة بعد', 'الملفات التي يرفعها مدرس المادة من صفحتها ستظهر هنا للعرض والتنزيل والحذف.')}`;
+  const addGroup = () => groupForm(null, { subject_id: subject.id, branch_id: subject.branch_id });
+  $('#sm-add-group').addEventListener('click', addGroup);
+  const age = $('#sm-add-group-empty'); if (age) age.addEventListener('click', addGroup);
+  $('#sm-add-teacher').addEventListener('click', () => teacherForm(null, subject.id));
+  $$('[data-sm-requests]').forEach((b) => b.addEventListener('click', () => go('requests')));
+  $$('[data-sm-del-file]').forEach((b) => b.addEventListener('click', () => {
+    confirmModal('حذف الملف', 'سيتم حذف هذا الملف من المنصة نهائيًا.', 'حذف الملف', async () => {
+      await sb.storage.from('subject-files').remove([b.dataset.path]);
+      await deleteRow('subject_files', b.dataset.smDelFile);
+      toastOk('تم حذف الملف'); await refreshAdmin();
+    });
+  }));
+  bindManageNav();
+  bindManageGroupCards(enrollments);
+}
+
+async function adminTeacherManage(root) {
+  const teacher = state.teachers.find((t) => String(t.id) === String(state.manageTeacherId));
+  if (!teacher) { go('manage'); return; }
+  const enrollments = await q('group_students').catch(() => []);
+  const groups = state.groups.filter((g) => String(g.teacher_id) === String(teacher.id));
+  const subjectIds = Array.from(new Set([teacher.subject_id,
+    ...groups.map((g) => g.subject_id)].filter(Boolean).map(String)));
+  const subjects = state.subjects.filter((s) => subjectIds.includes(String(s.id)));
+  const studentCount = new Set(enrollments
+    .filter((e) => groups.some((g) => String(g.id) === String(e.group_id)))
+    .map((e) => String(e.student_id))).size;
+  root.innerHTML = `
+    ${viewHead(`⚙️ إدارة مدرس: ${teacher.full_name}`,
+      `مادة ${subjectName(teacher.subject_id)} — ${branchName(subjectBranchId(teacher.subject_id))}. مواده ومجموعاته ومواعيدها وطلابها، بصلاحية المدير الرئيسي.`,
+      `<button class="btn btn-outline" data-manage-home>← كل المواد والمدرسين</button>
+       <button class="btn btn-gold" id="tm-add-group">+ مجموعة لهذا المدرس</button>
+       <button class="btn" id="tm-edit">تعديل بيانات المدرس</button>`)}
+    <div class="stats">
+      <div class="stat"><div class="num">${subjects.length}</div><div class="lbl">مادة</div></div>
+      <div class="stat"><div class="num">${groups.length}</div><div class="lbl">مجموعة</div></div>
+      <div class="stat"><div class="num">${studentCount}</div><div class="lbl">طالب في مجموعاته</div></div>
+    </div>
+    <div class="quick-actions">
+      <button class="btn ${teacher.profile_id ? 'btn-outline' : 'btn-gold'} btn-lg" id="tm-account">حساب المدرس وربطه</button>
+      ${teacher.phone ? `<a class="btn btn-green btn-lg" target="_blank" rel="noopener"
+        href="${esc(waLink(teacher.phone, 'أهلًا أستاذ ' + teacher.full_name))}">واتساب المدرس</a>` : ''}
+    </div>
+    <h3 class="manage-h">📚 مواد المدرس</h3>
+    ${subjects.length ? `<div class="list">${subjects.map((s) => `
+      <div class="item-card"><div class="item-main">
+        <div class="item-title">${esc(s.name_ar)}${s.stage_label ? ` <span class="chip">${esc(s.stage_label)}</span>` : ''}</div>
+        <div class="item-meta"><span>${esc(branchName(s.branch_id))}</span>
+        <span>${groups.filter((g) => String(g.subject_id) === String(s.id)).length} مجموعة لهذا المدرس</span></div></div>
+        <div class="item-actions">
+          <button class="btn btn-admin btn-sm" data-manage-subject="${esc(s.id)}">⚙️ إدارة المادة ومجموعاتها</button>
+        </div></div>`).join('')}</div>`
+      : emptyState('لا مادة مرتبطة بالمدرس بعد', 'عدّل بيانات المدرس واختر مادته الأساسية.')}
+    <h3 class="manage-h">👥 مجموعات المدرس ومواعيدها</h3>
+    ${groups.length ? `<div class="list">${groups.map((g) => manageGroupCardHTML(g, enrollments)).join('')}</div>`
+      : emptyState('لا مجموعات لهذا المدرس بعد', 'أنشئ أول مجموعة له بمواعيدها وسجّل طلابها.',
+          '<button class="btn btn-gold" id="tm-add-group-empty">+ مجموعة لهذا المدرس</button>')}`;
+  const addGroup = () => groupForm(null, {
+    teacher_id: teacher.id, subject_id: teacher.subject_id,
+    branch_id: subjectBranchId(teacher.subject_id),
+  });
+  $('#tm-add-group').addEventListener('click', addGroup);
+  const age = $('#tm-add-group-empty'); if (age) age.addEventListener('click', addGroup);
+  $('#tm-edit').addEventListener('click', () => teacherForm(teacher));
+  $('#tm-account').addEventListener('click', () =>
+    openAccountModal('teacher', teacher, { subjectId: teacher.subject_id }));
+  bindManageNav();
+  bindManageGroupCards(enrollments);
+}
+
 /* ---------- المعلمون ---------- */
 function adminTeachers(root) {
   const filter = state.filters.teachers;
@@ -2079,6 +2499,7 @@ function adminTeachers(root) {
           ${accountChipHTML(t)}
         </div></div>
         <div class="item-actions">
+          <button class="btn btn-admin btn-sm" data-manage-teacher="${esc(t.id)}">⚙️ إدارة المدرس ومجموعاته</button>
           <button class="btn ${t.profile_id ? 'btn-outline' : 'btn-gold'} btn-sm" data-teacher-account="${esc(t.id)}">حساب المعلم</button>
           <button class="btn btn-ghost btn-sm" data-edit-teacher="${esc(t.id)}">تعديل</button>
           <button class="btn btn-ghost btn-sm" data-del-teacher="${esc(t.id)}" style="color:var(--danger)">حذف</button>
@@ -2088,6 +2509,9 @@ function adminTeachers(root) {
   $('#add-teacher').addEventListener('click', () => teacherForm());
   const ae = $('#add-teacher-empty'); if (ae) ae.addEventListener('click', () => teacherForm());
   $('#teachers-filter').addEventListener('change', (e) => { state.filters.teachers = e.target.value; renderView(); });
+  $$('[data-manage-teacher]').forEach((b) => b.addEventListener('click', () => {
+    state.manageTeacherId = b.dataset.manageTeacher; go('teacher-manage');
+  }));
   $$('[data-teacher-account]').forEach((b) => b.addEventListener('click', () => {
     const t = state.teachers.find((x) => String(x.id) === b.dataset.teacherAccount);
     if (t) openAccountModal('teacher', t, { subjectId: t.subject_id });
@@ -2442,15 +2866,15 @@ function composeSchedule(form, freeText) {
   return parts.length ? parts.join(' — ') : null;
 }
 
-function groupForm(group) {
+function groupForm(group, preset) {
   openFormModal({
     title: group ? `تعديل مجموعة: ${group.name}` : 'مجموعة جديدة',
     submitLabel: group ? 'حفظ التعديلات' : 'إنشاء المجموعة',
     fields: [
       { name: 'name', label: 'اسم المجموعة', required: true, value: group && group.name, placeholder: 'مثال: فرنسي — أولى ثانوي (أ)' },
-      { name: 'branch_id', label: 'الفرع', type: 'select', value: (group && group.branch_id) || '', options: branchOptions(false) },
-      { name: 'subject_id', label: 'المادة', type: 'select', value: (group && group.subject_id) || '', options: subjectOptions() },
-      { name: 'teacher_id', label: 'المعلم', type: 'select', value: (group && group.teacher_id) || '',
+      { name: 'branch_id', label: 'الفرع', type: 'select', value: (group && group.branch_id) || (preset && preset.branch_id) || '', options: branchOptions(false) },
+      { name: 'subject_id', label: 'المادة', type: 'select', value: (group && group.subject_id) || (preset && preset.subject_id) || '', options: subjectOptions() },
+      { name: 'teacher_id', label: 'المعلم', type: 'select', value: (group && group.teacher_id) || (preset && preset.teacher_id) || '',
         options: [{ value: '', label: '— اختر المعلم —' },
           ...state.teachers.map((t) => ({ value: t.id, label: `${t.full_name} (${subjectName(t.subject_id)})` }))] },
       { name: 'grade_label', label: 'الصف الدراسي', value: group && group.grade_label },

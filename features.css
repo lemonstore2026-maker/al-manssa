@@ -168,3 +168,43 @@ body.pin-locked{overflow:hidden}
 .sa-enroll{flex-basis:100%}
 .sa-days{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center}
 .sa-days label{display:inline-flex;gap:.35rem;align-items:center;font-weight:600}
+
+/* الكبسولات العائمة: نحو المنتصف شوية بدل لزقها في الطرف،
+   بأسماء واضحة: القرآن / التقويم / المساعد الآلي */
+:root{--dock-inset:clamp(14px,13vw,230px)}
+#feat-dock{inset-inline-start:var(--dock-inset)}
+#assistant-fab{display:flex;align-items:center;gap:10px;background:#F05A5A;color:#FFF8EF;border:2px solid #C6A15B;
+ border-radius:999px;padding:8px 16px 8px 10px;cursor:pointer;font-family:inherit;
+ box-shadow:0 8px 24px rgba(38,50,56,.28);text-align:start}
+#assistant-fab .fab-txt small{color:#FFF8EF}
+#quran-panel,#cal-panel,#assistant-panel{inset-inline-start:var(--dock-inset);top:288px;
+ width:min(400px,calc(100vw - var(--dock-inset) - 28px))}
+#cal-panel{width:min(560px,calc(100vw - var(--dock-inset) - 28px))}
+#assistant-panel{position:fixed;z-index:901;max-height:min(78vh,720px);overflow:auto;background:#FFF8EF;
+ color:#263238;border:1px solid #A8DCD7;border-radius:20px;box-shadow:0 18px 50px rgba(38,50,56,.32);padding:18px}
+#assistant-log{display:grid;gap:10px;max-height:46vh;overflow:auto;padding:4px 2px}
+.assistant-msg{border-radius:16px;padding:10px 14px;line-height:1.85;font-weight:600}
+.assistant-msg p{margin:0}
+.assistant-msg.bot{background:#fff;border:1.5px solid #A8DCD7;justify-self:start;max-width:92%}
+.assistant-msg.user{background:#087F83;color:#FFF8EF;justify-self:end;max-width:85%}
+.assistant-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.assistant-links button{border:1.5px solid #087F83;background:#FFF8EF;color:#087F83;border-radius:999px;
+ padding:5px 12px;font-family:inherit;font-weight:800;cursor:pointer}
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}
+.assistant-suggestions button{border:1.5px solid #C6A15B;background:#fff;color:#263238;border-radius:999px;
+ padding:6px 12px;font-family:inherit;font-weight:700;cursor:pointer}
+.assistant-suggestions button:hover{background:#A8DCD7}
+#assistant-form{display:flex;gap:8px}
+#assistant-input{flex:1;min-width:0;padding:11px;border:1.5px solid #A8DCD7;border-radius:12px;font-family:inherit}
+#assistant-form button{background:#F05A5A;color:#fff;border:0;border-radius:12px;padding:0 20px;
+ font-family:inherit;font-weight:900;cursor:pointer}
+.sa-card #sa-back-platform{margin-bottom:12px}
+@media (max-width:640px){
+  /* على الموبايل: صف كبسولات أسفل الشاشة في المنتصف، لا يغطي الهيدر */
+  #feat-dock{inset-inline:0;top:auto;bottom:12px;flex-direction:row;justify-content:center;
+    align-items:center;gap:6px;padding:0 8px;pointer-events:none}
+  #quran-fab,#cal-fab,#assistant-fab{pointer-events:auto;padding:7px 12px;gap:6px}
+  #quran-panel,#cal-panel,#assistant-panel{inset-inline:0;top:auto;bottom:0;width:100%;
+    max-height:86vh;border-radius:22px 22px 0 0}
+  body{padding-bottom:76px}
+}
