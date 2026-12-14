@@ -367,29 +367,32 @@ img { max-width: 100%; }
   .hero-actions .btn { flex: 1 1 0; padding-inline: .6rem; white-space: nowrap; }
 }
 
-/* ---------- مواد المنصة: أزرار بأسماء المواد في سطر واحد ---------- */
+/* ---------- مواد المنصة: شبكة بطاقات تلتف على أسطر (24 مادة) ---------- */
 .subject-row {
-  display: flex; flex-wrap: nowrap; gap: .5rem; align-items: stretch;
-  justify-content: flex-start;
+  display: grid; gap: .8rem; align-items: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
 .subject-btn {
-  flex: 1 1 0; min-width: 0; min-height: 56px;
-  display: inline-flex; align-items: center; justify-content: center; text-align: center;
-  padding: .55rem .35rem; border-radius: 14px;
+  min-width: 0; min-height: 104px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .45rem; text-align: center;
+  padding: .9rem .6rem; border-radius: 16px;
   border: 1.5px solid var(--deep); background: #fff; color: var(--deep);
-  font-weight: 800; font-size: .86rem; line-height: 1.35;
+  font-weight: 800; font-size: .95rem; line-height: 1.45;
+  white-space: normal; overflow-wrap: break-word;
   box-shadow: var(--shadow-sm); transition: .15s;
 }
 .subject-btn:hover { background: rgba(168, 220, 215, .35); transform: translateY(-1px); }
 .subject-btn.selected { background: var(--coral); border-color: var(--coral); color: #fff; }
 .subject-btn:focus-visible { outline: 3px solid rgba(198, 161, 91, .55); outline-offset: 2px; }
-/* آيباد وجوال: أزرار مواد تلتف على أسطر مريحة للمس، بلا تمرير أفقي */
+/* آيباد: بطاقات أوسع قليلًا */
 @media (max-width: 1180px) {
-  .subject-row { flex-wrap: wrap; justify-content: center; gap: .55rem; }
-  .subject-btn { flex: 0 1 auto; min-height: 48px; padding: .55rem 1rem; font-size: .95rem; }
+  .subject-row { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: .7rem; }
 }
+/* جوال: عمودان أو ثلاثة حسب العرض، الاسم كاملًا تحت الأيقونة */
 @media (max-width: 560px) {
-  .subject-btn { min-height: 46px; padding: .5rem .85rem; font-size: .92rem; }
+  .subject-row { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .6rem; }
+  .subject-btn { min-height: 92px; padding: .75rem .45rem; font-size: .9rem; }
 }
 
 /* ---------- أيقونات الهوية SVG ---------- */
@@ -400,16 +403,15 @@ img { max-width: 100%; }
 .ico-sm { width: 20px; height: 20px; margin-inline-end: .35rem; }
 .ico-att { width: 30px; height: 30px; }
 .att-ico { display: inline-flex; align-items: center; }
-.subject-btn { flex-direction: column; gap: .3rem; min-height: 84px; }
+.subject-btn .ico-subject { width: 38px; height: 38px; }
 .nav-item { display: inline-flex; align-items: center; }
 .btn-wa::before {
   content: ""; width: 18px; height: 18px; flex: none; margin-inline-end: .4rem;
   background: url("assets/interface/message.svg") center / contain no-repeat;
   filter: brightness(0) invert(1);
 }
-@media (max-width: 1180px) {
-  .subject-btn { flex-direction: row; min-height: 52px; }
-  .ico-subject { width: 28px; height: 28px; }
+@media (max-width: 560px) {
+  .subject-btn .ico-subject { width: 32px; height: 32px; }
 }
 
 /* ---------- الشعار ---------- */
