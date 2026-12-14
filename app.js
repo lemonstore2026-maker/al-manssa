@@ -60,6 +60,9 @@ const state = {
   parents: [],
   groups: [],
   requests: [],
+  profiles: [],
+  accountsEmailReady: false,
+  accountSearch: '',
   filters: { students: '', groups: '', teachers: '' },
   attendanceGroupId: '',
   attendanceSessionId: '',
@@ -154,7 +157,7 @@ const NAV_ICON = {
   attendance: 'attendance', 'my-attendance': 'attendance',
   finance: 'payments', 'my-subscriptions': 'payments',
   content: 'exams', 'my-content': 'book',
-  notifications: 'bell', announcements: 'chat', children: 'roles/student',
+  notifications: 'bell', announcements: 'chat', children: 'roles/student', accounts: 'profile',
 };
 const attIconPath = (status) => ({ present: 'present', absent: 'absent', late: 'late', excused: 'excused' }[status] || 'pending');
 
@@ -302,6 +305,13 @@ async function loadCoreData() {
   state.branches = branches;
   state.subjects = subjects;
 }
+async function loadProfiles() {
+  /* عمود email في profiles يأتي من supabase/accounts.sql؛ قبله نعرض
+     الحسابات بالاسم والدور فقط والربط من القائمة يظل يعمل. */
+  const probe = await sb.from('profiles').select('id,email').limit(1);
+  state.accountsEmailReady = !probe.error;
+  state.profiles = await q('profiles', (x) => x.order('created_at', { ascending: false }));
+}
 async function loadAdminData() {
   const [teachers, students, parents, groups, requests] = await Promise.all([
     q('teachers', (x) => x.order('full_name')),
@@ -309,6 +319,7 @@ async function loadAdminData() {
     q('parents', (x) => x.order('full_name')),
     q('groups', (x) => x.order('name')),
     q('registration_requests', (x) => x.order('id', { ascending: false })),
+    loadProfiles(),
   ]);
   Object.assign(state, { teachers, students, parents, groups, requests });
 }
@@ -481,16 +492,19 @@ function publicSubjects() {
   };
   const activeBranchIds = new Set(state.branches.filter((b) => b.is_active !== false).map((b) => String(b.id)));
   const dbSubjects = state.subjects.filter((x) => !x.branch_id || !state.branches.length || activeBranchIds.has(String(x.branch_id)));
-  if (dbSubjects.length) {
-    dbSubjects.forEach((x) => {
-      const stages = x.stage_label ? [x.stage_label]
-        : ACADEMIC_STAGES.filter((st) => st.subjects.some(
-            (n) => subjectDisplayName(n) === subjectDisplayName(x.name_ar))).map((st) => st.label);
-      (stages.length ? stages : [null]).forEach((stage) => add(x.name_ar, stage, x.id));
+  /* المواد المحلية أولًا ثم قاعدة البيانات فوقها: أي مادة دراسية
+     تظهر دائمًا حتى لو لم تُبذر بعد في قاعدة البيانات. */
+  ACADEMIC_STAGES.forEach((st) => st.subjects.forEach((n) => add(n, st.label, '')));
+  dbSubjects.forEach((x) => {
+    const stages = x.stage_label ? [x.stage_label]
+      : ACADEMIC_STAGES.filter((st) => st.subjects.some(
+          (n) => subjectDisplayName(n) === subjectDisplayName(x.name_ar))).map((st) => st.label);
+    (stages.length ? stages : [null]).forEach((stage) => {
+      const display = subjectDisplayName(x.name_ar);
+      if (!byName.has(display)) byName.set(display, { name: display, byStage: {} });
+      if (stage) byName.get(display).byStage[stage] = x.id;
     });
-  } else {
-    ACADEMIC_STAGES.forEach((st) => st.subjects.forEach((n) => add(n, st.label, '')));
-  }
+  });
   return [...byName.values()].sort((a, b) => {
     const ia = order.indexOf(a.name), ib = order.indexOf(b.name);
     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.name.localeCompare(b.name, 'ar');
@@ -539,14 +553,17 @@ function regSubjectOptionsHTML(stageLabel) {
     .map((n) => subjectDisplayName(n));
   const dbSubjects = state.subjects.filter((x) => x.stage_label === stageLabel ||
     (!x.stage_label && stageNames.includes(subjectDisplayName(x.name_ar))));
-  if (dbSubjects.length) {
-    return '<option value="">— اختر المادة —</option>' + dbSubjects.map((x) =>
-      `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)}</option>`).join('');
-  }
   const stage = stageByLabel(stageLabel);
   if (!stage) return '<option value="">— اختر المرحلة أولًا —</option>';
-  return '<option value="">— اختر المادة —</option>' + stage.subjects.map((name) =>
-    `<option value="local|${esc(name)}" data-branch-id="" data-subject-name="${esc(name)}">${esc(name)}</option>`).join('');
+  /* دمج مواد قاعدة البيانات مع مواد المرحلة الأساسية: التسجيل متاح
+     لأي مادة حتى لو غابت من البذرة، واسم المادة يصل مع الطلب دائمًا. */
+  const seen = new Set(dbSubjects.map((x) => subjectDisplayName(x.name_ar)));
+  const localMissing = stage.subjects.filter((n) => !seen.has(subjectDisplayName(n)));
+  return '<option value="">— اختر المادة —</option>' +
+    dbSubjects.map((x) =>
+      `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)}</option>`).join('') +
+    localMissing.map((name) =>
+      `<option value="local|${esc(name)}" data-branch-id="" data-subject-name="${esc(name)}">${esc(name)}</option>`).join('');
 }
 
 /* مادة مقفولة عند التسجيل من صفحة المادة: تظهر كشارة ثابتة بدل
@@ -703,6 +720,11 @@ async function submitRegistration(e) {
     note: f.elements.note.value.trim() || null,
     status: 'new',
   };
+  if (!payload.student_name || !payload.parent_name || !payload.phone ||
+      !payload.stage_label || !payload.grade_label || !payload.subject_name) {
+    toastErr('من فضلك أكمل البيانات: الطالب وولي الأمر والهاتف والمرحلة والصف والمادة.');
+    return;
+  }
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
   try {
@@ -783,6 +805,7 @@ const NAV_BY_ROLE = {
   admin: [
     ['dashboard', 'لوحة التحكم'], ['requests', 'طلبات التسجيل'], ['branches', 'الفروع والمواد'],
     ['teachers', 'المعلمون'], ['students', 'الطلاب'], ['parents', 'أولياء الأمور'],
+    ['accounts', 'الحسابات'],
     ['groups', 'المجموعات'], ['attendance', 'الحضور والغياب'], ['finance', 'الماليات'],
     ['content', 'المحتوى والامتحانات'], ['announcements', 'الإعلانات'],
   ],
@@ -1027,6 +1050,7 @@ async function renderAdminView(root) {
   if (v === 'content') return contentView(root, state.groups, true);
   if (v === 'announcements') return announcementsView(root, true);
   if (v === 'requests') return adminRequests(root);
+  if (v === 'accounts') return adminAccounts(root);
   return adminDashboard(root);
 }
 
@@ -1067,6 +1091,7 @@ async function adminDashboard(root) {
       <button class="btn btn-lg" id="qa-student">+ طالب جديد</button>
       <button class="btn btn-green btn-lg" id="qa-attendance">تسجيل حضور اليوم</button>
       <button class="btn btn-outline btn-lg" id="qa-report">تقرير واتساب لولي أمر</button>
+      <button class="btn btn-outline btn-lg" id="qa-accounts">الحسابات والربط</button>
     </div>
     <div class="grid-2">
       <div class="panel">
@@ -1104,6 +1129,7 @@ async function adminDashboard(root) {
   const qr = $('#qa-requests');
   if (qr) qr.addEventListener('click', () => go('requests'));
   $('#qa-report').addEventListener('click', pickStudentForReport);
+  $('#qa-accounts').addEventListener('click', () => go('accounts'));
   $$('[data-absent-wa]').forEach((b) => b.addEventListener('click', () => {
     const st = state.students.find((s) => s.id === b.dataset.absentWa);
     if (st) absenceWhatsApp(st, today);
@@ -1255,8 +1281,10 @@ function adminTeachers(root) {
           <span class="chip gold">${esc(subjectName(t.subject_id))}</span>
           <span>${esc(branchName(subjectBranchId(t.subject_id)))}</span>
           ${t.phone ? `<span dir="ltr">${esc(t.phone)}</span>` : ''}
+          ${accountChipHTML(t)}
         </div></div>
         <div class="item-actions">
+          <button class="btn ${t.profile_id ? 'btn-outline' : 'btn-gold'} btn-sm" data-teacher-account="${esc(t.id)}">حساب المعلم</button>
           <button class="btn btn-ghost btn-sm" data-edit-teacher="${esc(t.id)}">تعديل</button>
           <button class="btn btn-ghost btn-sm" data-del-teacher="${esc(t.id)}" style="color:var(--danger)">حذف</button>
         </div></div>`).join('')}</div>`
@@ -1265,6 +1293,10 @@ function adminTeachers(root) {
   $('#add-teacher').addEventListener('click', () => teacherForm());
   const ae = $('#add-teacher-empty'); if (ae) ae.addEventListener('click', () => teacherForm());
   $('#teachers-filter').addEventListener('change', (e) => { state.filters.teachers = e.target.value; renderView(); });
+  $$('[data-teacher-account]').forEach((b) => b.addEventListener('click', () => {
+    const t = state.teachers.find((x) => String(x.id) === b.dataset.teacherAccount);
+    if (t) openAccountModal('teacher', t, { subjectId: t.subject_id });
+  }));
   $$('[data-edit-teacher]').forEach((b) => b.addEventListener('click', () =>
     teacherForm(state.teachers.find((x) => String(x.id) === b.dataset.editTeacher))));
   $$('[data-del-teacher]').forEach((b) => b.addEventListener('click', () => {
@@ -1278,7 +1310,7 @@ function adminTeachers(root) {
   نموذج المعلم: المادة إلزامية، مع خيار «+ مادة جديدة…» داخل نفس النموذج
   ينشئ المادة أولًا ثم المعلم في عملية حفظ واحدة.
 */
-function teacherForm(teacher) {
+function teacherForm(teacher, presetSubjectId) {
   const NEW_SUBJECT = '__new_subject__';
   openFormModal({
     title: teacher ? `تعديل معلم: ${teacher.full_name}` : 'معلم جديد',
@@ -1287,7 +1319,7 @@ function teacherForm(teacher) {
       { name: 'full_name', label: 'اسم المعلم', required: true, value: teacher && teacher.full_name },
       { name: 'phone', label: 'رقم الهاتف (واتساب)', type: 'tel', value: teacher && teacher.phone, placeholder: '01xxxxxxxxx' },
       { name: 'subject_id', label: 'المادة الأساسية', type: 'select', required: true,
-        value: teacher && teacher.subject_id,
+        value: (teacher && teacher.subject_id) || presetSubjectId || '',
         options: [...subjectOptions(), { value: NEW_SUBJECT, label: '+ مادة جديدة…' }],
         hint: 'المادة إلزامية — اختر مادة موجودة أو أنشئ مادة جديدة من هنا مباشرة.' },
     ],
@@ -1359,8 +1391,10 @@ function adminStudents(root) {
           <span>${esc(s.grade_label || '')}${s.stage_label ? ' — ' + esc(s.stage_label) : ''}</span>
           <span>${esc(branchName(s.branch_id))}</span>
           ${s.phone ? `<span dir="ltr">${esc(s.phone)}</span>` : ''}
+          ${accountChipHTML(s)}
         </div></div>
         <div class="item-actions">
+          <button class="btn ${s.profile_id ? 'btn-outline' : 'btn-gold'} btn-sm" data-student-account="${esc(s.id)}">حساب الطالب</button>
           <button class="btn btn-wa btn-sm" data-report-student="${esc(s.id)}">تقرير واتساب لولي الأمر</button>
           <button class="btn btn-outline btn-sm" data-sub-student="${esc(s.id)}">+ اشتراك</button>
           <button class="btn btn-ghost btn-sm" data-edit-student="${esc(s.id)}">تعديل</button>
@@ -1371,6 +1405,10 @@ function adminStudents(root) {
   $('#add-student').addEventListener('click', () => studentForm());
   const ae = $('#add-student-empty'); if (ae) ae.addEventListener('click', () => studentForm());
   $('#students-filter').addEventListener('change', (e) => { state.filters.students = e.target.value; renderView(); });
+  $$('[data-student-account]').forEach((b) => b.addEventListener('click', () => {
+    const st = state.students.find((x) => String(x.id) === b.dataset.studentAccount);
+    if (st) openAccountModal('student', st, {});
+  }));
   $$('[data-report-student]').forEach((b) => b.addEventListener('click', () =>
     reportForStudent(state.students.find((x) => String(x.id) === b.dataset.reportStudent))));
   $$('[data-sub-student]').forEach((b) => b.addEventListener('click', () =>
@@ -1452,8 +1490,10 @@ async function adminParents(root) {
         <div class="item-meta">
           ${p.phone ? `<span dir="ltr">${esc(p.phone)}</span>` : '<span>بدون رقم هاتف</span>'}
           <span>الأبناء: ${kids.length ? kids.map((k) => esc(k.full_name)).join('، ') : 'غير مرتبط بطلاب بعد'}</span>
+          ${accountChipHTML(p)}
         </div></div>
         <div class="item-actions">
+          <button class="btn ${p.profile_id ? 'btn-outline' : 'btn-gold'} btn-sm" data-parent-account="${esc(p.id)}">حساب ولي الأمر</button>
           <button class="btn btn-wa btn-sm" data-report-parent="${esc(p.id)}">تقرير واتساب</button>
           <button class="btn btn-outline btn-sm" data-link-parent="${esc(p.id)}">ربط بطلاب</button>
           <button class="btn btn-ghost btn-sm" data-edit-parent="${esc(p.id)}">تعديل</button>
@@ -1464,6 +1504,10 @@ async function adminParents(root) {
         '<button class="btn btn-gold" id="add-parent-empty">+ ولي أمر جديد</button>')}`;
   $('#add-parent').addEventListener('click', () => parentForm());
   const ae = $('#add-parent-empty'); if (ae) ae.addEventListener('click', () => parentForm());
+  $$('[data-parent-account]').forEach((b) => b.addEventListener('click', () => {
+    const par = state.parents.find((x) => String(x.id) === b.dataset.parentAccount);
+    if (par) openAccountModal('parent', par, {});
+  }));
   $$('[data-report-parent]').forEach((b) => b.addEventListener('click', () => {
     const p = state.parents.find((x) => String(x.id) === b.dataset.reportParent);
     reportForParent(p, childrenOf(p.id));
@@ -2199,7 +2243,374 @@ function approveRequest(request) {
       await insertRow('student_parents', { student_id: student.id, parent_id: parent.id });
       toastOk(`تم تسجيل الطالب وربطه بولي أمره «${request.parent_name}» ★`);
     }
+    /* حساب الطالب اختياري الآن أو لاحقًا من بطاقته/قسم الحسابات */
+    setTimeout(() => openAccountModal('student', student, {}), 350);
   });
+}
+
+/* ============================================================
+   الحسابات: أدمن/معلم لكل مادة + حساب لكل طالب وولي أمر
+   لا يستطيع الأدمن إنشاء حساب دخول بكلمة مرور لشخص آخر من المتصفح
+   دون تسجيل خروجه هو (Supabase Auth) — التدفق الصحيح: الشخص ينشئ
+   حسابه بنفسه من «إنشاء حساب» بإيميله، ثم يربطه الأدمن هنا بضغطة:
+   الدور + profile_id على سجل المعلم/الطالب/ولي الأمر، فتفتح له
+   بوابته وإدارة قسم مادته (للمعلم) فورًا.
+   ============================================================ */
+const ACCOUNT_KINDS = {
+  teacher: { table: 'teachers', role: 'teacher', label: 'معلم المادة', list: () => state.teachers },
+  student: { table: 'students', role: 'student', label: 'الطالب', list: () => state.students },
+  parent: { table: 'parents', role: 'parent', label: 'ولي الأمر', list: () => state.parents },
+};
+const profileById = (id) => state.profiles.find((x) => String(x.id) === String(id)) || null;
+function linkedRecordOf(profileId) {
+  for (const kind of Object.keys(ACCOUNT_KINDS)) {
+    const rec = ACCOUNT_KINDS[kind].list().find((r) => r.profile_id && String(r.profile_id) === String(profileId));
+    if (rec) return { kind, record: rec };
+  }
+  return null;
+}
+function accountChipHTML(record) {
+  if (record.profile_id) {
+    const prof = profileById(record.profile_id);
+    return `<span class="chip green">حساب مربوط${prof && prof.email ? ': <span dir="ltr">' + esc(prof.email) + '</span>' : ''}</span>`;
+  }
+  if (record.email) {
+    const pending = state.profiles.find((x) => x.email &&
+      x.email.toLowerCase() === String(record.email).toLowerCase());
+    return pending
+      ? `<span class="chip warn">يوجد حساب بـ <span dir="ltr">${esc(record.email)}</span> — اربطه الآن</span>`
+      : `<span class="chip warn">بانتظار إنشاء الحساب: <span dir="ltr">${esc(record.email)}</span></span>`;
+  }
+  return '<span class="chip danger">بدون حساب دخول</span>';
+}
+async function findProfileByEmail(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return null;
+  const local = state.profiles.find((x) => x.email && x.email.toLowerCase() === clean);
+  if (local) return local;
+  if (!state.accountsEmailReady) return null;
+  const { data, error } = await sb.from('profiles').select('*')
+    .ilike('email', clean.replace(/[%_\\]/g, '\\$&')).limit(1);
+  if (error) throw error;
+  return (data && data[0]) || null;
+}
+/* ربط حساب موجود بسجل + تعيين الدور. يرفض الربط المزدوج بوضوح. */
+async function linkAccountToRecord(profile, kind, record, opts) {
+  const cfgKind = ACCOUNT_KINDS[kind];
+  if (profile.role === 'admin' && cfgKind.role !== 'admin') {
+    throw new Error('هذا حساب مدير المنصة — لا يُربط بسجل معلم/طالب/ولي أمر حتى لا يفقد صلاحيات الإدارة.');
+  }
+  const existing = linkedRecordOf(profile.id);
+  if (existing && !(existing.kind === kind && String(existing.record.id) === String(record.id))) {
+    throw new Error(`هذا الحساب مربوط أصلًا بـ${ACCOUNT_KINDS[existing.kind].label} «${existing.record.full_name}» — فكّ الربط أولًا من قسم الحسابات.`);
+  }
+  if (record.profile_id && String(record.profile_id) !== String(profile.id)) {
+    const other = profileById(record.profile_id);
+    throw new Error(`«${record.full_name}» مربوط أصلًا بحساب آخر${other && other.email ? ' (' + other.email + ')' : ''} — فكّ الربط أولًا.`);
+  }
+  const profilePatch = { role: cfgKind.role };
+  if (!profile.full_name) profilePatch.full_name = record.full_name;
+  await updateRow('profiles', profile.id, profilePatch);
+  const recordPatch = { profile_id: profile.id };
+  if (profile.email) recordPatch.email = profile.email;
+  if (kind === 'teacher' && opts && opts.subjectId) recordPatch.subject_id = opts.subjectId;
+  try {
+    await updateRow(cfgKind.table, record.id, recordPatch);
+  } catch (err) {
+    /* عمود email على السجل يأتي من accounts.sql؛ الربط نفسه لا يتوقف عليه */
+    if (!/email/i.test(err.message || '')) throw err;
+    delete recordPatch.email;
+    await updateRow(cfgKind.table, record.id, recordPatch);
+  }
+}
+async function savePendingEmail(kind, record, email) {
+  try {
+    await updateRow(ACCOUNT_KINDS[kind].table, record.id, { email });
+    record.email = email;
+    return true;
+  } catch (err) {
+    return false; /* قبل تشغيل accounts.sql: الدعوة تُرسل ولا تُحفظ */
+  }
+}
+function inviteModal(kind, record, email, savedPending) {
+  const site = location.origin + location.pathname;
+  const roleText = kind === 'teacher' ? 'معلمًا لمادتك ومديرًا لقسمها'
+    : kind === 'parent' ? 'ولي أمر' : 'طالبًا';
+  const text = [
+    `السلام عليكم ${record.full_name}،`,
+    `تم تجهيز حسابك في «المنصة» ${roleText}.`,
+    `ادخل الرابط: ${site}`,
+    `ثم اختر «إنشاء حساب» وسجّل بنفس هذا الإيميل: ${email} وكلمة مرور من اختيارك.`,
+    'بعد إنشاء الحساب أخبر إدارة المنصة، وسيتم تفعيل حسابك وربطه ببياناتك فورًا.',
+    'إدارة المنصة ★',
+  ].join('\n');
+  openModal(`دعوة إنشاء حساب — ${record.full_name}`, `
+    <p>لا يوجد حساب مسجل بهذا الإيميل بعد${savedPending ? '، وتم حفظه على السجل ليظهر لك زر الربط فور إنشاء الحساب' : ''}.
+    أرسل هذه الدعوة، وبعد أن ينشئ حسابه بنفس الإيميل اربطه من هنا بضغطة واحدة.</p>
+    <div class="field"><label>نص الدعوة الجاهز</label>
+      <textarea id="invite-text" rows="7" readonly>${esc(text)}</textarea></div>`,
+    `${record.phone ? `<a class="btn btn-wa" target="_blank" rel="noopener" href="${esc(waLink(record.phone, text))}">إرسال واتساب</a>` : ''}
+     <button type="button" class="btn btn-gold" id="invite-copy">نسخ الدعوة</button>
+     <button type="button" class="btn btn-ghost" data-close>إغلاق</button>`);
+  $$('#modal-root [data-close]').forEach((b) => b.addEventListener('click', closeModal));
+  $('#invite-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(text); toastOk('تم نسخ نص الدعوة'); }
+    catch (err) { $('#invite-text').select(); toast('حدّد النص وانسخه يدويًا'); }
+  });
+}
+/* نافذة حساب سجل واحد: معلم مادة / طالب / ولي أمر */
+function openAccountModal(kind, record, opts) {
+  opts = opts || {};
+  const cfgKind = ACCOUNT_KINDS[kind];
+  const linked = record.profile_id ? profileById(record.profile_id) : null;
+  const title = kind === 'teacher'
+    ? `حساب معلم المادة — ${record.full_name}`
+    : `حساب ${cfgKind.label} — ${record.full_name}`;
+  openFormModal({
+    title,
+    submitLabel: 'ربط الحساب الآن',
+    fields: [
+      { name: 'email', label: 'البريد الإلكتروني للحساب', type: 'email', required: true,
+        value: (linked && linked.email) || record.email || '',
+        hint: state.accountsEmailReady
+          ? 'إن كان الحساب مسجلًا في المنصة بهذا الإيميل سيُربط فورًا ويُعيَّن دوره. وإن لم يكن، ستظهر دعوة جاهزة للإرسال.'
+          : 'شغّل supabase/accounts.sql أولًا لتفعيل البحث بالإيميل، أو اربط الحساب من قائمة «كل الحسابات» بالأسفل.' },
+    ],
+    extraHTML: record.profile_id ? `
+      <div class="panel" style="margin:0 0 1rem">
+        <b>الحساب مربوط حاليًا</b>
+        <p class="muted" style="margin:.35rem 0 0">${linked
+          ? `${esc(linked.full_name || '')}${linked.email ? ' — <span dir="ltr">' + esc(linked.email) + '</span>' : ''} — الدور: ${esc(ROLE_LABEL[linked.role] || linked.role)}`
+          : 'مربوط بحساب دخول.'}</p>
+        <button type="button" class="btn btn-outline btn-sm mt" id="unlink-account">فك ربط الحساب</button>
+      </div>` : '',
+    onOpen: () => {
+      const un = $('#unlink-account');
+      if (un) un.addEventListener('click', () => {
+        confirmModal('فك ربط الحساب',
+          `سيُفك ربط حساب «${record.full_name}» بسجله ولن يرى بياناته عند الدخول حتى يُربط مجددًا.`,
+          'فك الربط', async () => {
+            await updateRow(cfgKind.table, record.id, { profile_id: null });
+            if (linked && linked.role === cfgKind.role && cfgKind.role !== 'student') {
+              await updateRow('profiles', linked.id, { role: 'student' });
+            }
+            toastOk('تم فك ربط الحساب');
+            await refreshAdmin();
+          });
+      });
+    },
+    onSubmit: async (v) => {
+      const email = v.email.trim().toLowerCase();
+      const profile = await findProfileByEmail(email);
+      if (!profile) {
+        const saved = await savePendingEmail(kind, record, email);
+        if (saved) { await refreshAdmin(); }
+        inviteModal(kind, record, email, saved);
+        return false;
+      }
+      await linkAccountToRecord(profile, kind, record, opts);
+      toastOk(`تم ربط حساب ${record.full_name} وتعيينه ${cfgKind.label} ★`);
+      await refreshAdmin();
+    },
+  });
+}
+/* تغيير دور حساب مسجل وربطه بسجل من القائمة */
+function openProfileRoleModal(profile) {
+  const linked = linkedRecordOf(profile.id);
+  const recordOptions = (kind) => ACCOUNT_KINDS[kind].list().map((r) => ({
+    value: r.id,
+    label: `${r.full_name}${kind === 'teacher' ? ' — ' + subjectName(r.subject_id)
+      : kind === 'student' ? ' — ' + (r.grade_label || '') : ''}` +
+      (r.profile_id && String(r.profile_id) !== String(profile.id) ? ' (مربوط بحساب آخر)' : ''),
+  }));
+  openFormModal({
+    title: `الدور والربط — ${profile.full_name || profile.email || 'حساب'}`,
+    submitLabel: 'حفظ الدور والربط',
+    fields: [
+      { name: 'role', label: 'الدور', type: 'select', required: true, value: profile.role,
+        options: Object.keys(ROLE_LABEL).map((k) => ({ value: k, label: ROLE_LABEL[k] })) },
+      { name: 'record_id', label: 'السجل المرتبط (للمعلم/الطالب/ولي الأمر)', type: 'select',
+        value: linked ? linked.record.id : '',
+        options: [{ value: '', label: '— بلا ربط —' }],
+        hint: 'اختر الدور أولًا ثم السجل. مدير المنصة لا يحتاج ربطًا بسجل.' },
+    ],
+    onOpen: (form) => {
+      const roleSel = form.elements.role, recSel = form.elements.record_id;
+      const sync = () => {
+        const kind = roleSel.value;
+        if (!ACCOUNT_KINDS[kind]) {
+          recSel.innerHTML = '<option value="">— بلا ربط —</option>';
+          recSel.disabled = true;
+          return;
+        }
+        recSel.disabled = false;
+        const prev = recSel.value;
+        recSel.innerHTML = '<option value="">— بلا ربط —</option>' + recordOptions(kind)
+          .map((o) => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+        if (prev) recSel.value = prev;
+        else if (linked && linked.kind === kind) recSel.value = linked.record.id;
+      };
+      roleSel.addEventListener('change', sync);
+      sync();
+    },
+    onSubmit: async (v) => {
+      if (String(profile.id) === String(state.profile.id) && v.role !== 'admin') {
+        toastErr('لا يمكنك إزالة دور المدير عن حسابك أنت.');
+        return false;
+      }
+      if (ACCOUNT_KINDS[v.role] && v.record_id) {
+        const record = ACCOUNT_KINDS[v.role].list()
+          .find((r) => String(r.id) === String(v.record_id));
+        if (linked && !(linked.kind === v.role && String(linked.record.id) === String(v.record_id))) {
+          await updateRow(ACCOUNT_KINDS[linked.kind].table, linked.record.id, { profile_id: null });
+        }
+        await linkAccountToRecord(profile, v.role, record, {});
+      } else {
+        if (linked) {
+          await updateRow(ACCOUNT_KINDS[linked.kind].table, linked.record.id, { profile_id: null });
+        }
+        await updateRow('profiles', profile.id, { role: v.role });
+      }
+      toastOk('تم حفظ الدور والربط ★');
+      await refreshAdmin();
+    },
+  });
+}
+
+function adminAccounts(root) {
+  const search = (state.accountSearch || '').trim().toLowerCase();
+  const matchSearch = (parts) => !search ||
+    parts.filter(Boolean).join(' ').toLowerCase().includes(search);
+  /* مواد المنصة مجمعة بالاسم (المادة الواحدة قد تكون للمرحلتين) */
+  const subjectGroups = new Map();
+  publicSubjects().forEach((x) => subjectGroups.set(x.name, x));
+  state.subjects.forEach((x) => {
+    const display = subjectDisplayName(x.name_ar);
+    if (!subjectGroups.has(display)) subjectGroups.set(display, { name: display, byStage: {} });
+  });
+  const teachersOfSubject = (display) => {
+    const ids = state.subjects
+      .filter((x) => subjectDisplayName(x.name_ar) === display).map((x) => String(x.id));
+    return state.teachers.filter((t) => ids.includes(String(t.subject_id)));
+  };
+  const firstSubjectId = (display) => {
+    const row = state.subjects.find((x) => subjectDisplayName(x.name_ar) === display);
+    return row ? row.id : '';
+  };
+  const studentsLinked = state.students.filter((s) => s.profile_id).length;
+  const teachersLinked = state.teachers.filter((t) => t.profile_id).length;
+
+  root.innerHTML = `
+    ${viewHead('الحسابات', 'حساب أدمن/معلم لكل مادة، وحساب لكل طالب وولي أمر — الربط من هنا بضغطة واحدة.')}
+    ${state.accountsEmailReady ? '' : `
+    <div class="setup-notice" role="alert">
+      <strong>خطوة تفعيل واحدة:</strong> شغّل ملف <code>supabase/accounts.sql</code> في
+      Supabase SQL Editor لتظهر إيميلات الحسابات هنا ويعمل الربط بالإيميل.
+      حتى ذلك الحين يمكنك الربط من قائمة «كل الحسابات المسجلة» بالاسم والدور.
+    </div>`}
+    <div class="panel">
+      <h3>كيف يعمل إنشاء الحسابات؟</h3>
+      <p class="muted" style="margin:0">لأسباب أمنية لا يستطيع الأدمن إنشاء كلمة مرور لشخص آخر من متصفحه.
+      التدفق: المعلم أو الطالب ينشئ حسابه بنفسه من «إنشاء حساب» في الصفحة الرئيسية بإيميله،
+      ثم تربطه أنت هنا — فيُعيَّن دوره تلقائيًا وتفتح له بوابته، وللمعلم إدارة قسم مادته فقط.
+      زر «حساب…» بجانب كل اسم يربط فورًا إن وُجد الحساب، أو يجهّز دعوة واتساب جاهزة إن لم يوجد.</p>
+      <div class="stats" style="margin-top:1rem">
+        <div class="stat green"><div class="num">${teachersLinked}/${state.teachers.length}</div><div class="lbl">معلم له حساب مربوط</div></div>
+        <div class="stat navy"><div class="num">${studentsLinked}/${state.students.length}</div><div class="lbl">طالب له حساب مربوط</div></div>
+        <div class="stat"><div class="num">${state.profiles.length}</div><div class="lbl">حساب مسجل في المنصة</div></div>
+      </div>
+      <div class="toolbar" style="margin:1rem 0 0"><div class="field">
+        <label>بحث بالاسم أو الإيميل</label>
+        <input id="account-search" type="search" value="${esc(state.accountSearch)}"
+          placeholder="اكتب اسم معلم أو طالب أو إيميل…"></div></div>
+    </div>
+
+    <div class="panel">
+      <h3>أدمن / معلم كل مادة</h3>
+      <p class="muted">معلم المادة هو أدمن قسمها: طلبات تسجيلها وملفاتها ومجموعاتها وإعلاناتها — ولا يرى أقسام غيره.</p>
+      <div class="list">${[...subjectGroups.keys()].map((display) => {
+        const teachers = teachersOfSubject(display)
+          .filter((t) => matchSearch([t.full_name, t.email, display]));
+        if (search && !teachers.length && !matchSearch([display])) return '';
+        return `<div class="item-card"><div class="item-main">
+          <div class="item-title">${SUBJECT_ICON[display] ? icon(SUBJECT_ICON[display], 'ico-sm') : ''}${esc(display)}</div>
+          <div class="item-meta">${teachers.length
+            ? teachers.map((t) => `<span><b>${esc(t.full_name)}</b></span>${accountChipHTML(t)}`).join('')
+            : '<span>لا معلم مسجل لهذه المادة بعد</span>'}</div>
+        </div><div class="item-actions">
+          ${teachers.map((t) => `<button class="btn ${t.profile_id ? 'btn-outline' : 'btn-gold'} btn-sm"
+            data-teacher-account="${esc(t.id)}">حساب ${esc(t.full_name)}</button>`).join('')}
+          <button class="btn btn-ghost btn-sm" data-add-subject-teacher="${esc(display)}">+ معلم للمادة</button>
+        </div></div>`;
+      }).join('')}</div>
+    </div>
+
+    <div class="panel">
+      <h3>حسابات الطلاب</h3>
+      <p class="muted">حساب الطالب يفتح له بوابته: مجموعاته وحضوره واشتراكاته ودروسه هو فقط.</p>
+      ${state.students.length ? `<div class="list">${state.students
+        .filter((s) => matchSearch([s.full_name, s.email, s.code]))
+        .map((s) => `<div class="item-card"><div class="item-main">
+          <div class="item-title">${esc(s.full_name)}</div>
+          <div class="item-meta">
+            ${s.code ? `<span class="chip gold">كود: ${esc(s.code)}</span>` : ''}
+            <span>${esc(s.grade_label || '')}</span>${accountChipHTML(s)}
+          </div></div>
+          <div class="item-actions"><button class="btn ${s.profile_id ? 'btn-outline' : 'btn-gold'} btn-sm"
+            data-student-account="${esc(s.id)}">حساب الطالب</button></div>
+        </div>`).join('') || '<p class="muted">لا نتائج مطابقة للبحث.</p>'}</div>`
+      : '<p class="muted">لا طلاب مسجلون بعد — اقبل طلب تسجيل أو أضف طالبًا، ثم اربط حسابه من هنا.</p>'}
+    </div>
+
+    <div class="panel">
+      <h3>كل الحسابات المسجلة</h3>
+      <p class="muted">كل من أنشأ حسابًا في المنصة. عيّن الدور واربطه بسجله، أو فكّ الربط.</p>
+      ${state.profiles.length ? `<div class="list">${state.profiles
+        .filter((pr) => matchSearch([pr.full_name, pr.email, pr.phone]))
+        .map((pr) => {
+          const linked = linkedRecordOf(pr.id);
+          return `<div class="item-card"><div class="item-main">
+            <div class="item-title">${esc(pr.full_name || 'بدون اسم')}
+              <span class="chip ${pr.role === 'admin' ? 'green' : 'gold'}">${esc(ROLE_LABEL[pr.role] || pr.role)}</span>
+              ${String(pr.id) === String(state.profile.id) ? '<span class="chip warn">حسابك أنت</span>' : ''}</div>
+            <div class="item-meta">
+              ${pr.email ? `<span dir="ltr">${esc(pr.email)}</span>` : '<span>الإيميل يظهر بعد تشغيل accounts.sql</span>'}
+              ${pr.phone ? `<span dir="ltr">${esc(pr.phone)}</span>` : ''}
+              <span>${linked
+                ? `مربوط بـ${ACCOUNT_KINDS[linked.kind].label}: ${esc(linked.record.full_name)}` +
+                  (linked.kind === 'teacher' ? ` (${esc(subjectName(linked.record.subject_id))})` : '')
+                : 'غير مربوط بسجل بعد'}</span>
+            </div></div>
+            <div class="item-actions">
+              <button class="btn btn-gold btn-sm" data-profile-role="${esc(pr.id)}">الدور والربط</button>
+            </div></div>`;
+        }).join('') || '<p class="muted">لا نتائج مطابقة للبحث.</p>'}</div>`
+      : '<p class="muted">لا حسابات مسجلة بعد.</p>'}
+    </div>`;
+
+  const searchInput = $('#account-search');
+  searchInput.addEventListener('input', (e) => {
+    state.accountSearch = e.target.value;
+    const pos = e.target.selectionStart;
+    adminAccounts(root);
+    const again = $('#account-search');
+    again.focus();
+    try { again.setSelectionRange(pos, pos); } catch (err) { /* بحث عربي */ }
+  });
+  $$('[data-teacher-account]').forEach((b) => b.addEventListener('click', () => {
+    const t = state.teachers.find((x) => String(x.id) === b.dataset.teacherAccount);
+    if (t) openAccountModal('teacher', t, { subjectId: t.subject_id });
+  }));
+  $$('[data-add-subject-teacher]').forEach((b) => b.addEventListener('click', () =>
+    teacherForm(null, firstSubjectId(b.dataset.addSubjectTeacher))));
+  $$('[data-student-account]').forEach((b) => b.addEventListener('click', () => {
+    const s = state.students.find((x) => String(x.id) === b.dataset.studentAccount);
+    if (s) openAccountModal('student', s, {});
+  }));
+  $$('[data-profile-role]').forEach((b) => b.addEventListener('click', () => {
+    const pr = profileById(b.dataset.profileRole);
+    if (pr) openProfileRoleModal(pr);
+  }));
 }
 
 /* ============================================================

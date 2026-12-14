@@ -408,3 +408,13 @@ img { max-width: 100%; }
  background:#E7F4F2;border:1.5px solid #087F83;border-radius:12px;padding:10px 14px}
 .reg-subject-locked[hidden]{display:none!important}
 .reg-subject-locked span{font-weight:900;color:#087F83;font-size:16px}
+
+/* هيدر الأدمن على الجوال: إخفاء شارة الدور المكررة حتى لا يفيض الشريط */
+@media (max-width: 640px) {
+  .app-header-in { gap: .5rem; padding-inline: .7rem; }
+  .user-chip { gap: .45rem; }
+  .user-chip .role-badge { display: none; }
+  .user-chip .who b { max-width: 26vw; }
+  .app-main, .panel, .item-card { min-width: 0; }
+  .item-meta .chip { white-space: normal; overflow-wrap: anywhere; }
+}
