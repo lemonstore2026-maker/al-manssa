@@ -72,7 +72,10 @@ const state = {
   filters: { students: '', groups: '', teachers: '' },
   attendanceGroupId: '',
   attendanceSessionId: '',
-  financeTab: 'subscriptions',
+  financeTab: 'groups',     // groups | all | overdue | expenses
+  financeGroupId: '',       // المجموعة المفتوحة في اشتراكات المجموعات
+  financeMonth: '',         // شهر اشتراكات المجموعة المعروض
+  financeReady: null,       // هل شُغّل supabase/group-subscriptions.sql؟
   contentTab: 'lessons',
   busy: false,
 };
@@ -81,7 +84,7 @@ const ROLE_LABEL = { admin: 'مدير المنصة', teacher: 'معلم', studen
 const ATT_LABEL = {
   present: 'حاضر', absent: 'غائب', late: 'متأخر', excused: 'بعذر', left_early: 'انصرف مبكرًا',
 };
-const SUB_STATUS = { paid: 'مدفوع', partially_paid: 'مدفوع جزئيًا', unpaid: 'غير مدفوع', pending: 'قيد الانتظار' };
+const SUB_STATUS = { paid: 'مدفوع', partially_paid: 'مدفوع جزئيًا', unpaid: 'غير مدفوع', overdue: 'متأخر', pending: 'قيد الانتظار' };
 const AUDIENCE_LABEL = { all: 'الجميع', parent: 'أولياء الأمور', student: 'الطلاب', teacher: 'المعلمون' };
 const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', contacted: 'تم التواصل', accepted: 'تم القبول', rejected: 'مرفوض' };
 
@@ -354,6 +357,49 @@ const subjectBranchId = (id) => (state.subjects.find((s) => s.id === id) || {}).
 const teacherName = (id) => (state.teachers.find((t) => t.id === id) || {}).full_name || '—';
 const studentName = (id) => (state.students.find((s) => s.id === id) || {}).full_name || '—';
 const groupName = (id) => (state.groups.find((g) => g.id === id) || {}).name || '—';
+
+/* ---------- اشتراكات المجموعات المالية ---------- */
+/* الأعمدة الجديدة تأتي من supabase/group-subscriptions.sql؛ قبل تشغيله
+   تظهر رسالة تركيب واضحة بدل أخطاء، ولا تُرسل الحقول الجديدة للقاعدة. */
+const financeSchemaReady = () => state.financeReady === true ||
+  state.groups.some((g) => 'monthly_fee' in g);
+async function probeFinanceSchema() {
+  if (state.financeReady !== null) return state.financeReady;
+  if (financeSchemaReady()) { state.financeReady = true; return true; }
+  const [g, sub] = await Promise.all([
+    sb.from('groups').select('id,monthly_fee,fee_due_day').limit(1),
+    sb.from('subscriptions').select('id,group_id,due_date').limit(1),
+  ]);
+  state.financeReady = !g.error && !sub.error;
+  return state.financeReady;
+}
+const subRest = (s) => Math.max(0, Number(s.amount || 0) - Number(s.paid_amount || 0));
+const subIsOverdue = (s) => subRest(s) > 0 && s.due_date &&
+  String(s.due_date).slice(0, 10) < todayISO();
+function subStatusInfo(s) {
+  const rest = subRest(s);
+  if (rest <= 0) return { key: 'paid', label: 'مدفوع ✓', cls: 'green' };
+  if (subIsOverdue(s)) return { key: 'overdue', label: 'متأخر', cls: 'danger' };
+  if (Number(s.paid_amount || 0) > 0) return { key: 'partially_paid', label: 'مدفوع جزئيًا', cls: 'warn' };
+  return { key: 'unpaid', label: 'غير مدفوع', cls: 'danger' };
+}
+const groupFeeLabel = (g) => (g && g.monthly_fee != null
+  ? `💳 الاشتراك الشهري: ${fmtMoney(g.monthly_fee)}`
+  : '💳 سعر الاشتراك الشهري غير محدد بعد');
+const financeSummary = (subs) => ({
+  due: subs.reduce((a, s) => a + Number(s.amount || 0), 0),
+  collected: subs.reduce((a, s) => a + Number(s.paid_amount || 0), 0),
+  rest: subs.reduce((a, s) => a + subRest(s), 0),
+  overdue: subs.filter(subIsOverdue),
+  overdueSum: subs.filter(subIsOverdue).reduce((a, s) => a + subRest(s), 0),
+});
+function openGroupFinance(groupId) {
+  state.financeGroupId = groupId || '';
+  state.financeTab = 'groups';
+  go('finance');
+}
+const financeSetupHTML = () => emptyState('اشتراكات المجموعات تحتاج خطوة تركيب واحدة',
+  'شغّل ملف supabase/group-subscriptions.sql مرة واحدة في Supabase SQL Editor، ثم حدّث الصفحة — بعدها يظهر سعر كل مجموعة واشتراكات طلابها وكشف المتأخرات هنا. الاشتراكات القديمة غير المرتبطة بمجموعة تظل كما هي في تبويب «كل الاشتراكات».');
 const branchOptions = (withAll) => [
   ...(withAll ? [{ value: '', label: 'كل الفروع' }] : [{ value: '', label: '— اختر الفرع —' }]),
   ...state.branches.map((b) => ({ value: b.id, label: b.name_ar })),
@@ -398,7 +444,7 @@ const FEATURE_LABEL = {
 const FEATURE_VIEW = {
   attendance:    { admin: 'attendance', teacher: 'attendance', student: 'my-attendance', parent: 'children' },
   groups:        { admin: 'groups',     teacher: 'groups',     student: 'my-groups',     parent: 'children' },
-  subscriptions: { admin: 'finance',    teacher: 'dashboard',  student: 'my-subscriptions', parent: 'children' },
+  subscriptions: { admin: 'finance',    teacher: 'finance',    student: 'my-subscriptions', parent: 'children' },
   exams:         { admin: 'content',    teacher: 'content',    student: 'my-content',    parent: 'children' },
   reports:       { admin: 'parents',    teacher: 'dashboard',  student: 'my-attendance', parent: 'notifications' },
 };
@@ -418,7 +464,7 @@ function applyPendingFeature(role) {
   const feature = takePendingFeature();
   if (!feature) return false;
   const view = (FEATURE_VIEW[feature] || {})[role] || 'dashboard';
-  if (feature === 'subscriptions' && role === 'admin') state.financeTab = 'subscriptions';
+  if (feature === 'subscriptions' && (role === 'admin' || role === 'teacher')) state.financeTab = 'groups';
   if (feature === 'exams' && (role === 'admin' || role === 'teacher')) state.contentTab = 'exams';
   state.view = view;
   return true;
@@ -1444,7 +1490,7 @@ const NAV_BY_ROLE = {
   ],
   teacher: [
     ['dashboard', 'لوحتي'], ['groups', 'مجموعاتي'], ['attendance', 'الحضور والغياب'],
-    ['content', 'الدروس والواجبات'],
+    ['finance', '💳 اشتراكات مجموعاتي'], ['content', 'الدروس والواجبات'],
   ],
   student: [
     ['dashboard', 'لوحتي'], ['my-groups', 'مجموعاتي'], ['my-attendance', 'حضوري'],
@@ -1750,8 +1796,8 @@ async function buildStudentReport(student) {
       .order('id', { ascending: false }).limit(3));
     subs.forEach((s) => {
       const rest = Number(s.amount || 0) - Number(s.paid_amount || 0);
-      lines.push(`اشتراك ${s.month_label}: ${fmtMoney(s.amount)} — المدفوع ${fmtMoney(s.paid_amount)}` +
-        (rest > 0 ? ` — المتبقي ${fmtMoney(rest)}` : ' — خالص ✓'));
+      lines.push(`اشتراك ${s.month_label}${s.group_id ? ' — مجموعة ' + groupName(s.group_id) : ''}: ${fmtMoney(s.amount)} — المدفوع ${fmtMoney(s.paid_amount)}` +
+        (rest > 0 ? ` — المتبقي ${fmtMoney(rest)}${s.due_date ? ' (الاستحقاق ' + fmtDate(s.due_date) + ')' : ''}${subIsOverdue(s) ? ' — متأخر' : ''}` : ' — خالص ✓'));
     });
   } catch (err) { /* التقرير الأساسي يكفي عند تعذر التفاصيل */ }
   lines.push('شكرًا لثقتكم في المنصة، ونسعد دائمًا بتواصلكم.');
@@ -2013,6 +2059,7 @@ async function adminDashboard(root) {
       <button class="btn btn-gold btn-lg" id="qa-manage">⚙️ إدارة المواد والمجموعات</button>
       <button class="btn btn-lg" id="qa-sections">⚙ إدارة الأقسام والمواد</button>
       <button class="btn btn-gold btn-lg" id="qa-group">👥 + مجموعة ومواعيد</button>
+      <button class="btn btn-gold btn-lg" id="qa-finance">💳 اشتراكات المجموعات والمتأخرات</button>
       <button class="btn btn-outline btn-lg" id="qa-files">📚 الملفات والشروحات</button>
     </div>
     <div class="grid-2">
@@ -2086,7 +2133,8 @@ async function adminDashboard(root) {
             <span class="muted small">الحضور والغياب ←</span>
           </button>
           <button type="button" class="activity-row" data-go="finance">
-            <span>الاشتراكات: <b>${subs.length}</b> — غير خالصة ${unpaid.length} بمبلغ ${fmtMoney(unpaidSum)}، والمحصّل حتى الآن ${fmtMoney(collectedSum)}</span>
+            <span>💳 اشتراكات المجموعات: <b>${subs.length}</b> — غير خالصة ${unpaid.length} بمبلغ ${fmtMoney(unpaidSum)}،
+              متأخرة ${subs.filter(subIsOverdue).length} بمبلغ ${fmtMoney(financeSummary(subs).overdueSum)}، والمحصّل حتى الآن ${fmtMoney(collectedSum)}</span>
             <span class="muted small">الماليات ←</span>
           </button>
           <button type="button" class="activity-row" data-go="files">
@@ -2128,6 +2176,7 @@ async function adminDashboard(root) {
   $('#qa-manage').addEventListener('click', () => go('manage'));
   $('#qa-sections').addEventListener('click', () => go('branches'));
   $('#qa-group').addEventListener('click', () => groupForm());
+  $('#qa-finance').addEventListener('click', () => { state.financeTab = 'groups'; go('finance'); });
   $('#qa-files').addEventListener('click', () => go('files'));
   $$('[data-absent-wa]', root).forEach((b) => b.addEventListener('click', () => {
     const st = state.students.find((s) => s.id === b.dataset.absentWa);
@@ -2282,15 +2331,19 @@ function manageGroupCardHTML(g, enrollments) {
       ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
       <span>🗓️ ${esc(g.schedule_text || 'المواعيد غير محددة بعد')}</span>
       <span class="chip green">${count} طالب</span>
+      <span class="chip ${g.monthly_fee != null ? 'gold' : 'warn'}">${esc(groupFeeLabel(g))}</span>
     </div></div>
     <div class="item-actions">
       <button class="btn btn-green btn-sm" data-mg-att="${esc(g.id)}">تسجيل الحضور</button>
+      <button class="btn btn-gold btn-sm" data-mg-finance="${esc(g.id)}">💳 اشتراكات المجموعة</button>
       <button class="btn btn-outline btn-sm" data-mg-enroll="${esc(g.id)}">طلاب المجموعة</button>
       <button class="btn btn-ghost btn-sm" data-mg-edit="${esc(g.id)}">تعديل والمواعيد</button>
       <button class="btn btn-ghost btn-sm" data-mg-del="${esc(g.id)}" style="color:var(--danger)">حذف</button>
     </div></div>`;
 }
 function bindManageGroupCards(enrollments) {
+  $$('[data-mg-finance]').forEach((b) => b.addEventListener('click', () =>
+    openGroupFinance(b.dataset.mgFinance)));
   $$('[data-mg-att]').forEach((b) => b.addEventListener('click', () => {
     state.attendanceGroupId = b.dataset.mgAtt; state.attendanceSessionId = ''; go('attendance');
   }));
@@ -2315,7 +2368,16 @@ function bindManageNav() {
 }
 
 async function adminManage(root) {
-  const enrollments = await q('group_students').catch(() => []);
+  const [enrollments, allSubs] = await Promise.all([
+    q('group_students').catch(() => []),
+    q('subscriptions').catch(() => []),
+  ]);
+  const finOf = (groups) => financeSummary(allSubs.filter((x) =>
+    groups.some((g) => String(g.id) === String(x.group_id))));
+  const finChip = (groups) => {
+    const f = finOf(groups);
+    return `<span class="chip ${f.overdue.length ? 'danger' : f.rest > 0 ? 'warn' : 'green'}">💳 متبقي ${fmtMoney(f.rest)}${f.overdue.length ? ` — متأخرات ${f.overdue.length} (${fmtMoney(f.overdueSum)})` : ''}</span>`;
+  };
   const term = (state.manageSearch || '').trim();
   const match = (txt) => !term || String(txt || '').includes(term);
   const subjects = state.subjects.filter((s) => match(s.name_ar) || match(s.stage_label));
@@ -2345,10 +2407,12 @@ async function adminManage(root) {
           <span>المدرسون: ${ts.length ? ts.map((t) => esc(t.full_name)).join('، ') : 'لا مدرس بعد'}</span>
           <span class="chip green">${gs.length} مجموعة</span>
           <span>${studentsIn(gs)} طالب في المجموعات</span>
+          ${finChip(gs)}
           ${reqs.length ? `<span class="chip danger">${reqs.length} طلب تسجيل جديد</span>` : ''}
         </div></div>
         <div class="item-actions">
           <button class="btn btn-admin" data-manage-subject="${esc(s.id)}">⚙️ إدارة المادة ومجموعاتها</button>
+          ${gs.length ? `<button class="btn btn-gold btn-sm" data-mg-finance="${esc(gs[0].id)}">💳 اشتراكات مجموعاتها</button>` : ''}
           <button class="btn btn-outline btn-sm" data-mg-new-group-subject="${esc(s.id)}">+ مجموعة</button>
         </div></div>`;
     }).join('')}</div>`
@@ -2363,10 +2427,12 @@ async function adminManage(root) {
           <span>${esc(branchName(subjectBranchId(t.subject_id)))}</span>
           <span class="chip green">${gs.length} مجموعة</span>
           <span>${studentsIn(gs)} طالب في مجموعاته</span>
+          ${finChip(gs)}
           ${accountChipHTML(t)}
         </div></div>
         <div class="item-actions">
           <button class="btn btn-admin" data-manage-teacher="${esc(t.id)}">⚙️ إدارة المدرس ومجموعاته</button>
+          ${gs.length ? `<button class="btn btn-gold btn-sm" data-mg-finance="${esc(gs[0].id)}">💳 اشتراكات مجموعاته</button>` : ''}
           <button class="btn btn-outline btn-sm" data-mg-new-group-teacher="${esc(t.id)}">+ مجموعة</button>
         </div></div>`;
     }).join('')}</div>`
@@ -2384,6 +2450,8 @@ async function adminManage(root) {
     }, 350);
   });
   bindManageNav();
+  $$('[data-mg-finance]').forEach((b) => b.addEventListener('click', () =>
+    openGroupFinance(b.dataset.mgFinance)));
   $$('[data-mg-new-group-subject]').forEach((b) => b.addEventListener('click', () => {
     const s = state.subjects.find((x) => String(x.id) === b.dataset.mgNewGroupSubject);
     groupForm(null, { subject_id: s.id, branch_id: s.branch_id });
@@ -2397,12 +2465,15 @@ async function adminManage(root) {
 async function adminSubjectManage(root) {
   const subject = state.subjects.find((s) => String(s.id) === String(state.manageSubjectId));
   if (!subject) { go('manage'); return; }
-  const [enrollments, files] = await Promise.all([
+  const [enrollments, files, allSubs] = await Promise.all([
     q('group_students').catch(() => []),
     q('subject_files', (x) => x.eq('subject_name', subject.name_ar)
       .order('created_at', { ascending: false })).catch(() => null),
+    q('subscriptions').catch(() => []),
   ]);
   const groups = state.groups.filter((g) => String(g.subject_id) === String(subject.id));
+  const fin = financeSummary(allSubs.filter((x) =>
+    groups.some((g) => String(g.id) === String(x.group_id))));
   const teachers = state.teachers.filter((t) => String(t.subject_id) === String(subject.id));
   const requests = state.requests.filter((r) => String(r.subject_id) === String(subject.id) ||
     (r.subject_name === subject.name_ar && (!subject.stage_label || !r.stage_label || r.stage_label === subject.stage_label)));
@@ -2418,6 +2489,12 @@ async function adminSubjectManage(root) {
       <div class="stat"><div class="num">${teachers.length}</div><div class="lbl">مدرس</div></div>
       <div class="stat"><div class="num">${openRequests.length}</div><div class="lbl">طلب تسجيل جديد</div></div>
       <div class="stat"><div class="num">${files ? files.length : '—'}</div><div class="lbl">ملف شرح</div></div>
+      <div class="stat ${fin.rest > 0 ? 'danger' : 'green'}"><div class="num">${fmtMoney(fin.rest)}</div><div class="lbl">متبقي اشتراكات مجموعات المادة</div></div>
+      <div class="stat ${fin.overdue.length ? 'danger' : 'green'}"><div class="num">${fin.overdue.length}</div><div class="lbl">اشتراك متأخر (${fmtMoney(fin.overdueSum)})</div></div>
+    </div>
+    <div class="quick-actions">
+      ${groups.length ? `<button class="btn btn-gold btn-lg" data-mg-finance="${esc(groups[0].id)}">💳 اشتراكات مجموعات المادة</button>
+      <button class="btn btn-outline btn-lg" id="sm-overdue">⏰ كشف المتأخرات</button>` : ''}
     </div>
     <h3 class="manage-h">👥 مجموعات المادة ومواعيدها</h3>
     ${groups.length ? `<div class="list">${groups.map((g) => manageGroupCardHTML(g, enrollments)).join('')}</div>`
@@ -2470,15 +2547,22 @@ async function adminSubjectManage(root) {
       toastOk('تم حذف الملف'); await refreshAdmin();
     });
   }));
+  const smo = $('#sm-overdue');
+  if (smo) smo.addEventListener('click', () => { state.financeTab = 'overdue'; go('finance'); });
   bindManageNav();
-  bindManageGroupCards(enrollments);
+  bindManageGroupCards(enrollments); // يربط أيضًا أزرار 💳 اشتراكات المجموعة
 }
 
 async function adminTeacherManage(root) {
   const teacher = state.teachers.find((t) => String(t.id) === String(state.manageTeacherId));
   if (!teacher) { go('manage'); return; }
-  const enrollments = await q('group_students').catch(() => []);
+  const [enrollments, allSubs] = await Promise.all([
+    q('group_students').catch(() => []),
+    q('subscriptions').catch(() => []),
+  ]);
   const groups = state.groups.filter((g) => String(g.teacher_id) === String(teacher.id));
+  const fin = financeSummary(allSubs.filter((x) =>
+    groups.some((g) => String(g.id) === String(x.group_id))));
   const subjectIds = Array.from(new Set([teacher.subject_id,
     ...groups.map((g) => g.subject_id)].filter(Boolean).map(String)));
   const subjects = state.subjects.filter((s) => subjectIds.includes(String(s.id)));
@@ -2495,8 +2579,12 @@ async function adminTeacherManage(root) {
       <div class="stat"><div class="num">${subjects.length}</div><div class="lbl">مادة</div></div>
       <div class="stat"><div class="num">${groups.length}</div><div class="lbl">مجموعة</div></div>
       <div class="stat"><div class="num">${studentCount}</div><div class="lbl">طالب في مجموعاته</div></div>
+      <div class="stat ${fin.rest > 0 ? 'danger' : 'green'}"><div class="num">${fmtMoney(fin.rest)}</div><div class="lbl">متبقي اشتراكات مجموعاته</div></div>
+      <div class="stat ${fin.overdue.length ? 'danger' : 'green'}"><div class="num">${fin.overdue.length}</div><div class="lbl">اشتراك متأخر (${fmtMoney(fin.overdueSum)})</div></div>
     </div>
     <div class="quick-actions">
+      ${groups.length ? `<button class="btn btn-gold btn-lg" data-mg-finance="${esc(groups[0].id)}">💳 اشتراكات مجموعات المدرس</button>
+      <button class="btn btn-outline btn-lg" id="tm-overdue">⏰ كشف المتأخرات</button>` : ''}
       <button class="btn ${teacher.profile_id ? 'btn-outline' : 'btn-gold'} btn-lg" id="tm-account">حساب المدرس وربطه</button>
       ${teacher.phone ? `<a class="btn btn-green btn-lg" target="_blank" rel="noopener"
         href="${esc(waLink(teacher.phone, 'أهلًا أستاذ ' + teacher.full_name))}">واتساب المدرس</a>` : ''}
@@ -2524,8 +2612,10 @@ async function adminTeacherManage(root) {
   $('#tm-edit').addEventListener('click', () => teacherForm(teacher));
   $('#tm-account').addEventListener('click', () =>
     openAccountModal('teacher', teacher, { subjectId: teacher.subject_id }));
+  const tmo = $('#tm-overdue');
+  if (tmo) tmo.addEventListener('click', () => { state.financeTab = 'overdue'; go('finance'); });
   bindManageNav();
-  bindManageGroupCards(enrollments);
+  bindManageGroupCards(enrollments); // يربط أيضًا أزرار 💳 اشتراكات المجموعة
 }
 
 /* ---------- المعلمون ---------- */
@@ -2866,9 +2956,11 @@ async function adminGroups(root) {
           ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
           ${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
           <span class="chip green">${countOf(g.id)} طالب</span>
+          <span class="chip ${g.monthly_fee != null ? 'gold' : 'warn'}">${esc(groupFeeLabel(g))}</span>
         </div></div>
         <div class="item-actions">
           <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
+          <button class="btn btn-gold btn-sm" data-finance-group="${esc(g.id)}">💳 اشتراكات المجموعة</button>
           <button class="btn btn-outline btn-sm" data-enroll-group="${esc(g.id)}">طلاب المجموعة</button>
           <button class="btn btn-ghost btn-sm" data-edit-group="${esc(g.id)}">تعديل</button>
           <button class="btn btn-ghost btn-sm" data-del-group="${esc(g.id)}" style="color:var(--danger)">حذف</button>
@@ -2883,6 +2975,8 @@ async function adminGroups(root) {
     state.attendanceSessionId = '';
     go('attendance');
   }));
+  $$('[data-finance-group]').forEach((b) => b.addEventListener('click', () =>
+    openGroupFinance(b.dataset.financeGroup)));
   $$('[data-enroll-group]').forEach((b) => b.addEventListener('click', () =>
     enrollForm(state.groups.find((x) => String(x.id) === b.dataset.enrollGroup), enrollments)));
   $$('[data-edit-group]').forEach((b) => b.addEventListener('click', () =>
@@ -2927,6 +3021,14 @@ function groupForm(group, preset) {
         options: [{ value: '', label: '— اختر المعلم —' },
           ...state.teachers.map((t) => ({ value: t.id, label: `${t.full_name} (${subjectName(t.subject_id)})` }))] },
       { name: 'grade_label', label: 'الصف الدراسي', value: group && group.grade_label },
+      ...(financeSchemaReady() ? [
+        { name: 'monthly_fee', label: '💳 سعر الاشتراك الشهري للمجموعة (ج.م)', type: 'number', step: '0.01',
+          value: group && group.monthly_fee != null ? group.monthly_fee : '',
+          hint: 'اتركه فارغًا إن لم يُحدد السعر بعد — لا يوجد سعر افتراضي.' },
+        { name: 'fee_due_day', label: 'يوم الاستحقاق الشهري (1–28)', type: 'number', step: '1',
+          value: group && group.fee_due_day != null ? group.fee_due_day : '',
+          hint: 'اختياري: يُستخدم لتجهيز تاريخ استحقاق اشتراكات الشهر.' },
+      ] : []),
       { name: 'schedule_time', label: 'وقت الحصة', type: 'time' },
       { name: 'schedule_text', label: 'مواعيد الحصص (نص حر / ملاحظة)', value: group && group.schedule_text, placeholder: 'مثال: السبت والثلاثاء 6 مساءً' },
       { name: 'is_active', label: 'المجموعة مفعّلة', type: 'checkbox', value: !group || group.is_active !== false },
@@ -2937,6 +3039,10 @@ function groupForm(group, preset) {
         name: v.name, branch_id: v.branch_id || null, subject_id: v.subject_id || null,
         teacher_id: v.teacher_id || null, grade_label: v.grade_label || null,
         schedule_text: composeSchedule(form, v.schedule_text), is_active: v.is_active,
+        ...(financeSchemaReady() ? {
+          monthly_fee: v.monthly_fee == null ? null : v.monthly_fee,
+          fee_due_day: v.fee_due_day == null ? null : Math.min(28, Math.max(1, Math.round(v.fee_due_day))),
+        } : {}),
       };
       if (group) { await updateRow('groups', group.id, payload); toastOk('تم حفظ تعديلات المجموعة'); }
       else { await insertRow('groups', payload); toastOk('تم إنشاء المجموعة ★'); }
@@ -2954,6 +3060,13 @@ function teacherGroupForm(teacher, group) {
     fields: [
       { name: 'name', label: 'اسم المجموعة', required: true, value: group && group.name, placeholder: 'مثال: أولى ثانوي (أ)' },
       { name: 'grade_label', label: 'الصف الدراسي', value: group && group.grade_label },
+      ...(financeSchemaReady() ? [
+        { name: 'monthly_fee', label: '💳 سعر الاشتراك الشهري للمجموعة (ج.م)', type: 'number', step: '0.01',
+          value: group && group.monthly_fee != null ? group.monthly_fee : '',
+          hint: 'اتركه فارغًا إن لم يُحدد السعر بعد — لا يوجد سعر افتراضي.' },
+        { name: 'fee_due_day', label: 'يوم الاستحقاق الشهري (1–28)', type: 'number', step: '1',
+          value: group && group.fee_due_day != null ? group.fee_due_day : '' },
+      ] : []),
       { name: 'schedule_time', label: 'وقت الحصة', type: 'time' },
       { name: 'schedule_text', label: 'مواعيد الحصص (نص حر / ملاحظة)', value: group && group.schedule_text, placeholder: 'مثال: السبت والثلاثاء 6 مساءً' },
       { name: 'is_active', label: 'المجموعة مفعّلة', type: 'checkbox', value: !group || group.is_active !== false },
@@ -2965,6 +3078,10 @@ function teacherGroupForm(teacher, group) {
         schedule_text: composeSchedule(form, v.schedule_text), is_active: v.is_active,
         subject_id: teacher.subject_id, branch_id: subjectBranchId(teacher.subject_id),
         teacher_id: teacher.id,
+        ...(financeSchemaReady() ? {
+          monthly_fee: v.monthly_fee == null ? null : v.monthly_fee,
+          fee_due_day: v.fee_due_day == null ? null : Math.min(28, Math.max(1, Math.round(v.fee_due_day))),
+        } : {}),
       };
       if (group) { await updateRow('groups', group.id, payload); toastOk('تم حفظ تعديلات المجموعة'); }
       else { await insertRow('groups', payload); toastOk('تم إنشاء المجموعة ★ تظهر الآن لطلابك وأولياء أمورهم بمواعيدها'); }
@@ -3263,19 +3380,105 @@ async function saveAttendance(group, session, members, existing) {
 }
 
 /* ============================================================
-   الماليات: الاشتراكات والمدفوعات والمصروفات
+   الماليات واشتراكات المجموعات
+   سعر شهري لكل مجموعة يحدده المدير/معلم المادة (لا سعر افتراضي)،
+   اشتراك كل طالب في مجموعته بمستحق ومدفوع ومتبقٍ وتاريخ استحقاق
+   وحالة مدفوع/جزئي/متأخر، تسجيل دفعات بإيصالات، وكشف متأخرات.
+   المدير يدير الكل؛ المعلم مجموعات مادته فقط (RLS في
+   supabase/group-subscriptions.sql)؛ الطالب/ولي الأمر اشتراكه فقط.
    ============================================================ */
-async function adminFinance(root) {
-  const tab = state.financeTab;
+const PAY_METHOD = { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي', bank: 'تحويل بنكي', other: 'أخرى' };
+
+function subCardHTML(s, opts) {
+  const o = opts || {};
+  const rest = subRest(s);
+  const info = subStatusInfo(s);
+  return `<div class="item-card"><div class="item-main">
+    <div class="item-title">${esc(studentName(s.student_id))} — ${esc(s.month_label)}</div>
+    <div class="item-meta">
+      <span class="chip ${info.cls}">${esc(info.label)}</span>
+      ${s.group_id ? `<span class="chip gold">👥 ${esc(groupName(s.group_id))}</span>` : '<span class="chip">اشتراك عام (غير مرتبط بمجموعة)</span>'}
+      <span>المستحق: <b class="money">${fmtMoney(s.amount)}</b></span>
+      <span>المدفوع: <b class="money">${fmtMoney(s.paid_amount)}</b></span>
+      ${rest > 0 ? `<span>المتبقي: <b class="money">${fmtMoney(rest)}</b></span>` : ''}
+      ${s.due_date ? `<span>الاستحقاق: ${esc(fmtDate(s.due_date))}</span>` : ''}
+    </div></div>
+    <div class="item-actions">
+      ${rest > 0 ? `<button class="btn btn-green btn-sm" data-pay-sub="${esc(s.id)}">تسجيل دفعة</button>` : ''}
+      <button class="btn btn-outline btn-sm" data-payments-sub="${esc(s.id)}">سجل المدفوعات</button>
+      ${o.whatsapp && rest > 0 ? `<button class="btn btn-wa btn-sm" data-overdue-wa="${esc(s.id)}">تذكير واتساب</button>` : ''}
+      ${o.canDelete ? `<button class="btn btn-ghost btn-sm" data-del-sub="${esc(s.id)}" style="color:var(--danger)">حذف</button>` : ''}
+    </div></div>`;
+}
+function bindSubCards(subs, opts) {
+  const find = (id) => subs.find((x) => String(x.id) === String(id));
+  $$('[data-pay-sub]').forEach((b) => b.addEventListener('click', () => paymentForm(find(b.dataset.paySub))));
+  $$('[data-payments-sub]').forEach((b) => b.addEventListener('click', () => paymentsList(find(b.dataset.paymentsSub))));
+  $$('[data-del-sub]').forEach((b) => b.addEventListener('click', () =>
+    confirmModal('حذف الاشتراك', 'سيتم حذف الاشتراك، ومدفوعاته المرتبطة قد تمنع الحذف.', 'حذف الاشتراك',
+      async () => { await deleteRow('subscriptions', b.dataset.delSub); toastOk('تم حذف الاشتراك'); renderView(); })));
+  $$('[data-overdue-wa]').forEach((b) => b.addEventListener('click', () =>
+    overdueWhatsApp(find(b.dataset.overdueWa))));
+}
+async function overdueWhatsApp(sub) {
+  if (!sub) return;
+  const student = state.students.find((s) => String(s.id) === String(sub.student_id));
+  const parents = student ? await studentParentLinks(student.id).catch(() => []) : [];
+  const parent = parents[0];
+  const text = [
+    'السلام عليكم' + (parent ? ` أستاذ/ة ${parent.full_name}` : '') + '،',
+    `تذكير من «المنصة»: اشتراك الطالب ${student ? student.full_name : ''}` +
+      `${sub.group_id ? ` في مجموعة ${groupName(sub.group_id)}` : ''} عن ${sub.month_label}` +
+      ` متبقٍ منه ${fmtMoney(subRest(sub))}` +
+      `${sub.due_date ? ` وكان استحقاقه ${fmtDate(sub.due_date)}` : ''}.`,
+    'نرجو السداد في أقرب وقت، ونشكركم على ثقتكم.',
+    'إدارة المنصة ★',
+  ].join('\n');
+  openWhatsAppReport({
+    title: `تذكير اشتراك — ${student ? student.full_name : ''}`,
+    phone: (parent && parent.phone) || (student && student.phone) || '', text,
+  });
+}
+
+const financeStatsHTML = (sum, countLabel) => `
+  <div class="stats">
+    <div class="stat navy"><div class="num">${fmtMoney(sum.due)}</div><div class="lbl">إجمالي المستحق ${countLabel || ''}</div></div>
+    <div class="stat green"><div class="num">${fmtMoney(sum.collected)}</div><div class="lbl">المحصّل</div></div>
+    <div class="stat ${sum.rest > 0 ? 'danger' : 'green'}"><div class="num">${fmtMoney(sum.rest)}</div><div class="lbl">المتبقي</div></div>
+    <div class="stat ${sum.overdue.length ? 'danger' : 'green'}"><div class="num">${sum.overdue.length}</div>
+      <div class="lbl">اشتراك متأخر (${fmtMoney(sum.overdueSum)})</div></div>
+  </div>`;
+
+async function adminFinance(root) { return financeView(root, state.groups, true); }
+
+async function financeView(root, groups, isAdmin) {
+  const ready = await probeFinanceSchema();
+  let tab = state.financeTab;
+  if (!['groups', 'all', 'overdue', 'expenses'].includes(tab)) tab = 'groups';
+  if (!isAdmin && tab === 'expenses') tab = 'groups';
+  state.financeTab = tab;
   const head = `
-    ${viewHead('الماليات', 'اشتراكات الطلاب ومدفوعاتها بإيصالات مرقمة، ومصروفات المنصة.',
-      `<button class="btn btn-gold" id="add-subscription">+ اشتراك جديد</button>
-       <button class="btn" id="add-expense">+ مصروف جديد</button>`)}
-    <div class="tabs" style="max-width:480px">
-      <button type="button" data-fin-tab="subscriptions" class="${tab === 'subscriptions' ? 'active' : ''}">الاشتراكات والمدفوعات</button>
-      <button type="button" data-fin-tab="expenses" class="${tab === 'expenses' ? 'active' : ''}">المصروفات</button>
+    ${viewHead(isAdmin ? '💳 الماليات واشتراكات المجموعات' : '💳 اشتراكات مجموعاتي',
+      'سعر الاشتراك الشهري لكل مجموعة، واشتراك كل طالب فيها: المستحق والمدفوع والمتبقي وتاريخ الاستحقاق، مع كشف المتأخرات وتسجيل الدفعات بإيصالات مرقمة.',
+      `${isAdmin ? '<button class="btn" id="add-expense">+ مصروف جديد</button>' : ''}
+       <button class="btn btn-gold" id="add-subscription">+ اشتراك طالب</button>`)}
+    <div class="tabs" style="max-width:760px">
+      <button type="button" data-fin-tab="groups" class="${tab === 'groups' ? 'active' : ''}">💳 اشتراكات المجموعات</button>
+      <button type="button" data-fin-tab="all" class="${tab === 'all' ? 'active' : ''}">كل الاشتراكات والمدفوعات</button>
+      <button type="button" data-fin-tab="overdue" class="${tab === 'overdue' ? 'active' : ''}">⏰ كشف المتأخرات</button>
+      ${isAdmin ? `<button type="button" data-fin-tab="expenses" class="${tab === 'expenses' ? 'active' : ''}">المصروفات</button>` : ''}
     </div>`;
-  if (tab === 'expenses') {
+  const bindHead = () => {
+    $$('[data-fin-tab]').forEach((b) => b.addEventListener('click', () => {
+      state.financeTab = b.dataset.finTab; renderView();
+    }));
+    $('#add-subscription').addEventListener('click', () =>
+      subscriptionForm(null, state.financeGroupId || '', groups));
+    const ae = $('#add-expense');
+    if (ae) ae.addEventListener('click', () => expenseForm());
+  };
+
+  if (tab === 'expenses' && isAdmin) {
     const expenses = await q('expenses', (x) => x.order('expense_date', { ascending: false }).limit(100));
     const total = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
     root.innerHTML = head + `
@@ -3293,88 +3496,305 @@ async function adminFinance(root) {
     $$('[data-del-expense]').forEach((b) => b.addEventListener('click', () =>
       confirmModal('حذف المصروف', 'سيتم حذف هذا المصروف نهائيًا.', 'حذف',
         async () => { await deleteRow('expenses', b.dataset.delExpense); toastOk('تم حذف المصروف'); renderView(); })));
-  } else {
-    const subs = await q('subscriptions', (x) => x.order('id', { ascending: false }).limit(150));
-    const unpaid = subs.filter((s) => Number(s.amount || 0) - Number(s.paid_amount || 0) > 0);
-    const collected = subs.reduce((s, x) => s + Number(x.paid_amount || 0), 0);
-    const outstanding = unpaid.reduce((s, x) => s + (Number(x.amount || 0) - Number(x.paid_amount || 0)), 0);
+    bindHead();
+    return;
+  }
+
+  if (!ready && tab !== 'all') {
+    root.innerHTML = head + financeSetupHTML();
+    bindHead();
+    return;
+  }
+
+  /* نطاق الاشتراكات: المدير الكل، المعلم مجموعاته فقط */
+  const groupIds = groups.map((g) => g.id);
+  let subs = [];
+  if (isAdmin) {
+    subs = await q('subscriptions', (x) => x.order('id', { ascending: false }).limit(500));
+  } else if (groupIds.length) {
+    subs = await q('subscriptions', (x) => x.in('group_id', groupIds)
+      .order('id', { ascending: false }).limit(500));
+  }
+
+  if (tab === 'all') {
+    const sum = financeSummary(subs);
+    root.innerHTML = head + financeStatsHTML(sum, `(${subs.length} اشتراك)`) + `
+      ${!ready ? '<p class="muted small">ملحوظة: اشتراكات المجموعات لم تُفعَّل بعد — شغّل supabase/group-subscriptions.sql لربط الاشتراكات بالمجموعات وأسعارها.</p>' : ''}
+      ${subs.length ? `<div class="list">${subs.map((s) => subCardHTML(s, { canDelete: true })).join('')}</div>`
+      : emptyState('لا توجد اشتراكات بعد',
+          'حدد سعر مجموعة من تبويب «اشتراكات المجموعات» ثم أنشئ اشتراكات طلابها، أو أضف اشتراك طالب من الزر بالأعلى.')}`;
+    bindSubCards(subs, {});
+    bindHead();
+    return;
+  }
+
+  if (tab === 'overdue') {
+    const overdue = subs.filter(subIsOverdue)
+      .sort((a, b) => String(a.due_date).localeCompare(String(b.due_date)));
+    const sum = financeSummary(overdue);
     root.innerHTML = head + `
       <div class="stats">
-        <div class="stat green"><div class="num">${fmtMoney(collected)}</div><div class="lbl">إجمالي المحصّل</div></div>
-        <div class="stat danger"><div class="num">${fmtMoney(outstanding)}</div><div class="lbl">المتبقي على الطلاب (${unpaid.length} اشتراك)</div></div>
+        <div class="stat danger"><div class="num">${overdue.length}</div><div class="lbl">اشتراك متأخر عن استحقاقه</div></div>
+        <div class="stat danger"><div class="num">${fmtMoney(sum.rest)}</div><div class="lbl">إجمالي المتأخرات</div></div>
       </div>
-      ${subs.length ? `<div class="list">${subs.map((s) => {
-        const rest = Number(s.amount || 0) - Number(s.paid_amount || 0);
-        const statusKey = rest <= 0 ? 'paid' : (Number(s.paid_amount || 0) > 0 ? 'partially_paid' : (s.status || 'unpaid'));
+      ${overdue.length ? `<div class="list">${overdue.map((s) =>
+        subCardHTML(s, { whatsapp: true })).join('')}</div>`
+      : emptyState('لا متأخرات ★', 'كل الاشتراكات إما خالصة أو لم يحن استحقاقها بعد. المتأخر هو ما بقي منه مبلغ وتجاوز تاريخ استحقاقه.')}`;
+    bindSubCards(overdue, {});
+    bindHead();
+    return;
+  }
+
+  /* تبويب اشتراكات المجموعات */
+  if (!groups.length) {
+    root.innerHTML = head + emptyState('لا توجد مجموعات بعد',
+      isAdmin ? 'أنشئ مجموعة من «إدارة المواد والمجموعات» ثم حدد سعر اشتراكها هنا.'
+              : 'ستظهر مجموعاتك هنا فور إسنادها إليك، ولكل مجموعة سعر اشتراكها واشتراكات طلابها.');
+    bindHead();
+    return;
+  }
+  if (!state.financeGroupId || !groups.some((g) => String(g.id) === String(state.financeGroupId))) {
+    state.financeGroupId = groups[0].id;
+    state.financeMonth = '';
+  }
+  const group = groups.find((g) => String(g.id) === String(state.financeGroupId));
+  const enrollments = await q('group_students', (x) => x.eq('group_id', group.id));
+  let members = state.students.filter((s) =>
+    enrollments.some((e) => String(e.student_id) === String(s.id)));
+  if (members.length < enrollments.length && enrollments.length) {
+    members = await q('students', (x) => x.in('id', enrollments.map((e) => e.student_id))
+      .order('full_name'));
+    members.forEach((m) => {
+      if (!state.students.some((s) => String(s.id) === String(m.id))) state.students.push(m);
+    });
+  }
+  const groupSubs = subs.filter((s) => String(s.group_id) === String(group.id));
+  const months = Array.from(new Set([monthLabelNow(),
+    ...groupSubs.map((s) => s.month_label).filter(Boolean)]));
+  if (!state.financeMonth || !months.includes(state.financeMonth)) {
+    state.financeMonth = months[0];
+  }
+  const month = state.financeMonth;
+  const monthSubs = groupSubs.filter((s) => s.month_label === month);
+  const subOf = (sid) => monthSubs.find((s) => String(s.student_id) === String(sid));
+  const missing = members.filter((m) => !subOf(m.id));
+  const sum = financeSummary(monthSubs);
+  const allSum = financeSummary(groupSubs);
+
+  root.innerHTML = head + `
+    <div class="toolbar">
+      <div class="field"><label>المجموعة</label>
+        <select id="fin-group">${groups.map((g) =>
+          `<option value="${esc(g.id)}"${String(g.id) === String(group.id) ? ' selected' : ''}>${esc(g.name)} — ${esc(subjectName(g.subject_id))} (${esc(groupFeeLabel(g))})</option>`).join('')}</select></div>
+      <div class="field"><label>الشهر / الفترة</label>
+        <select id="fin-month">${months.map((m) =>
+          `<option value="${esc(m)}"${m === month ? ' selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>👥 ${esc(group.name)} — ${esc(subjectName(group.subject_id))}</h3>
+        <span class="chip ${group.monthly_fee != null ? 'gold' : 'warn'}">${esc(groupFeeLabel(group))}${group.fee_due_day ? ` — الاستحقاق يوم ${group.fee_due_day} شهريًا` : ''}</span></div>
+      <p class="muted small">المعلم: ${esc(teacherName(group.teacher_id))}${group.grade_label ? ' — ' + esc(group.grade_label) : ''}
+        ${group.schedule_text ? ' — ' + esc(group.schedule_text) : ''} — ${members.length} طالب مسجل في المجموعة.</p>
+      <div class="quick-actions">
+        <button class="btn btn-gold btn-lg" id="fin-set-fee">💳 ${group.monthly_fee != null ? 'تعديل سعر الاشتراك الشهري' : 'تحديد سعر الاشتراك الشهري'}</button>
+        <button class="btn btn-green btn-lg" id="fin-bulk">إنشاء اشتراكات ${esc(month)} لكل الطلاب${missing.length ? ` (${missing.length} بلا اشتراك)` : ''}</button>
+        <button class="btn btn-lg" id="fin-add-one">+ اشتراك طالب في هذه المجموعة</button>
+        <button class="btn btn-outline btn-lg" id="fin-overdue-tab">⏰ كشف المتأخرات</button>
+      </div>
+      ${group.monthly_fee == null ? '<p class="muted small">سعر هذه المجموعة غير محدد بعد — حدده من الزر الذهبي، أو اكتب مبلغ الاشتراك يدويًا عند إنشاء اشتراكات الشهر. لا يوجد أي سعر افتراضي.</p>' : ''}
+    </div>
+    <h3 class="manage-h">ملخص ${esc(month)} في هذه المجموعة</h3>
+    ${financeStatsHTML(sum, `(${monthSubs.length} اشتراك)`)}
+    <p class="muted small">إجمالي المجموعة عبر كل الفترات: مستحق ${fmtMoney(allSum.due)}، محصّل ${fmtMoney(allSum.collected)}،
+      متبقٍ ${fmtMoney(allSum.rest)}، متأخرات ${allSum.overdue.length} اشتراك بمبلغ ${fmtMoney(allSum.overdueSum)}.</p>
+    <h3 class="manage-h">اشتراكات طلاب المجموعة — ${esc(month)}</h3>
+    ${members.length ? `<div class="list">${members.map((m) => {
+        const s = subOf(m.id);
+        if (s) return subCardHTML(s, { canDelete: true, whatsapp: subIsOverdue(s) });
         return `<div class="item-card"><div class="item-main">
-          <div class="item-title">${esc(studentName(s.student_id))} — ${esc(s.month_label)}</div>
-          <div class="item-meta">
-            <span class="chip ${rest <= 0 ? 'green' : statusKey === 'partially_paid' ? 'warn' : 'danger'}">${esc(SUB_STATUS[statusKey] || statusKey)}</span>
-            <span>الاشتراك: <b class="money">${fmtMoney(s.amount)}</b></span>
-            <span>المدفوع: <b class="money">${fmtMoney(s.paid_amount)}</b></span>
-            ${rest > 0 ? `<span>المتبقي: <b class="money">${fmtMoney(rest)}</b></span>` : ''}
-          </div></div>
+          <div class="item-title">${esc(m.full_name)} — ${esc(month)}</div>
+          <div class="item-meta"><span class="chip warn">لا اشتراك لهذا الشهر بعد</span>
+          <span class="chip gold">👥 ${esc(group.name)}</span>
+          ${group.monthly_fee != null ? `<span>سعر المجموعة: <b class="money">${fmtMoney(group.monthly_fee)}</b></span>` : ''}</div></div>
           <div class="item-actions">
-            ${rest > 0 ? `<button class="btn btn-green btn-sm" data-pay-sub="${esc(s.id)}">تسجيل دفعة</button>` : ''}
-            <button class="btn btn-outline btn-sm" data-payments-sub="${esc(s.id)}">سجل المدفوعات</button>
-            <button class="btn btn-ghost btn-sm" data-del-sub="${esc(s.id)}" style="color:var(--danger)">حذف</button>
+            <button class="btn btn-gold btn-sm" data-create-sub="${esc(m.id)}">+ إنشاء اشتراكه</button>
           </div></div>`;
       }).join('')}</div>`
-      : emptyState('لا توجد اشتراكات بعد', 'أنشئ اشتراك طالب من زر «+ اشتراك جديد» أو من بطاقة الطالب في قسم «الطلاب».')}`;
-    $$('[data-pay-sub]').forEach((b) => b.addEventListener('click', () =>
-      paymentForm(subs.find((x) => String(x.id) === b.dataset.paySub))));
-    $$('[data-payments-sub]').forEach((b) => b.addEventListener('click', () =>
-      paymentsList(subs.find((x) => String(x.id) === b.dataset.paymentsSub))));
-    $$('[data-del-sub]').forEach((b) => b.addEventListener('click', () =>
-      confirmModal('حذف الاشتراك', 'سيتم حذف الاشتراك ومدفوعاته المرتبطة قد تمنع الحذف.', 'حذف الاشتراك',
-        async () => { await deleteRow('subscriptions', b.dataset.delSub); toastOk('تم حذف الاشتراك'); renderView(); })));
-  }
-  $$('[data-fin-tab]').forEach((b) => b.addEventListener('click', () => {
-    state.financeTab = b.dataset.finTab; renderView();
+    : emptyState('لا طلاب مسجلين في هذه المجموعة بعد',
+        'سجّل طلاب المجموعة من بطاقتها في «المجموعات» أو «إدارة المواد والمجموعات»، ثم أنشئ اشتراكاتهم هنا.')}`;
+  $('#fin-group').addEventListener('change', (e) => {
+    state.financeGroupId = e.target.value;
+    state.financeMonth = '';
+    renderView();
+  });
+  $('#fin-month').addEventListener('change', (e) => {
+    state.financeMonth = e.target.value;
+    renderView();
+  });
+  $('#fin-set-fee').addEventListener('click', () => groupFeeForm(group));
+  $('#fin-bulk').addEventListener('click', () =>
+    bulkSubscriptionsForm(group, members, groupSubs));
+  $('#fin-add-one').addEventListener('click', () =>
+    subscriptionForm(null, group.id, groups));
+  $('#fin-overdue-tab').addEventListener('click', () => {
+    state.financeTab = 'overdue'; renderView();
+  });
+  $$('[data-create-sub]').forEach((b) => b.addEventListener('click', () => {
+    const st = members.find((m) => String(m.id) === b.dataset.createSub);
+    subscriptionForm(st, group.id, groups);
   }));
-  $('#add-subscription').addEventListener('click', () => subscriptionForm());
-  $('#add-expense').addEventListener('click', () => expenseForm());
+  bindSubCards(monthSubs, {});
+  bindHead();
 }
 
-function subscriptionForm(student) {
-  if (!state.students.length) { toastErr('أضف طالبًا أولًا قبل إنشاء اشتراك.'); return; }
+function groupFeeForm(group) {
   openFormModal({
-    title: 'اشتراك جديد', submitLabel: 'إنشاء الاشتراك',
+    title: `💳 سعر اشتراك مجموعة: ${group.name}`,
+    submitLabel: 'حفظ سعر الاشتراك',
+    fields: [
+      { name: 'monthly_fee', label: 'سعر الاشتراك الشهري (ج.م)', type: 'number', step: '0.01',
+        value: group.monthly_fee != null ? group.monthly_fee : '',
+        hint: 'اتركه فارغًا لإلغاء تحديد السعر. تغيير السعر لا يغيّر الاشتراكات المنشأة قبل ذلك.' },
+      { name: 'fee_due_day', label: 'يوم الاستحقاق الشهري (1–28)', type: 'number', step: '1',
+        value: group.fee_due_day != null ? group.fee_due_day : '',
+        hint: 'اختياري: يُقترح به تاريخ استحقاق اشتراكات كل شهر.' },
+    ],
+    onSubmit: async (v) => {
+      const payload = {
+        monthly_fee: v.monthly_fee == null ? null : v.monthly_fee,
+        fee_due_day: v.fee_due_day == null ? null
+          : Math.min(28, Math.max(1, Math.round(v.fee_due_day))),
+      };
+      await updateRow('groups', group.id, payload);
+      Object.assign(group, payload);
+      const inState = state.groups.find((g) => String(g.id) === String(group.id));
+      if (inState) Object.assign(inState, payload);
+      toastOk(payload.monthly_fee == null
+        ? 'تم إلغاء تحديد سعر المجموعة'
+        : `تم تحديد اشتراك ${group.name} الشهري: ${fmtMoney(payload.monthly_fee)} ★`);
+      renderView();
+    },
+  });
+}
+
+const defaultDueDate = (group) => {
+  const d = new Date();
+  const day = group && group.fee_due_day
+    ? Math.min(28, Math.max(1, Number(group.fee_due_day))) : d.getDate();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(day)}`;
+};
+
+function bulkSubscriptionsForm(group, members, groupSubs) {
+  if (!members.length) { toastErr('لا طلاب مسجلين في هذه المجموعة بعد — سجّل طلابها أولًا.'); return; }
+  openFormModal({
+    title: `إنشاء اشتراكات مجموعة: ${group.name}`,
+    submitLabel: 'إنشاء اشتراكات الطلاب',
+    fields: [
+      { name: 'month_label', label: 'الشهر / الفترة', required: true,
+        value: state.financeMonth || monthLabelNow(), placeholder: 'مثال: ديسمبر 2026' },
+      { name: 'amount', label: 'قيمة اشتراك كل طالب (ج.م)', type: 'number', required: true, step: '0.01',
+        value: group.monthly_fee != null ? group.monthly_fee : '',
+        hint: group.monthly_fee != null
+          ? `مأخوذ من سعر المجموعة الشهري (${fmtMoney(group.monthly_fee)}) ويمكن تعديله لهذا الشهر فقط.`
+          : 'سعر المجموعة غير محدد بعد — اكتب مبلغ هذا الشهر يدويًا، أو حدد سعر المجموعة أولًا.' },
+      { name: 'due_date', label: 'تاريخ الاستحقاق', type: 'date', required: true,
+        value: defaultDueDate(group),
+        hint: 'بعد هذا التاريخ يظهر الاشتراك غير الخالص في كشف المتأخرات.' },
+    ],
+    extraHTML: `<p class="muted small">سيُنشأ اشتراك لكل طالب مسجل في المجموعة (${members.length} طالب).
+      من له اشتراك لنفس الشهر في هذه المجموعة سيُتخطى ولا يتكرر.</p>`,
+    onSubmit: async (v) => {
+      const existing = new Set(groupSubs
+        .filter((s) => s.month_label === v.month_label)
+        .map((s) => String(s.student_id)));
+      let created = 0;
+      let skipped = 0;
+      for (const m of members) {
+        if (existing.has(String(m.id))) { skipped += 1; continue; }
+        await insertRow('subscriptions', {
+          student_id: m.id, group_id: group.id, month_label: v.month_label,
+          amount: v.amount, paid_amount: 0, status: 'unpaid', due_date: v.due_date,
+        });
+        created += 1;
+      }
+      state.financeMonth = v.month_label;
+      toastOk(`تم إنشاء ${created} اشتراك في ${group.name} عن ${v.month_label}` +
+        (skipped ? ` — وتخطي ${skipped} طالب لهم اشتراك لنفس الشهر.` : ' ★'));
+      renderView();
+    },
+  });
+}
+
+function subscriptionForm(student, presetGroupId, groupsScope) {
+  const groups = groupsScope && groupsScope.length ? groupsScope : state.groups;
+  const presetGroup = groups.find((g) => String(g.id) === String(presetGroupId || ''));
+  if (!state.students.length) { toastErr('أضف طالبًا أولًا قبل إنشاء اشتراك.'); return; }
+  const ready = financeSchemaReady();
+  openFormModal({
+    title: presetGroup ? `اشتراك جديد — مجموعة ${presetGroup.name}` : 'اشتراك جديد',
+    submitLabel: 'إنشاء الاشتراك',
     fields: [
       { name: 'student_id', label: 'الطالب', type: 'select', required: true, value: student && student.id,
         options: state.students.map((s) => ({ value: s.id, label: `${s.full_name} — ${s.grade_label || ''}` })) },
-      { name: 'month_label', label: 'الشهر / الفترة', required: true, value: monthLabelNow(),
-        placeholder: 'مثال: ديسمبر 2026' },
-      { name: 'amount', label: 'قيمة الاشتراك (ج.م)', type: 'number', required: true, step: '0.01' },
+      ...(ready ? [{
+        name: 'group_id', label: 'المجموعة', type: 'select', value: presetGroupId || '',
+        options: [{ value: '', label: '— اشتراك عام (غير مرتبط بمجموعة) —' },
+          ...groups.map((g) => ({ value: g.id,
+            label: `${g.name} — ${subjectName(g.subject_id)} (${groupFeeLabel(g)})` }))],
+        hint: 'اختر مجموعة الطالب ليُحسب اشتراكه ضمن اشتراكاتها ومتأخراتها.',
+      }] : []),
+      { name: 'month_label', label: 'الشهر / الفترة', required: true,
+        value: state.financeMonth || monthLabelNow(), placeholder: 'مثال: ديسمبر 2026' },
+      { name: 'amount', label: 'المبلغ المستحق (ج.م)', type: 'number', required: true, step: '0.01',
+        value: presetGroup && presetGroup.monthly_fee != null ? presetGroup.monthly_fee : '',
+        hint: presetGroup && presetGroup.monthly_fee != null
+          ? `مأخوذ من سعر المجموعة الشهري (${fmtMoney(presetGroup.monthly_fee)}) ويمكن تعديله لهذا الطالب.` : '' },
+      ...(ready ? [{
+        name: 'due_date', label: 'تاريخ الاستحقاق', type: 'date',
+        value: defaultDueDate(presetGroup),
+        hint: 'بعد هذا التاريخ يظهر الاشتراك غير الخالص في كشف المتأخرات.',
+      }] : []),
       { name: 'paid_amount', label: 'المدفوع الآن (ج.م)', type: 'number', step: '0.01', value: 0 },
     ],
+    onOpen: (form) => {
+      const groupSel = form.elements.group_id;
+      if (!groupSel) return;
+      groupSel.addEventListener('change', () => {
+        const g = groups.find((x) => String(x.id) === String(groupSel.value));
+        const amountEl = form.elements.amount;
+        if (g && g.monthly_fee != null && amountEl) amountEl.value = g.monthly_fee;
+        const dueEl = form.elements.due_date;
+        if (g && dueEl) dueEl.value = defaultDueDate(g);
+      });
+    },
     onSubmit: async (v) => {
       const paid = Number(v.paid_amount || 0);
       const status = paid >= Number(v.amount) ? 'paid' : paid > 0 ? 'partially_paid' : 'unpaid';
       await insertRow('subscriptions', {
         student_id: v.student_id, month_label: v.month_label,
         amount: v.amount, paid_amount: paid, status,
+        ...(ready ? { group_id: v.group_id || null, due_date: v.due_date || null } : {}),
       });
-      toastOk('تم إنشاء الاشتراك');
-      if (state.view === 'finance') await renderView(); else await refreshAdmin();
+      toastOk('تم إنشاء الاشتراك ★');
+      if (v.group_id) { state.financeGroupId = v.group_id; state.financeMonth = v.month_label; }
+      renderView();
     },
   });
 }
 
 function paymentForm(sub) {
-  const rest = Number(sub.amount || 0) - Number(sub.paid_amount || 0);
+  if (!sub) return;
+  const rest = subRest(sub);
   openFormModal({
     title: `تسجيل دفعة — ${studentName(sub.student_id)}`,
     submitLabel: 'تسجيل الدفعة وإصدار الإيصال',
     fields: [
       { name: 'amount', label: 'مبلغ الدفعة (ج.م)', type: 'number', required: true, step: '0.01',
-        value: rest > 0 ? rest : '', hint: `المتبقي على هذا الاشتراك: ${fmtMoney(rest)}` },
+        value: rest > 0 ? rest : '',
+        hint: `اشتراك ${sub.month_label}${sub.group_id ? ' — مجموعة ' + groupName(sub.group_id) : ''}، المتبقي: ${fmtMoney(rest)}` },
       { name: 'method', label: 'طريقة الدفع', type: 'select', required: true,
-        options: [
-          { value: 'cash', label: 'نقدًا' }, { value: 'vodafone_cash', label: 'فودافون كاش' },
-          { value: 'instapay', label: 'إنستاباي' }, { value: 'bank', label: 'تحويل بنكي' },
-          { value: 'other', label: 'أخرى' },
-        ] },
+        options: Object.keys(PAY_METHOD).map((k) => ({ value: k, label: PAY_METHOD[k] })) },
       { name: 'receipt_no', label: 'رقم الإيصال', placeholder: 'اتركه فارغًا لتوليده تلقائيًا' },
       { name: 'paid_at', label: 'تاريخ الدفع', type: 'date', required: true, value: todayISO() },
     ],
@@ -3387,22 +3807,23 @@ function paymentForm(sub) {
       const newPaid = Number(sub.paid_amount || 0) + Number(v.amount);
       const status = newPaid >= Number(sub.amount) ? 'paid' : 'partially_paid';
       await updateRow('subscriptions', sub.id, { paid_amount: newPaid, status });
-      toastOk(`تم تسجيل الدفعة ★ رقم الإيصال: ${receipt}`);
-      await renderView();
+      toastOk(`تم تسجيل الدفعة ★ رقم الإيصال: ${receipt}` +
+        (newPaid >= Number(sub.amount) ? ' — الاشتراك خالص بالكامل ✓' : ''));
+      renderView();
     },
   });
 }
 
 async function paymentsList(sub) {
+  if (!sub) return;
   const payments = await q('payments', (x) => x.eq('subscription_id', sub.id)
     .order('paid_at', { ascending: false }));
-  const METHOD = { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي', bank: 'تحويل بنكي', other: 'أخرى' };
   openModal(`مدفوعات ${studentName(sub.student_id)} — ${sub.month_label}`,
     payments.length ? `<div class="list">${payments.map((p) => `
       <div class="item-card"><div class="item-main">
         <div class="item-title"><span class="money">${fmtMoney(p.amount)}</span></div>
         <div class="item-meta"><span>${esc(fmtDate(p.paid_at))}</span>
-        <span>${esc(METHOD[p.method] || p.method || '')}</span>
+        <span>${esc(PAY_METHOD[p.method] || p.method || '')}</span>
         ${p.receipt_no ? `<span class="chip gold">إيصال: ${esc(p.receipt_no)}</span>` : ''}</div>
       </div></div>`).join('')}</div>`
     : '<p class="muted">لا توجد مدفوعات مسجلة على هذا الاشتراك بعد.</p>',
@@ -3430,6 +3851,7 @@ function expenseForm() {
     },
   });
 }
+
 
 /* ============================================================
    المحتوى: دروس / واجبات / امتحانات
@@ -4005,6 +4427,7 @@ async function renderTeacherView(root) {
   }
   const myGroups = state.groups.filter((g) => g.teacher_id === teacher.id);
   const v = state.view;
+  if (v === 'finance') return financeView(root, myGroups, false);
   if (v === 'attendance') return attendanceView(root, myGroups);
   if (v === 'content') return contentView(root, myGroups, false);
   if (v === 'groups') {
@@ -4022,9 +4445,11 @@ async function renderTeacherView(root) {
             ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
             ${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
             <span class="chip green">${enrollments.filter((e) => e.group_id === g.id).length} طالب</span>
+            <span class="chip ${g.monthly_fee != null ? 'gold' : 'warn'}">${esc(groupFeeLabel(g))}</span>
           </div></div>
           <div class="item-actions">
             <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
+            <button class="btn btn-gold btn-sm" data-finance-group="${esc(g.id)}">💳 اشتراكات المجموعة</button>
             <button class="btn btn-outline btn-sm" data-content-group="${esc(g.id)}">+ درس / واجب</button>
             <button class="btn btn-ghost btn-sm" data-edit-my-group="${esc(g.id)}">تعديل المواعيد</button>
             <button class="btn btn-ghost btn-sm" data-del-my-group="${esc(g.id)}" style="color:var(--danger)">حذف</button>
@@ -4053,6 +4478,8 @@ async function renderTeacherView(root) {
       state.contentTab = 'lessons';
       go('content');
     }));
+    $$('[data-finance-group]').forEach((b) => b.addEventListener('click', () =>
+      openGroupFinance(b.dataset.financeGroup)));
     return;
   }
   /* لوحة المعلم */
@@ -4061,12 +4488,18 @@ async function renderTeacherView(root) {
     ? await q('sessions', (x) => x.eq('session_date', todayISO())
         .in('group_id', myGroups.map((g) => g.id)))
     : [];
+  const mySubs = myGroups.length
+    ? await q('subscriptions', (x) => x.in('group_id', myGroups.map((g) => g.id))).catch(() => [])
+    : [];
+  const myFin = financeSummary(mySubs);
   root.innerHTML = `
     ${viewHead(`أهلًا، ${teacher.full_name}`, `معلم ${subjectName(teacher.subject_id)} — ${branchName(subjectBranchId(teacher.subject_id))}`)}
     <div class="stats">
       <div class="stat navy"><div class="num">${myGroups.length}</div><div class="lbl">مجموعاتي</div></div>
       <div class="stat green"><div class="num">${todaySessions.length}</div><div class="lbl">حصص اليوم</div></div>
       <div class="stat danger"><div class="num">${myPendingRequests.length}</div><div class="lbl">طلب تسجيل جديد في مادتك</div></div>
+      <div class="stat ${myFin.rest > 0 ? 'danger' : 'green'}"><div class="num">${fmtMoney(myFin.rest)}</div><div class="lbl">متبقي اشتراكات مجموعاتي</div></div>
+      <div class="stat ${myFin.overdue.length ? 'danger' : 'green'}"><div class="num">${myFin.overdue.length}</div><div class="lbl">اشتراك متأخر (${fmtMoney(myFin.overdueSum)})</div></div>
     </div>
     ${myPendingRequests.length ? `<div class="req-alert" role="alert">
       <span>🔔 عندك <b>${myPendingRequests.length} طلب تسجيل جديد</b> في مادة ${esc(subjectName(teacher.subject_id))} — أحدثها: ${esc(myPendingRequests[0].student_name)}.</span></div>
@@ -4084,6 +4517,7 @@ async function renderTeacherView(root) {
       <button class="btn btn-gold btn-lg" id="t-upload">⬆ رفع مواد / شروحات</button>
       <button class="btn btn-outline btn-lg" id="t-panel">🧑‍🏫 لوحة تحكم مادتي</button>
       <button class="btn btn-green btn-lg" id="t-attendance">تسجيل حضور اليوم</button>
+      <button class="btn btn-gold btn-lg" id="t-finance">💳 اشتراكات مجموعاتي والمتأخرات</button>
       <button class="btn btn-gold btn-lg" id="t-lesson">+ درس جديد</button>
       <button class="btn btn-lg" id="t-assignment">+ واجب جديد</button>
       <button class="btn btn-wa btn-lg" id="t-report">تقرير واتساب لولي أمر</button>
@@ -4093,9 +4527,11 @@ async function renderTeacherView(root) {
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(g.name)}</div>
           <div class="item-meta">${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
-          ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}</div></div>
+          ${g.grade_label ? `<span>${esc(g.grade_label)}</span>` : ''}
+          <span class="chip ${g.monthly_fee != null ? 'gold' : 'warn'}">${esc(groupFeeLabel(g))}</span></div></div>
           <div class="item-actions">
             <button class="btn btn-green btn-sm" data-att-group="${esc(g.id)}">تسجيل الحضور</button>
+            <button class="btn btn-gold btn-sm" data-finance-group="${esc(g.id)}">💳 اشتراكات المجموعة</button>
           </div></div>`).join('')}</div>`
       : '<p class="muted">لا توجد مجموعات مسندة إليك بعد.</p>'}
     </div>`;
@@ -4112,6 +4548,9 @@ async function renderTeacherView(root) {
   $('#t-upload').addEventListener('click', () => openMySubject('sp-upload-btn'));
   $('#t-panel').addEventListener('click', () => openMySubject('sp-teacher-btn'));
   $('#t-attendance').addEventListener('click', () => go('attendance'));
+  $('#t-finance').addEventListener('click', () => { state.financeTab = 'groups'; go('finance'); });
+  $$('[data-finance-group]').forEach((b) => b.addEventListener('click', () =>
+    openGroupFinance(b.dataset.financeGroup)));
   $('#t-lesson').addEventListener('click', () => {
     if (!myGroups.length) { toastErr('لا توجد مجموعات مسندة إليك بعد.'); return; }
     contentForm('lessons', myGroups);
@@ -4184,10 +4623,10 @@ async function renderStudentView(root) {
         .order('id', { ascending: false }).limit(1));
       if (subs.length) {
         const rest = Number(subs[0].amount || 0) - Number(subs[0].paid_amount || 0);
-        nextNote = `<div class="panel"><h3>آخر اشتراك — ${esc(subs[0].month_label)}</h3>
-          <p>قيمة الاشتراك <b class="money">${fmtMoney(subs[0].amount)}</b>،
+        nextNote = `<div class="panel"><h3>آخر اشتراك — ${esc(subs[0].month_label)}${subs[0].group_id ? ' — مجموعة ' + esc(groupName(subs[0].group_id)) : ''}</h3>
+          <p>المستحق <b class="money">${fmtMoney(subs[0].amount)}</b>،
           المدفوع <b class="money">${fmtMoney(subs[0].paid_amount)}</b>
-          ${rest > 0 ? `، والمتبقي <b class="money">${fmtMoney(rest)}</b>.` : ' — خالص بالكامل ✓'}</p></div>`;
+          ${rest > 0 ? `، والمتبقي <b class="money">${fmtMoney(rest)}</b>${subs[0].due_date ? ' — الاستحقاق ' + esc(fmtDate(subs[0].due_date)) : ''} (${esc(subStatusInfo(subs[0]).label)}).` : ' — خالص بالكامل ✓'}</p></div>`;
       }
     }
     root.innerHTML = `
@@ -4245,17 +4684,21 @@ async function renderStudentView(root) {
       .order('id', { ascending: false }));
     root.innerHTML = `
       ${viewHead('اشتراكاتي', 'حالة اشتراكاتك الشهرية والمدفوع منها.')}
-      ${subs.length ? `<div class="list">${subs.map((s) => {
-        const rest = Number(s.amount || 0) - Number(s.paid_amount || 0);
+      ${subs.length ? financeStatsHTML(financeSummary(subs), `(${subs.length} اشتراك)`) +
+        `<div class="list">${subs.map((s) => {
+        const rest = subRest(s);
+        const info = subStatusInfo(s);
         return `<div class="item-card"><div class="item-main">
-          <div class="item-title">${esc(s.month_label)}</div>
+          <div class="item-title">${esc(s.month_label)}${s.group_id ? ' — مجموعة ' + esc(groupName(s.group_id)) : ''}</div>
           <div class="item-meta">
-            <span class="chip ${rest <= 0 ? 'green' : 'warn'}">${rest <= 0 ? 'خالص ✓' : 'متبقي ' + fmtMoney(rest)}</span>
-            <span>الاشتراك: <b class="money">${fmtMoney(s.amount)}</b></span>
+            <span class="chip ${info.cls}">${esc(info.label)}</span>
+            <span>المستحق: <b class="money">${fmtMoney(s.amount)}</b></span>
             <span>المدفوع: <b class="money">${fmtMoney(s.paid_amount)}</b></span>
+            ${rest > 0 ? `<span>المتبقي: <b class="money">${fmtMoney(rest)}</b></span>` : ''}
+            ${s.due_date ? `<span>الاستحقاق: ${esc(fmtDate(s.due_date))}</span>` : ''}
           </div></div></div>`;
       }).join('')}</div>`
-      : emptyState('لا توجد اشتراكات مسجلة بعد', 'ستظهر اشتراكاتك هنا فور إنشائها من إدارة المنصة.')}`;
+      : emptyState('لا توجد اشتراكات مسجلة بعد', 'ستظهر اشتراكاتك هنا فور إنشائها من إدارة المنصة أو معلم مجموعتك.')}`;
     return;
   }
 
@@ -4360,9 +4803,8 @@ async function renderParentView(root) {
       const counts = {};
       att.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
       const subs = await q('subscriptions', (x) => x.eq('student_id', child.id)
-        .order('id', { ascending: false }).limit(1));
-      const rest = subs.length
-        ? Number(subs[0].amount || 0) - Number(subs[0].paid_amount || 0) : null;
+        .order('id', { ascending: false }));
+      const fin = financeSummary(subs);
       cards.push(`
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(child.full_name)}
@@ -4371,8 +4813,8 @@ async function renderParentView(root) {
             <span>${esc(child.grade_label || '')}${child.branch_id ? ' — ' + esc(branchName(child.branch_id)) : ''}</span>
             <span>المجموعات والمواعيد: ${groups.length ? groups.map((g) => esc(g.name) + (g.schedule_text ? ' (' + esc(g.schedule_text) + ')' : '')).join('، ') : 'غير مسجل بعد'}</span>
             <span>الحضور: حاضر ${counts.present || 0} | غائب ${counts.absent || 0} | متأخر ${counts.late || 0}</span>
-            ${subs.length ? `<span>اشتراك ${esc(subs[0].month_label)}: ${rest > 0
-              ? 'متبقي <b class="money">' + fmtMoney(rest) + '</b>' : 'خالص ✓'}</span>` : ''}
+            ${subs.length ? `<span>💳 الاشتراكات: مستحق ${fmtMoney(fin.due)} — مدفوع ${fmtMoney(fin.collected)} — متبقٍ <b class="money">${fmtMoney(fin.rest)}</b>${fin.overdue.length ? ` — <b>متأخرات ${fin.overdue.length} بمبلغ ${fmtMoney(fin.overdueSum)}</b>` : ''}</span>
+            ${subs.slice(0, 4).map((s) => `<span>${esc(s.month_label)}${s.group_id ? ' (' + esc(groupName(s.group_id)) + ')' : ''}: ${esc(subStatusInfo(s).label)}${subRest(s) > 0 ? ' — متبقي ' + fmtMoney(subRest(s)) : ''}${s.due_date ? ' — الاستحقاق ' + esc(fmtDate(s.due_date)) : ''}</span>`).join('')}` : '<span>لا اشتراكات مسجلة بعد</span>'}
           </div></div></div>`);
     }
     childrenHTML = `<div class="list">${cards.join('')}</div>`;
