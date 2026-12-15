@@ -511,6 +511,7 @@ async function renderPublic(opts) {
         <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة — أكاديمية تعليمية شاملة" /></span>
       </a>
       <div class="head-actions">
+        <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog">🔍 بحث</button>
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
         <a class="btn btn-outline btn-sm" href="#howto">طريقة الاستخدام</a>
         <a class="btn btn-outline btn-sm" href="#faq">الأسئلة الشائعة</a>
@@ -708,6 +709,7 @@ async function renderPublic(opts) {
   </footer>`;
 
   renderAuthBox();
+  bindGlobalSearchButtons();
   const setAuthTab = (tab) => {
     state.publicTab = tab;
     $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
@@ -1697,6 +1699,7 @@ function renderShell() {
           <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
             <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
           <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
+          <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog">🔍 بحث</button>
           <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق المنصة</button>
           ${['admin', 'teacher'].includes(p.role)
             ? '<button type="button" class="btn btn-gold btn-sm" id="back-platform-btn">🏠 العودة إلى المنصة</button>' : ''}
@@ -1705,12 +1708,16 @@ function renderShell() {
         </div>
       </div>
     </header>
-    <nav class="app-nav" aria-label="أقسام المنصة"><div class="app-nav-in">
+    <div class="app-nav-wrap">
+      <button type="button" class="app-nav-arrow app-nav-arrow--right" data-nav-scroll="right" aria-label="تمرير أقسام المنصة لليمين" hidden>›</button>
+      <nav class="app-nav" aria-label="أقسام المنصة"><div class="app-nav-in">
       ${nav.map(([key, label]) => `
-        <button type="button" class="nav-item${state.view === key ? ' active' : ''}" data-view="${key}">
-          ${NAV_ICON[key] ? icon(NAV_ICON[key], 'ico-sm') : ''}${esc(label)}${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
+        <button type="button" class="nav-item${state.view === key ? ' active' : ''}" data-view="${key}"${state.view === key ? ' aria-current="page"' : ''}>
+          ${NAV_ICON[key] ? icon(NAV_ICON[key], 'ico-sm') : ''}<span class="nav-label">${esc(label)}</span>${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
         </button>`).join('')}
-    </div></nav>
+      </div></nav>
+      <button type="button" class="app-nav-arrow app-nav-arrow--left" data-nav-scroll="left" aria-label="تمرير أقسام المنصة لليسار" hidden>‹</button>
+    </div>
     <main class="app-main" id="view-root">${loadingHTML()}</main>
   </div>`;
   $('#logout-btn').addEventListener('click', logout);
@@ -1718,7 +1725,340 @@ function renderShell() {
   if (backBtn) backBtn.addEventListener('click', () => backToPlatform());
   $('#shell-home').addEventListener('click', (e) => { e.preventDefault(); go('dashboard'); });
   $$('.nav-item').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+  setupAppNavScroll();
+  bindGlobalSearchButtons();
 }
+
+/* شريط تنقل اللوحات: تمرير أفقي سلس باللمس والسحب وعجلة الماوس،
+   مع أسهم وتدرّج عند الحواف يبيّنان أن هناك أزرارًا أخرى،
+   والزر النشط يُمرَّر لوسط الشريط حتى لا يختفي خارج الشاشة. */
+function setupAppNavScroll() {
+  const wrap = $('.app-nav-wrap');
+  const nav = $('.app-nav');
+  if (!wrap || !nav) return;
+  const arrows = { right: $('[data-nav-scroll="right"]'), left: $('[data-nav-scroll="left"]') };
+  const update = () => {
+    const max = Math.max(0, nav.scrollWidth - nav.clientWidth);
+    const pos = Math.abs(nav.scrollLeft); /* RTL: scrollLeft سالب في كروم */
+    const canBack = pos > 4;              /* رجوع لليمين نحو أول الأزرار */
+    const canForward = pos < max - 4;     /* تقدّم لليسار نحو بقية الأزرار */
+    wrap.classList.toggle('has-overflow', max > 4);
+    wrap.classList.toggle('can-scroll-right', canBack);
+    wrap.classList.toggle('can-scroll-left', canForward);
+    if (arrows.right) arrows.right.hidden = !canBack;
+    if (arrows.left) arrows.left.hidden = !canForward;
+  };
+  nav.addEventListener('scroll', update, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(update).observe(nav);
+  Object.entries(arrows).forEach(([dir, btn]) => {
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      const step = Math.max(240, Math.round(nav.clientWidth * 0.7));
+      nav.scrollBy({ left: dir === 'left' ? -step : step, behavior: 'smooth' });
+    });
+  });
+  /* عجلة الماوس العمودية تمرّر الشريط أفقيًا */
+  nav.addEventListener('wheel', (e) => {
+    if (nav.scrollWidth <= nav.clientWidth) return;
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    e.preventDefault();
+    nav.scrollLeft -= e.deltaY;
+  }, { passive: false });
+  /* سحب بالماوس، مع تمييز السحب عن النقر حتى لا يُفتح قسم بالغلط */
+  let drag = null;
+  nav.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    drag = { x: e.clientX, left: nav.scrollLeft, moved: false };
+  });
+  nav.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) < 6) return;
+    drag.moved = true;
+    wrap.classList.add('is-dragging');
+    nav.scrollLeft = drag.left - dx;
+  });
+  const endDrag = () => {
+    if (!drag) return;
+    const moved = drag.moved;
+    drag = null;
+    wrap.classList.remove('is-dragging');
+    if (moved) {
+      const suppress = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
+      nav.addEventListener('click', suppress, { capture: true, once: true });
+      setTimeout(() => nav.removeEventListener('click', suppress, { capture: true }), 50);
+    }
+  };
+  nav.addEventListener('pointerup', endDrag);
+  nav.addEventListener('pointercancel', endDrag);
+  nav.addEventListener('focusin', (e) => {
+    if (e.target.classList && e.target.classList.contains('nav-item')) {
+      e.target.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' });
+    }
+  });
+  requestAnimationFrame(() => {
+    const active = $('.nav-item.active');
+    if (active) active.scrollIntoView({ inline: 'center', block: 'nearest' });
+    update();
+  });
+}
+
+
+/* ============================================================
+   البحث الفوري الشامل: مواد ومعلمون ومجموعات وطلاب وأقسام،
+   من زر «🔍 بحث» في هيدر المنصة ولوحات الإدارة والمعلم،
+   أو Ctrl/Cmd+K. النتائج قابلة للضغط وتودي لمكانها مباشرة،
+   والتنقل بالأسهم وEnter وEscape. بيانات الطلاب لا تظهر
+   للزوار — للمدير والمعلم داخل لوحتيهما فقط.
+   ============================================================ */
+const normalizeSearch = (v) => String(v || '')
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/[إأآا]/g, 'ا').replace(/ة/g, 'ه').replace(/[يى]/g, 'ي')
+  .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+  .toLowerCase().replace(/\s+/g, ' ').trim();
+
+function highlightSearchCard(type, id) {
+  setTimeout(() => {
+    const el = document.querySelector(`[data-search-card="${type}:${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('search-highlight');
+    setTimeout(() => el.classList.remove('search-highlight'), 2600);
+  }, 80);
+}
+
+function globalSearchItems() {
+  const role = state.profile ? state.profile.role : '';
+  const inShell = Boolean(state.profile && !state.publicBrowse);
+  const staff = role === 'admin' || role === 'teacher';
+  const items = [];
+  const add = (cat, iconName, title, sub, keywords, action) =>
+    items.push({ cat, iconName, title, sub: sub || '', keywords: keywords || '', action });
+
+  /* أقسام المنصة */
+  if (inShell) {
+    (NAV_BY_ROLE[role] || []).forEach(([key, label]) =>
+      add('أقسام المنصة', NAV_ICON[key] || 'home', label, 'قسم في لوحتك', key, () => go(key)));
+    if (staff) {
+      add('أقسام المنصة', 'payments', 'اشتراكات المجموعات', 'الماليات — سعر كل مجموعة واشتراكات طلابها',
+        'اشتراكات مالية دفعات مستحق مدفوع متبقي', () => { state.financeTab = 'groups'; go('finance'); });
+      add('أقسام المنصة', 'pending', 'كشف المتأخرات', 'الماليات — اشتراكات تجاوزت تاريخ الاستحقاق',
+        'متأخرات متاخرات اشتراكات مالية تذكير', () => { state.financeTab = 'overdue'; go('finance'); });
+    }
+  } else {
+    const scrollTo = (id) => () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    add('أقسام المنصة', 'book', 'مواد المنصة', 'كل المواد الدراسية', 'مواد فروع اقسام', scrollTo('branches'));
+    add('أقسام المنصة', 'roles/student', 'طلب تسجيل طالب', 'تسجيل طالب جديد في مادة', 'تسجيل طالب التحاق', scrollTo('register'));
+    add('أقسام المنصة', 'profile', 'إنشاء حساب جديد', 'طالب أو معلم جديد أو ولي أمر', 'حساب تسجيل دخول', () => {
+      state.publicTab = 'signup'; renderPublic();
+      setTimeout(scrollTo('auth'), 60);
+    });
+    add('أقسام المنصة', 'profile', 'تسجيل الدخول', 'لأصحاب الحسابات في المنصة', 'دخول حساب', () => {
+      state.publicTab = 'login'; renderPublic();
+      setTimeout(scrollTo('auth'), 60);
+    });
+    add('أقسام المنصة', 'home', 'طريقة استخدام المنصة والتسجيل', 'خطوات الطالب وولي الأمر والمعلم والمدير', 'طريقة استخدام شرح تسجيل', scrollTo('howto'));
+    add('أقسام المنصة', 'chat', 'الأسئلة الشائعة', 'إجابات سريعة عن المنصة', 'اسئلة شائعة مساعدة', scrollTo('faq'));
+    if (state.profile) add('أقسام المنصة', 'home', panelReturnLabel(), 'العودة إلى لوحتك دون تسجيل خروج', 'لوحة ادارة', () => returnToPanel());
+    else add('أقسام المنصة', 'profile', 'دخول مدير المنصة', 'دخول خاص بالمدير بالميل وكلمة المرور والرمز', 'مدير ادارة دخول', () => openManagerLogin());
+  }
+
+  /* المواد */
+  publicSubjects().forEach((x) => {
+    const dbSubject = state.subjects.find((s) => subjectDisplayName(s.name_ar) === x.name);
+    add('المواد', SUBJECT_ICON[x.name] || 'book',
+      x.name === 'اللغة الفرنسية' ? 'الجنرال في اللغة الفرنسية' : x.name,
+      'مادة — ' + Object.keys(x.byStage).join(' و'),
+      x.name + (x.name === 'اللغة الفرنسية' ? ' فرنساوي جنرال' : ''),
+      async () => {
+        if (inShell && role === 'admin' && dbSubject) {
+          state.manageSubjectId = dbSubject.id; await go('subject-manage'); return;
+        }
+        if (inShell && role === 'teacher') { await go('groups'); return; }
+        if (window.AlManssaSubjectUI && window.AlManssaSubjectUI.open) {
+          window.AlManssaSubjectUI.open(x.name); return;
+        }
+        const btn = document.querySelector(`[data-register-subject="${x.name}"]`);
+        if (btn) btn.click();
+      });
+  });
+
+  /* المعلمون والمجموعات والطلاب — من البيانات المحملة حسب الدور */
+  if (staff && state.teachers.length) {
+    state.teachers.forEach((t) => add('المعلمون', 'roles/teacher', t.full_name,
+      'معلم ' + subjectName(t.subject_id) + (t.phone ? ' — ' + t.phone : ''),
+      subjectName(t.subject_id) + ' ' + (t.phone || ''),
+      async () => {
+        if (inShell && role === 'admin') {
+          state.manageTeacherId = t.id; await go('teacher-manage'); return;
+        }
+        if (inShell && role === 'teacher') { await go('dashboard'); return; }
+        if (window.AlManssaSubjectUI && window.AlManssaSubjectUI.open) {
+          window.AlManssaSubjectUI.open(subjectDisplayName(subjectName(t.subject_id)));
+        }
+      }));
+  }
+  if ((inShell || staff) && state.groups.length) {
+    state.groups.forEach((g) => add('المجموعات', 'groups', g.name,
+      subjectName(g.subject_id) + ' — المعلم: ' + teacherName(g.teacher_id) +
+        (g.schedule_text ? ' — ' + g.schedule_text : ''),
+      subjectName(g.subject_id) + ' ' + teacherName(g.teacher_id) + ' ' + (g.grade_label || ''),
+      async () => {
+        if (!inShell) { await returnToPanel(); }
+        if (role === 'admin') {
+          state.manageSubjectId = g.subject_id; await go('subject-manage');
+        } else if (role === 'teacher') await go('groups');
+        else if (role === 'student') await go('my-groups');
+        else await go('children');
+        highlightSearchCard('group', g.id);
+      }));
+  }
+  if (inShell && staff && state.students.length) {
+    state.students.forEach((st) => add('الطلاب', 'roles/student', st.full_name,
+      [st.code ? 'كود: ' + st.code : '', st.grade_label || '', branchName(st.branch_id)]
+        .filter(Boolean).join(' — '),
+      (st.code || '') + ' ' + (st.grade_label || '') + ' ' + (st.phone || ''),
+      async () => {
+        if (role === 'admin') {
+          state.filters.students = st.branch_id || '';
+          await go('students');
+          highlightSearchCard('student', st.id);
+        } else {
+          await go('groups');
+          toast(`الطالب «${st.full_name}» — ${st.grade_label || ''} — تجده في مجموعاتك وطلابها.`);
+        }
+      }));
+  }
+  if (inShell && role === 'admin' && state.parents.length) {
+    state.parents.forEach((pa) => add('أولياء الأمور', 'roles/parent', pa.full_name,
+      pa.phone || '', pa.phone || '',
+      async () => { await go('parents'); }));
+  }
+  return items;
+}
+
+function searchScore(item, q) {
+  if (!q) return 1;
+  const title = normalizeSearch(item.title);
+  const hay = normalizeSearch(item.title + ' ' + item.sub + ' ' + item.keywords + ' ' + item.cat);
+  const words = q.split(' ').filter(Boolean);
+  if (!words.every((w) => hay.includes(w))) return 0;
+  if (title === q) return 100;
+  if (title.startsWith(q)) return 80;
+  if (title.includes(q)) return 60;
+  if (words.every((w) => title.includes(w))) return 40;
+  return 20;
+}
+
+let globalSearchReturnFocus = null;
+function closeGlobalSearch() {
+  const el = document.getElementById('global-search');
+  if (el) el.remove();
+  document.body.style.overflow = '';
+  if (globalSearchReturnFocus && globalSearchReturnFocus.focus) globalSearchReturnFocus.focus();
+}
+function openGlobalSearch() {
+  closeGlobalSearch();
+  globalSearchReturnFocus = document.activeElement;
+  const items = globalSearchItems();
+  const overlay = document.createElement('div');
+  overlay.id = 'global-search';
+  overlay.className = 'global-search';
+  overlay.innerHTML = `
+    <div class="global-search-box" role="dialog" aria-modal="true" aria-label="بحث المنصة">
+      <div class="global-search-head">
+        <span aria-hidden="true">🔍</span>
+        <input id="global-search-input" type="search" autocomplete="off"
+          placeholder="ابحث عن مادة أو معلم أو مجموعة أو طالب أو قسم…"
+          aria-label="ابحث في المنصة" aria-controls="global-search-results">
+        <button type="button" class="global-search-close" aria-label="إغلاق البحث">✕</button>
+      </div>
+      <div class="global-search-results" id="global-search-results" role="listbox" aria-label="نتائج البحث"></div>
+      <div class="global-search-foot">↑↓ للتنقل بين النتائج — Enter للفتح — Esc للإغلاق</div>
+    </div>`;
+  document.body.appendChild(overlay);
+  document.body.style.overflow = 'hidden';
+  const input = overlay.querySelector('#global-search-input');
+  const box = overlay.querySelector('#global-search-results');
+  let current = [];
+  let activeIndex = 0;
+
+  const render = () => {
+    const q = normalizeSearch(input.value);
+    current = items
+      .map((item) => ({ item, score: searchScore(item, q) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, q ? 30 : 14)
+      .map((x) => x.item);
+    activeIndex = 0;
+    if (!current.length) {
+      box.innerHTML = `<div class="global-search-empty">لا نتائج عن «${esc(input.value)}» — جرّب كلمة أخرى أو اسم مادة أو معلم.</div>`;
+      return;
+    }
+    let lastCat = '';
+    box.innerHTML = current.map((item, i) => {
+      const head = item.cat !== lastCat ? `<div class="global-search-cat">${esc(item.cat)}</div>` : '';
+      lastCat = item.cat;
+      return head + `<button type="button" role="option" aria-selected="${i === activeIndex}"
+        class="global-search-item${i === activeIndex ? ' active' : ''}" data-search-index="${i}">
+        ${item.iconName ? icon(item.iconName, 'ico-sm') : ''}
+        <span class="global-search-text"><b>${esc(item.title)}</b>${item.sub ? `<small>${esc(item.sub)}</small>` : ''}</span>
+        <span class="global-search-go" aria-hidden="true">←</span></button>`;
+    }).join('');
+    box.querySelectorAll('[data-search-index]').forEach((btn) => {
+      btn.addEventListener('click', () => activate(Number(btn.dataset.searchIndex)));
+      btn.addEventListener('mouseenter', () => setActive(Number(btn.dataset.searchIndex), false));
+    });
+  };
+  const setActive = (i, scroll) => {
+    if (!current.length) return;
+    activeIndex = (i + current.length) % current.length;
+    box.querySelectorAll('[data-search-index]').forEach((btn) => {
+      const on = Number(btn.dataset.searchIndex) === activeIndex;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+      if (on && scroll !== false) btn.scrollIntoView({ block: 'nearest' });
+    });
+  };
+  const activate = (i) => {
+    const item = current[i];
+    if (!item) return;
+    closeGlobalSearch();
+    Promise.resolve().then(() => item.action()).catch((err) => toastErr('تعذّر فتح نتيجة البحث', err));
+  };
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIndex + 1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIndex - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); activate(activeIndex); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeGlobalSearch(); }
+  });
+  overlay.querySelector('.global-search-close').addEventListener('click', closeGlobalSearch);
+  overlay.addEventListener('click', (e) => { if (e.target === overlay) closeGlobalSearch(); });
+  render();
+  input.focus();
+}
+function bindGlobalSearchButtons() {
+  $$('[data-global-search]').forEach((b) => {
+    if (b.dataset.searchBound) return;
+    b.dataset.searchBound = '1';
+    b.addEventListener('click', openGlobalSearch);
+  });
+  if (!window.__alManssaSearchShortcut) {
+    window.__alManssaSearchShortcut = true;
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openGlobalSearch();
+      }
+    });
+  }
+}
+window.AlManssaSearch = { open: openGlobalSearch, close: closeGlobalSearch };
 
 async function go(view) {
   state.view = view;
@@ -2629,7 +2969,7 @@ function adminTeachers(root) {
       <select id="teachers-filter">${branchOptions(true).map((o) =>
         `<option value="${esc(o.value)}"${String(o.value) === String(filter) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div></div>
     ${list.length ? `<div class="list">${list.map((t) => `
-      <div class="item-card"><div class="item-main">
+      <div class="item-card" data-search-card="teacher:${esc(t.id)}"><div class="item-main">
         <div class="item-title">${esc(t.full_name)}</div>
         <div class="item-meta">
           <span class="chip gold">${esc(subjectName(t.subject_id))}</span>
@@ -2741,7 +3081,7 @@ function adminStudents(root) {
       <select id="students-filter">${branchOptions(true).map((o) =>
         `<option value="${esc(o.value)}"${String(o.value) === String(filter) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div></div>
     ${list.length ? `<div class="list">${list.map((s) => `
-      <div class="item-card"><div class="item-main">
+      <div class="item-card" data-search-card="student:${esc(s.id)}"><div class="item-main">
         <div class="item-title">${esc(s.full_name)}
           ${s.is_active === false ? '<span class="chip danger">غير نشط</span>' : ''}</div>
         <div class="item-meta">
@@ -2946,7 +3286,7 @@ async function adminGroups(root) {
       <select id="groups-filter">${branchOptions(true).map((o) =>
         `<option value="${esc(o.value)}"${String(o.value) === String(filter) ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select></div></div>
     ${list.length ? `<div class="list">${list.map((g) => `
-      <div class="item-card"><div class="item-main">
+      <div class="item-card" data-search-card="group:${esc(g.id)}"><div class="item-main">
         <div class="item-title">${esc(g.name)}
           ${g.is_active === false ? '<span class="chip danger">غير مفعّلة</span>' : ''}</div>
         <div class="item-meta">
@@ -4438,7 +4778,7 @@ async function renderTeacherView(root) {
       ${viewHead('مجموعاتي والمواعيد', `مادة ${subjectName(teacher.subject_id)} — أضف مجموعاتك بمواعيدها وعدّلها؛ تظهر لطلابك وأولياء أمورهم.`,
         '<button class="btn btn-gold" id="t-add-group">+ مجموعة جديدة</button>')}
       ${myGroups.length ? `<div class="list">${myGroups.map((g) => `
-        <div class="item-card"><div class="item-main">
+        <div class="item-card" data-search-card="group:${esc(g.id)}"><div class="item-main">
           <div class="item-title">${esc(g.name)}</div>
           <div class="item-meta">
             <span class="chip gold">${esc(subjectName(g.subject_id))}</span>

@@ -631,7 +631,7 @@
     var auth = document.getElementById('auth');
     if (auth) auth.scrollIntoView({ behavior: 'smooth' });
   }
-  window.AlManssaSubjectUI = { heroNote: heroNote, goTeacherLogin: goTeacherLogin };
+  window.AlManssaSubjectUI = { heroNote: heroNote, goTeacherLogin: goTeacherLogin, open: openSubject, close: closeSubject };
   function loadSubjectData(name) {
     var box = document.getElementById('sp-data');
     var fallback = '<p class="muted">تُعلن أسماء المعلمين ومواعيد المجموعات عند تأكيد التسجيل — سجّل طلبك وسيتواصل معك فريق المنصة.</p>';
