@@ -21,11 +21,20 @@
   }
 
   function buttons() { return Array.prototype.slice.call(document.querySelectorAll('[data-pwa-install]')); }
+  /* تحديث الأزرار يجب أن يكون بلا أثر عند تكراره: كتابة textContent
+     بنفس النص تُنشئ عقدة جديدة وتُطلق MutationObserver من جديد،
+     فتتولد حلقة لا نهائية تجمّد الصفحة كلها (حدث فعلًا 2026-12-15:
+     الصفحة الرئيسية تفتح ولا يستجيب أي زر). لذا لا نكتب إلا عند
+     اختلاف القيمة فعلًا. */
   function refreshButtons() {
     buttons().forEach(function (b) {
-      b.hidden = installed;
-      if (!b.querySelector('.t')) b.textContent = '📲 ثبّت تطبيق المنصة';
-      b.setAttribute('aria-label', 'تثبيت تطبيق المنصة على الجوال');
+      if (b.hidden !== installed) b.hidden = installed;
+      if (!b.querySelector('.t') && b.textContent.trim() !== '📲 ثبّت تطبيق المنصة') {
+        b.textContent = '📲 ثبّت تطبيق المنصة';
+      }
+      if (b.getAttribute('aria-label') !== 'تثبيت تطبيق المنصة على الجوال') {
+        b.setAttribute('aria-label', 'تثبيت تطبيق المنصة على الجوال');
+      }
     });
   }
 
@@ -97,7 +106,18 @@
     }
   });
 
-  /* أزرار الهيدر تُرسم ديناميكيًا في app.js، فبنراقب ظهورها */
-  new MutationObserver(refreshButtons).observe(document.documentElement, { childList: true, subtree: true });
+  /* أزرار الهيدر تُرسم ديناميكيًا في app.js، فبنراقب ظهورها فقط:
+     لا نستجيب لأي تغيير آخر في الصفحة، حتى لا تتحول المراقبة
+     نفسها إلى حلقة تجمّد الواجهة. */
+  function nodeHasInstallButton(node) {
+    return node.nodeType === 1 &&
+      (node.matches('[data-pwa-install]') || !!node.querySelector('[data-pwa-install]'));
+  }
+  new MutationObserver(function (mutations) {
+    var found = mutations.some(function (m) {
+      return Array.prototype.some.call(m.addedNodes, nodeHasInstallButton);
+    });
+    if (found) refreshButtons();
+  }).observe(document.documentElement, { childList: true, subtree: true });
   refreshButtons();
 })();

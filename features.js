@@ -609,6 +609,7 @@
       else { var r = document.getElementById('register'); if (r) r.scrollIntoView({ behavior: 'smooth' }); }
       /* تثبيت المادة بصريًا في الاستمارة (شارة مقفولة + مرحلة المادة) */
       if (window.lockRegistrationSubject) window.lockRegistrationSubject(name, page.title);
+      history.replaceState(null, '', '#register');
     });
     loadSubjectData(name); loadSubjectFiles(name);
   }

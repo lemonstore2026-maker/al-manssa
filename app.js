@@ -431,6 +431,24 @@ const panelReturnLabel = () => !state.profile ? ''
 const panelReturnBtn = (cls) => state.profile
   ? `<button type="button" class="btn btn-admin ${cls}" data-return-panel>${panelReturnLabel()}</button>` : '';
 
+/* روابط الأقسام المباشرة (#register/#branches/#howto/#faq/#auth):
+   المتصفح يحاول القفز للقسم قبل أن يرسم التطبيق الصفحة أصلًا،
+   فيبقى الزائر في الأعلى وكأن الرابط لا يعمل. لذا نمرّر للقسم
+   بأنفسنا بعد الرسم، ونعيد التمرير بعد تحميل المواد (يتغير طول
+   الصفحة) ما لم يكن الزائر قد بدأ التفاعل بنفسه. */
+const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq'];
+let userInteracted = false;
+['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) =>
+  window.addEventListener(ev, () => { userInteracted = true; }, { passive: true, once: true }));
+function scrollToHashSection(behavior) {
+  const id = location.hash.replace('#', '');
+  if (!HASH_SECTIONS.includes(id)) return false;
+  const el = document.getElementById(id);
+  if (!el) return false;
+  el.scrollIntoView({ behavior: behavior || 'auto', block: 'start' });
+  return true;
+}
+
 async function renderPublic(opts) {
   /* العودة للمنصة من اللوحة: نبقي الجلسة والملف كما هما بلا خروج.
      أي عرض عام آخر (خروج/فشل دخول) يمسح الجلسة من الحالة كالمعتاد. */
@@ -660,7 +678,23 @@ async function renderPublic(opts) {
     if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
   };
   openAuthFromHash();
-  window.addEventListener('hashchange', openAuthFromHash);
+  scrollToHashSection();
+  /* مستمع واحد فقط مهما أُعيد رسم الصفحة العامة */
+  if (!window.__alManssaHashListener) {
+    window.__alManssaHashListener = true;
+    window.addEventListener('hashchange', () => {
+      const tab = location.hash === '#signup' ? 'signup' : location.hash === '#login' ? 'login' : null;
+      if (tab) {
+        state.publicTab = tab;
+        $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
+        renderAuthBox();
+        const auth = $('#auth');
+        if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      scrollToHashSection('smooth');
+    });
+  }
   /* زر دخول مدير المنصة الخاص: يفتح مباشرة نموذج دخول المدير
      المخصص (إيميل + كلمة مرور + الرمز السري في تدفق واحد).
      الصفحات العامة نفسها مفتوحة بلا بوابة رمز. */
@@ -693,6 +727,7 @@ async function renderPublic(opts) {
 
   if (!CONFIGURED) {
     renderSubjectButtons(publicSubjects());
+    if (!userInteracted) { openAuthFromHash(); scrollToHashSection(); }
     return;
   }
   try {
@@ -702,6 +737,8 @@ async function renderPublic(opts) {
   }
   renderSubjectButtons(publicSubjects());
   syncRegAcademic(true);
+  /* شبكة المواد غيّرت طول الصفحة: أعد الوصول لقسم الرابط المباشر */
+  if (!userInteracted) { openAuthFromHash(); scrollToHashSection(); }
 }
 
 /* مواد الصفحة العامة: أسماء المواد مباشرة (بلا كروت فروع).
