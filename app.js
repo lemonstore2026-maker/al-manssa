@@ -177,6 +177,52 @@ const SUBJECT_ICON = {
   'البرمجة والذكاء الاصطناعي': 'programming', 'التربية الفنية': 'art',
   'الحاسب الآلي وتكنولوجيا المعلومات': 'computer',
 };
+/* أيقونات المواد المصوّرة — ملف SVG مستقل لكل مادة في assets/subjects/
+   مربوط بمعرّف ثابت، ومكوّنا SubjectIcon وSubjectCard قابلان لإعادة الاستخدام. */
+const SUBJECT_ICON_ID = {
+  'اللغة العربية': 'arabic', 'اللغة الإنجليزية': 'english',
+  'اللغة الفرنسية': 'french', 'اللغة الألمانية': 'german',
+  'اللغة الإيطالية': 'italian', 'اللغة الإسبانية': 'spanish',
+  'الرياضيات': 'math', 'العلوم': 'science', 'الفيزياء': 'physics',
+  'الكيمياء': 'chemistry', 'الأحياء': 'biology', 'التاريخ': 'history',
+  'الجغرافيا': 'geography', 'الفلسفة والمنطق': 'philosophy',
+  'علم النفس والاجتماع': 'psychology', 'التربية الدينية': 'religion',
+  'التربية الفنية': 'art', 'الحاسب الآلي': 'computer',
+  'الحاسب الآلي وتكنولوجيا المعلومات': 'computer',
+  'البرمجة والذكاء الاصطناعي': 'programming', 'الإحصاء': 'statistics',
+  'الدراسات الاجتماعية': 'social', 'التربية الوطنية': 'national',
+  'العلوم المتكاملة': 'integrated-science',
+  'الجيولوجيا وعلوم البيئة': 'geology',
+};
+const SUBJECT_DESC = {
+  'اللغة العربية': 'نحو وأدب وتعبير', 'اللغة الإنجليزية': 'لغة ومحادثة وقواعد',
+  'اللغة الفرنسية': 'الجنرال في اللغة الفرنسية', 'اللغة الألمانية': 'لغة وقواعد ومحادثة',
+  'اللغة الإيطالية': 'لغة وقواعد ومحادثة', 'اللغة الإسبانية': 'لغة وقواعد ومحادثة',
+  'الرياضيات': 'جبر وهندسة وتفكير', 'العلوم': 'اكتشاف وتجارب',
+  'الفيزياء': 'قوانين وحركة وطاقة', 'الكيمياء': 'عناصر وتفاعلات',
+  'الأحياء': 'حياة وخلايا وكائنات', 'التاريخ': 'حضارات وأحداث',
+  'الجغرافيا': 'خرائط وأماكن وبيئة', 'الفلسفة والمنطق': 'تفكير وحجج ومنطق',
+  'علم النفس والاجتماع': 'سلوك ومجتمع', 'التربية الدينية': 'قيم وسيرة وعبادة',
+  'التربية الفنية': 'رسم ولون وإبداع', 'الحاسب الآلي': 'تقنية ومهارات رقمية',
+  'البرمجة والذكاء الاصطناعي': 'كود وخوارزميات وذكاء',
+  'الإحصاء': 'بيانات واحتمالات', 'الدراسات الاجتماعية': 'مجتمع وتاريخ وجغرافيا',
+  'التربية الوطنية': 'مواطنة وانتماء', 'العلوم المتكاملة': 'علوم مترابطة وتطبيق',
+  'الجيولوجيا وعلوم البيئة': 'أرض وصخور وبيئة',
+};
+const SubjectIcon = (name) => {
+  const id = SUBJECT_ICON_ID[name];
+  return id
+    ? `<img class="subject-icon-img" src="assets/subjects/${id}.svg" width="64" height="64" alt="" aria-hidden="true" loading="lazy" decoding="async">`
+    : icon(SUBJECT_ICON[name] || 'book', 'ico-subject');
+};
+const SubjectCard = (x) => `
+    <button type="button" class="subject-btn subject-card" role="listitem" data-register-subject="${esc(x.name)}"
+      title="سجّل في المادة: ${esc(x.name)}" aria-label="سجّل في مادة ${esc(x.name)}">
+      <span class="subject-icon-wrap">${SubjectIcon(x.name)}</span>
+      <span class="subject-card-name">${esc(x.name)}</span>
+      ${SUBJECT_DESC[x.name] ? `<span class="subject-card-desc">${esc(SUBJECT_DESC[x.name])}</span>` : ''}
+      <span class="subject-card-arrow" aria-hidden="true">←</span>
+    </button>`;
 const NAV_ICON = {
   dashboard: 'home', requests: 'pending', branches: 'book',
   teachers: 'roles/teacher', students: 'roles/student', parents: 'roles/parent',
@@ -880,9 +926,7 @@ function renderSubjectButtons(subjects) {
     box.innerHTML = emptyState('لا توجد مواد متاحة بعد', 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.');
     return;
   }
-  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد مَدار">${subjects.map((x) => `
-    <button type="button" class="subject-btn" role="listitem" data-register-subject="${esc(x.name)}"
-      title="سجّل في المادة: ${esc(x.name)}">${SUBJECT_ICON[x.name] ? icon(SUBJECT_ICON[x.name], 'ico-subject') : ''}<span>${esc(x.name)}</span></button>`).join('')}</div>`;
+  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد مَدار">${subjects.map(SubjectCard).join('')}</div>`;
   $$('[data-register-subject]').forEach((btn) => btn.addEventListener('click', () => {
     const item = subjects.find((x) => x.name === btn.dataset.registerSubject);
     $$('.subject-btn').forEach((b) => b.classList.toggle('selected', b === btn));
