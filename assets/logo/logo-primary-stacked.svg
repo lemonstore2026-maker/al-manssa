@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-label="الشعار الرئيسي للمنصة">
-<title>الشعار الرئيسي للمنصة</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-label="الشعار الرئيسي لمَدار">
+<title>الشعار الرئيسي لمَدار</title>
 
 <g transform="translate(80 15) scale(1.0)">
 <g stroke-linecap="round" stroke-linejoin="round">
@@ -14,8 +14,8 @@
   <circle cx="124" cy="91" r="11" fill="#263238"/>
 </g></g>
 <text x="180" y="235" text-anchor="middle"
- font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="76" font-weight="800" fill="#087F83">المنصة</text>
+ font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="50" font-weight="800" fill="#087F83">مَدار | MADAR</text>
 <text x="180" y="274" text-anchor="middle"
- font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="22" font-weight="600" fill="#263238">منصة تعليمية متكاملة</text>
+ font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="22" font-weight="600" fill="#263238">تعليم يصنع مستقبلك</text>
 
 </svg>
