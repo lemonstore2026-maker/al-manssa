@@ -1,4 +1,4 @@
-/* «المنصة» — Turquoise & Coral – Modern Elegance: Deep Turquoise #087F83 (50%) / Warm Cream #FFF8EF (25%) / Soft Turquoise #A8DCD7 (10%) / Coral Red #F05A5A (10%) / Charcoal #263238 + Muted Gold #C6A15B (5%) */
+/* «مَدار» — Turquoise & Coral – Modern Elegance: Deep Turquoise #087F83 (50%) / Warm Cream #FFF8EF (25%) / Soft Turquoise #A8DCD7 (10%) / Coral Red #F05A5A (10%) / Charcoal #263238 + Muted Gold #C6A15B (5%) */
 :root {
   --deep: #087F83;
   --soft: #A8DCD7;
@@ -82,14 +82,14 @@ img { max-width: 100%; }
 .btn-wa:hover { background: #263238; }
 .btn-outline { background: transparent; color: var(--navy); border-color: var(--navy); }
 .btn-outline:hover { background: rgba(8, 127, 131, .06); }
-/* زر إدارة المنصة الظاهر في الواجهة: فحمي بحد ذهبي ليميّزه عن أزرار الزوار */
+/* زر إدارة مَدار الظاهر في الواجهة: فحمي بحد ذهبي ليميّزه عن أزرار الزوار */
 .btn-admin {
   background: var(--charcoal); color: var(--cream); border: 2px solid var(--vein);
   font-family: inherit; cursor: pointer;
 }
 .btn-admin:hover { background: var(--navy); color: #fff; }
 .btn-admin:focus-visible { outline: 3px solid var(--vein); outline-offset: 2px; }
-/* نموذج دخول مدير المنصة المخصص */
+/* نموذج دخول مدير مَدار المخصص */
 .manager-login .muted { margin: 0 0 1rem; line-height: 1.7; }
 .manager-login-err { color: var(--coral); font-weight: 700; min-height: 1.4em; margin: .2rem 0 .8rem; line-height: 1.7; }
 .manager-login .btn-ghost { margin-top: .4rem; }
@@ -256,7 +256,7 @@ img { max-width: 100%; }
 .field .hint { color: var(--muted); font-size: .85rem; margin-top: .25rem; }
 .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
 @media (max-width: 560px) { .form-row { grid-template-columns: 1fr; } }
-/* اختيار نوع الحساب: مدير المنصة / طالب / معلم جديد / ولي أمر */
+/* اختيار نوع الحساب: مدير مَدار / طالب / معلم جديد / ولي أمر */
 .signup-type-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
 @media (max-width: 560px) { .signup-type-row { grid-template-columns: repeat(2, 1fr); } }
 .field label.signup-type-card {
@@ -528,7 +528,7 @@ img { max-width: 100%; }
   .hero-actions .btn { flex: 1 1 100%; }
 }
 
-/* ---------- مواد المنصة: شبكة بطاقات تلتف على أسطر (24 مادة) ---------- */
+/* ---------- مواد مَدار: شبكة بطاقات تلتف على أسطر (24 مادة) ---------- */
 .subject-row {
   display: grid; gap: .8rem; align-items: stretch;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -689,4 +689,145 @@ img { max-width: 100%; }
   .global-search-foot { display: none; }
   .app-header-in { flex-wrap: wrap; }
   .user-chip { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+/* ---------- تحسينات UI/UX: هيدر صف واحد + CTA واحد ---------- */
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* أزرار الإدارة والبحث بلون الهوية التركوازي؛ المرجاني للCTA الرئيسي فقط */
+.btn-admin {
+  background: var(--deep); color: #fff; border: 1.5px solid var(--deep);
+}
+.btn-admin:hover { background: #06676b; border-color: #06676b; color: #fff; }
+.btn-admin:focus-visible { outline: 3px solid rgba(198, 161, 91, .65); }
+.btn-search {
+  background: #fff; color: var(--deep); border: 1.5px solid var(--deep);
+  font-weight: 800; box-shadow: none;
+}
+.btn-search:hover { background: rgba(168, 220, 215, .35); border-color: var(--deep); color: var(--deep); }
+
+.topbar-public {
+  position: relative; z-index: 20; flex-wrap: nowrap;
+  padding-block: .85rem;
+}
+.topbar-public .brand { flex: 0 1 auto; min-width: 0; }
+.topbar-public .head-actions {
+  flex: 0 0 auto; flex-wrap: nowrap; align-items: center; gap: .5rem;
+}
+.topbar-public .head-actions .btn { white-space: nowrap; }
+.head-menu {
+  display: flex; align-items: center; gap: .15rem; flex-wrap: nowrap;
+}
+.head-menu a,
+.head-menu button {
+  border: 0; background: transparent; color: var(--deep);
+  font: inherit; font-weight: 800; font-size: .92rem; line-height: 1.3;
+  text-decoration: none; padding: .55rem .65rem; border-radius: 10px;
+  white-space: nowrap; cursor: pointer;
+}
+.head-menu a:hover,
+.head-menu button:hover { background: rgba(168, 220, 215, .35); }
+.head-menu a:focus-visible,
+.head-menu button:focus-visible,
+.head-menu-toggle:focus-visible {
+  outline: 3px solid rgba(198, 161, 91, .65); outline-offset: 2px;
+}
+.head-menu-toggle { display: none; align-items: center; gap: .45rem; }
+.hamburger { display: inline-grid; gap: 4px; width: 19px; }
+.hamburger span { display: block; height: 2.5px; border-radius: 999px; background: currentColor; }
+.head-menu-toggle[aria-expanded="true"] { background: var(--deep); color: #fff; }
+
+.hero-actions { align-items: center; }
+.hero-auth-links {
+  display: inline-flex; align-items: center; gap: .45rem; flex-wrap: wrap;
+  color: var(--muted); font-weight: 700;
+}
+.hero-auth-links a { color: var(--deep); font-weight: 900; text-underline-offset: 3px; }
+.manager-link {
+  border: 0; background: transparent; color: var(--deep);
+  font: inherit; font-weight: 800; text-decoration: underline;
+  text-underline-offset: 3px; padding: .25rem .1rem; cursor: pointer;
+}
+.manager-link:hover { color: var(--coral); }
+.manager-link:focus-visible { outline: 3px solid rgba(198, 161, 91, .65); outline-offset: 2px; }
+.footer .manager-link { color: var(--soft); }
+.footer .manager-link:hover { color: #fff; }
+.manager-login-link { margin: 1rem 0 0; text-align: center; color: var(--muted); font-weight: 700; }
+
+/* Skeleton شبكة المواد بنفس أبعاد البطاقات الحقيقية */
+.subject-skeleton-card {
+  min-height: 104px; border-radius: 16px;
+  border: 1.5px solid rgba(8, 127, 131, .22); background: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .7rem; padding: .9rem .6rem; overflow: hidden; position: relative;
+}
+.skeleton-icon,
+.skeleton-line {
+  display: block; border-radius: 999px;
+  background: linear-gradient(100deg, rgba(168,220,215,.38) 35%, rgba(255,248,239,.95) 50%, rgba(168,220,215,.38) 65%);
+  background-size: 220% 100%; animation: skeleton-shimmer 1.25s ease-in-out infinite;
+}
+.skeleton-icon { width: 38px; height: 38px; border-radius: 12px; }
+.skeleton-line { width: min(78%, 96px); height: 14px; }
+@keyframes skeleton-shimmer {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-icon, .skeleton-line { animation: none; }
+}
+@media (max-width: 560px) {
+  .subject-skeleton-card { min-height: 92px; padding: .75rem .45rem; }
+  .skeleton-icon { width: 32px; height: 32px; }
+}
+
+/* الشاشات المتوسطة والضيقة: الروابط الثانوية في Hamburger */
+@media (max-width: 1180px) {
+  .head-menu-toggle { display: inline-flex; }
+  .head-menu {
+    position: absolute; top: calc(100% - .35rem); inset-inline: 1.25rem;
+    display: none; flex-direction: column; align-items: stretch; gap: .2rem;
+    padding: .55rem; background: #fff; border: 1.5px solid var(--soft);
+    border-radius: 16px; box-shadow: var(--shadow); z-index: 30;
+  }
+  .head-menu.open { display: flex; }
+  .head-menu a,
+  .head-menu button {
+    width: 100%; min-height: 46px; display: flex; align-items: center;
+    justify-content: flex-start; padding: .65rem .8rem; text-align: start;
+  }
+}
+@media (max-width: 640px) {
+  .topbar-public { padding: .7rem .85rem .45rem; gap: .55rem; }
+  .brand-plate { padding: .22rem .45rem; border-radius: 11px; }
+  .brand-logo { width: 138px; height: auto; max-width: 42vw; }
+  .topbar-public .head-actions { flex: 0 0 auto; gap: .38rem; }
+  .topbar-public .head-actions .btn {
+    flex: 0 0 auto; min-height: 42px; padding-inline: .62rem; font-size: .86rem;
+  }
+  .head-search-label, .head-menu-label { display: none; }
+  .topbar-public .btn-search,
+  .topbar-public .head-menu-toggle {
+    width: 42px; min-width: 42px; padding-inline: 0; justify-content: center;
+  }
+  .topbar-public [data-return-panel] {
+    max-width: 112px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .head-menu { inset-inline: .85rem; }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .hero-primary,
+  .hero-actions [data-return-panel] { width: min(100%, 360px); }
+  .hero-auth-links { justify-content: center; }
+}
+@media (max-width: 380px) {
+  .brand-logo { width: 104px; }
+  .topbar-public { padding-inline: .65rem; gap: .4rem; }
+  .topbar-public .head-actions { gap: .3rem; }
+  .topbar-public .head-actions .btn { font-size: .8rem; padding-inline: .48rem; }
+  .topbar-public .btn-search,
+  .topbar-public .head-menu-toggle { width: 38px; min-width: 38px; }
+  .topbar-public [data-return-panel] { max-width: 96px; }
+  .head-menu { inset-inline: .65rem; }
 }

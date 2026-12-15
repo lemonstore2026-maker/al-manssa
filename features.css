@@ -1,4 +1,4 @@
-/* «المنصة» — القرآن + التقويم + صفحات المواد + دخول الإدارة */
+/* «مَدار» — القرآن + التقويم + صفحات المواد + دخول الإدارة */
 #feat-dock{position:fixed;inset-inline-start:14px;top:92px;z-index:900;display:flex;flex-direction:column;gap:8px}
 #quran-fab,#cal-fab{display:flex;align-items:center;gap:10px;background:#087F83;color:#FFF8EF;border:2px solid #C6A15B;
  border-radius:999px;padding:8px 16px 8px 10px;cursor:pointer;font-family:inherit;box-shadow:0 8px 24px rgba(38,50,56,.28);text-align:start}
@@ -228,3 +228,86 @@ body.pin-locked{overflow:hidden}
   #feat-dock.dock-custom-pos #assistant-fab{justify-content:flex-start}
 }
 @media (max-width:640px){body{padding-bottom:112px}}
+
+/* ---------- زر أدوات عائم مدمج FAB ----------
+   زر صغير واحد في الزاوية يفتح القرآن/التقويم/المساعد،
+   قابل للسحب وحفظ مكانه، ولا يغطي أزرار الواجهة. */
+#feat-dock{
+  position:fixed;top:auto;bottom:18px;inset-inline-start:18px;inset-inline-end:auto;
+  z-index:920;width:max-content;max-width:calc(100vw - 24px);
+  display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+  padding:0;pointer-events:none;cursor:default;touch-action:auto;
+}
+#feat-dock.dock-custom-pos{
+  inset-inline:auto;bottom:auto;width:max-content;max-width:calc(100vw - 16px);
+  padding:0;pointer-events:none;
+}
+#dock-fab{
+  pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;
+  position:relative;width:62px;height:62px;border-radius:50%;
+  border:2px solid #C6A15B;background:#087F83;color:#FFF8EF;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  font-family:inherit;cursor:grab;box-shadow:0 10px 26px rgba(38,50,56,.30);
+  transition:transform .15s ease,background .15s ease;
+}
+#dock-fab:hover{background:#06676b;transform:translateY(-1px)}
+#dock-fab:focus-visible{outline:3px solid #F05A5A;outline-offset:3px}
+#feat-dock.tools-open #dock-fab{background:#263238}
+#feat-dock.dock-dragging #dock-fab{cursor:grabbing}
+.dock-fab-icon{font-size:23px;line-height:1;color:#A8DCD7}
+.dock-fab-label{font-size:11px;font-weight:900;line-height:1.25}
+.dock-playing-dot{
+  display:none;position:absolute;top:3px;inset-inline-end:3px;
+  width:13px;height:13px;border-radius:50%;background:#F05A5A;border:2px solid #FFF8EF;
+}
+#dock-fab.playing .dock-playing-dot{display:block;animation:q-pulse 1.2s ease-in-out infinite}
+#dock-tools{
+  pointer-events:auto;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  width:218px;max-width:calc(100vw - 28px);
+  animation:rise .16s ease-out;
+}
+#dock-tools[hidden]{display:none!important}
+#quran-fab,#cal-fab,#assistant-fab{
+  width:100%;min-height:54px;display:flex;align-items:center;gap:10px;
+  background:#fff;color:#263238;border:1.5px solid #A8DCD7;border-radius:16px;
+  padding:8px 13px;cursor:pointer;font-family:inherit;text-align:start;
+  box-shadow:0 8px 22px rgba(38,50,56,.20);
+}
+#quran-fab:hover,#cal-fab:hover,#assistant-fab:hover{background:#FFF8EF;border-color:#087F83}
+#quran-fab:focus-visible,#cal-fab:focus-visible,#assistant-fab:focus-visible,#dock-reset:focus-visible{
+  outline:3px solid rgba(198,161,91,.7);outline-offset:2px;
+}
+#quran-fab .fab-ico,#cal-fab .fab-ico,#assistant-fab .fab-ico{color:#087F83;font-size:21px}
+#assistant-fab .fab-ico{color:#F05A5A}
+#quran-fab .fab-txt,#cal-fab .fab-txt,#assistant-fab .fab-txt{flex:1;color:#263238}
+#quran-fab .fab-txt small,#cal-fab .fab-txt small,#assistant-fab .fab-txt small{color:#5a6b6e}
+#quran-fab.playing{border-color:#F05A5A}
+#dock-reset{
+  align-self:flex-start;margin:0;background:rgba(255,248,239,.96);color:#087F83;
+  border:1px solid #A8DCD7;border-radius:999px;width:auto;height:auto;
+  padding:5px 11px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 14px rgba(38,50,56,.16);
+}
+#dock-reset:hover{background:#A8DCD7;color:#263238}
+#quran-panel,#cal-panel,#assistant-panel{
+  top:auto;bottom:92px;inset-inline-start:18px;inset-inline-end:auto;
+}
+body{padding-bottom:0}
+body.pin-locked #feat-dock{visibility:hidden}
+@media (max-width:640px){
+  #feat-dock{bottom:14px;inset-inline-start:14px;inset-inline-end:auto;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:8px;padding:0}
+  #feat-dock.dock-custom-pos{flex-direction:column;align-items:flex-start;justify-content:flex-start}
+  #dock-fab{width:58px;height:58px}
+  #dock-tools{width:min(224px,calc(100vw - 28px))}
+  #quran-fab,#cal-fab,#assistant-fab{padding:8px 12px;gap:9px}
+  .fab-txt{font-size:14px}
+  .fab-txt small{display:block}
+  #quran-panel,#cal-panel,#assistant-panel{
+    inset-inline:0;top:auto;bottom:0;width:100%;max-height:86vh;border-radius:22px 22px 0 0;
+  }
+  body{padding-bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){
+  #dock-tools{animation:none}
+  #dock-fab{transition:none}
+}

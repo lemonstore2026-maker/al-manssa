@@ -158,7 +158,8 @@ const ICON_PATHS = {
   "art": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.3\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.3\"/><circle cx=\"10\" cy=\"16\" r=\"1.3\"/>",
   "german": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 8c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 11.5c4-1.5 8 1.5 12 0V15c-4 1.5-8-1.5-12 0z\"/>"
 };
-const icon = (name, cls) => ICON_PATHS[name]
+const icon = (name, cls) => !name ? ''
+  : ICON_PATHS[name]
   ? `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`
   : `<img class="ico ${cls || ''}" src="assets/${name}.svg" alt="" aria-hidden="true" loading="lazy">`;
 const SUBJECT_ICON = {
@@ -415,6 +416,16 @@ const emptyState = (title, sub, actionHTML) => `
   <span>${esc(sub || '')}</span>${actionHTML ? `<div class="mt">${actionHTML}</div>` : ''}</div>`;
 const loadingHTML = (text) => `
   <div class="loading-box"><div class="spinner dark"></div><span>${esc(text || 'جارٍ التحميل…')}</span></div>`;
+/* هيكل مؤقت بنفس أبعاد بطاقات المواد: يمنع وميض نص التحميل
+   ويحجز مكان الشبكة حتى تصل المواد الـ24. */
+const subjectSkeletonHTML = () => `
+  <div class="subject-row subject-skeleton" role="status" aria-label="جارٍ تحميل المواد">
+    <span class="sr-only">جارٍ تحميل المواد…</span>
+    ${Array.from({ length: 12 }, () => `
+      <div class="subject-skeleton-card" aria-hidden="true">
+        <span class="skeleton-icon"></span><span class="skeleton-line"></span>
+      </div>`).join('')}
+  </div>`;
 
 /* ============================================================
    الصفحة العامة: تعريف بمَدار + الفروع + طلب تسجيل + دخول
@@ -475,7 +486,7 @@ const panelReturnLabel = () => !state.profile ? ''
   : state.profile.role === 'admin' ? '👑 لوحة الإدارة'
   : state.profile.role === 'teacher' ? '🧑‍🏫 لوحتي' : '🏠 لوحتي';
 const panelReturnBtn = (cls) => state.profile
-  ? `<button type="button" class="btn btn-admin ${cls}" data-return-panel>${panelReturnLabel()}</button>` : '';
+  ? `<button type="button" class="btn btn-outline ${cls}" data-return-panel>${panelReturnLabel()}</button>` : '';
 
 /* روابط الأقسام المباشرة (#register/#branches/#howto/#faq/#auth):
    المتصفح يحاول القفز للقسم قبل أن يرسم التطبيق الصفحة أصلًا،
@@ -511,15 +522,22 @@ async function renderPublic(opts) {
         <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="مَدار | MADAR — تعليم يصنع مستقبلك" /></span>
       </a>
       <div class="head-actions">
-        <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog">🔍 بحث</button>
-        <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
-        <a class="btn btn-outline btn-sm" href="#howto">طريقة الاستخدام</a>
-        <a class="btn btn-outline btn-sm" href="#faq">الأسئلة الشائعة</a>
-        <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق مَدار</button>
-        ${state.profile ? `${panelReturnBtn('btn-sm')}
-        <button type="button" class="btn btn-outline btn-sm" data-public-logout>خروج</button>`
-        : `<a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
-        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير مَدار</button>`}
+        <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">🔍 <span class="head-search-label">بحث</span></button>
+        ${state.profile ? panelReturnBtn('btn-sm')
+          : '<a class="btn btn-outline btn-sm head-login" href="#auth" data-auth-tab="login">تسجيل الدخول</a>'}
+        <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle"
+          aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
+          <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="head-menu-label">القائمة</span>
+        </button>
+        <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
+          <a href="#register">طلب تسجيل طالب</a>
+          <a href="#branches">مواد مَدار</a>
+          <a href="#howto">طريقة الاستخدام</a>
+          <a href="#faq">الأسئلة الشائعة</a>
+          <button type="button" class="head-menu-install" data-pwa-install>📲 ثبّت تطبيق مَدار</button>
+          ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
+        </nav>
       </div>
     </div>
     <div class="hero-inner">
@@ -532,11 +550,10 @@ async function renderPublic(opts) {
           مواد ومجموعات وحضور واشتراكات وتقارير فورية لولي الأمر.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-gold btn-lg" href="#register">ابدأ الآن ←</a>
+          <a class="btn btn-gold btn-lg hero-primary" href="#register">ابدأ الآن — طلب تسجيل ←</a>
           ${state.profile ? panelReturnBtn('btn-lg')
-          : `<a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
-          <a class="btn btn-outline btn-lg" href="#auth" data-auth-tab="signup">إنشاء حساب جديد</a>
-          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 دخول مدير مَدار</button>`}
+          : `<span class="hero-auth-links">لديك حساب؟ <a href="#auth" data-auth-tab="login">تسجيل الدخول</a>
+            <span aria-hidden="true">·</span> جديد؟ <a href="#auth" data-auth-tab="signup">إنشاء حساب</a></span>`}
         </div>
         ${state.profile ? `<p class="hero-session">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> — تصفح مَدار بحرية، وزر «${panelReturnLabel()}» يرجعك للوحتك مباشرة دون تسجيل خروج أو رمز جديد.</p>` : ''}
       </div>
@@ -563,7 +580,7 @@ async function renderPublic(opts) {
       <p>اختر المادة وسجّل ابنك فيها مباشرة — كل المواد تحت إدارة واحدة ومتابعة أولًا بأول.</p>
       <div class="gold-rule"></div>
     </div>
-    <div id="branches-box">${loadingHTML('جارٍ تحميل المواد…')}</div>
+    <div id="branches-box">${subjectSkeletonHTML()}</div>
   </section>
   <section class="section" style="padding-top:0">
     <div class="two-col">
@@ -652,13 +669,13 @@ async function renderPublic(opts) {
       <article class="howto-card">
         <h3>👑 مدير مَدار</h3>
         <ol>
-          <li>ادخل من زر «🔐 دخول مدير مَدار» بالميل وكلمة المرور والرمز السري، فتفتح لوحة الإدارة الرئيسية.</li>
+          <li>ادخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول، بالميل وكلمة المرور والرمز السري، فتفتح لوحة الإدارة الرئيسية.</li>
           <li>من لوحة التحكم تابع طلبات التسجيل والحسابات الجديدة ومن لم يسجل حسابًا بعد وأحدث النشاطات.</li>
           <li>«⚙️ إدارة المواد والمجموعات»: زر إدارة على بطاقة كل مادة وكل مدرس يدخلك مجموعاته ومواعيده وطلابه وملفاته وطلباته.</li>
           <li>اعتمد المعلمين واربط الحسابات من «الحسابات»، وراجع الملفات والماليات والحضور من أقسامها.</li>
           <li>«🏠 العودة إلى مَدار» يرجعك للصفحة العامة مع بقاء دخولك، و«👑 لوحة الإدارة» يعيدك للوحة دون رمز جديد في نفس الجلسة.</li>
         </ol>
-        ${state.profile ? panelReturnBtn('btn-sm') : '<button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير مَدار</button>'}
+        ${state.profile ? panelReturnBtn('btn-sm') : '<button type="button" class="manager-link" data-admin-entry>دخول مدير مَدار</button>'}
       </article>
     </div>
   </section>
@@ -688,9 +705,9 @@ async function renderPublic(opts) {
       <details><summary>ما الرمز السري؟ ولمن هو؟</summary>
         <p>الرمز السري للإدارة والمعلمين فقط قبل فتح لوحاتهما، ويُحفظ على جهازك. الصفحات العامة والتسجيل مفتوحة للجميع بلا رمز.</p></details>
       <details><summary>كيف يدخل مدير مَدار؟ وكيف يرجع للصفحة العامة؟</summary>
-        <p>من زر «🔐 دخول مدير مَدار» بالميل وكلمة المرور والرمز السري. ومن لوحة الإدارة زر «🏠 العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، وزر «👑 لوحة الإدارة» في الأعلى يعيده للوحة مباشرة دون رمز جديد في نفس الجلسة.</p></details>
-      <details><summary>ما زرا «القرآن» و«التقويم»؟</summary>
-        <p>زر «القرآن» يفتح مشغل القرآن الكريم بستة قراء تختار منهم القارئ والسورة. وزر «التقويم» يعرض مواعيد الدراسة والمناسبات الإسلامية والقومية في مصر.</p></details>
+        <p>من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول، بالميل وكلمة المرور والرمز السري. ومن لوحة الإدارة زر «🏠 العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، وزر «👑 لوحة الإدارة» في الأعلى يعيده للوحة مباشرة دون رمز جديد في نفس الجلسة.</p></details>
+      <details><summary>أين أجد القرآن والتقويم والمساعد الآلي؟</summary>
+        <p>من زر الأدوات العائم الصغير في زاوية الشاشة: اضغطه فتظهر أدوات «القرآن» بستة قراء، و«التقويم» لمواعيد الدراسة والمناسبات، و«المساعد الآلي» للإجابة عن أسئلة التسجيل والمواد والدخول.</p></details>
       <details><summary>نسيت كلمة المرور، ماذا أفعل؟</summary>
         <p>تواصل مع إدارة مَدار من رقم الواتساب المسجل لديها لإعادة تعيين كلمة مرور حسابك، ولا تشارك كلمة مرورك أو الرمز السري مع أي شخص.</p></details>
     </div>
@@ -704,12 +721,40 @@ async function renderPublic(opts) {
     </nav>
     ${state.profile
       ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`
-      : `<button type="button" id="admin-entry" class="admin-entry" data-admin-entry>🔐 دخول مدير مَدار</button>`}
+      : `<button type="button" id="admin-entry" class="admin-entry manager-link" data-admin-entry>دخول مدير مَدار</button>`}
     <div class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></div>
   </footer>`;
 
   renderAuthBox();
   bindGlobalSearchButtons();
+  /* قائمة الهيدر على الشاشات المتوسطة والضيقة: روابط ثانوية في
+     قائمة واحدة حتى يبقى الهيدر صفًا واحدًا بلا التفاف. */
+  const headMenuToggle = $('#head-menu-toggle');
+  const headMenu = $('#head-menu');
+  const setHeadMenu = (open) => {
+    if (!headMenuToggle || !headMenu) return;
+    headMenu.classList.toggle('open', open);
+    headMenuToggle.setAttribute('aria-expanded', String(open));
+    headMenuToggle.setAttribute('aria-label', open ? 'إغلاق قائمة مَدار' : 'فتح قائمة مَدار');
+  };
+  if (headMenuToggle && headMenu) {
+    headMenuToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setHeadMenu(!headMenu.classList.contains('open'));
+    });
+    headMenu.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) setHeadMenu(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (document.contains(headMenu) && !e.target.closest('.topbar-public')) setHeadMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.contains(headMenu) && headMenu.classList.contains('open')) {
+        setHeadMenu(false);
+        headMenuToggle.focus();
+      }
+    });
+  }
   const setAuthTab = (tab) => {
     state.publicTab = tab;
     $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
@@ -1061,7 +1106,7 @@ function renderAuthBox() {
     box.innerHTML = `
       <h2>أهلًا، ${esc(state.profile.full_name || '')}</h2>
       <p class="muted">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> وتتصفح مَدار دون تسجيل خروج من لوحتك.</p>
-      <button type="button" class="btn btn-admin btn-block btn-lg" data-return-panel>${panelReturnLabel()}</button>
+      <button type="button" class="btn btn-outline btn-block btn-lg" data-return-panel>${panelReturnLabel()}</button>
       <button type="button" class="btn btn-outline btn-block" data-public-logout style="margin-top:.6rem">تسجيل الخروج</button>`;
     $$('[data-return-panel]', box).forEach((b) => b.addEventListener('click', () => returnToPanel()));
     $$('[data-public-logout]', box).forEach((b) => b.addEventListener('click', () => logout()));
@@ -1077,8 +1122,10 @@ function renderAuthBox() {
         <div class="field"><label>كلمة المرور <span class="req">*</span></label>
           <input name="password" type="password" required autocomplete="current-password"></div>
         <button type="submit" class="btn btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>تسجيل الدخول</button>
-      </form>`;
+      </form>
+      <p class="manager-login-link">مدير مَدار؟ <button type="button" class="manager-link" data-manager-entry>دخول مدير مَدار</button></p>`;
     $('#login-form').addEventListener('submit', submitLogin);
+    $('[data-manager-entry]', box).addEventListener('click', () => openManagerLogin());
   } else {
     box.innerHTML = `
       <h2>إنشاء حساب جديد</h2>

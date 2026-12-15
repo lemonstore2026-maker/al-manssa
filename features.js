@@ -95,7 +95,7 @@
     { k: ['مواد', 'ماده', 'مواد المنصه', 'فرنسي', 'الجنرال', 'مراحل', 'اعدادي', 'ثانوي'],
       a: subjectsAnswer, links: [['مواد مَدار', 'branches'], ['طلب تسجيل طالب', 'register']] },
     { k: ['دخول', 'تسجيل الدخول', 'حساب', 'انشاء حساب', 'باسورد', 'كلمه المرور', 'نسيت'],
-      a: 'إنشاء الحساب من «إنشاء حساب جديد» واختر نوعك: طالب أو معلم جديد أو ولي أمر. بعد اعتماد مدير مَدار وربط حسابك ببياناتك تفتح لوحتك عند تسجيل الدخول. مدير مَدار يدخل من زر «🔐 دخول مدير مَدار» بالميل وكلمة المرور والرمز السري. لو نسيت كلمة المرور تواصل مع إدارة مَدار، ولا تشاركها مع أحد.',
+      a: 'إنشاء الحساب من «إنشاء حساب جديد» واختر نوعك: طالب أو معلم جديد أو ولي أمر. بعد اعتماد مدير مَدار وربط حسابك ببياناتك تفتح لوحتك عند تسجيل الدخول. مدير مَدار يدخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول بالميل وكلمة المرور والرمز السري. لو نسيت كلمة المرور تواصل مع إدارة مَدار، ولا تشاركها مع أحد.',
       links: [['تسجيل الدخول / إنشاء حساب', 'auth'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['مجموعه', 'مجموعات', 'مواعيد', 'ميعاد', 'حصه', 'حصص'],
       a: 'مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة بعد الدخول وربط الحساب. المعلم يدير مجموعات مادته ومواعيدها وطلابها من «لوحة تحكم المعلم»، ومدير مَدار يدير كل المواد والمجموعات من «⚙️ إدارة المواد والمجموعات».',
@@ -110,13 +110,13 @@
       a: 'ولي الأمر ينشئ حسابًا ويختار «ولي أمر» ويكتب اسم ابنه. بعد ربط الإدارة لحسابه بابنه يتابع من لوحته مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته وإشعارات مَدار. عند الغياب يصل إشعار داخل مَدار، ورسالة الواتساب يرسلها المعلم أو الإدارة بأنفسهم.',
       links: [['إنشاء حساب', 'auth'], ['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['مدير', 'اداره', 'الرمز', 'رمز سري', 'لوحه الاداره', 'اعتماد'],
-      a: 'مدير مَدار يدخل من «🔐 دخول مدير مَدار» بالميل وكلمة المرور والرمز السري. من لوحته: طلبات التسجيل، الحسابات والاعتماد والربط، و«⚙️ إدارة المواد والمجموعات» بزر إدارة على بطاقة كل مادة وكل مدرس. وزر «🏠 العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، و«👑 لوحة الإدارة» يعيده للوحة دون رمز جديد في نفس الجلسة.',
+      a: 'مدير مَدار يدخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول بالميل وكلمة المرور والرمز السري. من لوحته: طلبات التسجيل، الحسابات والاعتماد والربط، و«⚙️ إدارة المواد والمجموعات» بزر إدارة على بطاقة كل مادة وكل مدرس. وزر «🏠 العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، و«👑 لوحة الإدارة» يعيده للوحة دون رمز جديد في نفس الجلسة.',
       links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['قران', 'مشغل', 'قارئ', 'سوره', 'منشاوي'],
-      a: 'زر «القرآن» في الأزرار العائمة يفتح مشغل القرآن الكريم: اختر القارئ من ستة قراء (المنشاوي، محمود علي البنا، الحصري، عبد الباسط، محمد أيوب، علي جابر) واختر السورة واستمع.',
+      a: 'اضغط زر الأدوات العائم الصغير في زاوية الشاشة ثم «القرآن» لفتح مشغل القرآن الكريم: اختر القارئ من ستة قراء (المنشاوي، محمود علي البنا، الحصري، عبد الباسط، محمد أيوب، علي جابر) واختر السورة واستمع.',
       links: [] },
     { k: ['تقويم', 'مناسبات', 'اجازه', 'امتحان', 'رمضان'],
-      a: 'زر «التقويم» في الأزرار العائمة يعرض مواعيد الدراسة والامتحانات والمناسبات الإسلامية والقومية في مصر، مع المناسبات القادمة.',
+      a: 'اضغط زر الأدوات العائم الصغير في زاوية الشاشة ثم «التقويم» لعرض مواعيد الدراسة والامتحانات والمناسبات الإسلامية والقومية في مصر، مع المناسبات القادمة.',
       links: [] },
     { k: ['سعر', 'اسعار', 'فلوس', 'دفع', 'اشتراكات', 'كام'],
       a: 'لكل مجموعة سعر اشتراك شهري يحدده مدير مَدار أو معلم المادة، ويظهر على بطاقة المجموعة في لوحات الإدارة والمعلم. بعد ربط الحساب يرى الطالب وولي أمره اشتراكه فقط: المستحق والمدفوع والمتبقي وتاريخ الاستحقاق وحالته (مدفوع/جزئي/متأخر)، وتسجَّل الدفعات بإيصالات مرقمة. املأ طلب التسجيل وسيتواصل معك فريق مَدار بسعر مجموعة ابنك وتفاصيل السداد.',
@@ -191,8 +191,8 @@
   };
 
 
-  /* ---------- سحب مجموعة الأزرار العائمة وحفظ مكانها على الجهاز ---------- */
-  var DOCK_POS_KEY = 'al-manssa-dock-pos-v1';
+  /* ---------- زر أدوات عائم مدمج قابل للسحب وحفظ مكانه ---------- */
+  var DOCK_POS_KEY = 'al-manssa-tools-fab-pos-v2';
   var dockSuppressClickUntil = 0;
   function clampNum(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function dockEl() { return document.getElementById('feat-dock'); }
@@ -239,9 +239,31 @@
     });
     positionOpenPanels();
   }
+  function setToolsOpen(open) {
+    var dock = dockEl(), fab = document.getElementById('dock-fab');
+    var menu = document.getElementById('dock-tools');
+    if (!dock || !fab || !menu) return;
+    dock.classList.toggle('tools-open', open);
+    menu.hidden = !open;
+    fab.setAttribute('aria-expanded', String(open));
+    fab.setAttribute('aria-label', open
+      ? 'إغلاق أدوات مَدار: القرآن والتقويم والمساعد الآلي'
+      : 'فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي');
+    if (dock.classList.contains('dock-custom-pos')) {
+      var r = dock.getBoundingClientRect();
+      applyDockPos(r.left, r.top, false);
+    }
+  }
   function positionPanel(el) {
     var dock = dockEl(); if (!dock || !el || el.hidden) return;
-    var dr = dock.getBoundingClientRect();
+    /* على الجوال اللوحة Bottom Sheet نظيفة لا تلاحق مكان الزر */
+    if (window.innerWidth <= 640) {
+      el.style.left = el.style.top = el.style.right = el.style.bottom = '';
+      el.style.width = el.style.maxHeight = '';
+      return;
+    }
+    var fab = document.getElementById('dock-fab') || dock;
+    var dr = fab.getBoundingClientRect();
     var margin = 8, gap = 10;
     var width = Math.min(el.id === 'cal-panel' ? 560 : 400, window.innerWidth - margin * 2);
     el.style.width = width + 'px';
@@ -251,8 +273,8 @@
     var left = clampNum(dr.left, margin, Math.max(margin, window.innerWidth - width - margin));
     var below = dr.bottom + gap, above = dr.top - gap - pr.height;
     var top;
-    if (below + pr.height <= window.innerHeight - margin) top = below;
-    else if (above >= margin) top = above;
+    if (above >= margin) top = above;
+    else if (below + pr.height <= window.innerHeight - margin) top = below;
     else top = clampNum(below, margin, Math.max(margin, window.innerHeight - pr.height - margin));
     el.style.left = left + 'px'; el.style.top = top + 'px';
   }
@@ -263,24 +285,24 @@
     });
   }
   function wireDraggableDock() {
-    var dock = dockEl(); if (!dock) return;
+    var dock = dockEl(), fab = document.getElementById('dock-fab');
+    if (!dock || !fab) return;
     restoreDockPos();
     var drag = null;
-    dock.addEventListener('pointerdown', function (e) {
+    fab.addEventListener('pointerdown', function (e) {
       if (e.button !== undefined && e.button !== 0) return;
-      if (e.target.closest('#dock-reset')) return;
       var r = dock.getBoundingClientRect();
       drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
                left: r.left, top: r.top, moved: false };
     });
-    dock.addEventListener('pointermove', function (e) {
+    fab.addEventListener('pointermove', function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
       if (!drag.moved && Math.hypot(dx, dy) < 8) return;
       if (!drag.moved) {
         drag.moved = true;
         dock.classList.add('dock-dragging');
-        try { dock.setPointerCapture(e.pointerId); } catch (err) {}
+        try { fab.setPointerCapture(e.pointerId); } catch (err) {}
       }
       e.preventDefault();
       applyDockPos(drag.left + dx, drag.top + dy, false);
@@ -295,26 +317,40 @@
       dock.classList.remove('dock-dragging');
       drag = null;
     }
-    dock.addEventListener('pointerup', endDrag);
-    dock.addEventListener('pointercancel', endDrag);
-    dock.addEventListener('click', function (e) {
+    fab.addEventListener('pointerup', endDrag);
+    fab.addEventListener('pointercancel', endDrag);
+    fab.addEventListener('click', function (e) {
       if (Date.now() < dockSuppressClickUntil) {
-        e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        e.preventDefault(); e.stopPropagation(); return;
       }
-    }, true);
-    document.getElementById('dock-reset').addEventListener('click', function (e) {
-      e.stopPropagation(); resetDockPos();
+      setToolsOpen(!dock.classList.contains('tools-open'));
     });
-    var handle = document.getElementById('dock-handle');
-    handle.addEventListener('keydown', function (e) {
+    fab.addEventListener('keydown', function (e) {
       var step = e.shiftKey ? 40 : 12, r = dock.getBoundingClientRect(), handled = true;
       if (e.key === 'ArrowLeft') applyDockPos(r.left - step, r.top, true);
       else if (e.key === 'ArrowRight') applyDockPos(r.left + step, r.top, true);
       else if (e.key === 'ArrowUp') applyDockPos(r.left, r.top - step, true);
       else if (e.key === 'ArrowDown') applyDockPos(r.left, r.top + step, true);
       else if (e.key === 'Home') resetDockPos();
+      else if (e.key === 'Escape' && dock.classList.contains('tools-open')) setToolsOpen(false);
       else handled = false;
       if (handled) e.preventDefault();
+    });
+    document.getElementById('dock-reset').addEventListener('click', function (e) {
+      e.stopPropagation(); resetDockPos();
+    });
+    document.getElementById('dock-tools').addEventListener('click', function (e) {
+      if (e.target.closest('#quran-fab,#cal-fab,#assistant-fab')) setToolsOpen(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (dock.classList.contains('tools-open') && !e.target.closest('#feat-dock')) {
+        setToolsOpen(false);
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && dock.classList.contains('tools-open')) {
+        setToolsOpen(false); fab.focus();
+      }
     });
     var resizeTimer = null;
     window.addEventListener('resize', function () {
@@ -331,16 +367,21 @@
     var dock = document.createElement('div');
     dock.id = 'feat-dock';
     dock.innerHTML =
-      '<div id="dock-handle" tabindex="0" role="button" aria-label="اسحب لتحريك أزرار القرآن والتقويم والمساعد الآلي، أو استخدم الأسهم، وزر الإرجاع للمكان الافتراضي" title="اسحب الأزرار وحطها في المكان اللي تختاره">' +
-      '<span aria-hidden="true">⠿</span><span>اسحب لتحريك الأزرار</span>' +
-      '<button type="button" id="dock-reset" aria-label="إرجاع الأزرار لمكانها الافتراضي" title="إرجاع الأزرار لمكانها الافتراضي">↺</button></div>' +
+      '<div id="dock-tools" role="group" aria-label="أدوات مَدار" hidden>' +
       '<button type="button" id="quran-fab" aria-haspopup="dialog" aria-label="فتح مشغل القرآن الكريم">' +
       '<span class="fab-ico" aria-hidden="true">🕌</span><span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
       '<span class="fab-play" id="quran-fab-play" aria-hidden="true">▶</span></button>' +
       '<button type="button" id="cal-fab" aria-haspopup="dialog" aria-label="فتح التقويم">' +
       '<span class="fab-ico" aria-hidden="true">📅</span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
       '<button type="button" id="assistant-fab" aria-haspopup="dialog" aria-label="فتح المساعد الآلي لمَدار">' +
-      '<span class="fab-ico" aria-hidden="true">🤖</span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>';
+      '<span class="fab-ico" aria-hidden="true">🤖</span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>' +
+      '<button type="button" id="dock-reset" aria-label="إرجاع زر الأدوات لمكانه الافتراضي" title="إرجاع زر الأدوات لمكانه الافتراضي">↺ المكان الافتراضي</button></div>' +
+      '<button type="button" id="dock-fab" aria-haspopup="true" aria-expanded="false" aria-controls="dock-tools" ' +
+      'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي" ' +
+      'title="أدوات مَدار — اضغط للفتح، واسحب لتحريك الزر">' +
+      '<span class="dock-fab-icon" aria-hidden="true">✦</span>' +
+      '<span class="dock-fab-label">أدوات</span>' +
+      '<span class="dock-playing-dot" aria-hidden="true"></span></button>';
     document.body.appendChild(dock);
 
     var qp = document.createElement('div');
@@ -418,6 +459,8 @@
     document.getElementById('q-play').textContent = icon;
     document.getElementById('quran-fab-play').textContent = icon;
     document.getElementById('quran-fab').classList.toggle('playing', q.playing);
+    var dockFab = document.getElementById('dock-fab');
+    if (dockFab) dockFab.classList.toggle('playing', q.playing);
   }
   function wireQuran() {
     var a = audio();
@@ -466,6 +509,7 @@
   }
 
   function togglePanel(id) {
+    setToolsOpen(false);
     ['quran-panel', 'cal-panel', 'assistant-panel'].forEach(function (p) {
       var el = document.getElementById(p);
       el.hidden = p === id ? !el.hidden : true;
@@ -899,7 +943,7 @@
       if (footer && !document.getElementById('admin-entry')) {
         var b = document.createElement('button');
         b.type = 'button'; b.id = 'admin-entry'; b.className = 'admin-entry';
-        b.textContent = '🔐 دخول مدير مَدار';
+        b.textContent = 'دخول مدير مَدار'; b.classList.add('manager-link');
         b.addEventListener('click', function () {
           /* نموذج دخول المدير المخصص في app.js (إيميل + كلمة مرور + رمز سري) */
           if (typeof window.AlManssaManagerLogin === 'function') { window.AlManssaManagerLogin(); return; }
@@ -1014,7 +1058,7 @@
       '<h3 id="sa-sec-files">📚 الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
       '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
       '<label>المعلم<select name="teacher" id="sa-photo-teacher" required><option value="">جارٍ التحميل…</option></select></label>'+
-      '<div class="sa-photo-preview"><img id="sa-photo-img" alt="معاينة صورة المعلم" hidden>'+
+      '<div class="sa-photo-preview" id="sa-photo-preview">'+
       '<span class="teacher-initials" id="sa-photo-initials" aria-hidden="true">م</span></div>'+
       '<input name="photo" id="sa-photo-file" type="file" accept="image/*" aria-label="اختر صورة المعلم">'+
       '<div class="sa-photo-actions"><button class="btn btn-gold" type="submit">حفظ الصورة</button>'+
@@ -1273,12 +1317,23 @@
     return sectionTeachers.filter(function(t){return sel&&t.id===sel.value;})[0]||null;
   }
   function showPhotoPreview(t,url){
-    var img=document.getElementById('sa-photo-img'),ini=document.getElementById('sa-photo-initials');
-    if(!img||!ini)return;
+    var host=document.getElementById('sa-photo-preview');
+    var ini=document.getElementById('sa-photo-initials');
+    if(!host||!ini)return;
+    var img=document.getElementById('sa-photo-img');
     var src=url||(t&&t.photo_url)||
       (t&&t.full_name==='Sayed Messalm'?'assets/teachers/sayed-messalm.png':'');
-    if(src){img.src=src;img.hidden=false;ini.hidden=true;}
-    else{img.hidden=true;ini.hidden=false;ini.textContent=((t&&t.full_name)||'م').trim().charAt(0);}
+    if(src){
+      if(!img){
+        img=document.createElement('img');
+        img.id='sa-photo-img'; img.alt='معاينة صورة المعلم';
+        host.insertBefore(img,ini);
+      }
+      img.src=src; ini.hidden=true;
+    }else{
+      if(img)img.remove();
+      ini.hidden=false; ini.textContent=((t&&t.full_name)||'م').trim().charAt(0);
+    }
   }
   function loadSectionTeachers(){
     var sel=document.getElementById('sa-photo-teacher');if(!sel)return;
@@ -1306,7 +1361,13 @@
       .catch(function(){photoNote('تعذّر تحميل معلمي القسم.');});
   }
   function refreshSubjectPhoto(t,url){
-    document.querySelectorAll('[data-teacher-photo="'+t.id+'"]').forEach(function(img){img.src=url;});
+    document.querySelectorAll('[data-teacher-photo="'+t.id+'"]').forEach(function(img){
+      if(url){img.src=url;return;}
+      var ini=document.createElement('span');
+      ini.className='teacher-initials'; ini.setAttribute('aria-hidden','true');
+      ini.textContent=((t&&t.full_name)||'م').trim().charAt(0);
+      img.replaceWith(ini);
+    });
     if(t.full_name==='Sayed Messalm'){
       var f=document.getElementById('sp-french-photo');
       if(f)f.src=url||'assets/teachers/sayed-messalm.png';

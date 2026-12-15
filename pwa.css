@@ -1,6 +1,6 @@
-/* المنصة — زر تثبيت التطبيق ونافذة شرح الخطوات */
-.btn-pwa-install{background:#F05A5A!important;border-color:#F05A5A!important;color:#fff!important;font-weight:800}
-.btn-pwa-install:hover{filter:brightness(1.06)}
+/* مَدار — زر تثبيت التطبيق ونافذة شرح الخطوات */
+.btn-pwa-install{background:#fff!important;border:1.5px solid #087F83!important;color:#087F83!important;font-weight:800}
+.btn-pwa-install:hover{background:rgba(168,220,215,.35)!important}
 .pwa-install-banner{display:flex;align-items:center;gap:12px;width:100%;text-align:right;cursor:pointer;
   font-family:inherit;background:#087F83;color:#fff;border:2px solid #087F83;border-radius:18px;
   padding:16px 18px;box-shadow:0 8px 22px rgba(8,127,131,.25)}
