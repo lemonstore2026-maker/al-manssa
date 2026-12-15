@@ -788,26 +788,30 @@
         host.innerHTML = '<form id="sp-upload-form" class="sp-upload">' +
           '<strong>⬆ رفع مواد / شروحات للطلاب</strong>' +
           '<input name="title" placeholder="عنوان الملف" aria-label="عنوان الملف">' +
-          '<input name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*" required aria-label="اختر ملفًا">' +
+          '<input name="file" type="file" accept="' + window.MadarUpload.ACCEPT.subject + '" required aria-label="اختر ملفًا">' +
+          '<small class="muted">PDF أو Word أو PowerPoint أو Excel أو صورة — حتى 25 ميجابايت. اسم الملف بالعربي عادي، سيظهر كما هو للطلاب.</small>' +
           '<button type="submit" class="btn btn-gold">رفع الملف</button>' +
-          '<p class="muted" id="sp-upload-note"></p></form>';
+          '<p class="muted" id="sp-upload-note" role="status"></p></form>';
         document.getElementById('sp-upload-form').addEventListener('submit', function (e) {
           e.preventDefault();
           var fd = new FormData(e.target), file = fd.get('file');
           var note = document.getElementById('sp-upload-note');
-          if (!file || !file.size) return;
-          var path = name + '/' + Date.now() + '-' + file.name.replace(/[^\w.\-]+/g, '_');
+          var btn = e.target.querySelector('button[type="submit"]');
+          /* مفتاح التخزين ASCII آمن (upload.js) والاسم والعنوان الأصليان
+             يبقيان في قاعدة البيانات والواجهة كما كتبهما المعلم. */
+          var problem = window.MadarUpload.validateFile(file, 'subject');
+          if (problem) { note.textContent = problem; return; }
+          if (btn) btn.disabled = true;
           note.textContent = 'جارٍ الرفع…';
-          sb.storage.from('subject-files').upload(path, file).then(function (up) {
-            if (up.error) { note.textContent = 'تعذّر الرفع: ' + up.error.message; return; }
-            sb.from('subject_files').insert({
-              subject_name: name, title: fd.get('title') || file.name,
-              file_path: path, file_name: file.name, file_type: file.type,
-              file_size: file.size, uploaded_by: user.id
-            }).then(function (ins) {
-              if (ins.error) { note.textContent = 'رُفع الملف وتعذّر تسجيله: ' + ins.error.message; return; }
-              loadSubjectFiles(name);
-            });
+          window.MadarUpload.uploadSubjectFile(sb, {
+            subjectName: name, title: String(fd.get('title') || '').trim(),
+            file: file, userId: user.id
+          }).then(function () {
+            note.textContent = 'تم رفع الملف ✅';
+            loadSubjectFiles(name);
+          }).catch(function (err) {
+            if (btn) btn.disabled = false;
+            note.textContent = err && err.message ? err.message : 'تعذّر رفع الملف — حاول مجددًا.';
           });
         });
         }
@@ -1053,14 +1057,16 @@
       '<h3 id="sa-sec-requests">📥 طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
       '<div id="sa-requests">جارٍ تحميل طلبات التسجيل…</div><p class="muted" id="sa-requests-note"></p>'+
       '<h3 id="sa-sec-upload">⬆ رفع مواد / شروحات للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
-      '<input name="file" type="file" required accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,image/*">'+
-      '<button class="btn btn-gold" type="submit">رفع الملف</button><p class="muted" id="sa-note"></p></form>'+
+      '<input name="file" type="file" required accept="'+window.MadarUpload.ACCEPT.subject+'" aria-label="اختر ملفًا">'+
+      '<small class="muted">PDF أو Word أو PowerPoint أو Excel أو صورة — حتى 25 ميجابايت. اسم الملف بالعربي عادي، سيظهر كما هو للطلاب.</small>'+
+      '<button class="btn btn-gold" type="submit">رفع الملف</button><p class="muted" id="sa-note" role="status"></p></form>'+
       '<h3 id="sa-sec-files">📚 الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
       '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
       '<label>المعلم<select name="teacher" id="sa-photo-teacher" required><option value="">جارٍ التحميل…</option></select></label>'+
       '<div class="sa-photo-preview" id="sa-photo-preview">'+
       '<span class="teacher-initials" id="sa-photo-initials" aria-hidden="true">م</span></div>'+
-      '<input name="photo" id="sa-photo-file" type="file" accept="image/*" aria-label="اختر صورة المعلم">'+
+      '<input name="photo" id="sa-photo-file" type="file" accept="'+window.MadarUpload.ACCEPT.photo+'" aria-label="اختر صورة المعلم">'+
+      '<small class="muted">صورة PNG أو JPG أو WebP — حتى 5 ميجابايت.</small>'+
       '<div class="sa-photo-actions"><button class="btn btn-gold" type="submit">حفظ الصورة</button>'+
       '<button class="btn btn-outline" type="button" id="sa-photo-remove">إزالة الصورة</button></div>'+
       '<p class="muted" id="sa-photo-note"></p></form>'+
@@ -1379,6 +1385,9 @@
     sel.addEventListener('change',function(){showPhotoPreview(currentPhotoTeacher());});
     file.addEventListener('change',function(){
       var f=file.files&&file.files[0];if(!f)return;
+      var problem=window.MadarUpload.validateFile(f,'photo');
+      if(problem){photoNote(problem);file.value='';return;}
+      photoNote('');
       if(previewUrl)URL.revokeObjectURL(previewUrl);
       previewUrl=URL.createObjectURL(f);
       showPhotoPreview(currentPhotoTeacher(),previewUrl);
@@ -1389,27 +1398,29 @@
       if(!photoReady){photoNote('شغّل supabase/teacher-photos.sql أولًا لتفعيل رفع الصور.');return;}
       if(!t){photoNote('اختر المعلم أولًا.');return;}
       if(!f){photoNote('اختر صورة أولًا.');return;}
-      if(f.type.indexOf('image/')!==0){photoNote('الملف يجب أن يكون صورة.');return;}
-      if(f.size>5*1024*1024){photoNote('الصورة أكبر من 5 ميجابايت — صغّرها وحاول مجددًا.');return;}
-      var ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^\w]/g,'')||'jpg';
-      var path=t.id+'/'+Date.now()+'.'+ext;
+      var problem=window.MadarUpload.validateFile(f,'photo');
+      if(problem){photoNote(problem);return;}
+      var btn=form.querySelector('button[type="submit"]');
+      if(btn)btn.disabled=true;
       photoNote('جارٍ رفع الصورة…');
-      sb.storage.from('teacher-photos').upload(path,f,{contentType:f.type,upsert:false})
-        .then(function(up){
-          if(up.error){
-            photoNote(/bucket|not found/i.test(up.error.message)
-              ?'حاوية الصور غير موجودة بعد — شغّل supabase/teacher-photos.sql أولًا.'
-              :'تعذّر الرفع: '+up.error.message);
-            return;
-          }
-          var url=sb.storage.from('teacher-photos').getPublicUrl(path).data.publicUrl;
-          sb.from('teachers').update({photo_url:url}).eq('id',t.id).then(function(r){
-            if(r.error){photoNote('رُفعت الصورة وتعذّر حفظها: '+r.error.message);return;}
-            t.photo_url=url;showPhotoPreview(t,url);refreshSubjectPhoto(t,url);
+      /* مجلد UUID المعلم كما تشترط RLS وبقية المفتاح ASCII آمن (upload.js) */
+      window.MadarUpload.uploadTeacherPhoto(sb,{teacherId:t.id,file:f})
+        .then(function(res){
+          sb.from('teachers').update({photo_url:res.url}).eq('id',t.id).then(function(r){
+            if(btn)btn.disabled=false;
+            if(r.error){
+              /* لا نترك صورة يتيمة في التخزين إن فشل حفظ رابطها */
+              sb.storage.from('teacher-photos').remove([res.path]).then(function(){},function(){});
+              photoNote(window.MadarUpload.errorMessage(r.error,'photo'));return;
+            }
+            t.photo_url=res.url;showPhotoPreview(t,res.url);refreshSubjectPhoto(t,res.url);
             photoNote('تم حفظ صورة المعلم ✅ تظهر الآن في بطاقته بصفحة المادة.');
           });
         })
-        .catch(function(err){photoNote('تعذّر الرفع: '+(err&&err.message||err));});
+        .catch(function(err){
+          if(btn)btn.disabled=false;
+          photoNote(err&&err.message?err.message:'تعذّرت حفظ الصورة — حاول مجددًا.');
+        });
     });
     document.getElementById('sa-photo-remove').addEventListener('click',function(){
       var t=currentPhotoTeacher();
@@ -1424,17 +1435,26 @@
   function wireForms(){
     wirePhotoForm();
     document.getElementById('sa-upload').addEventListener('submit',function(e){
-      e.preventDefault();var fd=new FormData(e.target),file=fd.get('file');if(!file||!file.size)return;
-      var path=ctx.name+'/'+Date.now()+'-'+file.name.replace(/[^\w.\-]+/g,'_');note('جارٍ الرفع…');
+      e.preventDefault();var fd=new FormData(e.target),file=fd.get('file');
+      var problem=window.MadarUpload.validateFile(file,'subject');
+      if(problem){note(problem);return;}
+      var btn=e.target.querySelector('button[type="submit"]');
+      if(btn)btn.disabled=true;
+      note('جارٍ الرفع…');
       sb.auth.getUser().then(function(r){
-        sb.storage.from('subject-files').upload(path,file).then(function(up){
-          if(up.error){note('تعذّر الرفع: '+up.error.message);return;}
-          sb.from('subject_files').insert({subject_name:ctx.name,branch_id:ctx.branchIds[0]||null,
-            title:fd.get('title')||file.name,file_path:path,file_name:file.name,file_type:file.type,
-            file_size:file.size,uploaded_by:r.data.user.id}).then(function(ins){
-            note(ins.error?'تعذّر التسجيل: '+ins.error.message:'تم رفع الملف ✅');loadFiles();
-          });
-        });
+        var user=r.data&&r.data.user;
+        if(!user)throw new Error('انتهت جلسة تسجيل الدخول — سجّل دخولك من جديد ثم أعد الرفع.');
+        /* مفتاح ASCII آمن والاسم والعنوان الأصليان في قاعدة البيانات (upload.js) */
+        return window.MadarUpload.uploadSubjectFile(sb,{
+          subjectName:ctx.name,branchId:ctx.branchIds[0]||null,
+          title:String(fd.get('title')||'').trim(),file:file,userId:user.id});
+      }).then(function(){
+        if(btn)btn.disabled=false;
+        e.target.reset();
+        note('تم رفع الملف ✅');loadFiles();
+      }).catch(function(err){
+        if(btn)btn.disabled=false;
+        note(err&&err.message?err.message:'تعذّر رفع الملف — حاول مجددًا.');
       });
     });
     var groupFormEl=document.getElementById('sa-group');
