@@ -1,4 +1,4 @@
-/* المنصة — تثبيت التطبيق (PWA): تسجيل Service Worker وزر التثبيت وشرح الخطوات */
+/* مَدار — تثبيت التطبيق (PWA): تسجيل Service Worker وزر التثبيت وشرح الخطوات */
 (function () {
   'use strict';
   var deferredPrompt = null;
@@ -16,7 +16,7 @@
             }
           });
         });
-      }).catch(function () { /* التثبيت ميزة إضافية، المنصة تعمل بدونها */ });
+      }).catch(function () { /* التثبيت ميزة إضافية، مَدار تعمل بدونها */ });
     });
   }
 
@@ -29,11 +29,11 @@
   function refreshButtons() {
     buttons().forEach(function (b) {
       if (b.hidden !== installed) b.hidden = installed;
-      if (!b.querySelector('.t') && b.textContent.trim() !== '📲 ثبّت تطبيق المنصة') {
-        b.textContent = '📲 ثبّت تطبيق المنصة';
+      if (!b.querySelector('.t') && b.textContent.trim() !== '📲 ثبّت تطبيق مَدار') {
+        b.textContent = '📲 ثبّت تطبيق مَدار';
       }
-      if (b.getAttribute('aria-label') !== 'تثبيت تطبيق المنصة على الجوال') {
-        b.setAttribute('aria-label', 'تثبيت تطبيق المنصة على الجوال');
+      if (b.getAttribute('aria-label') !== 'تثبيت تطبيق مَدار على الجوال') {
+        b.setAttribute('aria-label', 'تثبيت تطبيق مَدار على الجوال');
       }
     });
   }
@@ -64,23 +64,23 @@
     closeGuide();
     var ios = isIOS();
     var steps = ios
-      ? '<li>افتح المنصة في متصفح <b>Safari</b>.</li>' +
+      ? '<li>افتح مَدار في متصفح <b>Safari</b>.</li>' +
         '<li>اضغط زر <b>المشاركة</b> ⬆️ أسفل الشاشة.</li>' +
         '<li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li>' +
-        '<li>هتلاقي أيقونة «المنصة» على شاشتك، افتحها كأي تطبيق.</li>'
+        '<li>هتلاقي أيقونة «مَدار» على شاشتك، افتحها كأي تطبيق.</li>'
       : '<li>افتح قائمة المتصفح <b>⋮</b> أعلى الشاشة.</li>' +
         '<li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>' +
-        '<li>أكّد التثبيت، وهتلاقي أيقونة «المنصة» على شاشتك.</li>' +
+        '<li>أكّد التثبيت، وهتلاقي أيقونة «مَدار» على شاشتك.</li>' +
         '<li>افتحها كأي تطبيق، بملء الشاشة ومن غير شريط متصفح.</li>';
     var wrap = document.createElement('div');
     wrap.id = 'pwa-guide';
     wrap.className = 'pwa-guide-backdrop';
     wrap.innerHTML =
-      '<div class="pwa-guide" role="dialog" aria-modal="true" aria-label="تثبيت تطبيق المنصة">' +
+      '<div class="pwa-guide" role="dialog" aria-modal="true" aria-label="تثبيت تطبيق مَدار">' +
       '<button type="button" class="pwa-guide-x" aria-label="إغلاق">✕</button>' +
       '<img src="assets/icons/icon-192.png" alt="" width="72" height="72" />' +
-      '<h2>📲 ثبّت تطبيق المنصة</h2>' +
-      '<p>ثبّت المنصة على جوالك ' + (ios ? '(آيفون)' : '(أندرويد)') + ' في خطوات بسيطة:</p>' +
+      '<h2>📲 ثبّت تطبيق مَدار</h2>' +
+      '<p>ثبّت مَدار على جوالك ' + (ios ? '(آيفون)' : '(أندرويد)') + ' في خطوات بسيطة:</p>' +
       '<ol>' + steps + '</ol>' +
       '<button type="button" class="pwa-guide-ok">تمام، فهمت</button>' +
       '</div>';

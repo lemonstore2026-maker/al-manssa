@@ -1,5 +1,5 @@
 /* ============================================================
-   «المنصة» — منصة إدارة الأكاديمية التعليمية الشاملة
+   «مَدار» — منصة إدارة الأكاديمية التعليمية الشاملة
    تطبيق ثابت بلا خطوة بناء، متصل بـ Supabase (Auth + Postgres + RLS).
    كل البيانات حقيقية من قاعدة البيانات — لا توجد أي بيانات تجريبية.
    ============================================================ */
@@ -80,7 +80,7 @@ const state = {
   busy: false,
 };
 
-const ROLE_LABEL = { admin: 'مدير المنصة', teacher: 'معلم', student: 'طالب', parent: 'ولي أمر' };
+const ROLE_LABEL = { admin: 'مدير مَدار', teacher: 'معلم', student: 'طالب', parent: 'ولي أمر' };
 const ATT_LABEL = {
   present: 'حاضر', absent: 'غائب', late: 'متأخر', excused: 'بعذر', left_early: 'انصرف مبكرًا',
 };
@@ -112,7 +112,7 @@ const ACADEMIC_STAGES = [
 ];
 const stageByLabel = (label) => ACADEMIC_STAGES.find((x) => x.label === label) || null;
 
-/* أيقونات الهوية — مكتبة SVG الخاصة بالمنصة (خطوط currentColor) */
+/* أيقونات الهوية — مكتبة SVG الخاصة بمَدار (خطوط currentColor) */
 const ICON_PATHS = {
   "arabic": "<path d=\"M3 5.5c2.5-1 5.5-1 9 1 3.5-2 6.5-2 9-1v13c-2.5-1-5.5-1-9 1-3.5-2-6.5-2-9-1z\"/><path d=\"M12 6.5v13\"/><path d=\"M19 2.5l2.5 2.5-6 6-3 .5.5-3z\"/>",
   "english": "<path d=\"M4 20L12 4l8 16\"/><path d=\"M7.2 14h9.6\"/>",
@@ -417,13 +417,13 @@ const loadingHTML = (text) => `
   <div class="loading-box"><div class="spinner dark"></div><span>${esc(text || 'جارٍ التحميل…')}</span></div>`;
 
 /* ============================================================
-   الصفحة العامة: تعريف بالمنصة + الفروع + طلب تسجيل + دخول
+   الصفحة العامة: تعريف بمَدار + الفروع + طلب تسجيل + دخول
    ============================================================ */
 function setupNoticeHTML() {
   if (CONFIGURED) return '';
   return `
   <div class="setup-notice" role="alert">
-    <strong>⚠ المنصة قيد الإعداد:</strong>
+    <strong>⚠ مَدار قيد الإعداد:</strong>
     لم يتم ربط قاعدة البيانات بعد. افتح ملف <code>config.js</code> واستبدل
     <code>REPLACE_WITH_PUBLISHABLE_KEY</code> بالمفتاح العام (publishable key)
     من لوحة Supabase ← Project Settings ← API Keys، ثم أعد تحميل الصفحة.
@@ -496,7 +496,7 @@ function scrollToHashSection(behavior) {
 }
 
 async function renderPublic(opts) {
-  /* العودة للمنصة من اللوحة: نبقي الجلسة والملف كما هما بلا خروج.
+  /* العودة لمَدار من اللوحة: نبقي الجلسة والملف كما هما بلا خروج.
      أي عرض عام آخر (خروج/فشل دخول) يمسح الجلسة من الحالة كالمعتاد. */
   if (!opts || !opts.keepSession) {
     state.user = null;
@@ -508,24 +508,24 @@ async function renderPublic(opts) {
   <header class="hero">
     <div class="topbar-public">
       <a class="brand" href="#" id="brand-home">
-        <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة — أكاديمية تعليمية شاملة" /></span>
+        <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="مَدار | MADAR — تعليم يصنع مستقبلك" /></span>
       </a>
       <div class="head-actions">
         <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog">🔍 بحث</button>
         <a class="btn btn-outline btn-sm" href="#register">طلب تسجيل طالب</a>
         <a class="btn btn-outline btn-sm" href="#howto">طريقة الاستخدام</a>
         <a class="btn btn-outline btn-sm" href="#faq">الأسئلة الشائعة</a>
-        <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق المنصة</button>
+        <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق مَدار</button>
         ${state.profile ? `${panelReturnBtn('btn-sm')}
         <button type="button" class="btn btn-outline btn-sm" data-public-logout>خروج</button>`
         : `<a class="btn btn-gold btn-sm" href="#auth">تسجيل الدخول</a>
-        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير المنصة</button>`}
+        <button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير مَدار</button>`}
       </div>
     </div>
     <div class="hero-inner">
       <div class="hero-copy">
-        <span class="hero-kicker">منصة تعليمية متكاملة</span>
-        <h1>تعليم منظم،<br><span class="hero-h1-coral">ومتابعة أولًا بأول</span></h1>
+        <span class="hero-kicker">مَدار | MADAR</span>
+        <h1>تعليم يصنع<br><span class="hero-h1-coral">مستقبلك</span></h1>
         <p class="hero-pill">كل المواد... <b>في منصة واحدة</b></p>
         <p class="hero-lead">
           أكاديمية تعليمية شاملة لطلاب المرحلتين الإعدادية والثانوية:
@@ -536,9 +536,9 @@ async function renderPublic(opts) {
           ${state.profile ? panelReturnBtn('btn-lg')
           : `<a class="btn btn-lg" href="#auth" data-auth-tab="login">تسجيل الدخول</a>
           <a class="btn btn-outline btn-lg" href="#auth" data-auth-tab="signup">إنشاء حساب جديد</a>
-          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 دخول مدير المنصة</button>`}
+          <button type="button" class="btn btn-admin btn-lg" data-admin-entry>🔐 دخول مدير مَدار</button>`}
         </div>
-        ${state.profile ? `<p class="hero-session">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> — تصفح المنصة بحرية، وزر «${panelReturnLabel()}» يرجعك للوحتك مباشرة دون تسجيل خروج أو رمز جديد.</p>` : ''}
+        ${state.profile ? `<p class="hero-session">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> — تصفح مَدار بحرية، وزر «${panelReturnLabel()}» يرجعك للوحتك مباشرة دون تسجيل خروج أو رمز جديد.</p>` : ''}
       </div>
       <div class="hero-visual" aria-hidden="true">
         <img class="hero-logo" src="assets/logo/logo-primary-stacked.svg" alt="" />
@@ -559,7 +559,7 @@ async function renderPublic(opts) {
   ${setupNoticeHTML()}
   <section class="section" id="branches">
     <div class="section-head">
-      <h2>مواد المنصة</h2>
+      <h2>مواد مَدار</h2>
       <p>اختر المادة وسجّل ابنك فيها مباشرة — كل المواد تحت إدارة واحدة ومتابعة أولًا بأول.</p>
       <div class="gold-rule"></div>
     </div>
@@ -569,7 +569,7 @@ async function renderPublic(opts) {
     <div class="two-col">
       <div class="card" id="register">
         <h2>${icon('roles/student', 'ico-head')}طلب تسجيل طالب جديد</h2>
-        <p class="muted">املأ البيانات وسيتواصل معك فريق المنصة لتأكيد التسجيل وتحديد المجموعة المناسبة.</p>
+        <p class="muted">املأ البيانات وسيتواصل معك فريق مَدار لتأكيد التسجيل وتحديد المجموعة المناسبة.</p>
         <form id="registration-form">
           <div class="field"><label>اسم الطالب <span class="req">*</span></label>
             <input name="student_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
@@ -612,7 +612,7 @@ async function renderPublic(opts) {
   </section>
   <section class="section" id="howto" style="padding-top:0">
     <div class="section-head">
-      <h2>طريقة استخدام المنصة والتسجيل</h2>
+      <h2>طريقة استخدام مَدار والتسجيل</h2>
       <p>خطوات واضحة لكل دور — اختر دورك وامشِ على الخطوات بالترتيب.</p>
       <div class="gold-rule"></div>
     </div>
@@ -620,9 +620,9 @@ async function renderPublic(opts) {
       <article class="howto-card">
         <h3>🎓 الطالب</h3>
         <ol>
-          <li>من «مواد المنصة» اضغط المادة التي تريدها، أو املأ «طلب تسجيل طالب جديد» مباشرة.</li>
+          <li>من «مواد مَدار» اضغط المادة التي تريدها، أو املأ «طلب تسجيل طالب جديد» مباشرة.</li>
           <li>اختر المرحلة (إعدادية/ثانوية) ثم الصف ثم المادة، واكتب اسمك واسم ولي الأمر ورقم واتساب.</li>
-          <li>أرسل الطلب — سيصل لإدارة المنصة ولمعلم المادة، وسيتواصل معك فريق المنصة لتأكيد التسجيل والمجموعة.</li>
+          <li>أرسل الطلب — سيصل لإدارة مَدار ولمعلم المادة، وسيتواصل معك فريق مَدار لتأكيد التسجيل والمجموعة.</li>
           <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «طالب» بنفس بياناتك، وبعد ربط الإدارة لحسابك ستفتح لوحتك: مجموعاتك ومواعيدها وحضورك واشتراكاتك والدروس والامتحانات.</li>
           <li>الشروحات والتنزيلات تجدها في صفحة كل مادة من زر «📚 الشروحات والتنزيلات».</li>
         </ol>
@@ -634,7 +634,7 @@ async function renderPublic(opts) {
           <li>سجّل ابنك من «طلب تسجيل طالب جديد» واكتب رقم واتساب صحيحًا للتواصل.</li>
           <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «ولي أمر» واكتب اسم ابنك لتسهيل الربط.</li>
           <li>بعد اعتماد الإدارة وربط حسابك بابنك، تابع من لوحتك: مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته.</li>
-          <li>تقارير الحضور والغياب تصل داخل المنصة، ورسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</li>
+          <li>تقارير الحضور والغياب تصل داخل مَدار، ورسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</li>
         </ol>
         <a class="btn btn-gold btn-sm" href="#auth" data-auth-tab="signup">إنشاء حساب ولي أمر</a>
       </article>
@@ -642,23 +642,23 @@ async function renderPublic(opts) {
         <h3>🧑‍🏫 المعلم</h3>
         <ol>
           <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «معلم جديد» وحدد مادتك الأساسية.</li>
-          <li>طلبك يصل لمدير المنصة في «الحسابات»؛ بعد اعتماده وربط حسابك بمادتك تفتح لوحة تحكم المعلم.</li>
+          <li>طلبك يصل لمدير مَدار في «الحسابات»؛ بعد اعتماده وربط حسابك بمادتك تفتح لوحة تحكم المعلم.</li>
           <li>من صفحة مادتك اضغط «🧑‍🏫 لوحة تحكم المعلم» وأدخل الرمز السري: طلبات مادتك، مجموعاتك ومواعيدها وطلابها، رفع الشروحات وملفاتك وصورتك.</li>
           <li>سجّل الحضور والغياب من لوحتك، وأرسل تقرير ولي الأمر بالواتساب من الزر الجاهز.</li>
-          <li>صلاحيتك لقسم مادتك فقط، وزر «🏠 العودة إلى المنصة» يرجعك للصفحة العامة دون تسجيل خروج.</li>
+          <li>صلاحيتك لقسم مادتك فقط، وزر «🏠 العودة إلى مَدار» يرجعك للصفحة العامة دون تسجيل خروج.</li>
         </ol>
         <a class="btn btn-gold btn-sm" href="#auth" data-auth-tab="signup">إنشاء حساب معلم</a>
       </article>
       <article class="howto-card">
-        <h3>👑 مدير المنصة</h3>
+        <h3>👑 مدير مَدار</h3>
         <ol>
-          <li>ادخل من زر «🔐 دخول مدير المنصة» بالميل وكلمة المرور والرمز السري، فتفتح لوحة الإدارة الرئيسية.</li>
+          <li>ادخل من زر «🔐 دخول مدير مَدار» بالميل وكلمة المرور والرمز السري، فتفتح لوحة الإدارة الرئيسية.</li>
           <li>من لوحة التحكم تابع طلبات التسجيل والحسابات الجديدة ومن لم يسجل حسابًا بعد وأحدث النشاطات.</li>
           <li>«⚙️ إدارة المواد والمجموعات»: زر إدارة على بطاقة كل مادة وكل مدرس يدخلك مجموعاته ومواعيده وطلابه وملفاته وطلباته.</li>
           <li>اعتمد المعلمين واربط الحسابات من «الحسابات»، وراجع الملفات والماليات والحضور من أقسامها.</li>
-          <li>«🏠 العودة إلى المنصة» يرجعك للصفحة العامة مع بقاء دخولك، و«👑 لوحة الإدارة» يعيدك للوحة دون رمز جديد في نفس الجلسة.</li>
+          <li>«🏠 العودة إلى مَدار» يرجعك للصفحة العامة مع بقاء دخولك، و«👑 لوحة الإدارة» يعيدك للوحة دون رمز جديد في نفس الجلسة.</li>
         </ol>
-        ${state.profile ? panelReturnBtn('btn-sm') : '<button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير المنصة</button>'}
+        ${state.profile ? panelReturnBtn('btn-sm') : '<button type="button" class="btn btn-admin btn-sm" data-admin-entry>🔐 دخول مدير مَدار</button>'}
       </article>
     </div>
   </section>
@@ -670,41 +670,41 @@ async function renderPublic(opts) {
     </div>
     <div class="faq-list">
       <details><summary>كيف أسجّل ابني في مادة؟</summary>
-        <p>من «مواد المنصة» اضغط المادة، أو املأ «طلب تسجيل طالب جديد»: اسم الطالب وولي الأمر ورقم واتساب، ثم المرحلة والصف والمادة، واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة المنصة ولمعلم المادة، وسيتواصل معك فريق المنصة لتأكيد التسجيل وتحديد المجموعة المناسبة.</p></details>
+        <p>من «مواد مَدار» اضغط المادة، أو املأ «طلب تسجيل طالب جديد»: اسم الطالب وولي الأمر ورقم واتساب، ثم المرحلة والصف والمادة، واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة مَدار ولمعلم المادة، وسيتواصل معك فريق مَدار لتأكيد التسجيل وتحديد المجموعة المناسبة.</p></details>
       <details><summary>ما الفرق بين طلب التسجيل وإنشاء الحساب؟</summary>
-        <p>طلب التسجيل هو طلب التحاق الطالب بمادة، وتصل نتيجته بالتواصل معك. إنشاء الحساب هو حساب دخولك للمنصة (طالب/معلم جديد/ولي أمر) لمتابعة اللوحة بعد اعتماد الإدارة وربط حسابك ببياناتك.</p></details>
+        <p>طلب التسجيل هو طلب التحاق الطالب بمادة، وتصل نتيجته بالتواصل معك. إنشاء الحساب هو حساب دخولك لمَدار (طالب/معلم جديد/ولي أمر) لمتابعة اللوحة بعد اعتماد الإدارة وربط حسابك ببياناتك.</p></details>
       <details><summary>أنشأت حسابًا ولم تفتح لوحتي، لماذا؟</summary>
-        <p>لأن الحساب يحتاج اعتماد مدير المنصة وربطه ببياناتك من قسم «الحسابات» — خاصة المعلم الجديد وولي الأمر. بعد الربط سجّل دخولك وستفتح لوحتك حسب دورك.</p></details>
+        <p>لأن الحساب يحتاج اعتماد مدير مَدار وربطه ببياناتك من قسم «الحسابات» — خاصة المعلم الجديد وولي الأمر. بعد الربط سجّل دخولك وستفتح لوحتك حسب دورك.</p></details>
       <details><summary>ما المواد والمراحل المتاحة؟</summary>
-        <p>المنصة للمرحلتين الإعدادية والثانوية، وموادها ظاهرة كلها في قسم «مواد المنصة» — منها اللغة العربية والإنجليزية والفرنسية (فرع «الجنرال») والألمانية والإيطالية والإسبانية والرياضيات والعلوم والفيزياء والكيمياء والأحياء والتاريخ والجغرافيا وغيرها. اضغط أي مادة لفتح صفحتها والتسجيل فيها.</p></details>
+        <p>مَدار للمرحلتين الإعدادية والثانوية، وموادها ظاهرة كلها في قسم «مواد مَدار» — منها اللغة العربية والإنجليزية والفرنسية (فرع «الجنرال») والألمانية والإيطالية والإسبانية والرياضيات والعلوم والفيزياء والكيمياء والأحياء والتاريخ والجغرافيا وغيرها. اضغط أي مادة لفتح صفحتها والتسجيل فيها.</p></details>
       <details><summary>كيف أعرف مواعيد مجموعتي؟</summary>
         <p>مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة في «مجموعاتي/أبنائي» بعد تسجيل الدخول وربط الحساب.</p></details>
       <details><summary>أين أجد الشروحات والملفات؟</summary>
-        <p>في صفحة كل مادة من زر «📚 الشروحات والتنزيلات» — عرض وتنزيل مباشر. المعلم يرفع ملفات مادته من «⬆ رفع مواد / شروحات» أو من لوحة تحكمه، ومدير المنصة يراجع ملفات كل المواد من لوحته.</p></details>
+        <p>في صفحة كل مادة من زر «📚 الشروحات والتنزيلات» — عرض وتنزيل مباشر. المعلم يرفع ملفات مادته من «⬆ رفع مواد / شروحات» أو من لوحة تحكمه، ومدير مَدار يراجع ملفات كل المواد من لوحته.</p></details>
       <details><summary>كيف أتابع حضور ابني وغيابه واشتراكاته؟</summary>
-        <p>بحساب ولي الأمر بعد ربطه بابنك: لوحتك تعرض مجموعاته وحضوره وغيابه واشتراكاته وإشعارات المنصة. عند تسجيل غياب يصل إشعار داخل المنصة، ورسالة الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</p></details>
+        <p>بحساب ولي الأمر بعد ربطه بابنك: لوحتك تعرض مجموعاته وحضوره وغيابه واشتراكاته وإشعارات مَدار. عند تسجيل غياب يصل إشعار داخل مَدار، ورسالة الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</p></details>
       <details><summary>أنا معلم جديد، كيف أبدأ؟</summary>
-        <p>أنشئ حسابًا واختر «معلم جديد» وحدد مادتك. بعد اعتماد مدير المنصة وربط حسابك بمادتك، افتح صفحة مادتك واضغط «🧑‍🏫 لوحة تحكم المعلم» وأدخل الرمز السري لإدارة مجموعاتك وطلابك وملفاتك وطلبات مادتك فقط.</p></details>
+        <p>أنشئ حسابًا واختر «معلم جديد» وحدد مادتك. بعد اعتماد مدير مَدار وربط حسابك بمادتك، افتح صفحة مادتك واضغط «🧑‍🏫 لوحة تحكم المعلم» وأدخل الرمز السري لإدارة مجموعاتك وطلابك وملفاتك وطلبات مادتك فقط.</p></details>
       <details><summary>ما الرمز السري؟ ولمن هو؟</summary>
         <p>الرمز السري للإدارة والمعلمين فقط قبل فتح لوحاتهما، ويُحفظ على جهازك. الصفحات العامة والتسجيل مفتوحة للجميع بلا رمز.</p></details>
-      <details><summary>كيف يدخل مدير المنصة؟ وكيف يرجع للصفحة العامة؟</summary>
-        <p>من زر «🔐 دخول مدير المنصة» بالميل وكلمة المرور والرمز السري. ومن لوحة الإدارة زر «🏠 العودة إلى المنصة» يرجعه للصفحة العامة مع بقاء دخوله، وزر «👑 لوحة الإدارة» في الأعلى يعيده للوحة مباشرة دون رمز جديد في نفس الجلسة.</p></details>
+      <details><summary>كيف يدخل مدير مَدار؟ وكيف يرجع للصفحة العامة؟</summary>
+        <p>من زر «🔐 دخول مدير مَدار» بالميل وكلمة المرور والرمز السري. ومن لوحة الإدارة زر «🏠 العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، وزر «👑 لوحة الإدارة» في الأعلى يعيده للوحة مباشرة دون رمز جديد في نفس الجلسة.</p></details>
       <details><summary>ما زرا «القرآن» و«التقويم»؟</summary>
         <p>زر «القرآن» يفتح مشغل القرآن الكريم بستة قراء تختار منهم القارئ والسورة. وزر «التقويم» يعرض مواعيد الدراسة والمناسبات الإسلامية والقومية في مصر.</p></details>
       <details><summary>نسيت كلمة المرور، ماذا أفعل؟</summary>
-        <p>تواصل مع إدارة المنصة من رقم الواتساب المسجل لديها لإعادة تعيين كلمة مرور حسابك، ولا تشارك كلمة مرورك أو الرمز السري مع أي شخص.</p></details>
+        <p>تواصل مع إدارة مَدار من رقم الواتساب المسجل لديها لإعادة تعيين كلمة مرور حسابك، ولا تشارك كلمة مرورك أو الرمز السري مع أي شخص.</p></details>
     </div>
   </section>
   <footer class="footer">
-    <img class="footer-logo" src="assets/logo/logo-white.svg" alt="المنصة" />
+    <img class="footer-logo" src="assets/logo/logo-white.svg" alt="مَدار" />
     <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
-    <nav class="footer-links" aria-label="روابط المنصة">
-      <a href="#branches">مواد المنصة</a><a href="#register">طلب تسجيل طالب</a>
-      <a href="#howto">طريقة استخدام المنصة والتسجيل</a><a href="#faq">الأسئلة الشائعة</a>
+    <nav class="footer-links" aria-label="روابط مَدار">
+      <a href="#branches">مواد مَدار</a><a href="#register">طلب تسجيل طالب</a>
+      <a href="#howto">طريقة استخدام مَدار والتسجيل</a><a href="#faq">الأسئلة الشائعة</a>
     </nav>
     ${state.profile
       ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`
-      : `<button type="button" id="admin-entry" class="admin-entry" data-admin-entry>🔐 دخول مدير المنصة</button>`}
+      : `<button type="button" id="admin-entry" class="admin-entry" data-admin-entry>🔐 دخول مدير مَدار</button>`}
     <div class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></div>
   </footer>`;
 
@@ -743,7 +743,7 @@ async function renderPublic(opts) {
       scrollToHashSection('smooth');
     });
   }
-  /* زر دخول مدير المنصة الخاص: يفتح مباشرة نموذج دخول المدير
+  /* زر دخول مدير مَدار الخاص: يفتح مباشرة نموذج دخول المدير
      المخصص (إيميل + كلمة مرور + الرمز السري في تدفق واحد).
      الصفحات العامة نفسها مفتوحة بلا بوابة رمز. */
   $$('[data-admin-entry]').forEach((b) => b.addEventListener('click', () => openManagerLogin()));
@@ -767,7 +767,7 @@ async function renderPublic(opts) {
     setAuthTab('login');
     const auth = $('#auth');
     if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast(`«${FEATURE_LABEL[feature]}» قسم داخل المنصة — سجّل دخولك أو أنشئ حسابًا جديدًا وستصل إليه مباشرة.`);
+    toast(`«${FEATURE_LABEL[feature]}» قسم داخل مَدار — سجّل دخولك أو أنشئ حسابًا جديدًا وستصل إليه مباشرة.`);
   }));
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#registration-form').addEventListener('submit', submitRegistration);
@@ -835,7 +835,7 @@ function renderSubjectButtons(subjects) {
     box.innerHTML = emptyState('لا توجد مواد متاحة بعد', 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.');
     return;
   }
-  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد المنصة">${subjects.map((x) => `
+  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد مَدار">${subjects.map((x) => `
     <button type="button" class="subject-btn" role="listitem" data-register-subject="${esc(x.name)}"
       title="سجّل في المادة: ${esc(x.name)}">${SUBJECT_ICON[x.name] ? icon(SUBJECT_ICON[x.name], 'ico-subject') : ''}<span>${esc(x.name)}</span></button>`).join('')}</div>`;
   $$('[data-register-subject]').forEach((btn) => btn.addEventListener('click', () => {
@@ -983,10 +983,10 @@ function setupRegAcademic() {
 }
 
 /* نوع الحساب عند إنشاء حساب جديد: طالب / معلم جديد / ولي أمر.
-   الاختيار طلبٌ يراه مدير المنصة في «الحسابات» ليعتمد ويربط —
+   الاختيار طلبٌ يراه مدير مَدار في «الحسابات» ليعتمد ويربط —
    لا يمنح أي صلاحيات معلم/إدارة تلقائيًا قبل الاعتماد والربط. */
 const SIGNUP_TYPES = {
-  admin: { label: 'مدير المنصة', icon: '🔐' },
+  admin: { label: 'مدير مَدار', icon: '🔐' },
   student: { label: 'طالب', icon: '🧑‍🎓' },
   teacher: { label: 'معلم جديد', icon: '🧑‍🏫' },
   parent: { label: 'ولي أمر', icon: '👨‍👩‍👧' },
@@ -999,7 +999,7 @@ const requestedTypeLabel = (pr) => {
   if (pr.requested_grade) parts.push(pr.requested_grade);
   return parts.join(' — ');
 };
-/* مواد المعلم: كل مواد المنصة للمرحلتين مع بيان مرحلة كل مادة */
+/* مواد المعلم: كل مواد مَدار للمرحلتين مع بيان مرحلة كل مادة */
 function teacherSubjectOptionsHTML() {
   const short = (label) => label.replace('المرحلة ', '');
   return '<option value="">— اختر المادة التي تدرّسها —</option>' +
@@ -1040,12 +1040,12 @@ function setupSignupType() {
     }
     const note = $('#signup-type-note');
     if (note) note.textContent = type === 'admin'
-      ? 'تعيين مدير المنصة مباشرة بالميل والباسورد والرمز السري: يعمل فورًا لو لا يوجد مدير للمنصة بعد. لو يوجد مدير، يبقى طلبك بانتظار اعتماده ولا تُمنح صلاحيات قبل ذلك.'
+      ? 'تعيين مدير مَدار مباشرة بالميل والباسورد والرمز السري: يعمل فورًا لو لا يوجد مدير لمَدار بعد. لو يوجد مدير، يبقى طلبك بانتظار اعتماده ولا تُمنح صلاحيات قبل ذلك.'
       : type === 'teacher'
-      ? 'حساب المعلم لا يمنح صلاحيات التدريس أو إدارة القسم تلقائيًا: سيراجع مدير المنصة طلبك ويربط حسابك بمادتك من قسم «الحسابات»، وبعدها تفتح لك لوحة تحكم المعلم.'
+      ? 'حساب المعلم لا يمنح صلاحيات التدريس أو إدارة القسم تلقائيًا: سيراجع مدير مَدار طلبك ويربط حسابك بمادتك من قسم «الحسابات»، وبعدها تفتح لك لوحة تحكم المعلم.'
       : type === 'parent'
-        ? 'بعد إنشاء الحساب سيربطه مدير المنصة بسجل ولي الأمر وأبنائك من قسم «الحسابات» لتظهر لك تقاريرهم وإشعاراتهم.'
-        : 'بعد إنشاء الحساب سيربطه مدير المنصة بسجل الطالب من قسم «الحسابات» لتظهر لك مجموعاتك وحضورك ودروسك.';
+        ? 'بعد إنشاء الحساب سيربطه مدير مَدار بسجل ولي الأمر وأبنائك من قسم «الحسابات» لتظهر لك تقاريرهم وإشعاراتهم.'
+        : 'بعد إنشاء الحساب سيربطه مدير مَدار بسجل الطالب من قسم «الحسابات» لتظهر لك مجموعاتك وحضورك ودروسك.';
   };
   $$('input[name="account_type"]', form).forEach((r) =>
     r.addEventListener('change', sync));
@@ -1060,7 +1060,7 @@ function renderAuthBox() {
   if (state.profile) {
     box.innerHTML = `
       <h2>أهلًا، ${esc(state.profile.full_name || '')}</h2>
-      <p class="muted">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> وتتصفح المنصة دون تسجيل خروج من لوحتك.</p>
+      <p class="muted">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> وتتصفح مَدار دون تسجيل خروج من لوحتك.</p>
       <button type="button" class="btn btn-admin btn-block btn-lg" data-return-panel>${panelReturnLabel()}</button>
       <button type="button" class="btn btn-outline btn-block" data-public-logout style="margin-top:.6rem">تسجيل الخروج</button>`;
     $$('[data-return-panel]', box).forEach((b) => b.addEventListener('click', () => returnToPanel()));
@@ -1070,7 +1070,7 @@ function renderAuthBox() {
   if (state.publicTab === 'login') {
     box.innerHTML = `
       <h2>أهلًا بعودتك</h2>
-      <p class="muted">سجّل دخولك بحسابك للوصول إلى لوحتك حسب دورك في المنصة.</p>
+      <p class="muted">سجّل دخولك بحسابك للوصول إلى لوحتك حسب دورك في مَدار.</p>
       <form id="login-form">
         <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
           <input name="email" type="email" required autocomplete="email" dir="ltr" style="text-align:left"></div>
@@ -1082,7 +1082,7 @@ function renderAuthBox() {
   } else {
     box.innerHTML = `
       <h2>إنشاء حساب جديد</h2>
-      <p class="muted">اختر نوع حسابك أولًا، ثم أكمل بياناتك. يعتمد مدير المنصة الحساب ويربطه ببياناتك من قسم «الحسابات».</p>
+      <p class="muted">اختر نوع حسابك أولًا، ثم أكمل بياناتك. يعتمد مدير مَدار الحساب ويربطه ببياناتك من قسم «الحسابات».</p>
       <form id="signup-form">
         <div class="field"><label>نوع الحساب <span class="req">*</span></label>
           <div class="signup-type-row" role="radiogroup" aria-label="نوع الحساب">
@@ -1100,7 +1100,7 @@ function renderAuthBox() {
             <div class="field"><label>تأكيد الرمز السري <span class="req">*</span></label>
               <input name="admin_pin_confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="أعد كتابة الرمز"></div>
           </div>
-          <div class="hint">الرمز السري يُحفظ على جهازك ويُطلب في كل دخول لمدير المنصة.</div>
+          <div class="hint">الرمز السري يُحفظ على جهازك ويُطلب في كل دخول لمدير مَدار.</div>
         </div>
         <div data-signup-section="teacher" hidden>
           <div class="field"><label>المادة التي تدرّسها <span class="req">*</span></label>
@@ -1122,7 +1122,7 @@ function renderAuthBox() {
         </div>
         <div data-signup-section="parent" hidden>
           <div class="field"><label>اسم الطالب / الابن</label>
-            <input name="child_name" placeholder="اسم ابنك المسجل أو المطلوب تسجيله في المنصة">
+            <input name="child_name" placeholder="اسم ابنك المسجل أو المطلوب تسجيله في مَدار">
             <div class="hint">يساعد الإدارة على ربط حسابك بأبنائك بسرعة.</div></div>
         </div>
         <div class="field"><label>الاسم بالكامل <span class="req">*</span></label>
@@ -1177,7 +1177,7 @@ async function submitRegistration(e) {
     lockedRegSubject = null;
     syncRegAcademic(false);
     renderLockedSubject();
-    toastOk('تم استلام طلب التسجيل بنجاح ★ سيتواصل معك فريق المنصة قريبًا.');
+    toastOk('تم استلام طلب التسجيل بنجاح ★ سيتواصل معك فريق مَدار قريبًا.');
   } catch (err) {
     toastErr('تعذّر إرسال طلب التسجيل، حاول مرة أخرى', err);
   } finally {
@@ -1197,7 +1197,7 @@ async function submitLogin(e) {
       password: f.elements.password.value,
     });
     if (error) throw error;
-    toastOk('تم تسجيل الدخول، أهلًا بك في المنصة ★');
+    toastOk('تم تسجيل الدخول، أهلًا بك في مَدار ★');
     /* onAuthStateChange سيتولى عرض اللوحة */
   } catch (err) {
     toastErr('تعذّر تسجيل الدخول — تحقق من البريد وكلمة المرور', err);
@@ -1206,20 +1206,20 @@ async function submitLogin(e) {
 }
 
 /* ============================================================
-   دخول مدير المنصة: زر خاص ونموذج مخصص بعنوانه
+   دخول مدير مَدار: زر خاص ونموذج مخصص بعنوانه
    إيميل + كلمة مرور + الرمز السري للإدارة في تدفق واحد،
    وبعد الدخول يتحقق enterApp أن الدور admin قبل فتح اللوحة.
    دخول الطلاب/المعلمين/أولياء الأمور العام كما هو بلا تغيير.
    ============================================================ */
 function openManagerLogin(errorMsg, email) {
   const pinReady = Boolean(window.AlManssaPin && window.AlManssaPin.hasPin());
-  openModal('🔐 دخول مدير المنصة', `
+  openModal('🔐 دخول مدير مَدار', `
     <div class="manager-login">
-      <p class="muted">هذا الدخول خاص بمدير المنصة فقط — سجّل دخولك بحساب المدير
+      <p class="muted">هذا الدخول خاص بمدير مَدار فقط — سجّل دخولك بحساب المدير
         والرمز السري للإدارة، وستفتح لوحة الإدارة الرئيسية مباشرة.
         الطلاب والمعلمون وأولياء الأمور يدخلون من «تسجيل الدخول» العام.</p>
       <form id="manager-login-form" novalidate>
-        <div class="field"><label>البريد الإلكتروني لمدير المنصة <span class="req">*</span></label>
+        <div class="field"><label>البريد الإلكتروني لمدير مَدار <span class="req">*</span></label>
           <input name="email" type="email" required autocomplete="email" dir="ltr"
             style="text-align:left" value="${esc(email || '')}" placeholder="admin@example.com"></div>
         <div class="field"><label>كلمة المرور <span class="req">*</span></label>
@@ -1233,9 +1233,9 @@ function openManagerLogin(errorMsg, email) {
           <input name="pin_confirm" type="password" inputmode="numeric" autocomplete="off"
             maxlength="8" placeholder="أعد كتابة الرمز" aria-label="تأكيد الرمز السري"></div>`}
         <p class="manager-login-err" id="manager-login-err" role="alert">${esc(errorMsg || '')}</p>
-        <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>🔐 دخول مدير المنصة</button>
-        <button type="button" class="btn btn-gold btn-block" id="manager-appoint-open">👑 تعيين مدير المنصة</button>
-        <button type="button" class="btn btn-ghost btn-block" id="manager-login-general">لست مدير المنصة؟ تسجيل الدخول العام</button>
+        <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>🔐 دخول مدير مَدار</button>
+        <button type="button" class="btn btn-gold btn-block" id="manager-appoint-open">👑 تعيين مدير مَدار</button>
+        <button type="button" class="btn btn-ghost btn-block" id="manager-login-general">لست مدير مَدار؟ تسجيل الدخول العام</button>
       </form>
     </div>`);
   $('#manager-login-form').addEventListener('submit', submitManagerLogin);
@@ -1252,17 +1252,17 @@ function openManagerLogin(errorMsg, email) {
 /* زر الفوتر في features.js يفتح نفس النموذج */
 window.AlManssaManagerLogin = () => openManagerLogin();
 
-/* تعيين مدير المنصة مباشرة: الاسم + الميل + الباسورد + الرمز السري.
+/* تعيين مدير مَدار مباشرة: الاسم + الميل + الباسورد + الرمز السري.
    قاعدة البيانات تقرر: أول مدير يُعيَّن فورًا، وبعد وجود مدير يبقى
    الطلب بانتظار اعتماده (claim_first_admin في supabase/first-admin.sql). */
 function openAppointManager(errorMsg) {
-  openModal('👑 تعيين مدير المنصة', `
+  openModal('👑 تعيين مدير مَدار', `
     <div class="manager-login">
-      <p class="muted">عيّن مدير المنصة مباشرة بالميل والباسورد والرمز السري —
-        بلا أي خطوات إضافية. يعمل فورًا لو لا يوجد مدير للمنصة بعد؛
+      <p class="muted">عيّن مدير مَدار مباشرة بالميل والباسورد والرمز السري —
+        بلا أي خطوات إضافية. يعمل فورًا لو لا يوجد مدير لمَدار بعد؛
         لو يوجد مدير، يصل طلبك إليه بانتظار الاعتماد.</p>
       <form id="manager-appoint-form" novalidate>
-        <div class="field"><label>اسم مدير المنصة <span class="req">*</span></label>
+        <div class="field"><label>اسم مدير مَدار <span class="req">*</span></label>
           <input name="full_name" required autocomplete="name"></div>
         <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
           <input name="email" type="email" required autocomplete="email" dir="ltr"
@@ -1277,7 +1277,7 @@ function openAppointManager(errorMsg) {
             <input name="pin_confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="أعد كتابة الرمز"></div>
         </div>
         <p class="manager-login-err" id="manager-appoint-err" role="alert">${esc(errorMsg || '')}</p>
-        <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>👑 تعيين مدير المنصة</button>
+        <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>👑 تعيين مدير مَدار</button>
         <button type="button" class="btn btn-ghost btn-block" id="manager-appoint-back">عندي حساب مدير — تسجيل الدخول</button>
       </form>
     </div>`);
@@ -1326,15 +1326,15 @@ async function submitAppointManager(e) {
     }
     if (!data.session) {
       state.managerLoginEmail = ''; state.appointManager = false;
-      fail('تم إنشاء الحساب — أكّد بريدك الإلكتروني أولًا، ثم ادخل من «دخول مدير المنصة» وسيكتمل التعيين.');
+      fail('تم إنشاء الحساب — أكّد بريدك الإلكتروني أولًا، ثم ادخل من «دخول مدير مَدار» وسيكتمل التعيين.');
       return;
     }
     /* onAuthStateChange ← enterApp: يعيّن أول مدير أو يوضح الانتظار */
   } catch (err) {
     state.managerLoginEmail = ''; state.appointManager = false;
-    fail('تعذّر تعيين مدير المنصة، حاول مرة أخرى.');
+    fail('تعذّر تعيين مدير مَدار، حاول مرة أخرى.');
   } finally {
-    btn.disabled = false; btn.textContent = '👑 تعيين مدير المنصة';
+    btn.disabled = false; btn.textContent = '👑 تعيين مدير مَدار';
   }
 }
 
@@ -1365,17 +1365,17 @@ async function submitManagerLogin(e) {
     if (error) {
       state.managerLoginEmail = '';
       if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
-      fail('تعذّر تسجيل دخول مدير المنصة — تحقق من البريد الإلكتروني وكلمة المرور.');
+      fail('تعذّر تسجيل دخول مدير مَدار — تحقق من البريد الإلكتروني وكلمة المرور.');
       return;
     }
-    toastOk('تم تسجيل دخول مدير المنصة ★');
+    toastOk('تم تسجيل دخول مدير مَدار ★');
     /* onAuthStateChange ← enterApp: يغلق النموذج ويفتح لوحة الإدارة
        إن كان الدور admin، أو يرفض برسالة واضحة إن لم يكن كذلك. */
   } catch (err) {
     state.managerLoginEmail = '';
-    fail('تعذّر تسجيل دخول مدير المنصة، حاول مرة أخرى.');
+    fail('تعذّر تسجيل دخول مدير مَدار، حاول مرة أخرى.');
   } finally {
-    btn.disabled = false; btn.textContent = '🔐 دخول مدير المنصة';
+    btn.disabled = false; btn.textContent = '🔐 دخول مدير مَدار';
   }
 }
 
@@ -1429,12 +1429,12 @@ async function submitSignup(e) {
     });
     if (error) throw error;
     const pendingMsg = type === 'admin'
-      ? 'تم استلام طلب تعيين مدير المنصة ★ لو لا يوجد مدير بعد ستفتح لوحة الإدارة مباشرة، وإلا فطلبك بانتظار اعتماد المدير الحالي.'
+      ? 'تم استلام طلب تعيين مدير مَدار ★ لو لا يوجد مدير بعد ستفتح لوحة الإدارة مباشرة، وإلا فطلبك بانتظار اعتماد المدير الحالي.'
       : type === 'teacher'
-      ? `تم إنشاء حسابك كمعلم جديد لمادة ${meta.requested_subject} ★ طلبك بانتظار اعتماد مدير المنصة وربط حسابك بمادتك من «الحسابات» — صلاحيات المعلم ولوحة تحكمه تفتح بعد الاعتماد.`
+      ? `تم إنشاء حسابك كمعلم جديد لمادة ${meta.requested_subject} ★ طلبك بانتظار اعتماد مدير مَدار وربط حسابك بمادتك من «الحسابات» — صلاحيات المعلم ولوحة تحكمه تفتح بعد الاعتماد.`
       : type === 'parent'
-        ? 'تم إنشاء حسابك كولي أمر ★ سيربطه مدير المنصة بسجلك وأبنائك من «الحسابات» لتظهر لك تقاريرهم.'
-        : 'تم إنشاء حسابك كطالب ★ سيربطه مدير المنصة بسجل الطالب من «الحسابات» لتظهر لك مجموعاتك ودروسك.';
+        ? 'تم إنشاء حسابك كولي أمر ★ سيربطه مدير مَدار بسجلك وأبنائك من «الحسابات» لتظهر لك تقاريرهم.'
+        : 'تم إنشاء حسابك كطالب ★ سيربطه مدير مَدار بسجل الطالب من «الحسابات» لتظهر لك مجموعاتك ودروسك.';
     if (data.session) {
       toastOk(pendingMsg);
     } else {
@@ -1450,7 +1450,7 @@ async function submitSignup(e) {
   }
 }
 
-/* العودة للمنصة العامة مع بقاء جلسة المدير/المعلم مسجلة:
+/* العودة لمَدار العامة مع بقاء جلسة المدير/المعلم مسجلة:
    لا signOut ولا قفل للرمز، فيرجع للوحته مباشرة في نفس الجلسة. */
 async function backToPlatform() {
   if (!state.user || !state.profile) { renderPublic(); return; }
@@ -1458,7 +1458,7 @@ async function backToPlatform() {
   closeModal();
   await renderPublic({ keepSession: true });
   window.scrollTo({ top: 0 });
-  toast(`🏠 أنت الآن في المنصة وما زلت مسجلًا كـ${ROLE_LABEL[state.profile.role] || state.profile.role} — زر «${panelReturnLabel()}» في الأعلى يرجعك للوحتك.`);
+  toast(`🏠 أنت الآن في مَدار وما زلت مسجلًا كـ${ROLE_LABEL[state.profile.role] || state.profile.role} — زر «${panelReturnLabel()}» في الأعلى يرجعك للوحتك.`);
 }
 async function returnToPanel() {
   if (!state.user) { renderPublic(); return; }
@@ -1506,7 +1506,7 @@ const NAV_BY_ROLE = {
 
 
 /* ============================================================
-   تنبيه طلبات التسجيل الجديدة داخل المنصة (إدارة + معلم المادة)
+   تنبيه طلبات التسجيل الجديدة داخل مَدار (إدارة + معلم المادة)
    فحص عند فتح اللوحة ثم كل دقيقة أثناء الجلسة: عدّاد في
    الشريط + تنبيه فوري عند وصول طلب جديد. لا إرسال خارجي
    تلقائي — واتساب/بريد يحتاج خدمة إرسال منفصلة.
@@ -1535,7 +1535,7 @@ async function fetchPendingRequests() {
   return pending;
 }
 function updateRequestBadge(count) {
-  document.title = (count ? `(${count}) ` : '') + 'المنصة';
+  document.title = (count ? `(${count}) ` : '') + 'مَدار | MADAR — تعليم يصنع مستقبلك';
   $$('.nav-item').forEach((b) => {
     if (b.dataset.view !== 'requests') return;
     let badge = b.querySelector('.count');
@@ -1571,19 +1571,19 @@ function startRequestNotifications() {
 }
 function stopRequestNotifications() {
   if (reqPollTimer) { clearInterval(reqPollTimer); reqPollTimer = null; }
-  document.title = 'المنصة';
+  document.title = 'مَدار | MADAR — تعليم يصنع مستقبلك';
 }
 
 async function enterApp(user) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/logo-white.svg" alt="المنصة" />
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/logo-white.svg" alt="مَدار" />
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
     let { data: profile, error } = await sb.from('profiles')
       .select('*').eq('id', user.id).maybeSingle();
     if (error) throw error;
-    /* دخول من زر مدير المنصة: لا تفتح اللوحة إلا لحساب دوره admin */
+    /* دخول من زر مدير مَدار: لا تفتح اللوحة إلا لحساب دوره admin */
     if (state.managerLoginEmail) {
       const managerEmail = state.managerLoginEmail;
       const appointing = state.appointManager;
@@ -1616,7 +1616,7 @@ async function enterApp(user) {
           try { await sb.auth.signOut(); } catch (err) { /* نكمل للعامة */ }
           await renderPublic();
           openManagerLogin(
-            'وصل طلب تعيينك مديرًا للمنصة وهو بانتظار اعتماد مدير المنصة الحالي من قسم «الحسابات» — لا صلاحيات إدارة قبل الاعتماد.',
+            'وصل طلب تعيينك مديرًا لمَدار وهو بانتظار اعتماد مدير مَدار الحالي من قسم «الحسابات» — لا صلاحيات إدارة قبل الاعتماد.',
             managerEmail);
           return;
         }
@@ -1628,7 +1628,7 @@ async function enterApp(user) {
         try { await sb.auth.signOut(); } catch (err) { /* نكمل للعامة */ }
         await renderPublic();
         openManagerLogin(
-          'هذا الحساب ليس حساب مدير المنصة — دخول المدير للحساب المفعَّل بدور مدير المنصة فقط. ' +
+          'هذا الحساب ليس حساب مدير مَدار — دخول المدير للحساب المفعَّل بدور مدير مَدار فقط. ' +
           'إن كنت طالبًا أو معلمًا أو ولي أمر فسجّل دخولك من «تسجيل الدخول» العام.',
           managerEmail);
         return;
@@ -1642,7 +1642,7 @@ async function enterApp(user) {
       $('#app').innerHTML = `
         <div class="section" style="max-width:640px">
           ${emptyState('حسابك بانتظار التفعيل',
-            'تم إنشاء حسابك لكن لم يُربط بملف داخل المنصة بعد. تواصل مع مدير المنصة لتحديد دورك وربط حسابك ببياناتك.',
+            'تم إنشاء حسابك لكن لم يُربط بملف داخل مَدار بعد. تواصل مع مدير مَدار لتحديد دورك وربط حسابك ببياناتك.',
             '<button class="btn" id="pending-logout">تسجيل الخروج</button>')}
         </div>`;
       $('#pending-logout').addEventListener('click', logout);
@@ -1692,7 +1692,7 @@ function renderShell() {
     <header class="app-header">
       <div class="app-header-in">
         <a class="brand" href="#" id="shell-home">
-          <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="المنصة — أكاديمية تعليمية شاملة" /></span>
+          <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="مَدار | MADAR — تعليم يصنع مستقبلك" /></span>
         </a>
         <div class="user-chip">
           ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}
@@ -1700,23 +1700,23 @@ function renderShell() {
             <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
           <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
           <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog">🔍 بحث</button>
-          <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق المنصة</button>
+          <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>📲 ثبّت تطبيق مَدار</button>
           ${['admin', 'teacher'].includes(p.role)
-            ? '<button type="button" class="btn btn-gold btn-sm" id="back-platform-btn">🏠 العودة إلى المنصة</button>' : ''}
+            ? '<button type="button" class="btn btn-gold btn-sm" id="back-platform-btn">🏠 العودة إلى مَدار</button>' : ''}
           <button type="button" class="btn btn-outline btn-sm" id="logout-btn"
             style="color:var(--cream);border-color:rgba(245,243,237,.55)">${icon('logout', 'ico-sm')}خروج</button>
         </div>
       </div>
     </header>
     <div class="app-nav-wrap">
-      <button type="button" class="app-nav-arrow app-nav-arrow--right" data-nav-scroll="right" aria-label="تمرير أقسام المنصة لليمين" hidden>›</button>
-      <nav class="app-nav" aria-label="أقسام المنصة"><div class="app-nav-in">
+      <button type="button" class="app-nav-arrow app-nav-arrow--right" data-nav-scroll="right" aria-label="تمرير أقسام مَدار لليمين" hidden>›</button>
+      <nav class="app-nav" aria-label="أقسام مَدار"><div class="app-nav-in">
       ${nav.map(([key, label]) => `
         <button type="button" class="nav-item${state.view === key ? ' active' : ''}" data-view="${key}"${state.view === key ? ' aria-current="page"' : ''}>
           ${NAV_ICON[key] ? icon(NAV_ICON[key], 'ico-sm') : ''}<span class="nav-label">${esc(label)}</span>${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
         </button>`).join('')}
       </div></nav>
-      <button type="button" class="app-nav-arrow app-nav-arrow--left" data-nav-scroll="left" aria-label="تمرير أقسام المنصة لليسار" hidden>‹</button>
+      <button type="button" class="app-nav-arrow app-nav-arrow--left" data-nav-scroll="left" aria-label="تمرير أقسام مَدار لليسار" hidden>‹</button>
     </div>
     <main class="app-main" id="view-root">${loadingHTML()}</main>
   </div>`;
@@ -1806,7 +1806,7 @@ function setupAppNavScroll() {
 
 /* ============================================================
    البحث الفوري الشامل: مواد ومعلمون ومجموعات وطلاب وأقسام،
-   من زر «🔍 بحث» في هيدر المنصة ولوحات الإدارة والمعلم،
+   من زر «🔍 بحث» في هيدر مَدار ولوحات الإدارة والمعلم،
    أو Ctrl/Cmd+K. النتائج قابلة للضغط وتودي لمكانها مباشرة،
    والتنقل بالأسهم وEnter وEscape. بيانات الطلاب لا تظهر
    للزوار — للمدير والمعلم داخل لوحتيهما فقط.
@@ -1835,14 +1835,14 @@ function globalSearchItems() {
   const add = (cat, iconName, title, sub, keywords, action) =>
     items.push({ cat, iconName, title, sub: sub || '', keywords: keywords || '', action });
 
-  /* أقسام المنصة */
+  /* أقسام مَدار */
   if (inShell) {
     (NAV_BY_ROLE[role] || []).forEach(([key, label]) =>
-      add('أقسام المنصة', NAV_ICON[key] || 'home', label, 'قسم في لوحتك', key, () => go(key)));
+      add('أقسام مَدار', NAV_ICON[key] || 'home', label, 'قسم في لوحتك', key, () => go(key)));
     if (staff) {
-      add('أقسام المنصة', 'payments', 'اشتراكات المجموعات', 'الماليات — سعر كل مجموعة واشتراكات طلابها',
+      add('أقسام مَدار', 'payments', 'اشتراكات المجموعات', 'الماليات — سعر كل مجموعة واشتراكات طلابها',
         'اشتراكات مالية دفعات مستحق مدفوع متبقي', () => { state.financeTab = 'groups'; go('finance'); });
-      add('أقسام المنصة', 'pending', 'كشف المتأخرات', 'الماليات — اشتراكات تجاوزت تاريخ الاستحقاق',
+      add('أقسام مَدار', 'pending', 'كشف المتأخرات', 'الماليات — اشتراكات تجاوزت تاريخ الاستحقاق',
         'متأخرات متاخرات اشتراكات مالية تذكير', () => { state.financeTab = 'overdue'; go('finance'); });
     }
   } else {
@@ -1850,20 +1850,20 @@ function globalSearchItems() {
       const el = document.getElementById(id);
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
-    add('أقسام المنصة', 'book', 'مواد المنصة', 'كل المواد الدراسية', 'مواد فروع اقسام', scrollTo('branches'));
-    add('أقسام المنصة', 'roles/student', 'طلب تسجيل طالب', 'تسجيل طالب جديد في مادة', 'تسجيل طالب التحاق', scrollTo('register'));
-    add('أقسام المنصة', 'profile', 'إنشاء حساب جديد', 'طالب أو معلم جديد أو ولي أمر', 'حساب تسجيل دخول', () => {
+    add('أقسام مَدار', 'book', 'مواد مَدار', 'كل المواد الدراسية', 'مواد فروع اقسام', scrollTo('branches'));
+    add('أقسام مَدار', 'roles/student', 'طلب تسجيل طالب', 'تسجيل طالب جديد في مادة', 'تسجيل طالب التحاق', scrollTo('register'));
+    add('أقسام مَدار', 'profile', 'إنشاء حساب جديد', 'طالب أو معلم جديد أو ولي أمر', 'حساب تسجيل دخول', () => {
       state.publicTab = 'signup'; renderPublic();
       setTimeout(scrollTo('auth'), 60);
     });
-    add('أقسام المنصة', 'profile', 'تسجيل الدخول', 'لأصحاب الحسابات في المنصة', 'دخول حساب', () => {
+    add('أقسام مَدار', 'profile', 'تسجيل الدخول', 'لأصحاب الحسابات في مَدار', 'دخول حساب', () => {
       state.publicTab = 'login'; renderPublic();
       setTimeout(scrollTo('auth'), 60);
     });
-    add('أقسام المنصة', 'home', 'طريقة استخدام المنصة والتسجيل', 'خطوات الطالب وولي الأمر والمعلم والمدير', 'طريقة استخدام شرح تسجيل', scrollTo('howto'));
-    add('أقسام المنصة', 'chat', 'الأسئلة الشائعة', 'إجابات سريعة عن المنصة', 'اسئلة شائعة مساعدة', scrollTo('faq'));
-    if (state.profile) add('أقسام المنصة', 'home', panelReturnLabel(), 'العودة إلى لوحتك دون تسجيل خروج', 'لوحة ادارة', () => returnToPanel());
-    else add('أقسام المنصة', 'profile', 'دخول مدير المنصة', 'دخول خاص بالمدير بالميل وكلمة المرور والرمز', 'مدير ادارة دخول', () => openManagerLogin());
+    add('أقسام مَدار', 'home', 'طريقة استخدام مَدار والتسجيل', 'خطوات الطالب وولي الأمر والمعلم والمدير', 'طريقة استخدام شرح تسجيل', scrollTo('howto'));
+    add('أقسام مَدار', 'chat', 'الأسئلة الشائعة', 'إجابات سريعة عن مَدار', 'اسئلة شائعة مساعدة', scrollTo('faq'));
+    if (state.profile) add('أقسام مَدار', 'home', panelReturnLabel(), 'العودة إلى لوحتك دون تسجيل خروج', 'لوحة ادارة', () => returnToPanel());
+    else add('أقسام مَدار', 'profile', 'دخول مدير مَدار', 'دخول خاص بالمدير بالميل وكلمة المرور والرمز', 'مدير ادارة دخول', () => openManagerLogin());
   }
 
   /* المواد */
@@ -1968,12 +1968,12 @@ function openGlobalSearch() {
   overlay.id = 'global-search';
   overlay.className = 'global-search';
   overlay.innerHTML = `
-    <div class="global-search-box" role="dialog" aria-modal="true" aria-label="بحث المنصة">
+    <div class="global-search-box" role="dialog" aria-modal="true" aria-label="بحث مَدار">
       <div class="global-search-head">
         <span aria-hidden="true">🔍</span>
         <input id="global-search-input" type="search" autocomplete="off"
           placeholder="ابحث عن مادة أو معلم أو مجموعة أو طالب أو قسم…"
-          aria-label="ابحث في المنصة" aria-controls="global-search-results">
+          aria-label="ابحث في مَدار" aria-controls="global-search-results">
         <button type="button" class="global-search-close" aria-label="إغلاق البحث">✕</button>
       </div>
       <div class="global-search-results" id="global-search-results" role="listbox" aria-label="نتائج البحث"></div>
@@ -2105,7 +2105,7 @@ async function studentParentLinks(studentId) {
 
 async function buildStudentReport(student) {
   const lines = [
-    '★ تقرير متابعة من «المنصة» ★',
+    '★ تقرير متابعة من «مَدار» ★',
     `الطالب: ${student.full_name}${student.code ? ` (كود: ${student.code})` : ''}`,
   ];
   if (student.grade_label) lines.push(`الصف: ${student.grade_label}${student.stage_label ? ' — ' + student.stage_label : ''}`);
@@ -2140,7 +2140,7 @@ async function buildStudentReport(student) {
         (rest > 0 ? ` — المتبقي ${fmtMoney(rest)}${s.due_date ? ' (الاستحقاق ' + fmtDate(s.due_date) + ')' : ''}${subIsOverdue(s) ? ' — متأخر' : ''}` : ' — خالص ✓'));
     });
   } catch (err) { /* التقرير الأساسي يكفي عند تعذر التفاصيل */ }
-  lines.push('شكرًا لثقتكم في المنصة، ونسعد دائمًا بتواصلكم.');
+  lines.push('شكرًا لثقتكم في مَدار، ونسعد دائمًا بتواصلكم.');
   return lines.join('\n');
 }
 
@@ -2189,7 +2189,7 @@ async function reportForParent(parent, children) {
   if (!kids.length) {
     openWhatsAppReport({
       title: `رسالة واتساب — ${parent.full_name}`, phone: parent.phone,
-      text: `السلام عليكم أستاذ/ة ${parent.full_name}،\nمعكم إدارة «المنصة».\n`,
+      text: `السلام عليكم أستاذ/ة ${parent.full_name}،\nمعكم إدارة «مَدار».\n`,
     });
     return;
   }
@@ -2304,7 +2304,7 @@ async function adminDashboard(root) {
     return `
     <div class="item-card"><div class="item-main">
       <div class="item-title">${esc(pr.full_name || pr.email || 'حساب بدون اسم')}
-        ${pr.role === 'admin' ? '<span class="chip green">مدير المنصة</span>'
+        ${pr.role === 'admin' ? '<span class="chip green">مدير مَدار</span>'
           : linked ? `<span class="chip green">مربوط بـ${esc(ACCOUNT_KINDS[linked.kind].label)}: ${esc(linked.record.full_name)}</span>`
           : '<span class="chip warn">بانتظار الاعتماد والربط</span>'}</div>
       <div class="item-meta">
@@ -2317,7 +2317,7 @@ async function adminDashboard(root) {
     </div>`;
   };
 
-  /* مين مسجلش: سجلات في المنصة بلا حساب دخول مربوط بعد */
+  /* مين مسجلش: سجلات في مَدار بلا حساب دخول مربوط بعد */
   const noAccountStudents = state.students.filter((s) => !s.profile_id && s.is_active !== false);
   const noAccountTeachers = state.teachers.filter((t) => !t.profile_id);
   const noAccountParents = state.parents.filter((p) => !p.profile_id);
@@ -2375,7 +2375,7 @@ async function adminDashboard(root) {
     <button class="btn btn-ghost btn-sm" data-go="${view}">${btnLabel || 'عرض الكل ←'}</button></div>`;
 
   root.innerHTML = `
-    ${viewHead('لوحة تحكم المنصة', `نظرة شاملة على كافة المجريات — اليوم: ${fmtDate(today)}`)}
+    ${viewHead('لوحة تحكم مَدار', `نظرة شاملة على كافة المجريات — اليوم: ${fmtDate(today)}`)}
     ${newRequests.length ? `<div class="req-alert" role="alert">
       <span>🔔 عندك <b>${newRequests.length} طلب تسجيل جديد</b> بانتظار المراجعة — أحدثها: ${esc(newRequests[0].student_name)} (${esc(newRequests[0].subject_name || subjectName(newRequests[0].subject_id))}).</span>
       <button class="btn btn-gold btn-sm" id="req-alert-go">عرض الطلبات الآن</button></div>` : ''}
@@ -2433,7 +2433,7 @@ async function adminDashboard(root) {
     <div class="grid-2">
       <div class="panel">
         ${panelHead('⏳ مين لسه ما سجّلش حساب', 'accounts', 'الحسابات والربط ←')}
-        <p class="muted small">مسجلون في المنصة لكن بلا حساب دخول مربوط بعد — إما لم ينشئوا حسابًا، أو أنشأوه ولم يُربط بسجلهم.</p>
+        <p class="muted small">مسجلون في مَدار لكن بلا حساب دخول مربوط بعد — إما لم ينشئوا حسابًا، أو أنشأوه ولم يُربط بسجلهم.</p>
         <div class="count-chips">
           <span class="chip ${noAccountStudents.length ? 'warn' : 'green'}">طلاب بلا حساب: ${noAccountStudents.length}</span>
           <span class="chip ${noAccountTeachers.length ? 'warn' : 'green'}">معلمون بلا حساب: ${noAccountTeachers.length}</span>
@@ -2447,7 +2447,7 @@ async function adminDashboard(root) {
               <span class="muted small">${esc(fmtShort(x.created_at))}</span>
             </button>`).join('')}</div>
             ${noAccountTotal > 6 ? `<p class="muted small mt">و${noAccountTotal - 6} آخرون — الربط من قسم «الحسابات».</p>` : ''}`
-          : '<p class="muted">كل المسجلين في المنصة لديهم حساب دخول مربوط. ★</p>'}
+          : '<p class="muted">كل المسجلين في مَدار لديهم حساب دخول مربوط. ★</p>'}
       </div>
       <div class="panel">
         <div class="panel-head"><h3>🕘 أحدث المجريات</h3></div>
@@ -2556,9 +2556,9 @@ async function absenceWhatsApp(student, dateISO) {
   const parent = parents[0];
   const text = [
     'السلام عليكم' + (parent ? ` أستاذ/ة ${parent.full_name}` : '') + '،',
-    `نحيطكم علمًا بأن الطالب ${student.full_name} كان غائبًا اليوم (${fmtDate(dateISO || todayISO())}) عن حصته في «المنصة».`,
+    `نحيطكم علمًا بأن الطالب ${student.full_name} كان غائبًا اليوم (${fmtDate(dateISO || todayISO())}) عن حصته في «مَدار».`,
     'نرجو إفادتنا بسبب الغياب، ونتمنى له دوام الصحة والتوفيق.',
-    'إدارة المنصة ★',
+    'إدارة مَدار ★',
   ].join('\n');
   openWhatsAppReport({
     title: `رسالة غياب — ${student.full_name}`,
@@ -2881,7 +2881,7 @@ async function adminSubjectManage(root) {
   $('#sm-add-teacher').addEventListener('click', () => teacherForm(null, subject.id));
   $$('[data-sm-requests]').forEach((b) => b.addEventListener('click', () => go('requests')));
   $$('[data-sm-del-file]').forEach((b) => b.addEventListener('click', () => {
-    confirmModal('حذف الملف', 'سيتم حذف هذا الملف من المنصة نهائيًا.', 'حذف الملف', async () => {
+    confirmModal('حذف الملف', 'سيتم حذف هذا الملف من مَدار نهائيًا.', 'حذف الملف', async () => {
       await sb.storage.from('subject-files').remove([b.dataset.path]);
       await deleteRow('subject_files', b.dataset.smDelFile);
       toastOk('تم حذف الملف'); await refreshAdmin();
@@ -2999,7 +2999,7 @@ function adminTeachers(root) {
     teacherForm(state.teachers.find((x) => String(x.id) === b.dataset.editTeacher))));
   $$('[data-del-teacher]').forEach((b) => b.addEventListener('click', () => {
     const t = state.teachers.find((x) => String(x.id) === b.dataset.delTeacher);
-    confirmModal('حذف المعلم', `سيتم حذف المعلم «${t.full_name}» من المنصة.`, 'حذف المعلم',
+    confirmModal('حذف المعلم', `سيتم حذف المعلم «${t.full_name}» من مَدار.`, 'حذف المعلم',
       async () => { await deleteRow('teachers', t.id); toastOk('تم حذف المعلم'); await refreshAdmin(); });
   }));
 }
@@ -3465,7 +3465,7 @@ async function adminFiles(root) {
     : emptyState('لا ملفات هنا بعد', filter ? 'جرّب مادة أخرى.' : 'الملفات التي يرفعها المعلمون من صفحات موادهم ستظهر هنا.')}`;
   $('#files-filter').addEventListener('change', (e) => { state.filters.files = e.target.value; renderView(); });
   $$('[data-del-file]').forEach((b) => b.addEventListener('click', () => {
-    confirmModal('حذف الملف', 'سيتم حذف هذا الملف من المنصة نهائيًا.', 'حذف الملف', async () => {
+    confirmModal('حذف الملف', 'سيتم حذف هذا الملف من مَدار نهائيًا.', 'حذف الملف', async () => {
       await sb.storage.from('subject-files').remove([b.dataset.path]);
       await deleteRow('subject_files', b.dataset.delFile);
       toastOk('تم حذف الملف');
@@ -3549,7 +3549,7 @@ async function attendanceView(root, groups) {
   const absentStudent = (a) => state.students.find((s) => s.id === a.student_id);
 
   root.innerHTML = `
-    ${viewHead('الحضور والغياب', 'اختر المجموعة والحصة، حدّد حالة كل طالب، ثم احفظ — وسيصل إشعار الغياب لأولياء الأمور داخل المنصة.',
+    ${viewHead('الحضور والغياب', 'اختر المجموعة والحصة، حدّد حالة كل طالب، ثم احفظ — وسيصل إشعار الغياب لأولياء الأمور داخل مَدار.',
       '<button class="btn btn-gold" id="new-session">+ حصة جديدة</button>')}
     <div class="toolbar">
       <div class="field"><label>المجموعة</label>
@@ -3568,7 +3568,7 @@ async function attendanceView(root, groups) {
         : `<div class="panel">
             <h3>حصة ${esc(fmtDate(session.session_date))}${session.title ? ' — ' + esc(session.title) : ''}</h3>
             <p class="muted small">الحالات: حاضر / غائب / متأخر / بعذر / انصرف مبكرًا.
-            عند حفظ «غائب» يُنشأ إشعار داخل المنصة لولي الأمر المرتبط، وتظهر لك رسالة واتساب جاهزة للإرسال بنفسك.</p>
+            عند حفظ «غائب» يُنشأ إشعار داخل مَدار لولي الأمر المرتبط، وتظهر لك رسالة واتساب جاهزة للإرسال بنفسك.</p>
             <div class="list" id="att-list">${members.map((s) => {
               const a = attOf(s.id);
               const status = a ? a.status : 'present';
@@ -3674,7 +3674,7 @@ async function saveAttendance(group, session, members, existing) {
         if (st) absentStudents.push(st);
       }
     }
-    /* إشعارات داخل المنصة لأولياء أمور الغائبين */
+    /* إشعارات داخل مَدار لأولياء أمور الغائبين */
     let notified = 0;
     for (const st of absentStudents) {
       const parents = await studentParentLinks(st.id);
@@ -3689,7 +3689,7 @@ async function saveAttendance(group, session, members, existing) {
       }
     }
     toastOk(`تم حفظ الحضور ★${absentStudents.length
-      ? ` الغائبون: ${absentStudents.length}، وأُرسل ${notified} إشعار داخل المنصة لأولياء الأمور.` : ''}`);
+      ? ` الغائبون: ${absentStudents.length}، وأُرسل ${notified} إشعار داخل مَدار لأولياء الأمور.` : ''}`);
     const result = $('#att-result');
     if (result && absentStudents.length) {
       result.innerHTML = `
@@ -3767,12 +3767,12 @@ async function overdueWhatsApp(sub) {
   const parent = parents[0];
   const text = [
     'السلام عليكم' + (parent ? ` أستاذ/ة ${parent.full_name}` : '') + '،',
-    `تذكير من «المنصة»: اشتراك الطالب ${student ? student.full_name : ''}` +
+    `تذكير من «مَدار»: اشتراك الطالب ${student ? student.full_name : ''}` +
       `${sub.group_id ? ` في مجموعة ${groupName(sub.group_id)}` : ''} عن ${sub.month_label}` +
       ` متبقٍ منه ${fmtMoney(subRest(sub))}` +
       `${sub.due_date ? ` وكان استحقاقه ${fmtDate(sub.due_date)}` : ''}.`,
     'نرجو السداد في أقرب وقت، ونشكركم على ثقتكم.',
-    'إدارة المنصة ★',
+    'إدارة مَدار ★',
   ].join('\n');
   openWhatsAppReport({
     title: `تذكير اشتراك — ${student ? student.full_name : ''}`,
@@ -4273,7 +4273,7 @@ function contentForm(kind, groups) {
 async function announcementsView(root, isAdmin) {
   const items = await q('announcements', (x) => x.order('id', { ascending: false }).limit(50));
   root.innerHTML = `
-    ${viewHead('الإعلانات', isAdmin ? 'انشر إعلانًا يصل إلى الفئة التي تختارها داخل المنصة.' : 'آخر إعلانات إدارة المنصة.',
+    ${viewHead('الإعلانات', isAdmin ? 'انشر إعلانًا يصل إلى الفئة التي تختارها داخل مَدار.' : 'آخر إعلانات إدارة مَدار.',
       isAdmin ? '<button class="btn btn-gold" id="add-announcement">+ إعلان جديد</button>' : '')}
     ${items.length ? `<div class="list">${items.map((a) => `
       <div class="item-card"><div class="item-main">
@@ -4334,7 +4334,7 @@ function adminRequests(root) {
         ${done ? '' : `<div class="item-actions">
           <button class="btn btn-gold btn-sm" data-approve-req="${esc(r.id)}">قبول وتسجيل طالب</button>
           ${r.phone ? `<a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
-            href="${esc(waLink(r.phone, `السلام عليكم أستاذ/ة ${r.parent_name || ''}، معكم إدارة «المنصة» بخصوص طلب تسجيل الطالب ${r.student_name}.`))}">تواصل واتساب</a>` : ''}
+            href="${esc(waLink(r.phone, `السلام عليكم أستاذ/ة ${r.parent_name || ''}، معكم إدارة «مَدار» بخصوص طلب تسجيل الطالب ${r.student_name}.`))}">تواصل واتساب</a>` : ''}
           <button class="btn btn-ghost btn-sm" data-reject-req="${esc(r.id)}" style="color:var(--danger)">رفض</button>
         </div>`}</div>`;
     }).join('')}</div>`
@@ -4423,7 +4423,7 @@ async function findProfileByEmail(email) {
 async function linkAccountToRecord(profile, kind, record, opts) {
   const cfgKind = ACCOUNT_KINDS[kind];
   if (profile.role === 'admin' && cfgKind.role !== 'admin') {
-    throw new Error('هذا حساب مدير المنصة — لا يُربط بسجل معلم/طالب/ولي أمر حتى لا يفقد صلاحيات الإدارة.');
+    throw new Error('هذا حساب مدير مَدار — لا يُربط بسجل معلم/طالب/ولي أمر حتى لا يفقد صلاحيات الإدارة.');
   }
   const existing = linkedRecordOf(profile.id);
   if (existing && !(existing.kind === kind && String(existing.record.id) === String(record.id))) {
@@ -4463,11 +4463,11 @@ function inviteModal(kind, record, email, savedPending) {
     : kind === 'parent' ? 'ولي أمر' : 'طالبًا';
   const text = [
     `السلام عليكم ${record.full_name}،`,
-    `تم تجهيز حسابك في «المنصة» ${roleText}.`,
+    `تم تجهيز حسابك في «مَدار» ${roleText}.`,
     `ادخل الرابط: ${site}`,
     `ثم اختر «إنشاء حساب» وسجّل بنفس هذا الإيميل: ${email} وكلمة مرور من اختيارك.`,
-    'بعد إنشاء الحساب أخبر إدارة المنصة، وسيتم تفعيل حسابك وربطه ببياناتك فورًا.',
-    'إدارة المنصة ★',
+    'بعد إنشاء الحساب أخبر إدارة مَدار، وسيتم تفعيل حسابك وربطه ببياناتك فورًا.',
+    'إدارة مَدار ★',
   ].join('\n');
   openModal(`دعوة إنشاء حساب — ${record.full_name}`, `
     <p>لا يوجد حساب مسجل بهذا الإيميل بعد${savedPending ? '، وتم حفظه على السجل ليظهر لك زر الربط فور إنشاء الحساب' : ''}.
@@ -4498,7 +4498,7 @@ function openAccountModal(kind, record, opts) {
       { name: 'email', label: 'البريد الإلكتروني للحساب', type: 'email', required: true,
         value: (linked && linked.email) || record.email || '',
         hint: state.accountsEmailReady
-          ? 'إن كان الحساب مسجلًا في المنصة بهذا الإيميل سيُربط فورًا ويُعيَّن دوره. وإن لم يكن، ستظهر دعوة جاهزة للإرسال.'
+          ? 'إن كان الحساب مسجلًا في مَدار بهذا الإيميل سيُربط فورًا ويُعيَّن دوره. وإن لم يكن، ستظهر دعوة جاهزة للإرسال.'
           : 'شغّل supabase/accounts.sql أولًا لتفعيل البحث بالإيميل، أو اربط الحساب من قائمة «كل الحسابات» بالأسفل.' },
     ],
     extraHTML: record.profile_id ? `
@@ -4566,7 +4566,7 @@ function openProfileRoleModal(profile) {
       { name: 'record_id', label: 'السجل المرتبط (للمعلم/الطالب/ولي الأمر)', type: 'select',
         value: linked ? linked.record.id : '',
         options: [{ value: '', label: '— بلا ربط —' }],
-        hint: 'اختر الدور أولًا ثم السجل. مدير المنصة لا يحتاج ربطًا بسجل.' },
+        hint: 'اختر الدور أولًا ثم السجل. مدير مَدار لا يحتاج ربطًا بسجل.' },
     ],
     onOpen: (form) => {
       const roleSel = form.elements.role, recSel = form.elements.record_id;
@@ -4615,7 +4615,7 @@ function adminAccounts(root) {
   const search = (state.accountSearch || '').trim().toLowerCase();
   const matchSearch = (parts) => !search ||
     parts.filter(Boolean).join(' ').toLowerCase().includes(search);
-  /* مواد المنصة مجمعة بالاسم (المادة الواحدة قد تكون للمرحلتين) */
+  /* مواد مَدار مجمعة بالاسم (المادة الواحدة قد تكون للمرحلتين) */
   const subjectGroups = new Map();
   publicSubjects().forEach((x) => subjectGroups.set(x.name, x));
   state.subjects.forEach((x) => {
@@ -4653,7 +4653,7 @@ function adminAccounts(root) {
       <div class="stats" style="margin-top:1rem">
         <div class="stat green"><div class="num">${teachersLinked}/${state.teachers.length}</div><div class="lbl">معلم له حساب مربوط</div></div>
         <div class="stat navy"><div class="num">${studentsLinked}/${state.students.length}</div><div class="lbl">طالب له حساب مربوط</div></div>
-        <div class="stat"><div class="num">${state.profiles.length}</div><div class="lbl">حساب مسجل في المنصة</div></div>
+        <div class="stat"><div class="num">${state.profiles.length}</div><div class="lbl">حساب مسجل في مَدار</div></div>
       </div>
       <div class="toolbar" style="margin:1rem 0 0"><div class="field">
         <label>بحث بالاسم أو الإيميل</label>
@@ -4700,7 +4700,7 @@ function adminAccounts(root) {
 
     <div class="panel">
       <h3>كل الحسابات المسجلة</h3>
-      <p class="muted">كل من أنشأ حسابًا في المنصة. عيّن الدور واربطه بسجله، أو فكّ الربط.</p>
+      <p class="muted">كل من أنشأ حسابًا في مَدار. عيّن الدور واربطه بسجله، أو فكّ الربط.</p>
       ${state.profiles.length ? `<div class="list">${state.profiles
         .filter((pr) => matchSearch([pr.full_name, pr.email, pr.phone, requestedTypeLabel(pr)]))
         .map((pr) => {
@@ -4762,7 +4762,7 @@ async function renderTeacherView(root) {
   if (!teacher) {
     root.innerHTML = `${viewHead('بوابة المعلم')}
       ${emptyState('حسابك غير مرتبط بسجل معلم بعد',
-        'تواصل مع مدير المنصة ليربط حسابك بسجل المعلم الخاص بك ومادتك ومجموعاتك.')}`;
+        'تواصل مع مدير مَدار ليربط حسابك بسجل المعلم الخاص بك ومادتك ومجموعاتك.')}`;
     return;
   }
   const myGroups = state.groups.filter((g) => g.teacher_id === teacher.id);
@@ -4794,7 +4794,7 @@ async function renderTeacherView(root) {
             <button class="btn btn-ghost btn-sm" data-edit-my-group="${esc(g.id)}">تعديل المواعيد</button>
             <button class="btn btn-ghost btn-sm" data-del-my-group="${esc(g.id)}" style="color:var(--danger)">حذف</button>
           </div></div>`).join('')}</div>`
-      : emptyState('لا توجد مجموعات بعد', 'أنشئ أول مجموعة في مادتك بمواعيدها من الزر التالي، أو ستظهر هنا فور إسنادها إليك من إدارة المنصة.',
+      : emptyState('لا توجد مجموعات بعد', 'أنشئ أول مجموعة في مادتك بمواعيدها من الزر التالي، أو ستظهر هنا فور إسنادها إليك من إدارة مَدار.',
           '<button class="btn btn-gold" id="t-add-group-empty">+ مجموعة جديدة</button>')}`;
     const tag = $('#t-add-group'); if (tag) tag.addEventListener('click', () => teacherGroupForm(teacher));
     const tage = $('#t-add-group-empty'); if (tage) tage.addEventListener('click', () => teacherGroupForm(teacher));
@@ -4878,7 +4878,7 @@ async function renderTeacherView(root) {
   const openMySubject = (btnId) => {
     const name = subjectName(teacher.subject_id);
     const subjectBtn = document.querySelector(`[data-register-subject="${name}"]`);
-    if (!subjectBtn) { toastErr('افتح صفحة مادتك من «مواد المنصة» أولًا.'); return; }
+    if (!subjectBtn) { toastErr('افتح صفحة مادتك من «مواد مَدار» أولًا.'); return; }
     subjectBtn.click();
     setTimeout(() => {
       const b = document.getElementById(btnId);
@@ -4948,7 +4948,7 @@ async function renderStudentView(root) {
   if (!student) {
     root.innerHTML = `${viewHead('بوابة الطالب')}
       ${emptyState('حسابك غير مرتبط بسجل طالب بعد',
-        'تواصل مع إدارة المنصة لربط حسابك ببياناتك ومجموعاتك.')}`;
+        'تواصل مع إدارة مَدار لربط حسابك ببياناتك ومجموعاتك.')}`;
     return;
   }
   const groups = await studentGroups(student.id);
@@ -4986,7 +4986,7 @@ async function renderStudentView(root) {
             <span>${esc(branchName(g.branch_id))}</span>
             ${g.schedule_text ? `<span>${esc(g.schedule_text)}</span>` : ''}
           </div></div></div>`).join('')}</div>`
-      : emptyState('غير مسجل في مجموعات بعد', 'ستظهر مجموعاتك هنا فور تسجيلك فيها من إدارة المنصة.')}
+      : emptyState('غير مسجل في مجموعات بعد', 'ستظهر مجموعاتك هنا فور تسجيلك فيها من إدارة مَدار.')}
       ${nextNote}`;
     $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
     return;
@@ -5038,7 +5038,7 @@ async function renderStudentView(root) {
             ${s.due_date ? `<span>الاستحقاق: ${esc(fmtDate(s.due_date))}</span>` : ''}
           </div></div></div>`;
       }).join('')}</div>`
-      : emptyState('لا توجد اشتراكات مسجلة بعد', 'ستظهر اشتراكاتك هنا فور إنشائها من إدارة المنصة أو معلم مجموعتك.')}`;
+      : emptyState('لا توجد اشتراكات مسجلة بعد', 'ستظهر اشتراكاتك هنا فور إنشائها من إدارة مَدار أو معلم مجموعتك.')}`;
     return;
   }
 
@@ -5087,7 +5087,7 @@ async function renderParentView(root) {
   if (!parent) {
     root.innerHTML = `${viewHead('بوابة ولي الأمر')}
       ${emptyState('حسابك غير مرتبط بسجل ولي أمر بعد',
-        'تواصل مع إدارة المنصة لربط حسابك ببيانات أبنائك.')}`;
+        'تواصل مع إدارة مَدار لربط حسابك ببيانات أبنائك.')}`;
     return;
   }
   const links = await q('student_parents', (x) => x.eq('parent_id', parent.id));
@@ -5116,7 +5116,7 @@ async function renderParentView(root) {
         ${n.is_read ? '' : `<div class="item-actions">
           <button class="btn btn-outline btn-sm" data-read-notif="${esc(n.id)}">تعليم كمقروء</button></div>`}
         </div>`).join('')}</div>`
-      : emptyState('لا توجد إشعارات بعد', 'ستصلك هنا إشعارات غياب أبنائك وتنبيهات المنصة.')}`;
+      : emptyState('لا توجد إشعارات بعد', 'ستصلك هنا إشعارات غياب أبنائك وتنبيهات مَدار.')}`;
     $$('[data-read-notif]').forEach((b) => b.addEventListener('click', async () => {
       await updateRow('notifications', b.dataset.readNotif, { is_read: true });
       renderView();
@@ -5161,7 +5161,7 @@ async function renderParentView(root) {
   }
   root.innerHTML = `
     ${viewHead(v === 'children' ? 'أبنائي' : `أهلًا، ${parent.full_name}`,
-      'متابعة حضور أبنائك واشتراكاتهم وإشعارات المنصة.')}
+      'متابعة حضور أبنائك واشتراكاتهم وإشعارات مَدار.')}
     ${v === 'dashboard' ? `
     <div class="stats">
       <div class="stat navy"><div class="num">${children.length}</div><div class="lbl">أبنائي المسجلون</div></div>
@@ -5174,7 +5174,7 @@ async function renderParentView(root) {
     </div>` : ''}
     ${children.length ? childrenHTML
       : emptyState('لا يوجد أبناء مرتبطون بحسابك بعد',
-          'تواصل مع إدارة المنصة لربط حسابك ببيانات أبنائك المسجلين.')}`;
+          'تواصل مع إدارة مَدار لربط حسابك ببيانات أبنائك المسجلين.')}`;
   $$('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 }
 
