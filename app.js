@@ -11,7 +11,7 @@
   const routes = {
     '/register': '#register', '/branches': '#branches',
     '/howto': '#howto', '/faq': '#faq', '/privacy': '#privacy',
-    '/french': '#subject/french', '/podcast': '#podcast-home',
+    '/french': '#subject/french',
   };
   const path = location.pathname.replace(/\/+$/, '') || '/';
   let target = routes[path];
@@ -581,12 +581,12 @@ function renderPodcastPage() {
   app.innerHTML = `
   <div class="podcast-page">
     <header class="podcast-header">
-      <a class="podcast-brand" href="#podcast-home" aria-label="مَدار بودكاست — الرئيسية">
+      <a class="podcast-brand" href="/podcast" aria-label="مَدار بودكاست — الرئيسية">
         <img src="assets/logo/madar-podcast-icon.svg" alt="" />
         <span><b>مَدار بودكاست</b><small dir="ltr">MADAR PODCAST</small></span>
       </a>
       <nav class="podcast-nav" aria-label="روابط مَدار بودكاست">
-        <a href="#podcast-home" aria-current="page">الرئيسية</a>
+        <a href="/podcast" aria-current="page">الرئيسية</a>
         <a href="#podcast-programs">البرامج</a>
         <a href="#podcast-episodes">أحدث الحلقات</a>
         <a href="#podcast-categories">التصنيفات</a>
@@ -670,7 +670,7 @@ function renderPodcastPage() {
   if (!window.__madarPodcastHash) {
     window.__madarPodcastHash = true;
     window.addEventListener('hashchange', () => {
-      if (location.hash === '#podcast-home') renderPodcastPage();
+      if (location.hash === '#podcast-home') location.replace('/podcast');
       else if (document.querySelector('.podcast-page') &&
                !/^#podcast-(programs|episodes|categories)$/.test(location.hash)) {
         renderPublic({ keepSession: !!state.profile });
@@ -680,7 +680,7 @@ function renderPodcastPage() {
 }
 
 async function renderPublic(opts) {
-  if (location.hash === '#podcast-home') { renderPodcastPage(); return; }
+  if (location.hash === '#podcast-home') { location.replace('/podcast'); return; }
   /* العودة لمَدار من اللوحة: نبقي الجلسة والملف كما هما بلا خروج.
      أي عرض عام آخر (خروج/فشل دخول) يمسح الجلسة من الحالة كالمعتاد. */
   if (!opts || !opts.keepSession) {
@@ -697,7 +697,7 @@ async function renderPublic(opts) {
       <a href="#top">الرئيسية</a>
       <a href="#branches">المواد الدراسية</a>
       <a href="#knowledge">المكتبة المعرفية</a>
-      <a class="home-nav-podcast" href="#podcast-home"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
+      <a class="home-nav-podcast" href="/podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
       <a href="#faq">الأسئلة الشائعة</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
@@ -710,7 +710,7 @@ async function renderPublic(opts) {
       </button>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
         <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
-        <a href="#knowledge">المكتبة المعرفية</a><a href="#podcast-home">مَدار بودكاست</a>
+        <a href="#knowledge">المكتبة المعرفية</a><a href="/podcast">مَدار بودكاست</a>
         <a href="#register">طلب تسجيل طالب</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
         <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
@@ -781,7 +781,7 @@ async function renderPublic(opts) {
           <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg" alt="" />
           <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
           <p>أفكار تستحق أن تُسمع — المعرفة لا تُقرأ فقط... بل تُسمع.</p>
-          <a class="btn eco-btn" href="#podcast-home">اكتشف مَدار بودكاست ←</a>
+          <a class="btn eco-btn" href="/podcast">اكتشف مَدار بودكاست ←</a>
         </div>
       </article>
     </div>
@@ -870,8 +870,8 @@ async function renderPublic(opts) {
         <p class="podcast-tagline">المعرفة لا تُقرأ فقط... بل تُسمع.</p>
         <p class="podcast-lead">منصة صوتية ضمن منظومة مَدار، بهوية بنفسجية مستقلة وتجربة استماع مخصصة.</p>
         <div class="podcast-actions">
-          <a class="btn podcast-btn" href="#podcast-home">اكتشف مَدار بودكاست</a>
-          <a class="btn podcast-btn-ghost" href="#podcast-home">البرامج والحلقات</a>
+          <a class="btn podcast-btn" href="/podcast">اكتشف مَدار بودكاست</a>
+          <a class="btn podcast-btn-ghost" href="/podcast">البرامج والحلقات</a>
         </div>
       </div>
       <div class="podcast-stage" role="status">
@@ -1023,7 +1023,7 @@ async function renderPublic(opts) {
         <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">مَدار المعرفة</a><a href="#podcast-home">مَدار بودكاست</a>
+        <a href="#knowledge">مَدار المعرفة</a><a href="/podcast">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
@@ -1093,7 +1093,7 @@ async function renderPublic(opts) {
   if (!window.__alManssaHashListener) {
     window.__alManssaHashListener = true;
     window.addEventListener('hashchange', () => {
-      if (location.hash === '#podcast-home') { renderPodcastPage(); return; }
+      if (location.hash === '#podcast-home') { location.replace('/podcast'); return; }
       if (document.querySelector('.podcast-page')) { renderPublic({ keepSession: !!state.profile }); return; }
       if (!state.profile && location.hash === '#login') { location.replace('/login'); return; }
       if (!state.profile && location.hash === '#signup') { location.replace('/signup'); return; }

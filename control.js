@@ -342,6 +342,7 @@ function renderShell() {
         <span class="sys on">MADAR ADMIN</span><span class="sys">MADAR</span>
         <span class="sys">STUDENT</span><span class="sys">TEACHER</span>
       </div>
+      <a class="snav" href="/podcast#/admin" title="MADAR PODCAST MANAGEMENT — إدارة مَدار بودكاست"><span class="ico">${icon('platform', 20)}</span><span class="snav-label">إدارة مَدار بودكاست</span></a>
       <a class="snav" href="/" title="مَدار الرئيسية"><span class="ico">${icon('platform', 20)}</span><span class="snav-label">مَدار الرئيسية</span></a>
       <button type="button" class="snav" id="collapse-btn" title="تصغير القائمة" aria-label="تصغير أو توسيع القائمة الجانبية">
         <span class="ico collapse-ico">${icon('collapse', 20)}</span><span class="snav-label">تصغير القائمة</span></button>
