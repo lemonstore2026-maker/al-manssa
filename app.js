@@ -805,7 +805,7 @@ async function renderPublic(opts) {
     <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
     <nav class="footer-links" aria-label="روابط مَدار">
       <a href="#branches">مواد مَدار</a><a href="#register">طلب تسجيل طالب</a>
-      <a href="#howto">طريقة استخدام مَدار والتسجيل</a><a href="#faq">الأسئلة الشائعة</a><a href="#privacy">سياسة الخصوصية</a><a href="/control">🎛️ كنترول مَدار — للمدير والمعلم</a>
+      <a href="#howto">طريقة استخدام مَدار والتسجيل</a><a href="#faq">الأسئلة الشائعة</a><a href="#privacy">سياسة الخصوصية</a><a href="/control">مَدار إدارة | MADAR ADMIN — للمدير والمعلم</a>
     </nav>
     ${state.profile
       ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`

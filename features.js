@@ -391,11 +391,11 @@
       '<span class="fab-ico" aria-hidden="true">📅</span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
       '<button type="button" id="assistant-fab" aria-haspopup="dialog" aria-label="فتح المساعد الآلي لمَدار">' +
       '<span class="fab-ico" aria-hidden="true">🤖</span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>' +
-      '<a id="control-fab" href="/control" aria-label="فتح دفة مَدار — كنترول المدير والمعلم">' +
-      '<span class="fab-ico" aria-hidden="true">🎛️</span><span class="fab-txt">الدفة<small>كنترول المدير والمعلم</small></span></a>' +
+      '<a id="control-fab" href="/control" aria-label="فتح مَدار إدارة — MADAR ADMIN للمدير والمعلم">' +
+      '<span class="fab-ico" aria-hidden="true">🎛️</span><span class="fab-txt">مَدار إدارة<small>MADAR ADMIN</small></span></a>' +
       '<button type="button" id="dock-reset" aria-label="إرجاع زر الأدوات لمكانه الافتراضي" title="إرجاع زر الأدوات لمكانه الافتراضي">↺ المكان الافتراضي</button></div>' +
       '<button type="button" id="dock-fab" aria-haspopup="true" aria-expanded="false" aria-controls="dock-tools" ' +
-      'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي والدفة" ' +
+      'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي ومَدار إدارة" ' +
       'title="أدوات مَدار — اضغط للفتح، واسحب لتحريك الزر">' +
       '<span class="dock-fab-icon" aria-hidden="true">✦</span>' +
       '<span class="dock-fab-label">أدوات</span>' +

@@ -40,6 +40,30 @@ const cfg = window.AL_MANSSA_CONFIG || {};
 const sb = (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase)
   ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
 
+
+/* أيقونات MADAR ADMIN — SVG Line موحدة (سماكة 1.8، currentColor) */
+const ICON_PATHS = {
+  home:'<path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9h11v-9"/><path d="M10 19v-5h4v5"/>',
+  requests:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  students:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><path d="M16 5.4a3.2 3.2 0 0 1 0 5.9M17.8 14.7c1.6.7 2.5 2 2.8 4.3"/>',
+  attendance:'<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="m9 15.2 2.2 2.2L15.5 13"/>',
+  reports:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9A1.5 1.5 0 0 1 18.5 16H9l-5 4.5z"/><path d="M8 9h8M8 12.5h5"/>',
+  finance:'<rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h4"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+  refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v4h-4"/>',
+  logout:'<path d="M14 4h-7a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 7 20h7"/><path d="m11 8.5 3.5 3.5L11 15.5M14.5 12H5"/>',
+  collapse:'<path d="m14.5 6-6 6 6 6"/>',
+  platform:'<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.6" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+  settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/>',
+  teacher:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7"/>',
+  book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5z"/>',
+  groups:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+  activity:'<path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/>',
+  empty:'<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.6" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+};
+const icon = (name, size) => `<svg class="ic" width="${size||22}" height="${size||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||''}</svg>`;
+
 const ROLE_LABEL = { admin: 'مدير مَدار', teacher: 'معلم' };
 const ATT_LABEL = { present: 'حاضر', absent: 'غائب', late: 'متأخر', excused: 'بعذر', left_early: 'انصرف مبكرًا' };
 const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', contacted: 'تم التواصل', accepted: 'تم القبول', rejected: 'مرفوض' };
@@ -115,7 +139,7 @@ function confirmModal(title, text, okLabel, onOk) {
     catch (err) { toastErr('تعذّر التنفيذ', err); b.disabled = false; }
   });
 }
-const emptyHTML = (title, sub) => `<div class="empty"><b>${esc(title)}</b><span>${esc(sub || '')}</span></div>`;
+const emptyHTML = (title, sub) => `<div class="empty"><span class="empty-ico">${icon('empty',44)}</span><b>${esc(title)}</b><span>${esc(sub || '')}</span></div>`;
 const loadingHTML = (t) => `<div class="loading-box"><div class="spinner"></div><span>${esc(t || 'جارٍ التحميل…')}</span></div>`;
 
 /* ---------- بيانات ---------- */
@@ -176,16 +200,16 @@ async function loadAll() {
 function renderLogin(errMsg) {
   $('#control-app').innerHTML = `
   <div class="login-wrap"><div class="login-card">
-    <img class="logo" src="assets/logo/logo-primary-stacked.svg" alt="مَدار | MADAR" />
-    <h1>كنترول مَدار</h1>
-    <p class="muted">لوحة تحكم سريعة للمدير والمعلم — طلبات وحضور وتقارير وماليات من غير دخول المنصة نفسها.</p>
+    <div class="login-brand"><img class="logo" src="assets/logo/madar-admin-horizontal.svg" alt="مَدار إدارة | MADAR ADMIN" /></div>
+    <h1>مَدار إدارة</h1>
+    <p class="muted">مركز إدارة المنظومة التعليمية — طلبات وحضور وتقارير وماليات للمدير والمعلم.</p>
     <form id="login-form">
       <div class="field"><label for="li-email">البريد الإلكتروني</label>
         <input id="li-email" type="email" required autocomplete="username" dir="ltr" placeholder="name@example.com"></div>
       <div class="field"><label for="li-pass">كلمة المرور</label>
         <input id="li-pass" type="password" required autocomplete="current-password" dir="ltr"></div>
       <p class="err" id="li-err">${esc(errMsg || '')}</p>
-      <button class="btn btn-coral btn-block btn-lg" id="li-btn" type="submit">دخول الكنترول</button>
+      <button class="btn btn-coral btn-block btn-lg" id="li-btn" type="submit">دخول مَدار إدارة</button>
     </form>
     <p class="hint mt">الدخول بحساب مدير مَدار أو معلم مفعَّل فقط، والصلاحيات محمية على الخادم حسب الدور.
     <br><a href="/">العودة إلى مَدار الرئيسية</a> · <a href="/links">كل روابط مَدار</a></p>
@@ -198,7 +222,7 @@ function renderLogin(errMsg) {
     });
     if (error) {
       $('#li-err').textContent = 'تعذّر تسجيل الدخول — تأكد من البريد وكلمة المرور.';
-      btn.disabled = false; btn.textContent = 'دخول الكنترول';
+      btn.disabled = false; btn.textContent = 'دخول مَدار إدارة';
       return;
     }
     await enterControl(data.user);
@@ -208,8 +232,8 @@ function renderLogin(errMsg) {
 async function enterControl(user) {
   state.user = user;
   $('#control-app').innerHTML = `<div class="boot">
-    <img class="boot-logo" src="assets/logo/logo-white.svg" alt="مَدار" />
-    <div class="spinner"></div><p>جارٍ تجهيز الكنترول…</p></div>`;
+    <img class="boot-logo" src="assets/logo/madar-admin-horizontal.svg" alt="مَدار إدارة | MADAR ADMIN" />
+    <div class="spinner"></div><p>جارٍ تجهيز مَدار إدارة…</p></div>`;
   try {
     const { data: profile, error } = await sb.from('profiles')
       .select('*').eq('id', user.id).maybeSingle();
@@ -217,7 +241,7 @@ async function enterControl(user) {
     if (!profile || !['admin', 'teacher'].includes(profile.role)) {
       await sb.auth.signOut().catch(() => {});
       state.user = null; state.profile = null;
-      renderLogin('هذا الحساب ليس حساب مدير أو معلم في مَدار — الكنترول للإدارة والمعلمين فقط.');
+      renderLogin('هذا الحساب ليس حساب مدير أو معلم في مَدار — مَدار إدارة للإدارة والمعلمين فقط.');
       return;
     }
     state.profile = profile;
@@ -227,7 +251,7 @@ async function enterControl(user) {
       if (!state.teacher) {
         renderShell();
         $('#view-root').innerHTML = emptyHTML('حسابك غير مرتبط بسجل معلم بعد',
-          'تواصل مع مدير مَدار ليربط حسابك بسجل المعلم ومادتك ومجموعاتك، ثم ادخل الكنترول.');
+          'تواصل مع مدير مَدار ليربط حسابك بسجل المعلم ومادتك ومجموعاتك، ثم ادخل مَدار إدارة.');
         return;
       }
     }
@@ -244,47 +268,139 @@ async function logout() {
   try { await sb.auth.signOut(); } catch (e) { /* نكمل */ }
   state.user = null; state.profile = null; state.teacher = null;
   renderLogin('');
-  toastOk('تم تسجيل الخروج من الكنترول');
+  toastOk('تم تسجيل الخروج من مَدار إدارة');
 }
 
 /* ---------- هيكل وتنقل ---------- */
 const NAV = [
-  ['home', '🏠', 'الرئيسية'],
-  ['requests', '📝', 'الطلبات'],
-  ['students', '👥', 'المتابعة'],
-  ['attendance', '✅', 'الحضور'],
-  ['reports', '💬', 'التقارير'],
-  ['finance', '💳', 'الماليات'],
+  ['home', 'home', 'الرئيسية'],
+  ['requests', 'requests', 'الطلبات'],
+  ['students', 'students', 'المتابعة'],
+  ['attendance', 'attendance', 'الحضور'],
+  ['reports', 'reports', 'التقارير'],
+  ['finance', 'finance', 'الماليات'],
 ];
+const VIEW_TITLE = { home:'الرئيسية', requests:'طلبات التسجيل', students:'المتابعة', attendance:'الحضور والغياب', reports:'تقارير ولي الأمر', finance:'الماليات' };
 function renderShell() {
   const p = state.profile;
+  const name = p.full_name || state.user.email || '';
+  const initials = name.trim().split(/\s+/).slice(0,2).map((w)=>w[0]||'').join('') || 'م';
+  const notifCount = newRequests().length + overdueSubs().length;
+  const collapsed = localStorage.getItem('madar-admin-collapsed') === '1';
   $('#control-app').innerHTML = `
+  <div class="shell${collapsed ? ' collapsed' : ''}" id="shell">
+  <aside class="sidebar" aria-label="أقسام مَدار إدارة">
+    <a class="side-brand" href="#" id="brand-home" aria-label="مَدار إدارة — الرئيسية">
+      <img class="brand-full" src="assets/logo/madar-admin-horizontal.svg" alt="مَدار إدارة | MADAR ADMIN" />
+      <img class="brand-symbol" src="assets/logo/madar-admin-symbol.svg" alt="" />
+    </a>
+    <div class="side-system" aria-label="منظومة مَدار">
+      <span class="sys on">MADAR ADMIN</span><span class="sys">MADAR</span>
+      <span class="sys">STUDENT</span><span class="sys">TEACHER</span>
+    </div>
+    <nav class="side-nav">
+    ${NAV.map(([key, ico, label]) => `
+      <button type="button" class="snav${state.view === key ? ' active' : ''}" data-view="${key}" title="${label}"
+        ${state.view === key ? 'aria-current="page"' : ''}>
+        <span class="ico">${icon(ico)}</span><span class="snav-label">${label}</span>
+        ${key === 'requests' && newRequests().length ? `<span class="count">${newRequests().length}</span>` : ''}
+      </button>`).join('')}
+    </nav>
+    <div class="side-foot">
+      <a class="snav" href="/" title="مَدار الرئيسية"><span class="ico">${icon('platform')}</span><span class="snav-label">مَدار الرئيسية</span></a>
+      <button type="button" class="snav" id="collapse-btn" title="تصغير القائمة" aria-label="تصغير أو توسيع القائمة الجانبية">
+        <span class="ico collapse-ico">${icon('collapse')}</span><span class="snav-label">تصغير القائمة</span></button>
+    </div>
+  </aside>
+  <div class="content">
   <header class="topbar"><div class="topbar-in">
-    <a class="brand" href="#" id="brand-home">
-      <img src="assets/logo/logo-horizontal.svg" alt="مَدار | MADAR" />
-      <span>كنترول مَدار</span></a>
-    <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
-      <span>${esc(ROLE_LABEL[p.role] || p.role)}${state.teacher ? ' — ' + esc(subjectName(state.teacher.subject_id)) : ''}</span></div>
-    <button type="button" class="btn btn-sm" id="refresh-btn" aria-label="تحديث البيانات">↻ تحديث</button>
-    <button type="button" class="btn btn-sm btn-coral" id="logout-btn">خروج</button>
+    <img class="top-symbol" src="assets/logo/madar-admin-symbol.svg" alt="" />
+    <div class="top-title"><b>${esc(VIEW_TITLE[state.view] || 'مَدار إدارة')}</b>
+      <span>مَدار إدارة · مركز إدارة المنظومة التعليمية</span></div>
+    <div class="global-search">
+      <span class="gs-ico">${icon('search',19)}</span>
+      <input id="global-search" type="search" placeholder="بحث سريع: طالب، معلم، مجموعة، مادة…" aria-label="بحث سريع" autocomplete="off">
+      <div class="gs-results" id="gs-results" hidden></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="refresh-btn" aria-label="تحديث البيانات" title="تحديث البيانات">${icon('refresh',20)}</button>
+      <button type="button" class="icon-btn" id="notif-btn" aria-label="الإشعارات" title="الإشعارات">${icon('bell',20)}
+        ${notifCount ? `<span class="count">${notifCount}</span>` : ''}</button>
+      <div class="profile-wrap">
+        <button type="button" class="profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false">
+          <span class="avatar">${esc(initials)}</span>
+          <span class="who"><b>${esc(name)}</b>
+          <span>${esc(ROLE_LABEL[p.role] || p.role)}${state.teacher ? ' — ' + esc(subjectName(state.teacher.subject_id)) : ''}</span></span>
+        </button>
+        <div class="profile-menu" id="profile-menu" role="menu" hidden>
+          <div class="pm-head"><b>${esc(name)}</b><span dir="ltr">${esc(state.user.email || '')}</span>
+            <span class="chip green">${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
+          <a role="menuitem" href="/">${icon('platform',18)} مَدار الرئيسية</a>
+          <a role="menuitem" href="/links">${icon('groups',18)} كل روابط مَدار</a>
+          <button type="button" role="menuitem" id="pm-refresh">${icon('refresh',18)} تحديث البيانات</button>
+          <button type="button" role="menuitem" class="danger" id="logout-btn">${icon('logout',18)} تسجيل الخروج</button>
+        </div>
+      </div>
+    </div>
   </div></header>
   <main class="main" id="view-root">${loadingHTML()}</main>
-  <nav class="bottomnav" aria-label="أقسام كنترول مَدار"><div class="bottomnav-in">
+  </div></div>
+  <nav class="bottomnav" aria-label="أقسام مَدار إدارة"><div class="bottomnav-in">
     ${NAV.map(([key, ico, label]) => `
       <button type="button" class="bnav${state.view === key ? ' active' : ''}" data-view="${key}"
         ${state.view === key ? 'aria-current="page"' : ''}>
-        <span class="ico">${ico}</span>${label}
+        <span class="ico">${icon(ico,21)}</span>${label}
         ${key === 'requests' && newRequests().length ? `<span class="count">${newRequests().length}</span>` : ''}
       </button>`).join('')}
   </div></nav>`;
-  $('#logout-btn').addEventListener('click', logout);
-  $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); go('home'); });
-  $('#refresh-btn').addEventListener('click', async () => {
+  const doRefresh = async () => {
     toast('جارٍ تحديث البيانات…');
     await loadAll(); renderShell(); await renderView();
     toastOk('تم التحديث');
+  };
+  $('#logout-btn').addEventListener('click', logout);
+  $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); go('home'); });
+  $('#refresh-btn').addEventListener('click', doRefresh);
+  $('#pm-refresh').addEventListener('click', doRefresh);
+  $('#collapse-btn').addEventListener('click', () => {
+    const sh = $('#shell'); sh.classList.toggle('collapsed');
+    localStorage.setItem('madar-admin-collapsed', sh.classList.contains('collapsed') ? '1' : '0');
   });
-  $$('.bnav').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+  const pm = $('#profile-menu'), pb = $('#profile-btn');
+  pb.addEventListener('click', (e) => { e.stopPropagation();
+    pm.hidden = !pm.hidden; pb.setAttribute('aria-expanded', String(!pm.hidden)); });
+  document.addEventListener('click', (e) => { if (!pm.hidden && !pm.contains(e.target)) pm.hidden = true; }, { once: true });
+  $('#notif-btn').addEventListener('click', () => {
+    const items = [
+      ...newRequests().slice(0,5).map((r) => `<button type="button" class="notif-item" data-go="requests">${icon('requests',18)}<span><b>طلب تسجيل جديد</b><small>${esc(r.student_name || '')} — ${esc(r.grade || '')}</small></span></button>`),
+      ...overdueSubs().slice(0,5).map((x) => `<button type="button" class="notif-item" data-go="finance">${icon('finance',18)}<span><b>اشتراك متأخر</b><small>${esc(studentName(x.student_id))} — متبقي ${fmtMoney(subRest(x))}</small></span></button>`),
+    ];
+    openModal('الإشعارات', items.length ? `<div class="list">${items.join('')}</div>`
+      : emptyHTML('لا إشعارات جديدة', 'طلبات التسجيل والاشتراكات المتأخرة ستظهر هنا.'));
+    $$('#modal-root [data-go]').forEach((b) => b.addEventListener('click', () => { closeModal(); go(b.dataset.go); }));
+  });
+  const gs = $('#global-search'), gr = $('#gs-results');
+  gs.addEventListener('input', () => {
+    const t = gs.value.trim();
+    if (t.length < 2) { gr.hidden = true; gr.innerHTML = ''; return; }
+    const hit = (v) => String(v || '').includes(t);
+    const rows = [
+      ...state.students.filter((x) => hit(x.full_name)).slice(0,4).map((x) =>
+        `<button type="button" data-go="students" data-q="${esc(x.full_name)}">${icon('students',17)} طالب: ${esc(x.full_name)}</button>`),
+      ...state.teachers.filter((x) => hit(x.full_name)).slice(0,3).map((x) =>
+        `<button type="button" data-go="students" data-q="${esc(x.full_name)}">${icon('teacher',17)} معلم: ${esc(x.full_name)}</button>`),
+      ...state.groups.filter((x) => hit(x.name)).slice(0,3).map((x) =>
+        `<button type="button" data-go="students" data-q="${esc(x.name)}">${icon('groups',17)} مجموعة: ${esc(x.name)}</button>`),
+      ...state.subjects.filter((x) => hit(x.name_ar)).slice(0,3).map((x) =>
+        `<button type="button" data-go="students" data-q="${esc(x.name_ar)}">${icon('book',17)} مادة: ${esc(x.name_ar)}</button>`),
+    ];
+    gr.innerHTML = rows.length ? rows.join('') : '<div class="gs-none">لا نتائج مطابقة</div>';
+    gr.hidden = false;
+    $$('button', gr).forEach((b) => b.addEventListener('click', () => {
+      state.search = b.dataset.q || ''; gr.hidden = true; go(b.dataset.go);
+    }));
+  });
+  $$('.bnav, .snav[data-view]').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
 }
 async function go(view) {
   state.view = view;
@@ -315,31 +431,49 @@ function viewHome(root) {
   const overdue = overdueSubs();
   const overdueSum = overdue.reduce((a, s) => a + subRest(s), 0);
   root.innerHTML = `
-    ${viewHead('كنترول مَدار — تحكم سريع',
+    ${viewHead('مَدار إدارة — مركز إدارة المنظومة التعليمية',
       `${isAdmin() ? 'مدير مَدار: كل الطلبات والمجموعات والماليات.' : 'معلم ' + subjectName(state.teacher.subject_id) + ': طلبات مادتك ومجموعاتك فقط.'} ${fmtDate(todayISO())}`)}
     <div class="stats">
       <button type="button" class="stat${newRequests().length ? ' alert' : ''}" data-go="requests">
-        <b>${newRequests().length}</b><span>طلب تسجيل جديد</span></button>
+        <span class="stat-ico">${icon('requests')}</span><b>${newRequests().length}</b><span>طلب تسجيل جديد</span></button>
       <button type="button" class="stat" data-go="students">
-        <b>${state.students.filter((s) => s.is_active !== false).length}</b><span>طالب${isAdmin() ? '' : ' في مجموعاتك'}</span></button>
+        <span class="stat-ico">${icon('students')}</span><b>${state.students.filter((s) => s.is_active !== false).length}</b><span>طالب${isAdmin() ? '' : ' في مجموعاتك'}</span></button>
+      <button type="button" class="stat" data-go="students">
+        <span class="stat-ico">${icon('teacher')}</span><b>${state.teachers.length}</b><span>معلم</span></button>
+      <button type="button" class="stat" data-go="students">
+        <span class="stat-ico">${icon('book')}</span><b>${state.subjects.length}</b><span>مادة دراسية</span></button>
+      <button type="button" class="stat" data-go="students">
+        <span class="stat-ico">${icon('groups')}</span><b>${state.groups.length}</b><span>مجموعة${isAdmin() ? '' : ' في نطاقك'}</span></button>
+      <button type="button" class="stat" data-go="finance">
+        <span class="stat-ico">${icon('finance')}</span><b>${state.subscriptions.length}</b><span>اشتراك مسجل</span></button>
       <button type="button" class="stat${todayAbsences().length ? ' alert' : ''}" data-go="attendance">
-        <b>${todayAbsences().length}</b><span>غياب اليوم</span></button>
+        <span class="stat-ico">${icon('attendance')}</span><b>${todayAbsences().length}</b><span>غياب اليوم</span></button>
       <button type="button" class="stat${overdue.length ? ' alert' : ''}" data-go="finance">
-        <b>${overdue.length}</b><span>اشتراك متأخر (${fmtMoney(overdueSum)})</span></button>
+        <span class="stat-ico">${icon('bell')}</span><b>${overdue.length}</b><span>اشتراك متأخر (${fmtMoney(overdueSum)})</span></button>
     </div>
     <div class="shortcuts">
-      <button type="button" class="shortcut" data-go="requests"><span class="ico">📝</span>
+      <button type="button" class="shortcut" data-go="requests"><span class="ico">${icon('requests',26)}</span>
         <b>طلبات التسجيل</b><span>اعتماد أو رفض أو تواصل واتساب</span></button>
-      <button type="button" class="shortcut" data-go="attendance"><span class="ico">✅</span>
+      <button type="button" class="shortcut" data-go="attendance"><span class="ico">${icon('attendance',26)}</span>
         <b>حضور وغياب اليوم</b><span>سجّل حصة اليوم ورسائل الغياب</span></button>
-      <button type="button" class="shortcut" data-go="students"><span class="ico">👥</span>
+      <button type="button" class="shortcut" data-go="students"><span class="ico">${icon('students',26)}</span>
         <b>متابعة الطلاب والمجموعات</b><span>بحث سريع وربط الطالب بمجموعة</span></button>
-      <button type="button" class="shortcut" data-go="reports"><span class="ico">💬</span>
+      <button type="button" class="shortcut" data-go="reports"><span class="ico">${icon('reports',26)}</span>
         <b>تقرير ولي الأمر</b><span>نص جاهز للتحرير والإرسال بيدك</span></button>
-      <button type="button" class="shortcut" data-go="finance"><span class="ico">💳</span>
+      <button type="button" class="shortcut" data-go="finance"><span class="ico">${icon('finance',26)}</span>
         <b>الماليات والمتأخرات</b><span>تسجيل دفعة وتذكير واتساب</span></button>
-      <a class="shortcut" href="/" style="text-decoration:none"><span class="ico">🏠</span>
+      <a class="shortcut" href="/" style="text-decoration:none"><span class="ico">${icon('platform',26)}</span>
         <b>فتح مَدار الرئيسية</b><span>المنصة العامة وكل أقسامها</span></a>
+    </div>
+    <div class="panel mt"><div class="panel-head"><h3>${icon('activity',20)} النشاط الأخير</h3></div>
+      ${(state.requests.length || state.subscriptions.length) ? `<div class="list">
+        ${state.requests.slice(0,3).map((r) => `<div class="item-card"><span class="act-ico">${icon('requests',19)}</span>
+          <div class="item-main"><div class="item-title">طلب تسجيل: ${esc(r.student_name || 'طالب')}</div>
+          <div class="item-meta"><span>${esc(REQUEST_STATUS[r.status || 'new'] || r.status || '')}</span><span>${esc(r.grade || '')}</span></div></div></div>`).join('')}
+        ${state.subscriptions.slice(0,3).map((x) => `<div class="item-card"><span class="act-ico">${icon('finance',19)}</span>
+          <div class="item-main"><div class="item-title">اشتراك: ${esc(studentName(x.student_id))}</div>
+          <div class="item-meta"><span>${esc(groupName(x.group_id))}</span><span>${subInfo(x).label} — متبقي ${fmtMoney(subRest(x))}</span></div></div></div>`).join('')}
+      </div>` : emptyHTML('لا نشاط مسجل بعد', 'أحدث الطلبات والاشتراكات ستظهر هنا من البيانات الفعلية.')}
     </div>
     ${todayAbsences().length ? `<div class="panel mt"><h3>غياب اليوم</h3>
       <div class="list">${todayAbsences().map((a) => `
@@ -435,7 +569,7 @@ function viewStudents(root) {
             <button type="button" class="btn btn-sm" data-att-group="${esc(g.id)}">حضور اليوم</button>
             <button type="button" class="btn btn-outline btn-sm" data-fin-group="${esc(g.id)}">اشتراكاتها</button>
           </div></div>`).join('')}</div>`
-      : emptyHTML('لا توجد مجموعات بعد', 'اضغط «إنشاء مجموعة» بالأعلى لإنشاء أول مجموعة من الكنترول نفسه.')}
+      : emptyHTML('لا توجد مجموعات بعد', 'اضغط «إنشاء مجموعة» بالأعلى لإنشاء أول مجموعة من مَدار إدارة نفسها.')}
     </div>
     <h3 style="margin:.6rem 0">الطلاب (${students.length})</h3>
     ${students.length ? `<div class="list">${students.map((s) => {
@@ -503,7 +637,7 @@ function createGroupModal(prefill) {
       <input id="cg-time" type="time"></div>
     <div class="field"><label for="cg-schedule">مواعيد / ملاحظة إضافية (اختياري)</label>
       <input id="cg-schedule" placeholder="مثال: في مقر الأكاديمية"></div>
-    <div class="field"><label for="cg-fee">💳 سعر الاشتراك الشهري (ج.م) — اختياري</label>
+    <div class="field"><label for="cg-fee">سعر الاشتراك الشهري (ج.م) — اختياري</label>
       <input id="cg-fee" type="number" min="0" step="0.01" placeholder="اتركه فارغًا إن لم يُحدد بعد">
       <div class="hint">لا يوجد سعر افتراضي؛ الفارغ يعني «غير محدد بعد».</div></div>
     <p class="err" id="cg-err"></p>`,
@@ -1148,7 +1282,7 @@ function bulkSubsModal(group) {
 /* ---------- إقلاع ---------- */
 (async function boot() {
   if (!sb) {
-    renderLogin('الكنترول غير مربوط بقاعدة البيانات بعد — راجع إعدادات مَدار.');
+    renderLogin('مَدار إدارة غير مربوطة بقاعدة البيانات بعد — راجع إعدادات مَدار.');
     return;
   }
   const { data } = await sb.auth.getSession();
