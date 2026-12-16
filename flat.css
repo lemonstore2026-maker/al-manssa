@@ -718,3 +718,11 @@ body.pc-playing .pc-wave span,.podcast-wave span{animation:flat-wave 1.1s ease-i
   .section-head .gold-rule{transform:none!important}
   .home-nav a::after{transition:none!important}
 }
+
+/* الشعار الجديد العريض: بلا تمديد */
+.brand-logo-official{height:40px;width:auto;object-fit:contain}
+.eco-logo{width:auto;height:44px;object-fit:contain}
+.cta-logo{width:auto;height:96px;object-fit:contain}
+.footer-logo{width:170px;height:auto;object-fit:contain}
+.boot-logo{width:min(230px,68vw);height:auto;object-fit:contain}
+@media(max-width:640px){.brand-logo-official{height:32px}.cta-logo{height:72px}.footer-logo{width:140px}}
