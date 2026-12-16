@@ -43,6 +43,10 @@ const sb = (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase)
 const ROLE_LABEL = { admin: 'مدير مَدار', teacher: 'معلم' };
 const ATT_LABEL = { present: 'حاضر', absent: 'غائب', late: 'متأخر', excused: 'بعذر', left_early: 'انصرف مبكرًا' };
 const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', contacted: 'تم التواصل', accepted: 'تم القبول', rejected: 'مرفوض' };
+const GRADES = ['الصف الأول الإعدادي','الصف الثاني الإعدادي','الصف الثالث الإعدادي',
+  'الصف الأول الثانوي','الصف الثاني الثانوي','الصف الثالث الثانوي'];
+const GRADE_SHORT = ['أولى إعدادي','ثانية إعدادي','ثالثة إعدادي','أولى ثانوي','ثانية ثانوي','ثالثة ثانوي'];
+const WEEK_DAYS = ['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
 const PAY_METHOD = { cash: 'نقدًا', vodafone_cash: 'فودافون كاش', instapay: 'إنستاباي', bank: 'تحويل بنكي', other: 'أخرى' };
 
 const state = {
@@ -51,7 +55,7 @@ const state = {
   parents: [], enrollments: [], requests: [], subscriptions: [],
   todaySessions: [], todayAttendance: [],
   attGroupId: '', attSessionId: '', attDraft: {},
-  financeTab: 'overdue', search: '', reportStudentId: '',
+  financeTab: 'overdue', search: '', reportStudentId: '', reportMonthOffset: 0,
 };
 const isAdmin = () => state.profile && state.profile.role === 'admin';
 const subjectName = (id) => (state.subjects.find((s) => s.id === id) || {}).name_ar || '—';
@@ -415,7 +419,7 @@ function viewStudents(root) {
     <div class="toolbar"><div class="field">
       <input id="stu-search" type="search" placeholder="ابحث باسم الطالب أو الكود أو الهاتف…" value="${esc(state.search)}">
     </div></div>
-    <div class="panel"><h3>المجموعات</h3>
+    <div class="panel"><div class="panel-head"><h3>المجموعات (${state.groups.length})</h3>${createGroupBtnHTML()}</div>
       ${state.groups.length ? `<div class="list">${state.groups.map((g) => `
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(g.name)} <span class="chip gold">${esc(subjectName(g.subject_id))}</span></div>
@@ -431,7 +435,7 @@ function viewStudents(root) {
             <button type="button" class="btn btn-sm" data-att-group="${esc(g.id)}">حضور اليوم</button>
             <button type="button" class="btn btn-outline btn-sm" data-fin-group="${esc(g.id)}">اشتراكاتها</button>
           </div></div>`).join('')}</div>`
-      : emptyHTML('لا توجد مجموعات بعد', isAdmin() ? 'أنشئ المجموعات من منصة مَدار ثم تابعها هنا.' : 'ستظهر مجموعاتك هنا فور إسنادها إليك.')}
+      : emptyHTML('لا توجد مجموعات بعد', 'اضغط «إنشاء مجموعة» بالأعلى لإنشاء أول مجموعة من الكنترول نفسه.')}
     </div>
     <h3 style="margin:.6rem 0">الطلاب (${students.length})</h3>
     ${students.length ? `<div class="list">${students.map((s) => {
@@ -459,6 +463,7 @@ function viewStudents(root) {
     const again = $('#stu-search');
     again.focus(); again.setSelectionRange(pos, pos);
   });
+  wireCreateGroup(root);
   $$('[data-att-group]', root).forEach((b) => b.addEventListener('click', () => {
     state.attGroupId = b.dataset.attGroup; state.attSessionId = ''; state.attDraft = {};
     go('attendance');
@@ -471,6 +476,87 @@ function viewStudents(root) {
   }));
   $$('[data-assign]', root).forEach((b) => b.addEventListener('click', () => assignGroupModal(b.dataset.assign)));
 }
+
+/* ---------- إنشاء مجموعة من الكنترول ---------- */
+function createGroupModal(prefill) {
+  prefill = prefill || {};
+  const teacher = !isAdmin() ? state.teacher : null;
+  const subjectOpts = state.subjects.map((s) =>
+    `<option value="${esc(s.id)}"${String(s.id)===String(prefill.subject_id||(teacher&&teacher.subject_id)||'')?' selected':''}>${esc(s.name_ar)}</option>`).join('');
+  const teacherOpts = '<option value="">— اختر المعلم —</option>' + state.teachers.map((t) =>
+    `<option value="${esc(t.id)}"${String(t.id)===String(prefill.teacher_id||'')?' selected':''}>${esc(t.full_name)} (${esc(subjectName(t.subject_id))})</option>`).join('');
+  openModal('إنشاء مجموعة جديدة', `
+    <div class="field"><label for="cg-name">اسم المجموعة *</label>
+      <input id="cg-name" value="${esc(prefill.name||'')}" placeholder="مثال: مجموعة 1 — أولى إعدادي"></div>
+    <div class="field"><label for="cg-subject">المادة</label>
+      <select id="cg-subject" ${teacher?'disabled':''}>${subjectOpts}</select>
+      ${teacher?'<div class="hint">مادتك ثابتة من سجل المعلم.</div>':''}</div>
+    <div class="field"><label for="cg-grade">الصف الدراسي</label>
+      <select id="cg-grade"><option value="">— اختر الصف —</option>
+      ${GRADES.map((g)=>`<option value="${esc(g)}"${g===prefill.grade_label?' selected':''}>${esc(g)}</option>`).join('')}</select></div>
+    ${isAdmin()?`<div class="field"><label for="cg-teacher">المعلم</label>
+      <select id="cg-teacher">${teacherOpts}</select></div>`:''}
+    <div class="field"><label>أيام الحصص</label>
+      <div class="day-checks">${WEEK_DAYS.map((d)=>
+        `<label><input type="checkbox" data-cg-day="${esc(d)}"> ${esc(d)}</label>`).join('')}</div></div>
+    <div class="field"><label for="cg-time">وقت الحصة</label>
+      <input id="cg-time" type="time"></div>
+    <div class="field"><label for="cg-schedule">مواعيد / ملاحظة إضافية (اختياري)</label>
+      <input id="cg-schedule" placeholder="مثال: في مقر الأكاديمية"></div>
+    <div class="field"><label for="cg-fee">💳 سعر الاشتراك الشهري (ج.م) — اختياري</label>
+      <input id="cg-fee" type="number" min="0" step="0.01" placeholder="اتركه فارغًا إن لم يُحدد بعد">
+      <div class="hint">لا يوجد سعر افتراضي؛ الفارغ يعني «غير محدد بعد».</div></div>
+    <p class="err" id="cg-err"></p>`,
+    `<button type="button" class="btn btn-coral btn-lg" id="cg-ok">إنشاء المجموعة</button>
+     <button type="button" class="btn btn-ghost" data-close>إلغاء</button>`);
+  $('#cg-ok').addEventListener('click', async () => {
+    const btn = $('#cg-ok');
+    const name = $('#cg-name').value.trim();
+    if (!name) { $('#cg-err').textContent = 'اكتب اسم المجموعة أولًا.'; $('#cg-name').focus(); return; }
+    const days = $$('#modal-root [data-cg-day]').filter((c)=>c.checked).map((c)=>c.dataset.cgDay);
+    let time = '';
+    const tv = $('#cg-time').value;
+    if (tv) { const [h,m]=tv.split(':').map(Number);
+      time = `${((h+11)%12)+1}${m?':'+String(m).padStart(2,'0'):''} ${h>=12?'مساءً':'صباحًا'}`; }
+    const schedule = [days.join(' وال'), time, $('#cg-schedule').value.trim()].filter(Boolean).join(' — ') || null;
+    const feeRaw = $('#cg-fee').value;
+    const payload = {
+      name,
+      subject_id: teacher ? teacher.subject_id : ($('#cg-subject').value || null),
+      grade_label: $('#cg-grade').value || null,
+      teacher_id: teacher ? teacher.id : (($('#cg-teacher')||{}).value || null),
+      schedule_text: schedule, is_active: true,
+    };
+    if (feeRaw !== '') payload.monthly_fee = Number(feeRaw);
+    btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
+    try {
+      const created = await insertRow('groups', payload);
+      toastOk(`تم إنشاء مجموعة «${created.name}» ★ سجّل طلابها من المتابعة.`);
+      closeModal(); await loadAll(); renderShell(); await renderView();
+    } catch (err) {
+      /* لو عمود السعر غير موجود بعد، أعد المحاولة بدونه ووضّح */
+      if (payload.monthly_fee != null && /monthly_fee|column|schema/i.test(err.message||'')) {
+        try { delete payload.monthly_fee;
+          const created = await insertRow('groups', payload);
+          toastOk(`تم إنشاء «${created.name}» — ملحوظة: سعر الاشتراك لم يُحفظ لأن عموده غير مفعّل بعد.`);
+          closeModal(); await loadAll(); renderShell(); await renderView(); return;
+        } catch (e2) { err = e2; }
+      }
+      $('#cg-err').textContent = 'تعذّر إنشاء المجموعة — ' + (err.message||'تحقق من الصلاحيات والاتصال.');
+      btn.disabled = false; btn.textContent = 'إنشاء المجموعة';
+    }
+  });
+}
+const createGroupBtnHTML = (label) =>
+  `<button type="button" class="btn btn-coral" data-create-group>${esc(label||'➕ إنشاء مجموعة')}</button>`;
+function wireCreateGroup(root) {
+  $$('[data-create-group]', root).forEach((b)=>b.addEventListener('click', ()=>createGroupModal()));
+  $$('[data-create-group-demo]', root).forEach((b)=>b.addEventListener('click', ()=>{
+    const i = Number(b.dataset.createGroupDemo);
+    createGroupModal({ name: `مجموعة 1 — ${GRADE_SHORT[i]}`, grade_label: GRADES[i] });
+  }));
+}
+
 function assignGroupModal(studentId) {
   const s = state.students.find((x) => String(x.id) === String(studentId));
   const mine = new Set(studentGroups(studentId).map((g) => g.id));
@@ -498,7 +584,9 @@ function assignGroupModal(studentId) {
 async function viewAttendance(root) {
   if (!state.groups.length) {
     root.innerHTML = viewHead('الحضور والغياب') +
-      emptyHTML('لا توجد مجموعات', 'أنشئ مجموعة وأسند طلابها أولًا ثم سجّل الحضور هنا.');
+      emptyHTML('لا توجد مجموعات بعد', 'أنشئ أول مجموعة من هنا ثم أسند طلابها وسجّل الحضور.') +
+      `<div class="center-actions">${createGroupBtnHTML('➕ إنشاء أول مجموعة')}</div>`;
+    wireCreateGroup(root);
     return;
   }
   if (!state.groups.some((g) => String(g.id) === String(state.attGroupId))) {
@@ -684,39 +772,118 @@ function openWhatsAppModal(title, phone, text) {
 }
 
 /* ---------- تقرير ولي الأمر ---------- */
-async function buildReport(student) {
-  const lines = [
-    '★ تقرير متابعة من «مَدار» ★',
-    `الطالب: ${student.full_name}${student.code ? ` (كود: ${student.code})` : ''}`,
-  ];
-  if (student.grade_label) lines.push(`الصف: ${student.grade_label}${student.stage_label ? ' — ' + student.stage_label : ''}`);
+async function reportData(student) {
+  const now = new Date();
+  const base = new Date(now.getFullYear(), now.getMonth() + state.reportMonthOffset, 1);
+  const y = base.getFullYear(), m = base.getMonth();
+  const firstISO = `${y}-${String(m+1).padStart(2,'0')}-01`;
+  const lastDay = new Date(y, m+1, 0).getDate();
+  const lastISO = `${y}-${String(m+1).padStart(2,'0')}-${String(lastDay).padStart(2,'0')}`;
   const gs = studentGroups(student.id);
+  let sessions = [], att = [];
   if (gs.length) {
-    lines.push(`المجموعات: ${gs.map((g) => g.name).join('، ')}`);
     try {
-      const sessions = await q('sessions', (x) => x.in('group_id', gs.map((g) => g.id))
-        .order('session_date', { ascending: false }).limit(30));
-      if (sessions.length) {
-        const att = await q('attendance', (x) => x.eq('student_id', student.id)
-          .in('session_id', sessions.map((s) => s.id)));
-        const counts = {};
-        att.forEach((a) => { counts[a.status] = (counts[a.status] || 0) + 1; });
-        const summary = Object.keys(ATT_LABEL)
-          .filter((k) => counts[k]).map((k) => `${ATT_LABEL[k]}: ${counts[k]}`).join(' | ');
-        if (summary) lines.push(`الحضور في آخر ${sessions.length} حصة: ${summary}`);
-        const lastAbsent = sessions.find((s) =>
-          att.some((a) => a.session_id === s.id && a.status === 'absent'));
-        if (lastAbsent) lines.push(`آخر غياب: ${fmtDate(lastAbsent.session_date)}`);
-      }
-    } catch (e) { /* التقرير الأساسي يكفي */ }
+      sessions = await q('sessions', (x) => x.in('group_id', gs.map((g)=>g.id))
+        .gte('session_date', firstISO).lte('session_date', lastISO)
+        .order('session_date'));
+      if (sessions.length) att = await q('attendance', (x) => x.eq('student_id', student.id)
+        .in('session_id', sessions.map((x)=>x.id)));
+    } catch (e) { sessions = []; att = []; }
   }
-  state.subscriptions.filter((s) => s.student_id === student.id).slice(0, 3).forEach((s) => {
-    const rest = subRest(s);
-    lines.push(`اشتراك ${s.month_label}${s.group_id ? ' — مجموعة ' + groupName(s.group_id) : ''}: ${fmtMoney(s.amount)} — المدفوع ${fmtMoney(s.paid_amount)}` +
-      (rest > 0 ? ` — المتبقي ${fmtMoney(rest)}${s.due_date ? ' (الاستحقاق ' + fmtDate(s.due_date) + ')' : ''}${subOverdue(s) ? ' — متأخر' : ''}` : ' — خالص ✓'));
+  const byDate = {};
+  const priority = { absent:5, late:4, excused:3, left_early:2, present:1 };
+  sessions.forEach((sess) => {
+    const a = att.find((x)=>x.session_id===sess.id);
+    if (!a) return;
+    const d = String(sess.session_date).slice(0,10);
+    const g = gs.find((x)=>x.id===sess.group_id);
+    if (!byDate[d] || priority[a.status] > priority[byDate[d].status])
+      byDate[d] = { status: a.status, group: g ? g.name : '' };
+  });
+  const counts = { present:0, absent:0, late:0, excused:0, left_early:0 };
+  att.forEach((a)=>{ if (counts[a.status]!=null) counts[a.status]++; });
+  const recorded = att.length;
+  const attended = counts.present + counts.late + counts.left_early;
+  const pct = recorded ? Math.round((attended/recorded)*100) : null;
+  const subs = state.subscriptions.filter((x)=>x.student_id===student.id);
+  const rest = subs.reduce((a,x)=>a+subRest(x),0);
+  return { y, m, lastDay, gs, sessions, att, byDate, counts, recorded, pct, subs, rest,
+    monthName: base.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}) };
+}
+function reportText(student, d) {
+  const lines = ['★ تقرير متابعة من «مَدار» ★',
+    `الطالب: ${student.full_name}${student.code?` (كود: ${student.code})`:''}`];
+  if (student.grade_label) lines.push(`الصف: ${student.grade_label}${student.stage_label?' — '+student.stage_label:''}`);
+  if (d.gs.length) lines.push(`المجموعات: ${d.gs.map((g)=>g.name).join('، ')}`);
+  lines.push(`📅 حضور ${d.monthName}:`);
+  if (d.recorded) {
+    lines.push(`نسبة الحضور: ${d.pct}% — حاضر ${d.counts.present} · غائب ${d.counts.absent} · متأخر ${d.counts.late}` +
+      (d.counts.excused?` · بعذر ${d.counts.excused}`:'') + ` (من ${d.recorded} حصة مسجلة)`);
+    const absentDates = Object.keys(d.byDate).filter((k)=>d.byDate[k].status==='absent').sort();
+    if (absentDates.length) lines.push(`أيام الغياب: ${absentDates.map((x)=>fmtDate(x)).join('، ')}`);
+  } else lines.push('لا توجد حصص مسجلة لهذا الطالب في هذا الشهر بعد.');
+  d.subs.slice(0,3).forEach((s)=>{
+    const r = subRest(s);
+    lines.push(`اشتراك ${s.month_label}${s.group_id?' — مجموعة '+groupName(s.group_id):''}: ${fmtMoney(s.amount)} — المدفوع ${fmtMoney(s.paid_amount)}` +
+      (r>0?` — المتبقي ${fmtMoney(r)}${s.due_date?' (الاستحقاق '+fmtDate(s.due_date)+')':''}${subOverdue(s)?' — متأخر':''}`:' — خالص ✓'));
   });
   lines.push('شكرًا لثقتكم في مَدار، ونسعد دائمًا بتواصلكم.');
   return lines.join('\n');
+}
+function reportCalendarHTML(d) {
+  const firstDow = (new Date(d.y, d.m, 1).getDay() + 1) % 7; /* السبت أول الأسبوع */
+  const today = todayISO();
+  const icons = { present:'✓', absent:'✕', late:'◐', excused:'ع', left_early:'↩' };
+  let cells = WEEK_DAYS.map((w)=>`<div class="rc-dow">${esc(w)}</div>`).join('');
+  for (let i=0;i<firstDow;i++) cells += '<div class="rc-day empty"></div>';
+  for (let day=1; day<=d.lastDay; day++) {
+    const iso = `${d.y}-${String(d.m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    const rec = d.byDate[iso];
+    const dow = WEEK_DAYS[(new Date(d.y,d.m,day).getDay()+1)%7];
+    cells += `<div class="rc-day${rec?' st-'+rec.status:''}${iso===today?' today':''}"
+      title="${esc(dow+' '+day+' '+d.monthName+(rec?' — '+ATT_LABEL[rec.status]+(rec.group?' · '+rec.group:''):' — لا حصة مسجلة'))}">
+      <span class="rc-num">${day}</span>
+      ${rec?`<span class="rc-ico" aria-label="${esc(ATT_LABEL[rec.status])}">${icons[rec.status]}</span>
+      <span class="rc-lbl">${esc(ATT_LABEL[rec.status])}</span>`:''}</div>`;
+  }
+  return `<div class="rc-wrap">
+    <div class="rc-head">
+      <button type="button" class="btn btn-outline btn-sm" id="rep-prev" aria-label="الشهر السابق">› السابق</button>
+      <strong>📅 ${esc(d.monthName)}</strong>
+      <button type="button" class="btn btn-outline btn-sm" id="rep-next" aria-label="الشهر التالي"
+        ${state.reportMonthOffset>=0?'disabled':''}>التالي ‹</button>
+    </div>
+    <div class="rc-grid">${cells}</div>
+    <div class="rc-legend">
+      <span class="st-present">✓ حاضر</span><span class="st-absent">✕ غائب</span>
+      <span class="st-late">◐ متأخر</span><span class="st-excused">ع بعذر</span>
+      <span class="st-left_early">↩ انصرف مبكرًا</span><span class="rc-none">بدون لون = لا حصة مسجلة</span>
+    </div></div>`;
+}
+function reportVisualHTML(student, d) {
+  const pct = d.pct;
+  return `<div class="rep-brand">
+      <img class="rep-logo" src="assets/logo/logo-horizontal.svg" alt="شعار مَدار | MADAR الرسمي">
+      <div><b>مَدار | MADAR</b><span>تعليم يصنع مستقبلك — تقرير ولي أمر رسمي</span></div>
+      <span class="rep-date">${esc(fmtDate(todayISO()))}</span>
+    </div>
+    <div class="rep-hero">
+      <div class="rep-avatar" aria-hidden="true">${esc((student.full_name||'ط').trim().charAt(0))}</div>
+      <div><h3>تقرير ${esc(student.full_name)}</h3>
+      <p>${esc(student.grade_label||'')}${student.stage_label?' — '+esc(student.stage_label):''}
+      ${d.gs.length?' · '+esc(d.gs.map((g)=>g.name).join('، ')):''}</p></div>
+    </div>
+    <div class="rep-cards">
+      <div class="rep-card teal"><b>${pct==null?'—':pct+'%'}</b><span>نسبة حضور ${esc(d.monthName)}</span>
+        <div class="rep-bar"><i style="width:${pct||0}%"></i></div></div>
+      <div class="rep-card green"><b>${d.counts.present}</b><span>✓ حاضر</span></div>
+      <div class="rep-card coral"><b>${d.counts.absent}</b><span>✕ غائب</span></div>
+      <div class="rep-card gold"><b>${d.counts.late}</b><span>◐ متأخر</span></div>
+      <div class="rep-card ${d.rest>0?'coral':'green'}"><b>${fmtMoney(d.rest)}</b>
+        <span>${d.rest>0?'متبقي اشتراكات':'الاشتراكات خالصة ✓'}</span></div>
+    </div>
+    ${d.recorded?'':'<p class="muted">لا توجد حصص مسجلة لهذا الطالب في هذا الشهر بعد — التقويم سيتلوّن آليًا من تسجيل حضور المجموعات.</p>'}
+    ${reportCalendarHTML(d)}`;
 }
 function viewReports(root) {
   root.innerHTML = `
@@ -746,14 +913,18 @@ function viewReports(root) {
     if (!s) { toastErr('اختر الطالب أولًا'); return; }
     const out = $('#rep-out');
     out.innerHTML = loadingHTML('جارٍ تجهيز التقرير…');
-    const [text, parents] = await Promise.all([buildReport(s), studentParents(s.id)]);
+    const [data, parents] = await Promise.all([reportData(s), studentParents(s.id)]);
+    const text = reportText(s, data);
     const phone = (parents[0] && parents[0].phone) || s.phone || '';
-    out.innerHTML = `<div class="panel"><h3>تقرير ${esc(s.full_name)}</h3>
+    out.innerHTML = `<div class="panel rep-panel">${reportVisualHTML(s, data)}
       <div class="field"><label for="rep-phone">رقم ولي الأمر (واتساب)</label>
         <input id="rep-phone" type="tel" value="${esc(phone)}" placeholder="01xxxxxxxxx"></div>
       <div class="field"><label for="rep-text">نص التقرير (قابل للتحرير)</label>
         <textarea id="rep-text" style="min-height:220px">${esc(text)}</textarea></div>
+      <div class="rep-actions">
       <a class="btn btn-wa btn-lg" id="rep-send" target="_blank" rel="noopener" href="#">فتح واتساب وإرسال التقرير</a>
+      <button type="button" class="btn btn-outline btn-lg" id="rep-print">🖨️ طباعة / حفظ PDF بالشعار</button>
+      </div>
       <p class="muted small mt">لن يُرسل أي شيء تلقائيًا — الإرسال بيدك من واتساب.</p></div>`;
     const sync = () => {
       const link = waLink($('#rep-phone').value, $('#rep-text').value);
@@ -765,6 +936,12 @@ function viewReports(root) {
     $('#rep-phone').addEventListener('input', sync);
     $('#rep-text').addEventListener('input', sync);
     sync();
+    const printBtn = $('#rep-print');
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
+    const prev = $('#rep-prev'), next = $('#rep-next');
+    if (prev) prev.addEventListener('click', () => { state.reportMonthOffset--; build(); });
+    if (next) next.addEventListener('click', () => {
+      if (state.reportMonthOffset < 0) { state.reportMonthOffset++; build(); } });
   };
   $('#rep-build').addEventListener('click', build);
   if (state.reportStudentId) build();
@@ -818,8 +995,39 @@ function viewFinance(root) {
         : emptyHTML('لا اشتراكات لهذه المجموعة بعد', 'أنشئ اشتراكات الشهر من الزر بالأعلى.')}`
       : emptyHTML('المجموعة غير موجودة', '');
   }
+  const groupPriceCards = state.groups.length
+    ? `<div class="fin-groups">${state.groups.map((g)=>{
+        const gs = subs.filter((x)=>x.group_id===g.id);
+        const gRest = gs.reduce((a,x)=>a+subRest(x),0);
+        return `<div class="fin-group">
+          <div class="fin-group-head"><b>${esc(g.name)}</b>
+            <span class="chip gold">${esc(subjectName(g.subject_id))}</span></div>
+          <div class="item-meta">${g.grade_label?`<span>${esc(g.grade_label)}</span>`:''}
+            ${g.schedule_text?`<span>${esc(g.schedule_text)}</span>`:''}
+            <span>${groupStudents(g.id).length} طالب</span></div>
+          <div class="fin-price ${g.monthly_fee!=null?'set':'unset'}">
+            ${g.monthly_fee!=null?`الاشتراك الشهري: <b>${fmtMoney(g.monthly_fee)}</b>`
+              :'سعر الاشتراك الشهري: <b>غير محدد بعد</b>'}</div>
+          <div class="item-meta"><span>اشتراكات مسجلة: ${gs.length}</span>
+            <span class="${gRest>0?'chip danger':'chip green'}">${gRest>0?'متبقي '+fmtMoney(gRest):'لا متبقيات'}</span></div>
+          <button type="button" class="btn btn-outline btn-sm" data-tab="group:${esc(g.id)}">اشتراكات المجموعة</button>
+        </div>`;}).join('')}</div>`
+    : `<div class="panel"><h3>أمثلة توضيحية — تجريبية فقط</h3>
+        <p class="muted">لا توجد مجموعات حقيقية بعد. هذه بطاقات مثال لشكل المجموعات لكل الصفوف،
+        وليست بيانات حقيقية، وأسعارها <b>غير محددة</b> حتى تضعها بنفسك عند إنشاء المجموعة.</p>
+        <div class="fin-groups">${GRADES.map((g,i)=>`
+          <div class="fin-group demo">
+            <div class="fin-group-head"><b>مجموعة 1 — ${esc(GRADE_SHORT[i])}</b>
+              <span class="chip warn">تجريبي — مثال</span></div>
+            <div class="item-meta"><span>${esc(g)}</span><span>المادة والمعلم يُختاران عند الإنشاء</span></div>
+            <div class="fin-price unset">سعر الاشتراك الشهري: <b>غير محدد</b></div>
+            <button type="button" class="btn btn-coral btn-sm" data-create-group-demo="${i}">
+              إنشاء مجموعة حقيقية بهذا الصف</button>
+          </div>`).join('')}</div></div>`;
   root.innerHTML = `
     ${viewHead('الماليات والاشتراكات', isAdmin() ? 'كل اشتراكات مَدار ومتأخراتها.' : 'اشتراكات مجموعاتك ومتأخراتها فقط.')}
+    <div class="panel"><div class="panel-head"><h3>المجموعات وأسعار اشتراكها (${state.groups.length})</h3>
+      ${createGroupBtnHTML()}</div>${groupPriceCards}</div>
     <div class="stats">
       <div class="stat"><b>${fmtMoney(due)}</b><span>إجمالي المستحق</span></div>
       <div class="stat"><b>${fmtMoney(collected)}</b><span>المحصَّل</span></div>
@@ -834,6 +1042,7 @@ function viewFinance(root) {
         `<button type="button" class="tab${tab === 'group:' + g.id ? ' active' : ''}" data-tab="group:${esc(g.id)}">${esc(g.name)}</button>`).join('')}
     </div>
     ${body}`;
+  wireCreateGroup(root);
   $$('[data-tab]', root).forEach((b) => b.addEventListener('click', () => {
     state.financeTab = b.dataset.tab; renderView();
   }));

@@ -64,6 +64,22 @@
   var DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 
   var q = { reciter: 0, surah: 1, playing: false };
+  var QKEY = 'madar-quran-state-v1';
+  var qRestoring = false;
+  function qSave() {
+    try {
+      var a = audio();
+      localStorage.setItem(QKEY, JSON.stringify({
+        reciter: q.reciter, surah: q.surah,
+        time: a && a.currentTime ? a.currentTime : 0,
+        playing: !!q.playing, volume: a ? a.volume : 1, muted: a ? !!a.muted : false,
+        savedAt: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function qLoad() {
+    try { return JSON.parse(localStorage.getItem(QKEY) || 'null'); } catch (e) { return null; }
+  }
   var calCursor = new Date(); calCursor.setDate(1);
 
   function pad(n) { return String(n).padStart(3, '0'); }
@@ -340,7 +356,7 @@
       e.stopPropagation(); resetDockPos();
     });
     document.getElementById('dock-tools').addEventListener('click', function (e) {
-      if (e.target.closest('#quran-fab,#cal-fab,#assistant-fab')) setToolsOpen(false);
+      if (e.target.closest('#quran-fab,#cal-fab,#assistant-fab,#control-fab')) setToolsOpen(false);
     });
     document.addEventListener('click', function (e) {
       if (dock.classList.contains('tools-open') && !e.target.closest('#feat-dock')) {
@@ -375,9 +391,11 @@
       '<span class="fab-ico" aria-hidden="true">📅</span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
       '<button type="button" id="assistant-fab" aria-haspopup="dialog" aria-label="فتح المساعد الآلي لمَدار">' +
       '<span class="fab-ico" aria-hidden="true">🤖</span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>' +
+      '<a id="control-fab" href="/control" aria-label="فتح دفة مَدار — كنترول المدير والمعلم">' +
+      '<span class="fab-ico" aria-hidden="true">🎛️</span><span class="fab-txt">الدفة<small>كنترول المدير والمعلم</small></span></a>' +
       '<button type="button" id="dock-reset" aria-label="إرجاع زر الأدوات لمكانه الافتراضي" title="إرجاع زر الأدوات لمكانه الافتراضي">↺ المكان الافتراضي</button></div>' +
       '<button type="button" id="dock-fab" aria-haspopup="true" aria-expanded="false" aria-controls="dock-tools" ' +
-      'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي" ' +
+      'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي والدفة" ' +
       'title="أدوات مَدار — اضغط للفتح، واسحب لتحريك الزر">' +
       '<span class="dock-fab-icon" aria-hidden="true">✦</span>' +
       '<span class="dock-fab-label">أدوات</span>' +
@@ -404,6 +422,7 @@
       '<button type="button" id="q-next" aria-label="السورة التالية">⏭</button>' +
       '<button type="button" id="q-mute" aria-label="كتم الصوت">🔊</button>' +
       '<input type="range" id="q-volume" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت"></div>' +
+      '<button type="button" id="q-resume" hidden></button>' +
       '<audio id="q-audio" preload="none"></audio>';
     document.body.appendChild(qp);
 
@@ -452,7 +471,8 @@
     document.querySelectorAll('.q-chip').forEach(function (c) {
       c.classList.toggle('active', Number(c.dataset.surah) === q.surah);
     });
-    if (autoplay) a.play().catch(function () {});
+    if (!qRestoring) qSave();
+    if (autoplay) a.play().catch(function () { showResume(); });
   }
   function syncPlay() {
     var icon = q.playing ? '⏸' : '▶';
@@ -462,12 +482,28 @@
     var dockFab = document.getElementById('dock-fab');
     if (dockFab) dockFab.classList.toggle('playing', q.playing);
   }
+  function showResume() {
+    var saved = qLoad(), btn = document.getElementById('q-resume');
+    if (!btn || !saved || !saved.playing) return;
+    btn.hidden = false;
+    btn.textContent = '▶ استئناف سورة ' + SURAHS[q.surah - 1] + ' — ' + RECITERS[q.reciter].name +
+      ' من حيث توقفت قبل التحديث';
+  }
+  function hideResume() {
+    var btn = document.getElementById('q-resume');
+    if (btn) btn.hidden = true;
+  }
   function wireQuran() {
     var a = audio();
     document.getElementById('quran-fab').addEventListener('click', function () { togglePanel('quran-panel'); });
     document.getElementById('q-play').addEventListener('click', function () {
       if (!a.src) setSource(false);
-      if (a.paused) a.play().catch(function () {}); else a.pause();
+      if (a.paused) a.play().catch(function () { showResume(); }); else a.pause();
+    });
+    document.getElementById('q-resume').addEventListener('click', function () {
+      hideResume();
+      if (!a.src) setSource(false);
+      a.play().catch(function () { showResume(); });
     });
     document.getElementById('q-prev').addEventListener('click', function () {
       q.surah = q.surah > 1 ? q.surah - 1 : 114; setSource(q.playing);
@@ -493,19 +529,66 @@
     });
     document.getElementById('q-mute').addEventListener('click', function () { a.muted = !a.muted; syncMute(); });
     function syncMute() { document.getElementById('q-mute').textContent = a.muted ? '🔇' : '🔊'; }
-    a.addEventListener('play', function () { q.playing = true; syncPlay(); });
-    a.addEventListener('pause', function () { q.playing = false; syncPlay(); });
+    a.addEventListener('play', function () { q.playing = true; hideResume(); syncPlay(); qSave(); });
+    a.addEventListener('pause', function () {
+      /* أثناء إغلاق/تحديث الصفحة لا نمسح نية التشغيل المحفوظة */
+      if (!window.__madarQuranUnloading) { q.playing = false; qSave(); }
+      syncPlay();
+    });
+    window.addEventListener('beforeunload', function () {
+      window.__madarQuranUnloading = true; qSave();
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') qSave();
+    });
     a.addEventListener('ended', function () {
       q.surah = q.surah < 114 ? q.surah + 1 : 1; setSource(true);
     });
+    var lastSave = 0;
     a.addEventListener('timeupdate', function () {
       document.getElementById('q-cur').textContent = fmt(a.currentTime);
       if (a.duration) prog.value = String((a.currentTime / a.duration) * 100);
+      var now = Date.now();
+      if (now - lastSave > 3000) { lastSave = now; qSave(); }
     });
+    a.addEventListener('seeked', qSave);
     a.addEventListener('loadedmetadata', function () {
       document.getElementById('q-dur').textContent = fmt(a.duration);
     });
-    setSource(false);
+    /* استعادة ما قبل الريفريش: القارئ والسورة والموضع وحالة التشغيل */
+    var saved = qLoad();
+    if (saved && RECITERS[saved.reciter] && saved.surah >= 1 && saved.surah <= 114) {
+      q.reciter = saved.reciter; q.surah = saved.surah;
+      document.getElementById('q-reciter').value = String(q.reciter);
+      if (typeof saved.volume === 'number') {
+        a.volume = Math.min(1, Math.max(0, saved.volume));
+        document.getElementById('q-volume').value = String(a.volume);
+      }
+      a.muted = !!saved.muted; syncMute();
+      qRestoring = true; setSource(false); qRestoring = false;
+      var restoreTime = function () {
+        if (saved.time > 1 && (!a.duration || saved.time < a.duration - 2)) {
+          try { a.currentTime = saved.time; } catch (e) {}
+        }
+        document.getElementById('q-cur').textContent = fmt(a.currentTime || saved.time || 0);
+      };
+      a.addEventListener('loadedmetadata', restoreTime, { once: true });
+      if (saved.playing) {
+        q.playing = true; syncPlay();
+        /* المتصفح قد يمنع التشغيل التلقائي بعد الريفريش؛ عندها يظهر زر الاستئناف */
+        var tryPlay = function () {
+          restoreTime();
+          var p = a.play();
+          if (p && p.catch) p.catch(function () { q.playing = false; syncPlay(); showResume(); });
+        };
+        if (a.readyState >= 1) tryPlay();
+        else a.addEventListener('loadedmetadata', tryPlay, { once: true });
+        /* لو لم يبدأ فعليًا خلال ثوانٍ، اعرض زر الاستئناف بدل الصمت */
+        setTimeout(function () { if (a.paused) { q.playing = false; syncPlay(); showResume(); } }, 4000);
+      }
+    } else {
+      setSource(false);
+    }
   }
 
   function togglePanel(id) {
