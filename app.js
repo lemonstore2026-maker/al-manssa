@@ -736,9 +736,11 @@ async function renderPublic(opts) {
       </div>
       <div class="hero-visual">
         <img class="hero-photo" src="assets/hero-students.jpg" alt="طلاب يتعلمون في بيئة تعليمية حديثة" loading="eager" />
-        <div class="hero-float hero-float-a">${icon('book','ico-sm')}<span><b>جميع المواد الدراسية</b><small>إعدادي وثانوي في مكان واحد</small></span></div>
-        <div class="hero-float hero-float-b">${icon('attendance','ico-sm')}<span><b>متابعة الحضور والغياب</b><small>تسجيل ومتابعة أولًا بأول</small></span></div>
-        <div class="hero-float hero-float-c">${icon('reports','ico-sm')}<span><b>تقارير ولي الأمر</b><small>رؤية واضحة لتقدم ابنك</small></span></div>
+        <div class="hero-strip">
+          <span>${icon('book','ico-sm')}<span>جميع المواد الدراسية<small>إعدادي وثانوي في مكان واحد</small></span></span>
+          <span>${icon('attendance','ico-sm')}<span>متابعة الحضور والغياب<small>تسجيل ومتابعة أولًا بأول</small></span></span>
+          <span>${icon('reports','ico-sm')}<span>تقارير ولي الأمر<small>رؤية واضحة لتقدم ابنك</small></span></span>
+        </div>
       </div>
     </div>
   </section>
@@ -800,6 +802,24 @@ async function renderPublic(opts) {
       <div class="gold-rule"></div>
     </div>
     <div id="branches-box">${subjectSkeletonHTML()}</div>
+  </section>
+  <section class="section home-stages" id="stages" aria-labelledby="stages-title">
+    <div class="section-head">
+      <span class="section-kicker">المراحل التعليمية</span>
+      <h2 id="stages-title">مرحلتان، منظومة واحدة</h2>
+      <p>اختر مرحلة ابنك، وستجد مواده ومجموعاته ومتابعته منظمة في مكان واحد.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="stages-grid">
+      ${ACADEMIC_STAGES.map((st, i) => `
+      <article class="stage-card">
+        <span class="stage-ico">${icon(i === 0 ? 'book' : 'groups', 'ico-md')}</span>
+        <h3>${esc(st.label)}</h3>
+        <div class="stage-grades">${st.grades.map((g) => `<span>${esc(g)}</span>`).join('')}</div>
+        <p>${st.subjects.length} مادة متاحة في هذه المرحلة، بمجموعات ومواعيد معلنة ومتابعة حضور وتقارير لولي الأمر.</p>
+        <a class="btn" href="#register">سجّل في ${esc(st.label.replace('المرحلة ', ''))} ←</a>
+      </article>`).join('')}
+    </div>
   </section>
   <section class="section" style="padding-top:0">
     <div class="two-col">

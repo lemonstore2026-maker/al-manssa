@@ -334,12 +334,14 @@ function renderShell() {
     </div>
     <nav class="side-nav" aria-label="التنقل الرئيسي">
     ${NAV_GROUPS.map(([group, items]) => `
-      <div class="nav-group">${group ? `<h3>${esc(group)}</h3>` : ''}
+      <div class="nav-group">${group ? `<button type="button" class="nav-group-toggle" aria-expanded="true"><span>${esc(group)}</span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}
+      <div class="nav-group-items"><div>
       ${items.map(([key, ico, label]) => `
         <button type="button" class="snav${state.navKey === key ? ' active' : ''}" data-navkey="${key}" title="${esc(label)}"
           ${state.navKey === key ? 'aria-current="page"' : ''}>
           <span class="ico">${icon(ico, 20)}</span><span class="snav-label">${esc(label)}</span>${badge(key)}
         </button>`).join('')}
+      </div></div>
       </div>`).join('')}
     </nav>
     <div class="side-foot">
@@ -358,6 +360,11 @@ function renderShell() {
     <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="فتح القائمة" aria-expanded="false">${icon('menu', 21)}</button>
     <div class="top-title">
       <b>${esc(current.label)}</b>
+      <nav class="breadcrumbs" aria-label="مسار التنقل">
+        <span>مَدار إدارة</span><span class="sep" aria-hidden="true">‹</span>
+        ${current.group ? `<span>${esc(current.group)}</span><span class="sep" aria-hidden="true">‹</span>` : ''}
+        <span aria-current="page">${esc(current.label)}</span>
+      </nav>
     </div>
     <div class="global-search">
       <span class="gs-ico">${icon('search', 18)}</span>
@@ -366,6 +373,7 @@ function renderShell() {
       <div class="gs-results" id="gs-results" role="listbox" hidden></div>
     </div>
     <div class="top-actions">
+      <a class="btn btn-outline btn-sm" href="/" title="العودة إلى منصة مَدار دون تسجيل خروج">${icon('platform', 17)} العودة إلى المنصة</a>
       <button type="button" class="icon-btn" id="refresh-btn" aria-label="تحديث البيانات" title="تحديث البيانات">${icon('refresh', 20)}</button>
       <button type="button" class="icon-btn" id="notif-btn" aria-label="الإشعارات${notifCount ? `، ${notifCount} جديد` : ''}" title="الإشعارات">${icon('bell', 20)}
         ${notifCount ? `<span class="count">${notifCount}</span>` : ''}</button>
@@ -599,6 +607,19 @@ function viewHome(root) {
           <span class="kpi-ico">${icon(ico, 24)}</span>
           <span class="kpi-body"><b>${val}</b><span>${esc(label)}</span><small>${esc(sub)}</small></span>
         </button>`).join('')}
+    </section>
+    <section class="panel chart-panel" aria-labelledby="chart-title">
+      <div class="panel-head"><h3 id="chart-title">${icon('chart', 20)} نظرة عامة على المنظومة</h3></div>
+      <div class="flat-chart">
+        ${[['الطلاب النشطون', activeStudents, ''], ['المدرسون', state.teachers.length, 'success'],
+           ['المجموعات', state.groups.length, 'gold'], ['طلبات جديدة', newRequests().length, 'error']]
+          .map(([label, val, cls]) => {
+            const max = Math.max(activeStudents, state.teachers.length, state.groups.length, newRequests().length, 1);
+            return `<div class="flat-chart-row"><label>${esc(label)}</label>
+              <div class="flat-chart-track"><div class="flat-chart-fill ${cls}" data-w="${Math.round((val / max) * 100)}"></div></div>
+              <span class="flat-chart-val">${val}</span></div>`;
+          }).join('')}
+      </div>
     </section>
     <div class="home-grid">
       <section class="panel quick-panel" aria-labelledby="quick-title">

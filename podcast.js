@@ -96,6 +96,7 @@ function ensurePlayer() {
     <div class="pc-player-main">
       <div class="pc-player-title" id="pc-p-title"></div>
       <div class="pc-player-sub" id="pc-p-sub"></div>
+      <div class="pc-wave" aria-hidden="true">${'<span></span>'.repeat(24)}</div>
       <input class="pc-seek" id="pc-p-seek" type="range" min="0" max="1000" value="0" aria-label="تقدم الحلقة" />
       <div class="pc-meta" style="color:#D8D0F2"><span id="pc-p-cur">0:00</span><span>/</span><span id="pc-p-dur">0:00</span><span id="pc-p-state" role="status"></span></div>
     </div>
