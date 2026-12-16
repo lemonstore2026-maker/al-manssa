@@ -975,3 +975,38 @@ html[data-theme="dark"] .ps-home-card p,html[data-theme="dark"] .ps-card li,
 html[data-theme="dark"] .ps-card p,html[data-theme="dark"] .ps-card ol,
 html[data-theme="dark"] .ps-home-feats li{color:#C9DCE4!important}
 html[data-theme="dark"] .ps-plan li::marker,html[data-theme="dark"] .ps-home-card li::marker{color:#F2C15D}
+
+/* خلفية الهيرو المستقبلية (طلب محمود 2026-12-16): فضاء ومدارات
+   خلف «تعليم يصنع مستقبلك» في الفاتح والداكن، ومدار الكتب فوقها.
+   الصورة محلية assets/hero-futuristic.webp — انظر assets/ATTRIBUTION.md */
+.home-hero{
+  background:
+    linear-gradient(270deg,rgba(7,24,38,.82) 0%,rgba(7,24,38,.55) 46%,rgba(7,24,38,.18) 78%,rgba(7,24,38,.34) 100%),
+    url("assets/hero-futuristic.webp") center/cover no-repeat #0B1D2E!important}
+@media (max-width:700px){
+  .home-hero{background:
+    linear-gradient(180deg,rgba(7,24,38,.86) 0%,rgba(7,24,38,.62) 55%,rgba(7,24,38,.42) 100%),
+    url("assets/hero-futuristic-mobile.webp") center/cover no-repeat #0B1D2E!important}}
+.home-hero .hero-kicker{color:#F2C15D}
+.home-hero .hero-copy h1{color:#FFFFFF;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+.home-hero .hero-h1-coral{color:#F2C15D!important}
+.home-hero .hero-sub{color:#9FE3DC}
+.home-hero .hero-lead{color:#EAF3F6}
+.home-hero .hero-primary{background:#087F83!important;border-color:#0A9A9E!important;color:#fff!important;box-shadow:0 10px 26px rgba(8,127,131,.45)}
+.home-hero .hero-secondary{background:rgba(10,38,54,.82)!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;backdrop-filter:blur(6px)}
+.home-hero .hero-secondary:hover{background:rgba(255,255,255,.20)!important;border-color:#F2C15D!important}
+.home-hero .hero-auth-links{color:#C9DCE4}
+.home-hero .hero-auth-links a{color:#F6D98B}
+.home-hero .orbit-node text{fill:#EAF3F6}
+.home-hero .orbit-node circle{fill:#0E2A3D;stroke:#2FA8A0}
+.home-hero .orbit-icon path{stroke:#9FE3DC}
+.home-hero .book-ring{stroke:#9FE3DC;opacity:.38}
+.home-hero .hero-visual{background:rgba(255,255,255,.96)}
+html[data-theme="dark"] .home-hero{
+  background:
+    linear-gradient(270deg,rgba(5,18,30,.88) 0%,rgba(5,18,30,.62) 46%,rgba(5,18,30,.26) 78%,rgba(5,18,30,.42) 100%),
+    url("assets/hero-futuristic.webp") center/cover no-repeat #081826!important}
+@media (max-width:700px){
+  html[data-theme="dark"] .home-hero{background:
+    linear-gradient(180deg,rgba(5,18,30,.90) 0%,rgba(5,18,30,.70) 55%,rgba(5,18,30,.50) 100%),
+    url("assets/hero-futuristic-mobile.webp") center/cover no-repeat #081826!important}}
