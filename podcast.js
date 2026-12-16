@@ -204,7 +204,7 @@ function header(active) {
     ['#/favorites', 'المفضلة', 'favorites']];
   if (isManager()) links.push(['#/admin', 'إدارة البودكاست', 'admin']);
   return `<header class="pc-header"><div class="pc-header-in">
-    <a class="pc-brand" href="#/"><img src="assets/logo/madar-podcast-icon.svg" alt="" />
+    <a class="pc-brand" href="#/"><img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
       <span><b>مَدار بودكاست</b><small>MADAR PODCAST</small></span></a>
     <nav class="pc-nav" aria-label="روابط مَدار بودكاست">${links.map(([h, l, k]) =>
       `<a href="${h}" ${active === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
@@ -216,7 +216,7 @@ function header(active) {
 }
 function footer() {
   return `<footer class="pc-footer"><div class="pc-footer-in">
-    <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+    <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
     <span><b style="color:#fff">مَدار بودكاست | MADAR PODCAST</b><br />جزء من منظومة مَدار — المعرفة في كل شكل.</span>
     <span style="margin-inline-start:auto;display:flex;gap:1.1rem;flex-wrap:wrap">
       <a href="#/programs">البرامج</a><a href="#/episodes">الحلقات</a>
@@ -225,7 +225,7 @@ function footer() {
   </div></footer>`;
 }
 function empty(title, text, cta) {
-  return `<div class="pc-empty" role="status"><img src="assets/logo/madar-podcast-icon.svg" alt="" />
+  return `<div class="pc-empty" role="status"><img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
     <h3>${esc(title)}</h3><p>${esc(text)}</p>${cta || ''}</div>`;
 }
 function epCard(ep, queue) {

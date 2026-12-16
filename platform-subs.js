@@ -802,7 +802,7 @@
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     el.innerHTML = '<div class="ps-topbar"><a href="/" aria-label="مَدار — الرئيسية">' +
-      '<img src="assets/logo/madar-icon-official.svg" alt="مَدار"></a>' +
+      '<img src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="مَدار"></a>' +
       '<div class="ps-actions" style="margin:0"><a class="ps-btn gold sm" href="/pricing">باقات الاشتراك</a>' +
       '<button type="button" class="ps-btn outline sm" id="ps-lib-close">عودة لمَدار</button></div></div>' +
       '<div id="ps-library-root"></div>';

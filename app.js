@@ -617,7 +617,7 @@ function renderPodcastPage() {
   <div class="podcast-page">
     <header class="podcast-header">
       <a class="podcast-brand" href="/podcast" aria-label="مَدار بودكاست — الرئيسية">
-        <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+        <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
         <span><b>مَدار بودكاست</b><small dir="ltr">MADAR PODCAST</small></span>
       </a>
       <nav class="podcast-nav" aria-label="روابط مَدار بودكاست">
@@ -654,7 +654,7 @@ function renderPodcastPage() {
         <div class="podcast-section-head"><h2>الحلقة المميزة وأحدث الحلقات</h2>
         <p>ستظهر هنا الحلقات المنشورة فعليًا بغلافها ومدتها وتاريخها وزر تشغيلها.</p></div>
         <div class="podcast-empty" role="status">
-          <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+          <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
           <h3>لا توجد حلقات منشورة بعد</h3>
           <p>مكتبة مَدار الصوتية قيد الإعداد. لن نعرض حلقات أو مشغّلًا تجريبيًا؛ عند نشر أول حلقة ستجدها هنا للاستماع مباشرة.</p>
           <a class="btn podcast-btn" href="#branches" data-podcast-back>تصفح مواد مَدار التعليمية</a>
@@ -681,7 +681,7 @@ function renderPodcastPage() {
       </section>
     </main>
     <footer class="podcast-footer">
-      <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+      <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
       <span>مَدار بودكاست | MADAR PODCAST — جزء من منظومة مَدار</span>
       <a href="#privacy" data-podcast-back>سياسة الخصوصية</a>
       <a href="#top" data-podcast-back>العودة إلى مَدار</a>
@@ -727,7 +727,7 @@ async function renderPublic(opts) {
   app.innerHTML = `
   <div class="home-top" id="top">
   <header class="home-header" id="home-header">
-    <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
+    <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
     <nav class="home-nav" aria-label="روابط مَدار الرئيسية">
       <a href="#top">الرئيسية</a>
       <a href="#branches">المواد الدراسية</a>
@@ -755,6 +755,65 @@ async function renderPublic(opts) {
     </div>
   </header>
   <section class="home-hero" aria-labelledby="home-hero-title">
+    <div class="hero-orbit" aria-hidden="true">
+      <svg class="orbit-svg orbit-desktop" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="orbit-grad" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#087F83"/><stop offset=".55" stop-color="#2FA8A0"/><stop offset="1" stop-color="#F2C15D"/>
+          </linearGradient>
+          <radialGradient id="orbit-sun-glow"><stop offset="0" stop-color="#F2C15D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C15D" stop-opacity="0"/></radialGradient>
+          <radialGradient id="orbit-blob"><stop offset="0" stop-color="#A8DCD7" stop-opacity=".5"/><stop offset="1" stop-color="#A8DCD7" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="orbit-blob" cx="1240" cy="470" r="300" fill="url(#orbit-blob)"/>
+        <circle class="orbit-blob" cx="720" cy="118" r="230" fill="url(#orbit-sun-glow)"/>
+        <path class="orbit-echo" d="M1460 500 C1180 490 980 430 830 330 C740 270 690 200 662 128" fill="none"/>
+        <path class="orbit-echo orbit-echo-2" d="M1460 590 C1150 575 920 505 760 395 C665 330 615 245 600 160" fill="none"/>
+        <path id="orbit-path-d" class="orbit-path" pathLength="100" d="M1440 552 C1300 540 1210 528 1140 512 C1020 500 900 490 800 470 C720 430 692 320 678 205 C672 162 716 140 714 132" fill="none"/>
+        <g class="orbit-node" style="--d:.55s"><circle cx="1140" cy="512" r="8"/><text x="1140" y="545">ابتدائية</text></g>
+        <g class="orbit-node" style="--d:.95s"><circle cx="800" cy="470" r="8"/><text x="800" y="503">إعدادية</text></g>
+        <g class="orbit-node" style="--d:1.3s"><circle cx="700" cy="288" r="8"/><text x="700" y="321">ثانوية</text></g>
+        <g class="orbit-icon orbit-book" style="--d:.25s" transform="translate(1348 500) scale(.9)"><path d="M0 6 C10 0 22 0 30 5 V34 C22 29 10 29 0 35 Z M60 6 C50 0 38 0 30 5 V34 C38 29 50 29 60 35 Z" fill="none"/></g>
+        <g class="orbit-sun"><circle class="orbit-sun-halo" cx="720" cy="118" r="52" fill="url(#orbit-sun-glow)"/><circle class="orbit-sun-core" cx="720" cy="118" r="16"/><g class="orbit-rays"><path d="M720 84 V71 M720 152 V165 M686 118 H673 M754 118 H767 M696 94 L687 85 M744 142 L753 151 M744 94 L753 85 M696 142 L687 151"/></g></g>
+        <g class="book-system" style="--cx:720px;--cy:118px">
+          <circle class="book-ring" cx="720" cy="118" r="60"/><circle class="book-ring" cx="720" cy="118" r="102"/><circle class="book-ring" cx="720" cy="118" r="144"/>
+          <g class="book-orbit" style="--dur:16s"><g transform="translate(780 118)"><g class="book-planet"><ellipse class="planet-ring" rx="24" ry="7"/><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#087F83"/><path d="M-6 -14 V14 M-2 -7 H7 M-2 -2 H7" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
+          <g class="book-orbit rev" style="--dur:24s"><g transform="translate(618 118)"><g class="book-planet"><ellipse class="planet-ring" rx="27" ry="8"/><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#F05A5A"/><path d="M-7 -15 V15 M-2 -8 H8 M-2 -2 H8" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
+          <g class="book-orbit" style="--dur:32s"><g transform="translate(720 262)"><g class="book-planet"><ellipse class="planet-ring" rx="25" ry="7"/><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#142D3B"/><path d="M-6 -14 V14 M-2 -7 H7 M-2 -2 H7" stroke="#F2C15D" stroke-width="2" fill="none"/></g></g></g>
+          <g class="book-orbit rev" style="--dur:20s"><g transform="translate(720 -26)"><g class="book-planet"><ellipse class="planet-ring" rx="21" ry="6"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#E9A23B"/><path d="M-5 -12 V12 M-1 -6 H6 M-1 -1 H6" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
+        </g>
+        <circle class="orbit-dot" r="4.5" fill="#F2C15D"><animateMotion dur="11s" begin="1.8s" repeatCount="indefinite"><mpath href="#orbit-path-d"/></animateMotion></circle>
+        <circle class="orbit-dot" r="3.5" fill="#087F83"><animateMotion dur="15s" begin="5.5s" repeatCount="indefinite"><mpath href="#orbit-path-d"/></animateMotion></circle>
+        <circle class="orbit-dot" r="3" fill="#F05A5A"><animateMotion dur="13s" begin="9s" repeatCount="indefinite"><mpath href="#orbit-path-d"/></animateMotion></circle>
+        <g class="orbit-stars"><circle cx="300" cy="70" r="2.4"/><circle cx="520" cy="105" r="2"/><circle cx="860" cy="150" r="2.2"/><circle cx="1120" cy="215" r="2"/><circle cx="640" cy="60" r="1.8"/></g>
+      </svg>
+      <svg class="orbit-svg orbit-mobile" viewBox="0 0 420 760" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <defs>
+          <linearGradient id="orbit-grad-m" x1="1" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#087F83"/><stop offset=".55" stop-color="#2FA8A0"/><stop offset="1" stop-color="#F2C15D"/>
+          </linearGradient>
+          <radialGradient id="orbit-sun-glow-m"><stop offset="0" stop-color="#F2C15D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C15D" stop-opacity="0"/></radialGradient>
+          <radialGradient id="orbit-blob-m"><stop offset="0" stop-color="#A8DCD7" stop-opacity=".5"/><stop offset="1" stop-color="#A8DCD7" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="orbit-blob" cx="360" cy="680" r="210" fill="url(#orbit-blob-m)"/>
+        <circle class="orbit-blob" cx="70" cy="90" r="180" fill="url(#orbit-sun-glow-m)"/>
+        <path class="orbit-echo" d="M440 680 C330 610 350 520 275 435 C205 355 235 275 175 195 C140 148 105 120 40 100" fill="none"/>
+        <path id="orbit-path-m" class="orbit-path orbit-path-m" pathLength="100" d="M405 725 C305 655 325 565 255 485 C185 405 215 325 155 245 C110 180 70 105 42 60" fill="none"/>
+        <g class="orbit-node" style="--d:.55s"><circle cx="300" cy="600" r="8"/><text x="300" y="634">ابتدائية</text></g>
+        <g class="orbit-node" style="--d:.95s"><circle cx="218" cy="420" r="8"/><text x="218" y="454">إعدادية</text></g>
+        <g class="orbit-node" style="--d:1.3s"><circle cx="168" cy="262" r="8"/><text x="168" y="296">ثانوية</text></g>
+        <g class="orbit-icon orbit-book" style="--d:.25s" transform="translate(330 668) scale(.85)"><path d="M0 6 C10 0 22 0 30 5 V34 C22 29 10 29 0 35 Z M60 6 C50 0 38 0 30 5 V34 C38 29 50 29 60 35 Z" fill="none"/></g>
+        <g class="orbit-sun"><circle class="orbit-sun-halo" cx="34" cy="44" r="42" fill="url(#orbit-sun-glow-m)"/><circle class="orbit-sun-core" cx="34" cy="44" r="13"/><g class="orbit-rays"><path d="M34 16 V7 M34 72 V81 M6 44 H-3 M62 44 H71 M14 24 L8 18 M54 64 L60 70 M54 24 L60 18 M14 64 L8 70"/></g></g>
+        <g class="book-system" style="--cx:34px;--cy:44px">
+          <circle class="book-ring" cx="34" cy="44" r="46"/><circle class="book-ring" cx="34" cy="44" r="80"/><circle class="book-ring" cx="34" cy="44" r="116"/>
+          <g class="book-orbit" style="--dur:16s"><g transform="translate(80 44)"><g class="book-planet"><ellipse class="planet-ring" rx="20" ry="6"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#087F83"/><path d="M-5 -12 V12 M-1 -6 H6 M-1 -1 H6" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
+          <g class="book-orbit rev" style="--dur:24s"><g transform="translate(34 124)"><g class="book-planet"><ellipse class="planet-ring" rx="22" ry="6"/><rect x="-10" y="-13" width="20" height="26" rx="3" fill="#F05A5A"/><path d="M-6 -13 V13 M-1 -7 H7 M-1 -1 H7" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
+          <g class="book-orbit" style="--dur:30s"><g transform="translate(150 44)"><g class="book-planet"><ellipse class="planet-ring" rx="20" ry="6"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#142D3B"/><path d="M-5 -12 V12 M-1 -6 H6 M-1 -1 H6" stroke="#F2C15D" stroke-width="2" fill="none"/></g></g></g>
+        </g>
+        <circle class="orbit-dot" r="4" fill="#F2C15D"><animateMotion dur="11s" begin="1.8s" repeatCount="indefinite"><mpath href="#orbit-path-m"/></animateMotion></circle>
+        <circle class="orbit-dot" r="3.2" fill="#087F83"><animateMotion dur="15s" begin="5.5s" repeatCount="indefinite"><mpath href="#orbit-path-m"/></animateMotion></circle>
+        <g class="orbit-stars"><circle cx="150" cy="70" r="2.2"/><circle cx="300" cy="130" r="2"/><circle cx="350" cy="300" r="2.2"/><circle cx="90" cy="430" r="1.8"/></g>
+      </svg>
+    </div>
     <div class="home-hero-inner">
       <div class="hero-copy">
         <span class="hero-kicker" dir="ltr">MADAR EDUCATION</span>
@@ -798,7 +857,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-education">
         <img src="assets/hero-students.jpg" alt="طالب يتعلم داخل مَدار التعليمية" loading="lazy" />
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-icon-official.svg" alt="" />
+          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" />
           <h3>مَدار التعليمية</h3><span class="eco-en" dir="ltr">MADAR EDUCATION</span>
           <p>منصة تعليمية متكاملة لجميع المراحل والمواد، بمتابعة وتقارير أولًا بأول.</p>
           <a class="btn eco-btn" href="#branches">ابدأ التعلم الآن ←</a>
@@ -807,7 +866,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-knowledge">
         <img src="assets/knowledge-books.jpg" alt="كتب ومكتبة مَدار المعرفة" loading="lazy" />
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-icon-official.svg" alt="" />
+          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" />
           <h3>مَدار المعرفة</h3><span class="eco-en" dir="ltr">MADAR KNOWLEDGE</span>
           <p>مقالات ومدونات وموارد معرفية تثري رحلتك التعليمية.</p>
           <a class="btn eco-btn" href="#knowledge">اكتشف المزيد ←</a>
@@ -816,7 +875,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-podcast">
         <img src="assets/podcast-mic.jpg" alt="ميكروفون وسماعات مَدار بودكاست" loading="lazy" />
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg" alt="" />
+          <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
           <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
           <p>أفكار تستحق أن تُسمع — المعرفة لا تُقرأ فقط... بل تُسمع.</p>
           <a class="btn eco-btn" href="/podcast">اكتشف مَدار بودكاست ←</a>
@@ -1063,7 +1122,7 @@ async function renderPublic(opts) {
   </section>
   <section class="home-cta" aria-labelledby="cta-title">
     <div class="home-cta-inner">
-      <img class="cta-logo" src="assets/logo/madar-knockout-white.svg" alt="" />
+      <img class="cta-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="" />
       <div>
         <h2 id="cta-title">ابدأ رحلتك التعليمية مع مَدار</h2>
         <p>خطوة واحدة تفصلك عن تجربة تعليمية أكثر تنظيمًا وفاعلية.</p>
@@ -1074,7 +1133,7 @@ async function renderPublic(opts) {
   <footer class="footer home-footer" id="contact">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img class="footer-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار | MADAR" />
+        <img class="footer-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="مَدار | MADAR" />
         <p>منظومة تعليمية ومعرفية متكاملة — تعليم يصنع مستقبلك.</p>
         <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
       </div>
@@ -1940,7 +1999,7 @@ function stopRequestNotifications() {
 
 async function enterApp(user, opts) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار" />
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="مَدار" />
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
@@ -2100,7 +2159,7 @@ function renderStaffShell(p, nav, pendingRequests) {
     <div class="adm-backdrop" data-adm-close hidden></div>
     <aside class="adm-sidebar" aria-label="أقسام إدارة مَدار">
       <a class="adm-brand" href="#" id="shell-home" aria-label="مَدار — الرئيسية">
-        <img class="adm-brand-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار | MADAR" />
+        <img class="adm-brand-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="مَدار | MADAR" />
         <span class="adm-brand-text"><b>MADAR</b><small>نظام إدارة المنظومة التعليمية</small></span>
       </a>
       <nav class="adm-nav">${navHTML}</nav>
@@ -2191,7 +2250,7 @@ function renderShell() {
     <header class="app-header">
       <div class="app-header-in">
         <a class="brand" href="#" id="shell-home">
-          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span>
+          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span>
         </a>
         <div class="user-chip">
           ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}

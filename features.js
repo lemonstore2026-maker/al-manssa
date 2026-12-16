@@ -1113,7 +1113,7 @@
     var hasPin = !!localStorage.getItem(PIN_KEY);
     el.innerHTML =
       '<div class="pin-card">' +
-      '<img class="pin-logo" src="assets/logo/madar-icon-official.svg" alt="مَدار" />' +
+      '<img class="pin-logo" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="مَدار" />' +
       '<div class="pin-lock" aria-hidden="true"></div><h2>دخول الإدارة والمعلمين</h2>' +
       '<p class="muted">' + (hasPin ? 'هذه المنطقة للإدارة والمعلمين فقط. أدخل الرمز السري للمتابعة.'
         : 'أول مرة: عيّن الرمز السري للإدارة والمعلمين (4–8 أرقام) وسيُطلب عند دخول مناطق الإدارة.') + '</p>' +

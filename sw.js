@@ -1,9 +1,9 @@
 /* مَدار — Service Worker آمن: شبكة أولًا حتى لا تُحبس نسخة قديمة أبدًا */
-const VERSION = 'al-manssa-v29';
+const VERSION = 'al-manssa-v31';
 const STATIC_CACHE = VERSION + '-static';
 const PAGE_CACHE = VERSION + '-pages';
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [OFFLINE_URL, '/assets/icons/icon-192.png', '/assets/icons/icon-512.png', '/manifest.webmanifest'];
+const PRECACHE = [OFFLINE_URL, '/assets/icons/icon-192.png?v=capm-20261216', '/assets/icons/icon-512.png?v=capm-20261216', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -66,7 +66,12 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(networkFirst(request, PAGE_CACHE));
     return;
   }
-  /* الصور والأيقونات والخطوط المحلية: كاش سريع مع تحديث في الخلفية */
+  /* الشعار والأيقونات: شبكة أولًا دائمًا حتى لا يظهر شعار قديم من الكاش أبدًا */
+  if (/\/assets\/(?:logo|icons)\//.test(url.pathname)) {
+    event.respondWith(networkFirst(request, STATIC_CACHE));
+    return;
+  }
+  /* بقية الصور والخطوط المحلية: كاش سريع مع تحديث في الخلفية */
   if (/\.(?:png|jpe?g|svg|webp|ico|woff2?)$/.test(url.pathname)) {
     event.respondWith(staleWhileRevalidate(request));
   }
