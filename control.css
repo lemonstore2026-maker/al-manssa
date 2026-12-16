@@ -631,3 +631,14 @@ body{background:var(--bg)}
 .panel{border-radius:18px;box-shadow:0 10px 26px rgba(20,43,58,.06)}
 .quick-action{border-radius:16px}
 @media(max-width:820px){.welcome-photo{width:100%;opacity:.28}.welcome h2{font-size:1.35rem}}
+
+/* ===== MADAR ADMIN header/sidebar cleanup (Mahmoud 2026-12-16) ===== */
+.sidebar{background:linear-gradient(165deg,#142B3A 0%,#0B3A47 52%,#075E63 100%)}
+.side-top{padding-bottom:.35rem}
+.top-title>b{font-size:1.18rem}
+.profile-btn{background:linear-gradient(135deg,#142B3A,#075E63);border:1px solid #142B3A;color:#fff;
+  border-radius:12px;padding:.42rem .75rem .42rem .55rem;box-shadow:0 8px 20px rgba(20,43,58,.18)}
+.profile-btn:hover{background:linear-gradient(135deg,#1B3A4E,#087F83);border-color:#087F83}
+.profile-btn .avatar{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
+.profile-btn .who b{color:#fff}
+.profile-btn .who span{color:rgba(255,255,255,.82)}

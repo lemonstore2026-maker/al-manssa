@@ -289,8 +289,8 @@ async function logout() {
 
 /* ---------- هيكل وتنقل ---------- */
 const NAV_GROUPS = [
-  ['الرئيسية', [
-    ['home', 'dashboard', 'الرئيسية — لوحة المعلومات', 'home'],
+  ['', [
+    ['home', 'dashboard', 'لوحة المعلومات', 'home'],
   ]],
   ['إدارة الطلاب', [
     ['requests', 'requests', 'طلبات التسجيل', 'requests'],
@@ -322,7 +322,7 @@ const NAV_FLAT = NAV_GROUPS.flatMap(([group, items]) =>
 const MOBILE_NAV = ['home', 'requests', 'students-all', 'attendance', 'reports', 'payments']
   .map((k) => NAV_FLAT.find((n) => n.key === k));
 const VIEW_TITLE = {
-  home: 'الرئيسية', requests: 'طلبات التسجيل', students: 'الطلاب والمجموعات',
+  home: 'لوحة المعلومات', requests: 'طلبات التسجيل', students: 'الطلاب والمجموعات',
   subjects: 'المواد الدراسية', teachers: 'المدرسون', attendance: 'الحضور والغياب',
   reports: 'تقارير أولياء الأمور', finance: 'الإدارة المالية', account: 'الحساب والصلاحيات',
 };
@@ -350,10 +350,9 @@ function renderShell() {
       </a>
       <button type="button" class="side-close" id="side-close" aria-label="إغلاق القائمة">${icon('x', 20)}</button>
     </div>
-    <p class="side-desc">مركز إدارة المنظومة التعليمية</p>
     <nav class="side-nav" aria-label="التنقل الرئيسي">
     ${NAV_GROUPS.map(([group, items]) => `
-      <div class="nav-group"><h3>${esc(group)}</h3>
+      <div class="nav-group">${group ? `<h3>${esc(group)}</h3>` : ''}
       ${items.map(([key, ico, label]) => `
         <button type="button" class="snav${state.navKey === key ? ' active' : ''}" data-navkey="${key}" title="${esc(label)}"
           ${state.navKey === key ? 'aria-current="page"' : ''}>
@@ -375,12 +374,7 @@ function renderShell() {
   <header class="topbar"><div class="topbar-in">
     <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="فتح القائمة" aria-expanded="false">${icon('menu', 21)}</button>
     <div class="top-title">
-      <nav class="breadcrumb" aria-label="مسار التنقل">
-        <button type="button" data-crumb="home">MADAR ADMIN</button>
-        <span aria-hidden="true">${icon('chevron', 14)}</span><span>${esc(current.group)}</span>
-        <span aria-hidden="true">${icon('chevron', 14)}</span><span aria-current="page">${esc(current.label)}</span>
-      </nav>
-      <b>${esc(VIEW_TITLE[state.view] || current.label)}</b>
+      <b>${esc(current.label)}</b>
     </div>
     <div class="global-search">
       <span class="gs-ico">${icon('search', 18)}</span>
@@ -427,7 +421,6 @@ function renderShell() {
   };
   $('#logout-btn').addEventListener('click', logout);
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); goNav('home'); });
-  $('[data-crumb]').addEventListener('click', () => goNav('home'));
   $('#refresh-btn').addEventListener('click', doRefresh);
   $('#pm-refresh').addEventListener('click', doRefresh);
   $('#pm-account').addEventListener('click', () => goNav('account'));
