@@ -84,3 +84,42 @@
 .ps-progress{height:10px;background:#e3eceb;border-radius:999px;overflow:hidden}
 .ps-progress i{display:block;height:100%;background:#087f83}
 @media(max-width:560px){.ps-price{font-size:1.7rem}.ps-head{padding-top:1.2rem}}
+
+/* قسم الاشتراكات البارز في الصفحة الرئيسية */
+.ps-plan-highlight{outline:3px solid #c6a15b;outline-offset:2px}
+.ps-home{background:linear-gradient(160deg,#0b3b3e 0%,#075e63 55%,#087f83 100%);
+  padding:3rem 1rem 3.2rem;margin:0}
+.ps-home-inner{max-width:1180px;margin:0 auto}
+.ps-home-head{text-align:center;max-width:760px;margin:0 auto 1.8rem}
+.ps-home-kicker{color:#f0d9a0;font-weight:800;letter-spacing:.14em;font-size:.85rem}
+.ps-home-head h2{color:#fff;font-size:2.1rem;margin:.35rem 0 .5rem}
+.ps-home-head p{color:#e8f4f3;line-height:1.95;margin:0;font-size:1.05rem}
+.ps-home-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;align-items:stretch}
+.ps-home-card{background:#fff;border-radius:20px;padding:1.6rem;display:flex;
+  flex-direction:column;gap:.9rem;box-shadow:0 18px 40px rgba(4,32,34,.28)}
+.ps-home-card-head{display:flex;gap:.9rem;align-items:flex-start;flex-wrap:wrap}
+.ps-home-ico{flex:0 0 auto;width:56px;height:56px;border-radius:16px;display:grid;
+  place-items:center;background:#e6f4f2;color:#075e63}
+.ps-home-student .ps-home-ico{background:#f7ecd2;color:#6d5310}
+.ps-home-ico svg{width:30px;height:30px}
+.ps-home-card-head h3{margin:0;color:#0b3b3e;font-size:1.45rem}
+.ps-home-card-head p{margin:.2rem 0 0;color:#33565a;line-height:1.8}
+.ps-home-card-head .ps-chip{margin-inline-start:auto}
+.ps-home-prices{list-style:none;margin:0;padding:0;border-top:1px solid #e3eceb}
+.ps-home-prices li{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+  padding:.65rem .1rem;border-bottom:1px solid #e3eceb}
+.ps-home-plan-name{font-weight:800;color:#203b40;display:flex;flex-direction:column}
+.ps-home-plan-name small{font-weight:700;color:#5a7478}
+.ps-home-plan-price{font-weight:900;color:#075e63;font-size:1.25rem;white-space:nowrap}
+.ps-home-plan-price small{font-size:.85rem;color:#33565a;font-weight:700}
+.ps-home-feats{margin:0;padding-inline-start:1.25rem;line-height:2.05;color:#203b40;flex:1}
+.ps-home .ps-actions{margin-top:.2rem}
+.ps-home .ps-actions .ps-btn{flex:1}
+.ps-home .ps-note{margin:1.4rem auto 0;background:#fff8ef}
+@media(max-width:860px){
+  .ps-home-grid{grid-template-columns:1fr}
+  .ps-home-head h2{font-size:1.7rem}
+  .ps-home{padding:2.2rem .8rem 2.4rem}
+  .ps-home-card{padding:1.2rem}
+  .ps-home-card-head .ps-chip{margin-inline-start:0}
+}

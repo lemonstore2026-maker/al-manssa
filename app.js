@@ -789,6 +789,9 @@ async function renderPublic(opts) {
       </article>
     </div>
   </section>
+  <section class="ps-home" id="subscriptions" aria-labelledby="subscriptions-title">
+    <div id="home-subs"></div>
+  </section>
   ${setupNoticeHTML()}
   <section class="section" id="branches">
     <div class="section-head">
@@ -1042,6 +1045,7 @@ async function renderPublic(opts) {
   </footer>`;
 
   renderAuthBox();
+  if (window.MadarPlatformSubs) window.MadarPlatformSubs.mountHomeSubs($('#home-subs'));
   bindGlobalSearchButtons();
   const homeHeader = $('#home-header');
   if (homeHeader) {

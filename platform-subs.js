@@ -387,7 +387,7 @@
     var cta = p.audience === 'teacher'
       ? (p.is_trial ? 'ابدأ التجربة المجانية' : 'اشترك كمعلم')
       : 'اشترك في المكتبة';
-    return '<article class="ps-plan' + (p.code === 'teacher-pro' || p.code === 'student-grade' ? ' featured' : '') + '">' +
+    return '<article class="ps-plan' + (p.code === 'teacher-pro' || p.code === 'student-grade' ? ' featured' : '') + '" data-plan-code="' + esc(p.code) + '">' +
       '<h3>' + esc(p.name_ar) + '</h3>' +
       '<p class="ps-desc">' + esc(p.description || '') + '</p>' +
       '<div class="ps-price">' + (price ? money(price) : 'مجاني') + '<small>' + esc(per) + '</small></div>' +
@@ -396,7 +396,7 @@
       '<button type="button" class="ps-btn" data-ps-request="' + esc(p.code) + '">' + esc(cta) + '</button>' +
       '</article>';
   }
-  function renderPricing(root, initialTab) {
+  function renderPricing(root, initialTab, highlightPlan) {
     if (!root) return Promise.resolve();
     var tab = initialTab === 'student' ? 'student' : 'teacher';
     var period = 'monthly';
@@ -450,7 +450,78 @@
         });
       }
       draw();
+      if (highlightPlan) {
+        var card = root.querySelector('[data-plan-code="' + highlightPlan + '"]');
+        if (card) {
+          card.classList.add('ps-plan-highlight');
+          setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+        }
+      }
     });
+  }
+
+  /* ---------- قسم الاشتراكات البارز في الصفحة الرئيسية ---------- */
+  var HOME_ICON_TEACHER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8.5 21l3.5-2 3.5 2M7.5 12.5l3-3 2.5 2.5 3.5-4"/></svg>';
+  var HOME_ICON_BOOK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>';
+  function homePriceRows(list, audience) {
+    return list.filter(function (p) { return p.audience === audience && !p.is_trial; })
+      .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); })
+      .map(function (p) {
+        return '<li><span class="ps-home-plan-name">' + esc(p.name_ar) +
+          (p.student_limit ? '<small>حتى ' + p.student_limit + ' طالبًا نشطًا</small>' : '') +
+          '</span><span class="ps-home-plan-price">' + money(planPrice(p, 'monthly')) +
+          '<small> / شهر</small></span></li>';
+      }).join('');
+  }
+  function homeSubsHTML(all, s) {
+    var trial = all.filter(function (p) { return p.audience === 'teacher' && p.is_trial; })[0];
+    return '<div class="ps-home-inner">' +
+      '<div class="ps-home-head">' +
+      '<span class="ps-home-kicker" dir="ltr">MADAR SUBSCRIPTIONS</span>' +
+      '<h2 id="subscriptions-title">اشتراكات مَدار</h2>' +
+      '<p>المنصة بشقين: <b>اشتراك للمعلم</b> يدير به قسمه ومجموعاته وطلابه، ' +
+      'و<b>اشتراك للطالب وولي الأمر</b> يفتح مكتبة المادة العلمية حتى دون الاشتراك مع معلم بعينه.</p></div>' +
+      '<div class="ps-home-grid">' +
+      '<article class="ps-home-card ps-home-teacher">' +
+      '<div class="ps-home-card-head"><span class="ps-home-ico">' + HOME_ICON_TEACHER + '</span>' +
+      '<div><h3>للمعلمين</h3><p>قسمك ومجموعاتك وطلابك ومتابعتك في مكان واحد</p></div>' +
+      (trial ? '<span class="ps-chip gold">تجريبي ' + trial.duration_days + ' يومًا مجانًا</span>' : '') +
+      '</div>' +
+      '<ul class="ps-home-prices">' + homePriceRows(all, 'teacher') + '</ul>' +
+      '<ul class="ps-home-feats">' +
+      '<li>الحضور والغياب وتقارير ولي الأمر</li>' +
+      '<li>اشتراكات طلابك ومتأخراتهم — وفلوسها لك أنت</li>' +
+      '<li>رفع الشروحات والملفات لقسمك</li>' +
+      '<li>نشر شروحاتك لمشتركي المكتبة بنسبة تقاسم</li></ul>' +
+      '<div class="ps-actions">' +
+      '<a class="ps-btn gold" href="/pricing?tab=teacher' + (trial ? '&plan=' + esc(trial.code) : '') + '">ابدأ التجربة المجانية</a>' +
+      '<a class="ps-btn outline" href="/pricing?tab=teacher">كل باقات المعلمين</a></div>' +
+      '</article>' +
+      '<article class="ps-home-card ps-home-student">' +
+      '<div class="ps-home-card-head"><span class="ps-home-ico">' + HOME_ICON_BOOK + '</span>' +
+      '<div><h3>للطلاب وأولياء الأمور</h3><p>مكتبة المادة العلمية — ولي الأمر يدفع، والطالب يستخدم</p></div></div>' +
+      '<ul class="ps-home-prices">' + homePriceRows(all, 'student') + '</ul>' +
+      '<ul class="ps-home-feats">' +
+      '<li>شروحات وملفات ومراجعات حسب المادة والصف والترم</li>' +
+      '<li>حتى لو الطالب غير مشترك مع أي معلم</li>' +
+      '<li>وصول من حساب الطالب مباشرة</li>' +
+      '<li>محتوى معتمد من مَدار ومن معلمين اختاروا النشر</li></ul>' +
+      '<div class="ps-actions">' +
+      '<a class="ps-btn" href="/pricing?tab=student">اشترك في المكتبة</a>' +
+      '<a class="ps-btn outline" href="#library">تصفح المكتبة</a></div>' +
+      '</article></div>' +
+      proposedNote(s) +
+      '</div>';
+  }
+  function mountHomeSubs(root) {
+    if (!root) return Promise.resolve();
+    /* عرض فوري من نفس مصدر الباقات الاحتياطي، ثم تحديث ببيانات
+       قاعدة البيانات بعد تشغيل SQL حتى لا تتضارب الأسعار مع /pricing. */
+    root.innerHTML = homeSubsHTML(FALLBACK_PLANS.slice(),
+      { prices_are_proposed: true });
+    return Promise.all([plans(false), settings()]).then(function (r) {
+      if (document.contains(root)) root.innerHTML = homeSubsHTML(r[0], r[1]);
+    }).catch(function () { /* تبقى النسخة الاحتياطية ظاهرة */ });
   }
 
   /* ---------- بطاقة حالة اشتراك المعلم ---------- */
@@ -1339,8 +1410,12 @@
     var pricingRoot = document.getElementById('pricing-root');
     if (pricingRoot) {
       var q = new URLSearchParams(location.search);
-      renderPricing(pricingRoot, q.get('tab'));
+      renderPricing(pricingRoot, q.get('tab'), q.get('plan'));
     }
+    /* app.js قد يرسم الهوم بيج قبل تحميل هذه الوحدة، فنركّب قسم
+       الاشتراكات هنا أيضًا إن كان موجودًا ولم يُركَّب بعد. */
+    var homeSubs = document.getElementById('home-subs');
+    if (homeSubs && !homeSubs.innerHTML) mountHomeSubs(homeSubs);
     if (location.hash === '#library') openLibraryOverlay();
     window.addEventListener('hashchange', function () {
       if (location.hash === '#library') openLibraryOverlay();
@@ -1353,7 +1428,7 @@
 
   window.MadarPlatformSubs = {
     ready: ready, settings: settings, plans: plans,
-    renderPricing: renderPricing, renderAdmin: renderAdmin,
+    renderPricing: renderPricing, renderAdmin: renderAdmin, mountHomeSubs: mountHomeSubs,
     renderTeacher: renderTeacher, renderLibrary: renderLibrary,
     renderMySubs: renderMySubs, mountTeacherCard: mountTeacherCard,
     mountAdminCard: mountAdminCard, openRequest: openRequest,
