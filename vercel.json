@@ -64,7 +64,6 @@
     { "source": "/courses", "destination": "/#courses", "permanent": false },
     { "source": "/branches", "destination": "/#branches", "permanent": false },
     { "source": "/howto", "destination": "/#howto", "permanent": false },
-    { "source": "/faq", "destination": "/#faq", "permanent": false },
-    { "source": "/podcast", "destination": "/#podcast-home", "permanent": false }
+    { "source": "/faq", "destination": "/#faq", "permanent": false }
   ]
 }
