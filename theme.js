@@ -1,6 +1,7 @@
 /* مَدار | MADAR — وضع العرض الفاتح/الداكن (2026-12-16)
    يُحمَّل مبكرًا في <head> حتى يُطبَّق الثيم قبل أول رسم (بلا وميض):
-   اختيار المستخدم المحفوظ أولًا، وإلا تفضيل نظام الجهاز. */
+   الفاتح هو الافتراضي دائمًا (قرار محمود: «خلينا زي ما احنا شغالين»)،
+   والداكن لا يظهر إلا باختيار المستخدم نفسه المحفوظ على جهازه. */
 (function () {
   'use strict';
   var KEY = 'madar-theme';
@@ -11,10 +12,6 @@
       var v = window.localStorage.getItem(KEY);
       return (v === 'dark' || v === 'light') ? v : null;
     } catch (e) { return null; }
-  }
-  function systemTheme() {
-    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
-      ? 'dark' : 'light';
   }
   function apply(theme) {
     root.setAttribute('data-theme', theme);
@@ -33,15 +30,8 @@
     });
   }
 
-  apply(saved() || systemTheme());
-
-  /* متابعة تغيير نظام الجهاز ما دام المستخدم لم يختر بنفسه */
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var onSys = function () { if (!saved()) apply(systemTheme()); };
-    if (mq.addEventListener) mq.addEventListener('change', onSys);
-    else if (mq.addListener) mq.addListener(onSys);
-  }
+  /* الافتراضي فاتح مهما كان وضع نظام الجهاز؛ المحفوظ فقط يغيّره */
+  apply(saved() || 'light');
 
   var SUN = '<svg class="theme-ico-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   var MOON = '<svg class="theme-ico-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
