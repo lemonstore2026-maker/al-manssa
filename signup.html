@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#142B3A" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>إنشاء حساب — مَدار | MADAR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo/madar-icon-official.svg" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body data-auth-mode="signup">
+  <div class="auth-layout">
+    <aside class="auth-side" aria-hidden="true">
+      <img class="auth-side-logo" src="assets/logo/madar-knockout-white.svg" alt="" />
+      <div class="auth-side-copy">
+        <h2>تعليم يصنع <span>مستقبلك</span></h2>
+        <p>منظومة تعليمية متكاملة تساعد الطلاب على التعلم والمتابعة، وتمنح أولياء الأمور رؤية واضحة لتقدم أبنائهم.</p>
+      </div>
+      <div class="auth-side-points"><span>جميع المواد الدراسية</span><span>متابعة الحضور والغياب</span><span>تقارير ولي الأمر</span></div>
+    </aside>
+    <main class="auth-main"><section class="auth-card" id="auth-card" aria-live="polite"></section></main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="auth-session.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

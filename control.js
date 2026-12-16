@@ -37,8 +37,8 @@ const waLink = (phone, text) => {
 };
 
 const cfg = window.AL_MANSSA_CONFIG || {};
-const sb = (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase)
-  ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey) : null;
+const sb = (cfg.supabaseUrl && cfg.supabaseAnonKey && window.MadarAuth)
+  ? window.MadarAuth.createClient() : null;
 
 
 /* أيقونات MADAR ADMIN — SVG Line موحدة (سماكة 1.8، currentColor) */
@@ -214,35 +214,11 @@ async function loadAll() {
 
 /* ---------- دخول وخروج ---------- */
 function renderLogin(errMsg) {
-  $('#control-app').innerHTML = `
-  <div class="login-wrap"><div class="login-card">
-    <div class="login-brand"><img class="logo" src="assets/logo/madar-admin-horizontal.svg" alt="مَدار إدارة | MADAR ADMIN" /></div>
-    <h1>مَدار إدارة</h1>
-    <p class="muted">مركز إدارة المنظومة التعليمية — طلبات وحضور وتقارير وماليات للمدير والمعلم.</p>
-    <form id="login-form">
-      <div class="field"><label for="li-email">البريد الإلكتروني</label>
-        <input id="li-email" type="email" required autocomplete="username" dir="ltr" placeholder="name@example.com"></div>
-      <div class="field"><label for="li-pass">كلمة المرور</label>
-        <input id="li-pass" type="password" required autocomplete="current-password" dir="ltr"></div>
-      <p class="err" id="li-err">${esc(errMsg || '')}</p>
-      <button class="btn btn-coral btn-block btn-lg" id="li-btn" type="submit">دخول مَدار إدارة</button>
-    </form>
-    <p class="hint mt">الدخول بحساب مدير مَدار أو معلم مفعَّل فقط، والصلاحيات محمية على الخادم حسب الدور.
-    <br><a href="/">العودة إلى مَدار الرئيسية</a> · <a href="/links">كل روابط مَدار</a></p>
-  </div></div>`;
-  $('#login-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const btn = $('#li-btn'); btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
-    const { data, error } = await sb.auth.signInWithPassword({
-      email: $('#li-email').value.trim(), password: $('#li-pass').value,
-    });
-    if (error) {
-      $('#li-err').textContent = 'تعذّر تسجيل الدخول — تأكد من البريد وكلمة المرور.';
-      btn.disabled = false; btn.textContent = 'دخول مَدار إدارة';
-      return;
-    }
-    await enterControl(data.user);
-  });
+  /* مَدار إدارة محمية فعليًا: غير المسجل (أو غير المخول) يُحوَّل
+     لصفحة الدخول المستقلة، والصلاحيات على الخادم بـ RLS. */
+  const q = new URLSearchParams({ next: '/control' });
+  if (errMsg) q.set('error', errMsg);
+  location.replace('/login?' + q.toString());
 }
 
 async function enterControl(user) {
@@ -257,7 +233,7 @@ async function enterControl(user) {
     if (!profile || !['admin', 'teacher'].includes(profile.role)) {
       await sb.auth.signOut().catch(() => {});
       state.user = null; state.profile = null;
-      renderLogin('هذا الحساب ليس حساب مدير أو معلم في مَدار — مَدار إدارة للإدارة والمعلمين فقط.');
+      renderLogin('هذا الحساب ليس حساب مدير أو معلم مفعَّل في مَدار — مَدار إدارة للإدارة والمعلمين فقط، أو حسابك بانتظار الاعتماد والربط.');
       return;
     }
     state.profile = profile;
@@ -281,6 +257,7 @@ async function enterControl(user) {
 }
 
 async function logout() {
+  if (window.__madarControlLogout) window.__madarControlLogout();
   try { await sb.auth.signOut(); } catch (e) { /* نكمل */ }
   state.user = null; state.profile = null; state.teacher = null;
   renderLogin('');
@@ -1564,6 +1541,14 @@ function bulkSubsModal(group) {
     renderLogin('مَدار إدارة غير مربوطة بقاعدة البيانات بعد — راجع إعدادات مَدار.');
     return;
   }
+  let loggingOut = false;
+  window.__madarControlLogout = () => { loggingOut = true; };
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT' && !session && state.user && !loggingOut) {
+      state.user = null; state.profile = null;
+      location.replace('/login?next=' + encodeURIComponent('/control') + '&reason=expired');
+    }
+  });
   const { data } = await sb.auth.getSession();
   if (data && data.session && data.session.user) {
     await enterControl(data.session.user);

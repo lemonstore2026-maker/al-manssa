@@ -10,7 +10,6 @@
 (function mapCleanPath() {
   const routes = {
     '/register': '#register', '/branches': '#branches',
-    '/login': '#login', '/signup': '#signup',
     '/howto': '#howto', '/faq': '#faq', '/privacy': '#privacy',
     '/french': '#subject/french', '/podcast': '#podcast-home',
   };
@@ -63,8 +62,8 @@ const waLink = (phone, text) => {
 const cfg = window.AL_MANSSA_CONFIG || {};
 const CONFIGURED = Boolean(cfg.supabaseUrl && cfg.supabaseAnonKey &&
   cfg.supabaseAnonKey !== 'REPLACE_WITH_PUBLISHABLE_KEY');
-const sb = (CONFIGURED && window.supabase)
-  ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey)
+const sb = (CONFIGURED && window.MadarAuth)
+  ? window.MadarAuth.createClient()
   : null;
 
 const state = {
@@ -705,7 +704,7 @@ async function renderPublic(opts) {
     <div class="head-actions">
       <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
       ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="btn btn-sm home-admin-link" href="/control">MADAR ADMIN</a>' : ''}
-      ${state.profile ? panelReturnBtn('btn-sm home-panel-btn') : '<a class="btn btn-outline btn-sm head-login" href="#auth" data-auth-tab="login">تسجيل الدخول</a><a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>'}
+      ${state.profile ? panelReturnBtn('btn-sm home-panel-btn') : '<a class="btn btn-outline btn-sm head-login" href="/login">تسجيل الدخول</a><a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>'}
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">القائمة</span>
       </button>
@@ -730,7 +729,7 @@ async function renderPublic(opts) {
           <a class="btn btn-lg hero-primary" href="#register">ابدأ الآن — طلب تسجيل</a>
           <a class="btn btn-lg hero-secondary" href="#branches">استكشف المواد الدراسية</a>
         </div>
-        ${state.profile ? '' : '<p class="hero-auth-links">لديك حساب؟ <a href="#auth" data-auth-tab="login">تسجيل الدخول</a> <span aria-hidden="true">·</span> جديد؟ <a href="#auth" data-auth-tab="signup">إنشاء حساب</a></p>'}
+        ${state.profile ? '' : '<p class="hero-auth-links">لديك حساب؟ <a href="/login">تسجيل الدخول</a> <span aria-hidden="true">·</span> جديد؟ <a href="/signup">إنشاء حساب</a></p>'}
       </div>
       <div class="hero-visual">
         <img class="hero-photo" src="assets/hero-students.jpg" alt="طلاب يتعلمون في بيئة تعليمية حديثة" loading="eager" />
@@ -837,10 +836,6 @@ async function renderPublic(opts) {
         </form>
       </div>
       <div class="card" id="auth">
-        <div class="tabs" role="tablist">
-          <button type="button" data-tab="login" class="${state.publicTab === 'login' ? 'active' : ''}">تسجيل الدخول</button>
-          <button type="button" data-tab="signup" class="${state.publicTab === 'signup' ? 'active' : ''}">إنشاء حساب</button>
-        </div>
         <div id="auth-box"></div>
       </div>
     </div>
@@ -899,7 +894,7 @@ async function renderPublic(opts) {
       <article>${icon('groups','ico-feature')}<h3>المجموعات والمواعيد</h3><p>مجموعات منظمة بمواعيد معلنة على بطاقة كل مجموعة.</p><a href="#branches">استكشف المواد ←</a></article>
       <article>${icon('attendance','ico-feature')}<h3>الحضور والغياب</h3><p>تسجيل حضور وغياب ومتابعة فورية داخل مَدار.</p><a href="#howto">كيف تعمل المتابعة؟ ←</a></article>
       <article>${icon('payments','ico-feature')}<h3>الاشتراكات والمدفوعات</h3><p>اشتراكات المجموعات والمتبقي والمدفوع بوضوح.</p><a href="#faq">أسئلة الاشتراكات ←</a></article>
-      <article>${icon('reports','ico-feature')}<h3>متابعة تقدم الطلاب</h3><p>لوحات للطالب وولي الأمر والمعلم حسب الصلاحية.</p><a href="#auth" data-auth-tab="login">تسجيل الدخول ←</a></article>
+      <article>${icon('reports','ico-feature')}<h3>متابعة تقدم الطلاب</h3><p>لوحات للطالب وولي الأمر والمعلم حسب الصلاحية.</p><a href="/login">تسجيل الدخول ←</a></article>
       <article>${icon('chat','ico-feature')}<h3>تقارير أولياء الأمور</h3><p>تقارير حضور ومتابعة تصل ولي الأمر أولًا بأول.</p><a href="#howto">طريقة الاستخدام ←</a></article>
     </div>
   </section>
@@ -929,7 +924,7 @@ async function renderPublic(opts) {
           <li>بعد اعتماد الإدارة وربط حسابك بابنك، تابع من لوحتك: مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته.</li>
           <li>تقارير الحضور والغياب تصل داخل مَدار، ورسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</li>
         </ol>
-        <a class="btn btn-gold btn-sm" href="#auth" data-auth-tab="signup">إنشاء حساب ولي أمر</a>
+        <a class="btn btn-gold btn-sm" href="/signup?type=parent">إنشاء حساب ولي أمر</a>
       </article>
       <article class="howto-card">
         <h3>المعلم</h3>
@@ -940,7 +935,7 @@ async function renderPublic(opts) {
           <li>سجّل الحضور والغياب من لوحتك، وأرسل تقرير ولي الأمر بالواتساب من الزر الجاهز.</li>
           <li>صلاحيتك لقسم مادتك فقط، وزر «العودة إلى مَدار» يرجعك للصفحة العامة دون تسجيل خروج.</li>
         </ol>
-        <a class="btn btn-gold btn-sm" href="#auth" data-auth-tab="signup">إنشاء حساب معلم</a>
+        <a class="btn btn-gold btn-sm" href="/signup?type=teacher">إنشاء حساب معلم</a>
       </article>
       <article class="howto-card">
         <h3>مدير مَدار</h3>
@@ -1033,7 +1028,7 @@ async function renderPublic(opts) {
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
         <a href="#register">تواصل عبر طلب التسجيل</a><a href="#privacy">سياسة الخصوصية</a>
-        <a href="#auth" data-auth-tab="login">تسجيل الدخول</a><a href="#auth" data-auth-tab="signup">إنشاء حساب</a></nav>
+        <a href="/login">تسجيل الدخول</a><a href="/signup">إنشاء حساب</a></nav>
     </div>
     <div class="footer-bottom">
       ${state.profile
@@ -1088,11 +1083,9 @@ async function renderPublic(opts) {
   $$('[data-auth-tab]').forEach((a) => a.addEventListener('click', () => setAuthTab(a.dataset.authTab)));
   /* روابط مباشرة من صفحة الروابط: #signup لإنشاء حساب و#login لتسجيل الدخول */
   const openAuthFromHash = () => {
-    const tab = location.hash === '#signup' ? 'signup' : location.hash === '#login' ? 'login' : null;
-    if (!tab) return;
-    setAuthTab(tab);
-    const auth = $('#auth');
-    if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (state.profile) return;
+    if (location.hash === '#login') { location.replace('/login'); return; }
+    if (location.hash === '#signup') { location.replace('/signup'); }
   };
   openAuthFromHash();
   scrollToHashSection();
@@ -1102,15 +1095,8 @@ async function renderPublic(opts) {
     window.addEventListener('hashchange', () => {
       if (location.hash === '#podcast-home') { renderPodcastPage(); return; }
       if (document.querySelector('.podcast-page')) { renderPublic({ keepSession: !!state.profile }); return; }
-      const tab = location.hash === '#signup' ? 'signup' : location.hash === '#login' ? 'login' : null;
-      if (tab) {
-        state.publicTab = tab;
-        $$('#auth [data-tab]').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
-        renderAuthBox();
-        const auth = $('#auth');
-        if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        return;
-      }
+      if (!state.profile && location.hash === '#login') { location.replace('/login'); return; }
+      if (!state.profile && location.hash === '#signup') { location.replace('/signup'); return; }
       scrollToHashSection('smooth');
     });
   }
@@ -1436,83 +1422,20 @@ function renderAuthBox() {
     $$('[data-public-logout]', box).forEach((b) => b.addEventListener('click', () => logout()));
     return;
   }
-  if (state.publicTab === 'login') {
-    box.innerHTML = `
-      <h2>أهلًا بعودتك</h2>
-      <p class="muted">سجّل دخولك بحسابك للوصول إلى لوحتك حسب دورك في مَدار.</p>
-      <form id="login-form">
-        <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
-          <input name="email" type="email" required autocomplete="email" dir="ltr" style="text-align:left"></div>
-        <div class="field"><label>كلمة المرور <span class="req">*</span></label>
-          <input name="password" type="password" required autocomplete="current-password"></div>
-        <button type="submit" class="btn btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>تسجيل الدخول</button>
-      </form>
-      <p class="manager-login-link">مدير مَدار؟ <button type="button" class="manager-link" data-manager-entry>دخول مدير مَدار</button></p>`;
-    $('#login-form').addEventListener('submit', submitLogin);
-    $('[data-manager-entry]', box).addEventListener('click', () => openManagerLogin());
-  } else {
-    box.innerHTML = `
-      <h2>إنشاء حساب جديد</h2>
-      <p class="muted">اختر نوع حسابك أولًا، ثم أكمل بياناتك. يعتمد مدير مَدار الحساب ويربطه ببياناتك من قسم «الحسابات».</p>
-      <form id="signup-form">
-        <div class="field"><label>نوع الحساب <span class="req">*</span></label>
-          <div class="signup-type-row" role="radiogroup" aria-label="نوع الحساب">
-            ${Object.keys(SIGNUP_TYPES).map((k) => `
-            <label class="signup-type-card${k === 'student' ? ' selected' : ''}" data-type="${k}">
-              <input type="radio" name="account_type" value="${k}" ${k === 'student' ? 'checked' : ''}>
-              <span class="signup-type-icon" aria-hidden="true">${SIGNUP_TYPES[k].icon}</span>
-              <span>${SIGNUP_TYPES[k].label}</span>
-            </label>`).join('')}
-          </div></div>
-        <div data-signup-section="admin" hidden>
-          <div class="form-row">
-            <div class="field"><label>الرمز السري للإدارة <span class="req">*</span></label>
-              <input name="admin_pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4–8 أرقام"></div>
-            <div class="field"><label>تأكيد الرمز السري <span class="req">*</span></label>
-              <input name="admin_pin_confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="أعد كتابة الرمز"></div>
-          </div>
-          <div class="hint">الرمز السري يُحفظ على جهازك ويُطلب في كل دخول لمدير مَدار.</div>
-        </div>
-        <div data-signup-section="teacher" hidden>
-          <div class="field"><label>المادة التي تدرّسها <span class="req">*</span></label>
-            <select name="teacher_subject">${teacherSubjectOptionsHTML()}</select>
-            <div class="hint">كل مواد المرحلتين الإعدادية والثانوية — اختر مادتك الأساسية.</div></div>
-        </div>
-        <div data-signup-section="student">
-          <div class="form-row">
-            <div class="field"><label>المرحلة <span class="req">*</span></label>
-              <select name="signup_stage">
-                <option value="">— اختر المرحلة —</option>
-                ${ACADEMIC_STAGES.map((x) => `<option value="${esc(x.label)}">${esc(x.label)}</option>`).join('')}
-              </select></div>
-            <div class="field"><label>الصف الدراسي <span class="req">*</span></label>
-              <select name="signup_grade" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
-          </div>
-          <div class="field"><label>المادة المطلوبة <span class="req">*</span></label>
-            <select name="signup_subject" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
-        </div>
-        <div data-signup-section="parent" hidden>
-          <div class="field"><label>اسم الطالب / الابن</label>
-            <input name="child_name" placeholder="اسم ابنك المسجل أو المطلوب تسجيله في مَدار">
-            <div class="hint">يساعد الإدارة على ربط حسابك بأبنائك بسرعة.</div></div>
-        </div>
-        <div class="field"><label>الاسم بالكامل <span class="req">*</span></label>
-          <input name="full_name" required autocomplete="name"></div>
-        <div class="form-row">
-          <div class="field"><label>رقم الهاتف</label>
-            <input name="phone" type="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></div>
-          <div class="field"><label>البريد الإلكتروني <span class="req">*</span></label>
-            <input name="email" type="email" required autocomplete="email" dir="ltr" style="text-align:left"></div>
-        </div>
-        <div class="field"><label>كلمة المرور <span class="req">*</span></label>
-          <input name="password" type="password" required autocomplete="new-password" minlength="6">
-          <div class="hint">6 أحرف على الأقل.</div></div>
-        <p class="hint" id="signup-type-note" style="margin:0 0 1rem"></p>
-        <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إنشاء الحساب</button>
-      </form>`;
-    setupSignupType();
-    $('#signup-form').addEventListener('submit', submitSignup);
-  }
+  /* الدخول والتسجيل في صفحتين مستقلتين بهوية مَدار (/login و/signup)،
+     ومسارات منفصلة لكل نوع حساب — بلا حسابات مدير من التسجيل العام. */
+  box.innerHTML = `
+    <h2>حسابك في مَدار</h2>
+    <p class="muted">سجّل دخولك لتصل إلى لوحتك حسب صلاحياتك، أو أنشئ حسابًا جديدًا كنوع حسابك.</p>
+    <a class="btn btn-block btn-lg" href="/login" style="text-decoration:none;text-align:center">تسجيل الدخول</a>
+    <div class="signup-type-row" style="grid-template-columns:repeat(3,1fr);margin-top:.8rem">
+      <a class="signup-type-card" href="/signup?type=student" style="text-decoration:none"><span>حساب طالب</span></a>
+      <a class="signup-type-card" href="/signup?type=teacher" style="text-decoration:none"><span>حساب معلم</span></a>
+      <a class="signup-type-card" href="/signup?type=parent" style="text-decoration:none"><span>حساب ولي أمر</span></a>
+    </div>
+    <p class="manager-login-link">مدير مَدار؟ <button type="button" class="manager-link" data-manager-entry>دخول مدير مَدار</button></p>`;
+  const mgr = $('[data-manager-entry]', box);
+  if (mgr) mgr.addEventListener('click', () => openManagerLogin());
 }
 
 async function submitRegistration(e) {
@@ -1609,20 +1532,12 @@ function openManagerLogin(errorMsg, email) {
             maxlength="8" placeholder="أعد كتابة الرمز" aria-label="تأكيد الرمز السري"></div>`}
         <p class="manager-login-err" id="manager-login-err" role="alert">${esc(errorMsg || '')}</p>
         <button type="submit" class="btn btn-admin btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>دخول مدير مَدار</button>
-        <button type="button" class="btn btn-gold btn-block" id="manager-appoint-open">تعيين مدير مَدار</button>
+        <p class="hint">حسابات المديرين لا تُنشأ من التسجيل العام — يعيّنها المدير الرئيسي من قسم «الحسابات» داخل مَدار.</p>
         <button type="button" class="btn btn-ghost btn-block" id="manager-login-general">لست مدير مَدار؟ تسجيل الدخول العام</button>
       </form>
     </div>`);
   $('#manager-login-form').addEventListener('submit', submitManagerLogin);
-  $('#manager-appoint-open').addEventListener('click', () => openAppointManager());
-  $('#manager-login-general').addEventListener('click', () => {
-    closeModal();
-    state.publicTab = 'login';
-    renderPublic().then(() => {
-      const auth = $('#auth');
-      if (auth) auth.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  });
+  $('#manager-login-general').addEventListener('click', () => { location.href = '/login'; });
 }
 /* زر الفوتر في features.js يفتح نفس النموذج */
 window.AlManssaManagerLogin = () => openManagerLogin();
@@ -1740,7 +1655,7 @@ async function submitManagerLogin(e) {
     if (error) {
       state.managerLoginEmail = '';
       if (window.AlManssaPin && window.AlManssaPin.lock) window.AlManssaPin.lock();
-      fail('تعذّر تسجيل دخول مدير مَدار — تحقق من البريد الإلكتروني وكلمة المرور.');
+      fail(window.MadarAuth ? window.MadarAuth.errorMessage(error) : 'تعذّر تسجيل دخول مدير مَدار — تحقق من البريد الإلكتروني وكلمة المرور.');
       return;
     }
     toastOk('تم تسجيل دخول مدير مَدار ');
@@ -1844,13 +1759,15 @@ window.AlManssaBackToPlatform = backToPlatform;
 window.AlManssaReturnToPanel = returnToPanel;
 
 async function logout() {
+  state.loggingOut = true;
   state.publicBrowse = false;
   stopRequestNotifications();
   try { sessionStorage.removeItem('al-manssa-admin-unlocked'); } catch (err) {}
   try { await sb.auth.signOut(); } catch (err) { /* نتجاهل ونعود للعامة */ }
-  state.view = 'dashboard';
+  state.view = 'dashboard'; state.user = null; state.profile = null;
   renderPublic();
   toast('تم تسجيل الخروج. إلى اللقاء ');
+  state.loggingOut = false;
 }
 
 /* ============================================================
@@ -2205,8 +2122,14 @@ function renderShell() {
           <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>ثبّت تطبيق مَدار</button>
           ${['admin', 'teacher'].includes(p.role)
             ? '<button type="button" class="btn btn-gold btn-sm" id="back-platform-btn">العودة إلى مَدار</button>' : ''}
-          <button type="button" class="btn btn-outline btn-sm" id="logout-btn"
-            style="color:var(--cream);border-color:rgba(245,243,237,.55)">${icon('logout', 'ico-sm')}خروج</button>
+          <div class="adm-profile">
+            <button type="button" class="btn btn-outline btn-sm" id="account-menu-btn" aria-haspopup="menu" aria-expanded="false"
+              style="color:var(--cream);border-color:rgba(245,243,237,.55)">حسابي</button>
+            <div class="adm-profile-menu" id="account-menu" role="menu" hidden>
+              <div class="adm-menu-head"><b>${esc(p.full_name || '')}</b><small dir="ltr">${esc(state.user.email || '')}</small></div>
+              <button type="button" role="menuitem" id="logout-btn">${icon('logout', 'ico-sm')} تسجيل الخروج</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -2223,6 +2146,20 @@ function renderShell() {
     <main class="app-main" id="view-root">${loadingHTML()}</main>
   </div>`;
   $('#logout-btn').addEventListener('click', logout);
+  const acctBtn = $('#account-menu-btn'), acctMenu = $('#account-menu');
+  if (acctBtn && acctMenu) {
+    acctBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      acctMenu.hidden = !acctMenu.hidden;
+      acctBtn.setAttribute('aria-expanded', String(!acctMenu.hidden));
+    });
+    document.addEventListener('click', (e) => {
+      if (!acctMenu.hidden && !e.target.closest('.adm-profile')) {
+        acctMenu.hidden = true; acctBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    acctMenu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { acctMenu.hidden = true; acctBtn.focus(); } });
+  }
   const backBtn = $('#back-platform-btn');
   if (backBtn) backBtn.addEventListener('click', () => backToPlatform());
   $('#shell-home').addEventListener('click', (e) => { e.preventDefault(); go('dashboard'); });
@@ -5739,13 +5676,23 @@ async function init() {
     return;
   }
   let firstEvent = true;
-  sb.auth.onAuthStateChange(async (_event, session) => {
+  sb.auth.onAuthStateChange(async (event, session) => {
     if (session && session.user) {
       if (!state.user || state.user.id !== session.user.id) {
         await enterApp(session.user);
       }
     } else if (!firstEvent || !state.user) {
-      if (state.user) renderPublic();
+      if (state.user) {
+        /* انتهت الجلسة أو سُجّل الخروج من مكان آخر أثناء فتح اللوحة */
+        const wasInPanel = !state.publicBrowse;
+        state.user = null; state.profile = null;
+        stopRequestNotifications();
+        if (wasInPanel && event === 'SIGNED_OUT' && !state.loggingOut) {
+          location.replace(window.MadarAuth.loginUrl('/', 'expired'));
+          return;
+        }
+        renderPublic();
+      }
     }
     firstEvent = false;
   });
