@@ -1346,3 +1346,71 @@ body{background:var(--hm-warm);color:var(--hm-ink);font-family:"Cairo","IBM Plex
 .home-header .head-menu a,.home-header .head-menu button{color:var(--hm-navy);text-align:start}
 .home-header .head-menu a:hover,.home-header .head-menu button:hover{background:#E2F5F2}
 .home-header .hamburger span{background:#fff}
+
+/* ===== منظومة مَدار الثلاثية + صفحة مَدار بودكاست المستقلة ===== */
+.home-ecosystem{padding-block:2.6rem .6rem}
+.ecosystem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2rem}
+.eco-card{position:relative;border-radius:26px;overflow:hidden;min-height:380px;display:flex;align-items:flex-end;box-shadow:0 18px 42px rgba(20,43,58,.16);isolation:isolate}
+.eco-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.eco-card::after{content:"";position:absolute;inset:0;z-index:-1}
+.eco-education::after{background:linear-gradient(200deg,rgba(7,94,99,.08) 30%,rgba(7,94,99,.94) 78%)}
+.eco-knowledge::after{background:linear-gradient(200deg,rgba(233,184,91,.05) 25%,rgba(250,244,226,.97) 72%)}
+.eco-podcast::after{background:linear-gradient(200deg,rgba(33,27,59,.08) 28%,rgba(33,27,59,.96) 78%)}
+.eco-body{padding:1.4rem;width:100%}
+.eco-logo{height:52px;width:auto;background:rgba(255,255,255,.94);border-radius:14px;padding:5px}
+.eco-body h3{font-size:1.55rem;font-weight:900;margin:.55rem 0 0}
+.eco-education h3,.eco-podcast h3{color:#fff}
+.eco-knowledge h3{color:#142B3A}
+.eco-en{display:block;font-family:"Tajawal","Cairo",sans-serif;font-weight:800;letter-spacing:.16em;font-size:.8rem}
+.eco-education .eco-en{color:#BDEBE4}.eco-podcast .eco-en{color:#D0C8E8}.eco-knowledge .eco-en{color:#075E63}
+.eco-body p{line-height:1.85;font-weight:600;margin:.55rem 0 1rem}
+.eco-education p{color:#EAF4F3}.eco-podcast p{color:#E3DDF5}.eco-knowledge p{color:#263746}
+.eco-btn{background:#fff;color:#075E63;font-weight:900;border-color:#fff}
+.eco-knowledge .eco-btn{background:#E9B85B;color:#142B3A;border-color:#E9B85B}
+.eco-podcast .eco-btn{background:#F7F6FC;color:#211B3B;border-color:#F7F6FC}
+.eco-card{transition:transform .2s,box-shadow .2s}
+.eco-card:hover{transform:translateY(-5px);box-shadow:0 26px 54px rgba(20,43,58,.22)}
+.knowledge-feature img{width:100%;height:210px;object-fit:cover;border-radius:22px 22px 0 0;display:block}
+.knowledge-feature .knowledge-empty{border-radius:0 0 22px 22px;border-top:0}
+.podcast-cover{width:100%;height:190px;object-fit:cover;border-radius:18px;margin-bottom:1rem}
+.podcast-page{background:#F7F6FC;color:#25213A;font-family:"Cairo","Tajawal",sans-serif;min-height:100vh}
+.podcast-header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;padding:.8rem max(1.25rem,calc((100% - 1240px)/2));background:rgba(33,27,59,.97);box-shadow:0 10px 30px rgba(33,27,59,.3)}
+.podcast-brand{display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;color:#fff}
+.podcast-brand img{height:52px;width:52px;border-radius:14px}
+.podcast-brand b{display:block;font-size:1.25rem;font-weight:900;line-height:1.15}
+.podcast-brand small{font-family:"Tajawal",sans-serif;letter-spacing:.3em;color:#D0C8E8;font-weight:800;font-size:.68rem}
+.podcast-nav{display:flex;gap:1.1rem;margin-inline-start:auto;flex-wrap:wrap}
+.podcast-nav a{color:#F7F6FC;text-decoration:none;font-weight:800;padding:.35rem .1rem;border-bottom:2px solid transparent}
+.podcast-nav a:hover,.podcast-nav a[aria-current]{color:#fff;border-bottom-color:#E9B85B}
+.podcast-back{background:#E9B85B;color:#211B3B;border-color:#E9B85B;font-weight:900}
+.podcast-back:hover{background:#F4D28A;color:#211B3B}
+.podcast-hero{background:linear-gradient(135deg,#211B3B 0%,#5946A5 58%,#8875DB 100%);color:#F7F6FC}
+.podcast-hero{display:grid;grid-template-columns:1.05fr .95fr;gap:2.6rem;align-items:center;padding:3.2rem max(1.25rem,calc((100% - 1240px)/2))}
+.podcast-hero h1{color:#fff;font-size:clamp(2.2rem,5vw,3.6rem);font-weight:900;line-height:1.3;margin:.9rem 0 .6rem}
+.podcast-hero-copy>p{color:#E3DDF5;font-size:1.12rem;line-height:1.95;max-width:560px}
+.podcast-hero-visual img{width:100%;height:360px;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px rgba(0,0,0,.4);display:block}
+.podcast-hero-visual .podcast-wave{margin-top:1.1rem}
+.podcast-search{margin-top:1.6rem;max-width:560px}
+.podcast-search label{font-weight:900;color:#fff;display:block;margin-bottom:.5rem}
+.podcast-search>div{display:flex;gap:.6rem}
+.podcast-search input{flex:1;min-width:0;border:2px solid rgba(255,255,255,.55);background:#fff;color:#25213A;border-radius:14px;padding:.75rem 1rem;font-family:inherit;font-weight:700}
+.podcast-search input:focus{outline:3px solid #E9B85B;outline-offset:2px}
+.podcast-search-result{color:#E3DDF5;font-weight:700;line-height:1.8;min-height:1.8em}
+.podcast-section{max-width:1240px;margin:0 auto;padding:2.8rem 1.25rem}
+.podcast-section-head h2{color:#25213A;font-size:clamp(1.7rem,3.6vw,2.4rem);font-weight:900}
+.podcast-section-head p{color:#5D5A70;line-height:1.9;font-weight:600}
+.podcast-empty{background:linear-gradient(145deg,#302653,#211B3B);color:#F7F6FC;border-radius:26px;padding:2.4rem;text-align:center;box-shadow:0 18px 42px rgba(33,27,59,.25)}
+.podcast-empty img{height:84px;width:84px;border-radius:22px}
+.podcast-empty h3{color:#fff;font-size:1.5rem;font-weight:900}
+.podcast-empty p{color:#E3DDF5;line-height:1.95;max-width:640px;margin-inline:auto}
+.podcast-empty-light{background:#fff;color:#25213A;border:1.5px dashed #B9AEE0;box-shadow:none}
+.podcast-empty-light h3{color:#25213A}.podcast-empty-light p{color:#5D5A70}
+.podcast-cta{background:linear-gradient(135deg,#211B3B,#5946A5 60%,#8875DB);color:#F7F6FC;text-align:center;padding:3rem 1.25rem}
+.podcast-cta h2{color:#fff;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:900}
+.podcast-cta p{color:#E3DDF5;line-height:1.9}
+.podcast-footer{background:#211B3B;color:#E3DDF5;display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;padding:1.6rem max(1.25rem,calc((100% - 1240px)/2))}
+.podcast-footer img{height:48px;width:48px;border-radius:13px}
+.podcast-footer a{color:#fff;font-weight:800}
+@media(max-width:980px){.ecosystem-grid{grid-template-columns:1fr}.eco-card{min-height:320px}.podcast-hero{grid-template-columns:1fr}.podcast-hero-visual img{height:280px}.podcast-nav{order:3;width:100%}}
+@media(max-width:560px){.eco-card{min-height:300px}.podcast-search>div{flex-direction:column}.podcast-back{margin-inline-start:auto}}
+@media(prefers-reduced-motion:reduce){.eco-card{transition:none}}

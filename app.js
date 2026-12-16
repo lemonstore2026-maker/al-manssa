@@ -12,7 +12,7 @@
     '/register': '#register', '/branches': '#branches',
     '/login': '#login', '/signup': '#signup',
     '/howto': '#howto', '/faq': '#faq', '/privacy': '#privacy',
-    '/french': '#subject/french',
+    '/french': '#subject/french', '/podcast': '#podcast-home',
   };
   const path = location.pathname.replace(/\/+$/, '') || '/';
   let target = routes[path];
@@ -558,7 +558,7 @@ const panelReturnBtn = (cls) => state.profile
    فيبقى الزائر في الأعلى وكأن الرابط لا يعمل. لذا نمرّر للقسم
    بأنفسنا بعد الرسم، ونعيد التمرير بعد تحميل المواد (يتغير طول
    الصفحة) ما لم يكن الزائر قد بدأ التفاعل بنفسه. */
-const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy', 'knowledge', 'podcast', 'features', 'contact'];
+const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy', 'knowledge', 'podcast', 'features', 'contact', 'ecosystem'];
 let userInteracted = false;
 ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) =>
   window.addEventListener(ev, () => { userInteracted = true; }, { passive: true, once: true }));
@@ -571,7 +571,117 @@ function scrollToHashSection(behavior) {
   return true;
 }
 
+
+/* ===== مَدار بودكاست — منتج صوتي مستقل داخل منظومة مَدار =====
+   لا حلقات أو برامج حقيقية منشورة بعد، لذا تظهر حالات فارغة أمينة
+   بلا مشغّل وهمي. عند تشغيل supabase/podcast.sql ونشر أول حلقة
+   تُربط القوائم بجدولي podcast_programs/podcast_episodes. */
+function renderPodcastPage() {
+  const app = $('#app');
+  document.title = 'مَدار بودكاست | MADAR PODCAST — المعرفة لا تُقرأ فقط... بل تُسمع';
+  app.innerHTML = `
+  <div class="podcast-page">
+    <header class="podcast-header">
+      <a class="podcast-brand" href="#podcast-home" aria-label="مَدار بودكاست — الرئيسية">
+        <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+        <span><b>مَدار بودكاست</b><small dir="ltr">MADAR PODCAST</small></span>
+      </a>
+      <nav class="podcast-nav" aria-label="روابط مَدار بودكاست">
+        <a href="#podcast-home" aria-current="page">الرئيسية</a>
+        <a href="#podcast-programs">البرامج</a>
+        <a href="#podcast-episodes">أحدث الحلقات</a>
+        <a href="#podcast-categories">التصنيفات</a>
+      </nav>
+      <a class="btn podcast-back" href="#top" data-podcast-back>العودة إلى مَدار</a>
+    </header>
+    <main>
+      <section class="podcast-hero">
+        <div class="podcast-hero-copy">
+          <span class="podcast-kicker">جزء من منظومة مَدار</span>
+          <h1>المعرفة لا تُقرأ فقط... بل تُسمع.</h1>
+          <p>اكتشف عوالم من الأفكار والخبرات والحكايات عبر برامج صوتية تثري معرفتك وترافق يومك.</p>
+          <div class="podcast-actions">
+            <a class="btn podcast-btn" href="#podcast-programs">استكشف البرامج</a>
+            <a class="btn podcast-btn-ghost" href="#podcast-episodes">أحدث الحلقات</a>
+          </div>
+          <form class="podcast-search" id="podcast-search" role="search">
+            <label for="podcast-q">ابحث في البرامج والحلقات</label>
+            <div><input id="podcast-q" type="search" placeholder="عنوان حلقة، برنامج، مقدم، تصنيف..." autocomplete="off" />
+            <button class="btn podcast-btn" type="submit">بحث</button></div>
+            <p class="podcast-search-result" id="podcast-search-result" role="status"></p>
+          </form>
+        </div>
+        <div class="podcast-hero-visual">
+          <img src="assets/podcast-mic.jpg" alt="ميكروفون وسماعات في استوديو مَدار بودكاست" />
+          <div class="podcast-wave" aria-hidden="true">${'<span></span>'.repeat(28)}</div>
+        </div>
+      </section>
+      <section class="podcast-section" id="podcast-episodes">
+        <div class="podcast-section-head"><h2>الحلقة المميزة وأحدث الحلقات</h2>
+        <p>ستظهر هنا الحلقات المنشورة فعليًا بغلافها ومدتها وتاريخها وزر تشغيلها.</p></div>
+        <div class="podcast-empty" role="status">
+          <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+          <h3>لا توجد حلقات منشورة بعد</h3>
+          <p>مكتبة مَدار الصوتية قيد الإعداد. لن نعرض حلقات أو مشغّلًا تجريبيًا؛ عند نشر أول حلقة ستجدها هنا للاستماع مباشرة.</p>
+          <a class="btn podcast-btn" href="#branches" data-podcast-back>تصفح مواد مَدار التعليمية</a>
+        </div>
+      </section>
+      <section class="podcast-section podcast-section-light" id="podcast-programs">
+        <div class="podcast-section-head"><h2>البرامج والسلاسل</h2>
+        <p>برامج مستقلة بحلقات مرتبة ومواسم واضحة عند توفرها.</p></div>
+        <div class="podcast-empty podcast-empty-light" role="status">
+          <h3>لا توجد برامج منشورة بعد</h3>
+          <p>أول برامج مَدار بودكاست ستظهر هنا بأغلفتها ووصفها وعدد حلقاتها الحقيقي.</p>
+        </div>
+      </section>
+      <section class="podcast-section" id="podcast-categories">
+        <div class="podcast-section-head"><h2>التصنيفات</h2>
+        <p>تظهر التصنيفات هنا فقط عندما تحتوي برامج أو حلقات منشورة، حتى لا نعرض تصنيفًا فارغًا.</p></div>
+        <div class="podcast-empty" role="status"><h3>لا تصنيفات منشورة بعد</h3>
+        <p>التعليم، الثقافة، العلوم، اللغة، التاريخ، الأسرة والحوارات — مساحات مخططة للمكتبة الصوتية عند إطلاق أول محتوى.</p></div>
+      </section>
+      <section class="podcast-cta">
+        <h2>امنح أفكارك وقتًا للاستماع.</h2>
+        <p>مَدار بودكاست — أفكار تستحق أن تُسمع، ضمن منظومة مَدار: تعليم. معرفة. إلهام.</p>
+        <a class="btn podcast-btn" href="#top" data-podcast-back>اكتشف منظومة مَدار</a>
+      </section>
+    </main>
+    <footer class="podcast-footer">
+      <img src="assets/logo/madar-podcast-icon.svg" alt="" />
+      <span>مَدار بودكاست | MADAR PODCAST — جزء من منظومة مَدار</span>
+      <a href="#privacy" data-podcast-back>سياسة الخصوصية</a>
+      <a href="#top" data-podcast-back>العودة إلى مَدار</a>
+    </footer>
+  </div>`;
+  window.scrollTo({ top: 0 });
+  $$('[data-podcast-back]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const target = a.getAttribute('href') || '#top';
+    history.pushState(null, '', target === '#top' ? '/' : '/' + target);
+    renderPublic({ keepSession: !!state.profile });
+  }));
+  const form = $('#podcast-search');
+  if (form) form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = ($('#podcast-q').value || '').trim();
+    $('#podcast-search-result').textContent = q
+      ? `لا نتائج عن «${q}» بعد — لم تُنشر برامج أو حلقات في مَدار بودكاست حتى الآن.`
+      : 'اكتب كلمة للبحث في البرامج والحلقات.';
+  });
+  if (!window.__madarPodcastHash) {
+    window.__madarPodcastHash = true;
+    window.addEventListener('hashchange', () => {
+      if (location.hash === '#podcast-home') renderPodcastPage();
+      else if (document.querySelector('.podcast-page') &&
+               !/^#podcast-(programs|episodes|categories)$/.test(location.hash)) {
+        renderPublic({ keepSession: !!state.profile });
+      }
+    });
+  }
+}
+
 async function renderPublic(opts) {
+  if (location.hash === '#podcast-home') { renderPodcastPage(); return; }
   /* العودة لمَدار من اللوحة: نبقي الجلسة والملف كما هما بلا خروج.
      أي عرض عام آخر (خروج/فشل دخول) يمسح الجلسة من الحالة كالمعتاد. */
   if (!opts || !opts.keepSession) {
@@ -588,7 +698,7 @@ async function renderPublic(opts) {
       <a href="#top">الرئيسية</a>
       <a href="#branches">المواد الدراسية</a>
       <a href="#knowledge">المكتبة المعرفية</a>
-      <a class="home-nav-podcast" href="#podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
+      <a class="home-nav-podcast" href="#podcast-home"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
       <a href="#faq">الأسئلة الشائعة</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
@@ -601,7 +711,7 @@ async function renderPublic(opts) {
       </button>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
         <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
-        <a href="#knowledge">المكتبة المعرفية</a><a href="#podcast">مَدار بودكاست</a>
+        <a href="#knowledge">المكتبة المعرفية</a><a href="#podcast-home">مَدار بودكاست</a>
         <a href="#register">طلب تسجيل طالب</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
         <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
@@ -639,6 +749,43 @@ async function renderPublic(opts) {
       <li>${icon('groups','ico-benefit')}<span><b>تقارير لأولياء الأمور</b><small>داخل مَدار أولًا بأول</small></span></li>
       <li>${icon('book','ico-benefit')}<span><b>مصادر تعليمية متنوعة</b><small>شروحات وملفات لكل مادة</small></span></li>
     </ul>
+  </section>
+  <section class="section home-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
+    <div class="section-head">
+      <span class="section-kicker">تعليم . معرفة . إلهام</span>
+      <h2 id="ecosystem-title">منظومة مَدار في ثلاثة عوالم</h2>
+      <p>مَدار... المعرفة في كل شكل — تعلّم في المنصة، واقرأ في المكتبة المعرفية، واستمع في مَدار بودكاست.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="ecosystem-grid">
+      <article class="eco-card eco-education">
+        <img src="assets/hero-students.jpg" alt="طالب يتعلم داخل مَدار التعليمية" loading="lazy" />
+        <div class="eco-body">
+          <img class="eco-logo" src="assets/logo/madar-icon-official.svg" alt="" />
+          <h3>مَدار التعليمية</h3><span class="eco-en" dir="ltr">MADAR EDUCATION</span>
+          <p>منصة تعليمية متكاملة لجميع المراحل والمواد، بمتابعة وتقارير أولًا بأول.</p>
+          <a class="btn eco-btn" href="#branches">ابدأ التعلم الآن ←</a>
+        </div>
+      </article>
+      <article class="eco-card eco-knowledge">
+        <img src="assets/knowledge-books.jpg" alt="كتب ومكتبة مَدار المعرفة" loading="lazy" />
+        <div class="eco-body">
+          <img class="eco-logo" src="assets/logo/madar-icon-official.svg" alt="" />
+          <h3>مَدار المعرفة</h3><span class="eco-en" dir="ltr">MADAR KNOWLEDGE</span>
+          <p>مقالات ومدونات وموارد معرفية تثري رحلتك التعليمية.</p>
+          <a class="btn eco-btn" href="#knowledge">اكتشف المزيد ←</a>
+        </div>
+      </article>
+      <article class="eco-card eco-podcast">
+        <img src="assets/podcast-mic.jpg" alt="ميكروفون وسماعات مَدار بودكاست" loading="lazy" />
+        <div class="eco-body">
+          <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg" alt="" />
+          <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
+          <p>أفكار تستحق أن تُسمع — المعرفة لا تُقرأ فقط... بل تُسمع.</p>
+          <a class="btn eco-btn" href="#podcast-home">اكتشف مَدار بودكاست ←</a>
+        </div>
+      </article>
+    </div>
   </section>
   ${setupNoticeHTML()}
   <section class="section" id="branches">
@@ -709,11 +856,14 @@ async function renderPublic(opts) {
           <a class="btn btn-outline home-btn-outline" href="#faq">الأسئلة الشائعة</a>
         </div>
       </div>
-      <div class="knowledge-empty" role="status">
+      <div class="knowledge-feature">
+        <img src="assets/knowledge-books.jpg" alt="كتب في مكتبة مَدار المعرفة" loading="lazy" />
+        <div class="knowledge-empty" role="status">
         ${icon('book','ico-empty')}
         <h3>المكتبة المعرفية قيد الإعداد</h3>
         <p>لا توجد مقالات منشورة بعد في مَدار المعرفة. عند نشر أول مقالات ستظهر هنا بتصنيفاتها ووقت قراءتها، دون أي محتوى تجريبي.</p>
         <a href="#branches">تصفح المواد الدراسية الآن ←</a>
+        </div>
       </div>
     </div>
   </section>
@@ -725,11 +875,12 @@ async function renderPublic(opts) {
         <p class="podcast-tagline">المعرفة لا تُقرأ فقط... بل تُسمع.</p>
         <p class="podcast-lead">منصة صوتية ضمن منظومة مَدار، بهوية بنفسجية مستقلة وتجربة استماع مخصصة.</p>
         <div class="podcast-actions">
-          <a class="btn podcast-btn" href="#podcast">اكتشف مَدار بودكاست</a>
-          <a class="btn podcast-btn-ghost" href="#knowledge">مَدار المعرفة</a>
+          <a class="btn podcast-btn" href="#podcast-home">اكتشف مَدار بودكاست</a>
+          <a class="btn podcast-btn-ghost" href="#podcast-home">البرامج والحلقات</a>
         </div>
       </div>
       <div class="podcast-stage" role="status">
+        <img class="podcast-cover" src="assets/podcast-mic.jpg" alt="ميكروفون مَدار بودكاست" loading="lazy" />
         <div class="podcast-wave" aria-hidden="true">${'<span></span>'.repeat(28)}</div>
         <h3>الحلقات قيد الإعداد</h3>
         <p>لا توجد حلقات منشورة بعد، لذلك لا نعرض مشغّلًا أو حلقات تجريبية. عند نشر أول حلقة ستظهر هنا للاستماع مباشرة.</p>
@@ -877,7 +1028,7 @@ async function renderPublic(opts) {
         <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">مَدار المعرفة</a><a href="#podcast">مَدار بودكاست</a>
+        <a href="#knowledge">مَدار المعرفة</a><a href="#podcast-home">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
@@ -949,6 +1100,8 @@ async function renderPublic(opts) {
   if (!window.__alManssaHashListener) {
     window.__alManssaHashListener = true;
     window.addEventListener('hashchange', () => {
+      if (location.hash === '#podcast-home') { renderPodcastPage(); return; }
+      if (document.querySelector('.podcast-page')) { renderPublic({ keepSession: !!state.profile }); return; }
       const tab = location.hash === '#signup' ? 'signup' : location.hash === '#login' ? 'login' : null;
       if (tab) {
         state.publicTab = tab;
@@ -1875,7 +2028,7 @@ async function enterApp(user) {
     /* رابط قسم عام مباشر من صفحة الروابط (#register/#branches/#faq
        #login/#signup/#privacy/#subject/...): افتح القسم المقصود مع
        بقاء الجلسة، لا تسحب الزائر للوحته وكأن الرابط رجع للرئيسية. */
-    if (!state.managerLoginEmail && /^#(register|branches|howto|faq|privacy|login|signup|auth|subject\/)/.test(location.hash)) {
+    if (!state.managerLoginEmail && /^#(register|branches|howto|faq|privacy|login|signup|auth|podcast-home|subject\/)/.test(location.hash)) {
       await renderPublic({ keepSession: true });
       return;
     }
