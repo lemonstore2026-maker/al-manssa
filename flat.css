@@ -182,7 +182,8 @@ label{color:var(--flat-text);font-weight:700}
 
 /* ---------- المراحل التعليمية ---------- */
 .home-stages{background:#fff;border-block:1px solid var(--flat-line)}
-.stages-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+.stages-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+@media (max-width:1024px){.stages-grid{grid-template-columns:1fr}}
 .stage-card{border:1px solid var(--flat-line);border-radius:var(--flat-radius-lg);padding:1.7rem;
   background:var(--flat-bg);display:flex;flex-direction:column;gap:.6rem;
   transition:transform var(--flat-motion) var(--flat-ease),border-color var(--flat-motion)}

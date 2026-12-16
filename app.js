@@ -111,6 +111,21 @@ const REQUEST_STATUS = { new: 'جديد', pending: 'قيد المراجعة', co
    الفروع/المواد من قاعدة البيانات بعد (قبل تشغيل migration.sql). */
 const ACADEMIC_STAGES = [
   {
+    label: 'المرحلة الابتدائية',
+    grades: ['الصف الأول الابتدائي', 'الصف الثاني الابتدائي', 'الصف الثالث الابتدائي', 'الصف الرابع الابتدائي', 'الصف الخامس الابتدائي', 'الصف السادس الابتدائي'],
+    /* مواد المنهج المصري 2026/2027: الصفوف 1-3 بلا «اكتشف» (أُلغي)،
+       ومن الرابع تنفصل العلوم والدراسات وتدخل ICT والمهارات المهنية. */
+    gradeSubjects: {
+      'الصف الأول الابتدائي': ['اللغة العربية', 'الرياضيات', 'اللغة الإنجليزية', 'التربية الدينية', 'التربية البدنية والصحية', 'أنشطة التوكاتسو'],
+      'الصف الثاني الابتدائي': ['اللغة العربية', 'الرياضيات', 'اللغة الإنجليزية', 'التربية الدينية', 'التربية البدنية والصحية', 'أنشطة التوكاتسو'],
+      'الصف الثالث الابتدائي': ['اللغة العربية', 'الرياضيات', 'اللغة الإنجليزية', 'التربية الدينية', 'التربية البدنية والصحية', 'أنشطة التوكاتسو'],
+      'الصف الرابع الابتدائي': ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'التربية الدينية', 'تكنولوجيا المعلومات والاتصالات', 'المهارات المهنية', 'القيم واحترام الآخر', 'التربية الفنية', 'التربية البدنية والصحية', 'التربية الموسيقية', 'أنشطة التوكاتسو'],
+      'الصف الخامس الابتدائي': ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'التربية الدينية', 'تكنولوجيا المعلومات والاتصالات', 'المهارات المهنية', 'القيم واحترام الآخر', 'التربية الفنية', 'التربية البدنية والصحية', 'التربية الموسيقية', 'أنشطة التوكاتسو'],
+      'الصف السادس الابتدائي': ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'التربية الدينية', 'تكنولوجيا المعلومات والاتصالات', 'المهارات المهنية', 'القيم واحترام الآخر', 'التربية الفنية', 'التربية البدنية والصحية', 'التربية الموسيقية', 'أنشطة التوكاتسو'],
+    },
+    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'الرياضيات', 'العلوم', 'الدراسات الاجتماعية', 'التربية الدينية', 'تكنولوجيا المعلومات والاتصالات', 'المهارات المهنية', 'القيم واحترام الآخر', 'التربية الفنية', 'التربية البدنية والصحية', 'التربية الموسيقية', 'أنشطة التوكاتسو'],
+  },
+  {
     label: 'المرحلة الإعدادية',
     grades: ['الصف الأول الإعدادي', 'الصف الثاني الإعدادي', 'الصف الثالث الإعدادي'],
     subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'اللغة الألمانية',
@@ -129,6 +144,10 @@ const ACADEMIC_STAGES = [
   },
 ];
 const stageByLabel = (label) => ACADEMIC_STAGES.find((x) => x.label === label) || null;
+/* مواد مرحلة لصف بعينه (الابتدائية تختلف 1-3 عن 4-6) */
+const subjectsForGrade = (stage, grade) =>
+  (stage && stage.gradeSubjects && grade && stage.gradeSubjects[grade]) ||
+  (stage ? stage.subjects : []);
 
 /* أيقونات الهوية — مكتبة SVG الخاصة بمَدار (خطوط currentColor) */
 const ICON_PATHS = {
@@ -211,6 +230,9 @@ const SUBJECT_ICON_ID = {
   'الدراسات الاجتماعية': 'social', 'التربية الوطنية': 'national',
   'العلوم المتكاملة': 'integrated-science',
   'الجيولوجيا وعلوم البيئة': 'geology',
+  'تكنولوجيا المعلومات والاتصالات': 'ict', 'المهارات المهنية': 'professional-skills',
+  'القيم واحترام الآخر': 'values', 'التربية البدنية والصحية': 'physical-health',
+  'التربية الموسيقية': 'music', 'أنشطة التوكاتسو': 'tokkatsu',
 };
 const SUBJECT_DESC = {
   'اللغة العربية': 'نحو وأدب وتعبير', 'اللغة الإنجليزية': 'لغة ومحادثة وقواعد',
@@ -226,6 +248,12 @@ const SUBJECT_DESC = {
   'الإحصاء': 'بيانات واحتمالات', 'الدراسات الاجتماعية': 'مجتمع وتاريخ وجغرافيا',
   'التربية الوطنية': 'مواطنة وانتماء', 'العلوم المتكاملة': 'علوم مترابطة وتطبيق',
   'الجيولوجيا وعلوم البيئة': 'أرض وصخور وبيئة',
+  'تكنولوجيا المعلومات والاتصالات': 'مهارات رقمية وتطبيق',
+  'المهارات المهنية': 'مهارات عملية وحياتية',
+  'القيم واحترام الآخر': 'قيم وأخلاق وتعاون',
+  'التربية البدنية والصحية': 'نشاط وصحة ولياقة',
+  'التربية الموسيقية': 'إيقاع ولحن وتذوق',
+  'أنشطة التوكاتسو': 'أنشطة جماعية وبناء شخصية',
 };
 const SubjectIcon = (name) => {
   const id = SUBJECT_ICON_ID[name];
@@ -811,18 +839,18 @@ async function renderPublic(opts) {
   <section class="section home-stages" id="stages" aria-labelledby="stages-title">
     <div class="section-head">
       <span class="section-kicker">المراحل التعليمية</span>
-      <h2 id="stages-title">مرحلتان، منظومة واحدة</h2>
+      <h2 id="stages-title">ثلاث مراحل، منظومة واحدة</h2>
       <p>اختر مرحلة ابنك، وستجد مواده ومجموعاته ومتابعته منظمة في مكان واحد.</p>
       <div class="gold-rule"></div>
     </div>
     <div class="stages-grid">
       ${ACADEMIC_STAGES.map((st, i) => `
       <article class="stage-card">
-        <span class="stage-ico">${icon(i === 0 ? 'book' : 'groups', 'ico-md')}</span>
+        <span class="stage-ico">${icon(['book','groups','home'][i] || 'book', 'ico-md')}</span>
         <h3>${esc(st.label)}</h3>
         <div class="stage-grades">${st.grades.map((g) => `<span>${esc(g)}</span>`).join('')}</div>
         <p>${st.subjects.length} مادة متاحة في هذه المرحلة، بمجموعات ومواعيد معلنة ومتابعة حضور وتقارير لولي الأمر.</p>
-        <a class="btn" href="#register">سجّل في ${esc(st.label.replace('المرحلة ', ''))} ←</a>
+        <a class="btn" href="#register" data-stage-register="${esc(st.label)}">سجّل في ${esc(st.label.replace('المرحلة ', ''))} ←</a>
       </article>`).join('')}
     </div>
   </section>
@@ -940,7 +968,7 @@ async function renderPublic(opts) {
         <h3>الطالب</h3>
         <ol>
           <li>من «مواد مَدار» اضغط المادة التي تريدها، أو املأ «طلب تسجيل طالب جديد» مباشرة.</li>
-          <li>اختر المرحلة (إعدادية/ثانوية) ثم الصف ثم المادة، واكتب اسمك واسم ولي الأمر ورقم واتساب.</li>
+          <li>اختر المرحلة (ابتدائية/إعدادية/ثانوية) ثم الصف ثم المادة، واكتب اسمك واسم ولي الأمر ورقم واتساب.</li>
           <li>أرسل الطلب — سيصل لإدارة مَدار ولمعلم المادة، وسيتواصل معك فريق مَدار لتأكيد التسجيل والمجموعة.</li>
           <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «طالب» بنفس بياناتك، وبعد ربط الإدارة لحسابك ستفتح لوحتك: مجموعاتك ومواعيدها وحضورك واشتراكاتك والدروس والامتحانات.</li>
           <li>الشروحات والتنزيلات تجدها في صفحة كل مادة من زر «الشروحات والتنزيلات».</li>
@@ -995,7 +1023,7 @@ async function renderPublic(opts) {
       <details><summary>أنشأت حسابًا ولم تفتح لوحتي، لماذا؟</summary>
         <p>لأن الحساب يحتاج اعتماد مدير مَدار وربطه ببياناتك من قسم «الحسابات» — خاصة المعلم الجديد وولي الأمر. بعد الربط سجّل دخولك وستفتح لوحتك حسب دورك.</p></details>
       <details><summary>ما المواد والمراحل المتاحة؟</summary>
-        <p>مَدار للمرحلتين الإعدادية والثانوية، وموادها ظاهرة كلها في قسم «مواد مَدار» — منها اللغة العربية والإنجليزية والفرنسية (فرع «الجنرال») والألمانية والإيطالية والإسبانية والرياضيات والعلوم والفيزياء والكيمياء والأحياء والتاريخ والجغرافيا وغيرها. اضغط أي مادة لفتح صفحتها والتسجيل فيها.</p></details>
+        <p>مَدار للمراحل الابتدائية والإعدادية والثانوية، وموادها ظاهرة كلها في قسم «مواد مَدار» — منها اللغة العربية والإنجليزية والفرنسية (فرع «الجنرال») والألمانية والإيطالية والإسبانية والرياضيات والعلوم والفيزياء والكيمياء والأحياء والتاريخ والجغرافيا وغيرها. اضغط أي مادة لفتح صفحتها والتسجيل فيها.</p></details>
       <details><summary>كيف أعرف مواعيد مجموعتي؟</summary>
         <p>مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة في «مجموعاتي/أبنائي» بعد تسجيل الدخول وربط الحساب.</p></details>
       <details><summary>أين أجد الشروحات والملفات؟</summary>
@@ -1253,17 +1281,19 @@ function renderSubjectButtons(subjects) {
 
 /* خيارات المادة لمرحلة: من قاعدة البيانات إن توفرت، وإلا من
    الهيكل الأكاديمي المدمج حتى لا تكون القائمة فارغة أبدًا. */
-function regSubjectOptionsHTML(stageLabel) {
-  const stageNames = (stageByLabel(stageLabel) || { subjects: [] }).subjects
+function regSubjectOptionsHTML(stageLabel, gradeLabel) {
+  const stageNames = subjectsForGrade(stageByLabel(stageLabel), gradeLabel)
     .map((n) => subjectDisplayName(n));
-  const dbSubjects = state.subjects.filter((x) => x.stage_label === stageLabel ||
-    (!x.stage_label && stageNames.includes(subjectDisplayName(x.name_ar))));
+  const dbSubjects = state.subjects.filter((x) =>
+    stageNames.map(subjectDisplayName).includes(subjectDisplayName(x.name_ar)) &&
+    (x.stage_label === stageLabel || !x.stage_label));
   const stage = stageByLabel(stageLabel);
   if (!stage) return '<option value="">— اختر المرحلة أولًا —</option>';
   /* دمج مواد قاعدة البيانات مع مواد المرحلة الأساسية: التسجيل متاح
      لأي مادة حتى لو غابت من البذرة، واسم المادة يصل مع الطلب دائمًا. */
   const seen = new Set(dbSubjects.map((x) => subjectDisplayName(x.name_ar)));
-  const localMissing = stage.subjects.filter((n) => !seen.has(subjectDisplayName(n)));
+  const localMissing = subjectsForGrade(stage, gradeLabel)
+    .filter((n) => !seen.has(subjectDisplayName(n)));
   return '<option value="">— اختر المادة —</option>' +
     dbSubjects.map((x) =>
       `<option value="${esc(x.id)}" data-branch-id="${esc(x.branch_id || '')}" data-subject-name="${esc(x.name_ar)}">${esc(x.name_ar)}</option>`).join('') +
@@ -1350,7 +1380,7 @@ function syncRegAcademic(keepSubject) {
     : '<option value="">— اختر المرحلة أولًا —</option>';
   if (stage && stage.grades.includes(prevGrade)) gradeSel.value = prevGrade;
   subjectSel.disabled = !stage;
-  subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value);
+  subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value, gradeSel.value);
   if (prevSubject) subjectSel.value = prevSubject;
   if (!subjectSel.value && prevSubjectName) {
     const match = [...subjectSel.options].find((o) =>
@@ -1363,6 +1393,12 @@ function setupRegAcademic() {
   const stageSel = $('#reg-stage');
   if (!stageSel) return;
   stageSel.addEventListener('change', () => syncRegAcademic(false));
+  const gradeSel = $('#reg-grade');
+  if (gradeSel) gradeSel.addEventListener('change', () => syncRegAcademic(true));
+  $$('[data-stage-register]').forEach((a) => a.addEventListener('click', () => {
+    stageSel.value = a.dataset.stageRegister;
+    syncRegAcademic(false);
+  }));
   const changeBtn = $('#reg-subject-change');
   if (changeBtn) changeBtn.addEventListener('click', unlockRegistrationSubject);
   syncRegAcademic(false);
@@ -1386,13 +1422,13 @@ const requestedTypeLabel = (pr) => {
   if (pr.requested_grade) parts.push(pr.requested_grade);
   return parts.join(' — ');
 };
-/* مواد المعلم: كل مواد مَدار للمرحلتين مع بيان مرحلة كل مادة */
+/* مواد المعلم: كل مواد مَدار للمراحل الثلاث مع بيان مرحلة كل مادة */
 function teacherSubjectOptionsHTML() {
   const short = (label) => label.replace('المرحلة ', '');
   return '<option value="">— اختر المادة التي تدرّسها —</option>' +
     publicSubjects().map((x) => {
       const stages = Object.keys(x.byStage || {});
-      const note = stages.length > 1 ? 'المرحلتان' : stages.length ? short(stages[0]) : '';
+      const note = stages.length > 1 ? stages.map(short).join(' + ') : stages.length ? short(stages[0]) : '';
       return `<option value="${esc(x.name)}">${esc(x.name)}${note ? ' (' + esc(note) + ')' : ''}</option>`;
     }).join('');
 }
@@ -1410,7 +1446,7 @@ function setupSignupType() {
         stage.grades.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('')
       : '<option value="">— اختر المرحلة أولًا —</option>';
     subjectSel.disabled = !stage;
-    subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value);
+    subjectSel.innerHTML = regSubjectOptionsHTML(stageSel.value, gradeSel.value);
   };
   const sync = () => {
     const type = form.elements.account_type.value;
@@ -3022,7 +3058,7 @@ async function adminDashboard(root) {
             <span class="muted small">الملفات ←</span>
           </button>
           <button type="button" class="activity-row" data-go="branches">
-            <span>الأقسام والمواد: <b>${state.branches.length} قسم</b> و<b>${distinctSubjects} مادة</b> للمرحلتين الإعدادية والثانوية</span>
+            <span>الأقسام والمواد: <b>${state.branches.length} قسم</b> و<b>${distinctSubjects} مادة</b> للمراحل الابتدائية والإعدادية والثانوية</span>
             <span class="muted small">الأقسام والمواد ←</span>
           </button>
         </div>
