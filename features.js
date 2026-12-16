@@ -1515,12 +1515,27 @@
       if(page){page.dataset.subjectName=btn.dataset.registerSubject;checkPermission(btn.dataset.registerSubject);}
     },50);
   },true);
-  if(location.hash.indexOf('#subject/')===0){
-    setTimeout(function(){
-      var page=document.getElementById('subject-page');
-      var map={french:'اللغة الفرنسية',german:'اللغة الألمانية',arabic:'اللغة العربية',english:'اللغة الإنجليزية',math:'الرياضيات',science:'العلوم',physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',history:'التاريخ',geography:'الجغرافيا',social:'الدراسات الاجتماعية',philosophy:'الفلسفة والمنطق',religion:'التربية الدينية',computer:'الحاسب الآلي'};
-      var slug=location.hash.split('/')[1];
-      if(page&&map[slug]){page.dataset.subjectName=map[slug];checkPermission(map[slug]);}
-    },600);
+  /* رابط مباشر لصفحة مادة (#subject/french أو /french): افتح الصفحة
+     نفسها عند التحميل، لا تكتفِ بفحص الصلاحية. ننتظر رسم الصفحة
+     العامة أولًا ثم نفتح المادة المطلوبة. */
+  function openSubjectFromHash(){
+    if(location.hash.indexOf('#subject/')!==0) return;
+    var map={french:'اللغة الفرنسية',german:'اللغة الألمانية',arabic:'اللغة العربية',english:'اللغة الإنجليزية',math:'الرياضيات',science:'العلوم',physics:'الفيزياء',chemistry:'الكيمياء',biology:'الأحياء',history:'التاريخ',geography:'الجغرافيا',social:'الدراسات الاجتماعية',philosophy:'الفلسفة والمنطق',religion:'التربية الدينية',computer:'الحاسب الآلي'};
+    var slug=location.hash.split('/')[1];
+    if(!map[slug]) return;
+    var tries=0;
+    var timer=setInterval(function(){
+      tries++;
+      var ready=document.getElementById('branches-box')||document.querySelector('.app-shell');
+      if(ready||tries>40){
+        clearInterval(timer);
+        if(window.AlManssaSubjectUI&&window.AlManssaSubjectUI.open){
+          window.AlManssaSubjectUI.open(map[slug]);
+          checkPermission(map[slug]);
+        }
+      }
+    },150);
   }
+  openSubjectFromHash();
+  window.addEventListener('hashchange',openSubjectFromHash);
 })();

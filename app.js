@@ -5,6 +5,25 @@
    ============================================================ */
 'use strict';
 
+/* مسارات مباشرة نظيفة (/register /french /privacy...) تُحوَّل
+   لقسمها داخل التطبيق بدل 404 أو الرجوع للرئيسية. */
+(function mapCleanPath() {
+  const routes = {
+    '/register': '#register', '/branches': '#branches',
+    '/login': '#login', '/signup': '#signup',
+    '/howto': '#howto', '/faq': '#faq', '/privacy': '#privacy',
+    '/french': '#subject/french',
+  };
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  let target = routes[path];
+  if (!target && path.startsWith('/subject/')) {
+    target = '#subject/' + path.split('/')[2];
+  }
+  if (target && !location.hash) {
+    history.replaceState(null, '', '/' + target);
+  }
+})();
+
 /* ---------------- أدوات عامة ---------------- */
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -539,7 +558,7 @@ const panelReturnBtn = (cls) => state.profile
    فيبقى الزائر في الأعلى وكأن الرابط لا يعمل. لذا نمرّر للقسم
    بأنفسنا بعد الرسم، ونعيد التمرير بعد تحميل المواد (يتغير طول
    الصفحة) ما لم يكن الزائر قد بدأ التفاعل بنفسه. */
-const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq'];
+const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy'];
 let userInteracted = false;
 ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) =>
   window.addEventListener(ev, () => { userInteracted = true; }, { passive: true, once: true }));
@@ -661,6 +680,10 @@ async function renderPublic(opts) {
             </div></div>
           <div class="field"><label>ملاحظات</label>
             <textarea name="note" placeholder="أي معلومة تساعدنا في خدمتك أفضل (اختياري)"></textarea></div>
+          <label class="consent-check" style="display:flex;gap:10px;align-items:flex-start;line-height:1.8;font-weight:600">
+            <input type="checkbox" name="parent_consent" required style="margin-top:6px;width:20px;height:20px;flex:0 0 auto">
+            <span>أنا ولي الأمر، أو أرسل الطلب بموافقته، وأوافق على استخدام بيانات الطالب وولي الأمر ورقم الواتساب للتواصل بشأن التسجيل والمجموعة والمتابعة فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.</span>
+          </label>
           <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إرسال طلب التسجيل</button>
         </form>
       </div>
@@ -758,12 +781,31 @@ async function renderPublic(opts) {
         <p>تواصل مع إدارة مَدار من رقم الواتساب المسجل لديها لإعادة تعيين كلمة مرور حسابك، ولا تشارك كلمة مرورك أو الرمز السري مع أي شخص.</p></details>
     </div>
   </section>
+  <section class="section" id="privacy" style="padding-top:0">
+    <div class="section-head">
+      <h2>سياسة الخصوصية وبيانات الطلاب</h2>
+      <p>نجمع أقل قدر لازم لتسجيل الطالب ومتابعته، ولا نبيع البيانات ولا نشاركها لأغراض تسويقية.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="card" style="line-height:2">
+      <h3>ما الذي نجمعه؟</h3>
+      <p>في طلب التسجيل: اسم الطالب، اسم ولي الأمر، رقم واتساب للتواصل، المرحلة والصف والمادة المطلوبة، وملاحظة اختيارية يكتبها ولي الأمر. لا نطلب في طلب التسجيل رقمًا قوميًا أو عنوانًا أو بيانات دفع.</p>
+      <h3>لماذا نستخدمه؟</h3>
+      <p>للتواصل بشأن طلب التسجيل وتحديد المجموعة، ثم لمتابعة الحضور والغياب والاشتراكات وإرسال تقارير ولي الأمر داخل مَدار. رسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</p>
+      <h3>موافقة ولي الأمر</h3>
+      <p>إرسال طلب تسجيل طالب يتطلب تأكيد أن المرسل هو ولي الأمر أو يرسل بموافقته. إن وصلنا طلب دون موافقة ولي الأمر، يمكنه التواصل مع إدارة مَدار لطلب حذف الطلب وبياناته.</p>
+      <h3>من يرى البيانات؟</h3>
+      <p>إدارة مَدار ترى طلبات التسجيل كلها، ومعلم المادة يرى طلبات مادته فقط. الطالب وولي الأمر يريان بياناتهما المرتبطة بحسابيهما فقط بعد اعتماد الإدارة وربط الحساب. الحماية على الخادم بصلاحيات حسب الدور، لا بمجرد إخفاء الأزرار في الصفحة.</p>
+      <h3>الحذف والتصحيح</h3>
+      <p>يمكن لولي الأمر طلب تصحيح بيانات ابنه أو حذف طلب لم يكتمل تسجيله بالتواصل مع إدارة مَدار من رقم الواتساب المسجل لديها.</p>
+    </div>
+  </section>
   <footer class="footer">
     <img class="footer-logo" src="assets/logo/logo-white.svg" alt="مَدار" />
     <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
     <nav class="footer-links" aria-label="روابط مَدار">
       <a href="#branches">مواد مَدار</a><a href="#register">طلب تسجيل طالب</a>
-      <a href="#howto">طريقة استخدام مَدار والتسجيل</a><a href="#faq">الأسئلة الشائعة</a>
+      <a href="#howto">طريقة استخدام مَدار والتسجيل</a><a href="#faq">الأسئلة الشائعة</a><a href="#privacy">سياسة الخصوصية</a>
     </nav>
     ${state.profile
       ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`
@@ -1254,6 +1296,10 @@ async function submitRegistration(e) {
     note: f.elements.note.value.trim() || null,
     status: 'new',
   };
+  if (!f.elements.parent_consent || !f.elements.parent_consent.checked) {
+    toastErr('لإرسال الطلب يلزم تأكيد موافقة ولي الأمر على استخدام البيانات للتواصل بشأن التسجيل.');
+    return;
+  }
   if (!payload.student_name || !payload.parent_name || !payload.phone ||
       !payload.stage_label || !payload.grade_label || !payload.subject_name) {
     toastErr('من فضلك أكمل البيانات: الطالب وولي الأمر والهاتف والمرحلة والصف والمادة.');
@@ -1740,6 +1786,13 @@ async function enterApp(user) {
       return;
     }
     state.profile = profile;
+    /* رابط قسم عام مباشر من صفحة الروابط (#register/#branches/#faq
+       #login/#signup/#privacy/#subject/...): افتح القسم المقصود مع
+       بقاء الجلسة، لا تسحب الزائر للوحته وكأن الرابط رجع للرئيسية. */
+    if (!state.managerLoginEmail && /^#(register|branches|howto|faq|privacy|login|signup|auth|subject\/)/.test(location.hash)) {
+      await renderPublic({ keepSession: true });
+      return;
+    }
     /* بوابة الرمز للإدارة والمعلمين فقط — قبل عرض لوحاتهما */
     if ((profile.role === 'admin' || profile.role === 'teacher') &&
         window.AlManssaPin && !window.AlManssaPin.isUnlocked()) {
