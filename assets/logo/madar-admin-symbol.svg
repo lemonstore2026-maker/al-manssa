@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MADAR ADMIN">
+<title>MADAR ADMIN — مَدار إدارة</title>
+<rect x="2" y="2" width="60" height="60" rx="15" fill="#142B3A"/>
+<g fill="none" stroke-linecap="round">
+  <ellipse cx="32" cy="32" rx="21" ry="9.5" stroke="#008B8B" stroke-width="3" transform="rotate(-24 32 32)"/>
+  <path d="M17 45h30" stroke="#E3ECEB" stroke-width="3" opacity=".55"/>
+  <path d="M22 50h20" stroke="#008B8B" stroke-width="3"/>
+</g>
+<circle cx="32" cy="32" r="6.5" fill="#008B8B"/>
+<circle cx="32" cy="32" r="2.6" fill="#FFFFFF"/>
+<circle cx="49.5" cy="20.5" r="3.2" fill="#FFFFFF"/>
+</svg>

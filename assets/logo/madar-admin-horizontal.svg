@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 84" role="img" aria-label="مَدار إدارة | MADAR ADMIN">
+<title>مَدار إدارة | MADAR ADMIN — مركز إدارة المنظومة التعليمية</title>
+<g>
+  <rect x="2" y="10" width="64" height="64" rx="16" fill="#142B3A"/>
+  <g fill="none" stroke-linecap="round">
+    <ellipse cx="34" cy="42" rx="21" ry="9.5" stroke="#008B8B" stroke-width="3" transform="rotate(-24 34 42)"/>
+    <path d="M19 55h30" stroke="#E3ECEB" stroke-width="3" opacity=".55"/>
+    <path d="M24 60h20" stroke="#008B8B" stroke-width="3"/>
+  </g>
+  <circle cx="34" cy="42" r="6.5" fill="#008B8B"/>
+  <circle cx="34" cy="42" r="2.6" fill="#FFFFFF"/>
+  <circle cx="51.5" cy="30.5" r="3.2" fill="#FFFFFF"/>
+</g>
+<text x="80" y="40" font-family="Cairo, 'Segoe UI', sans-serif" font-size="30" font-weight="800" letter-spacing="3" fill="#FFFFFF">MADAR</text>
+<text x="82" y="63" font-family="Cairo, 'Segoe UI', sans-serif" font-size="14" font-weight="700" letter-spacing="7" fill="#008B8B">ADMIN</text>
+<text x="332" y="40" text-anchor="end" font-family="Cairo, sans-serif" font-size="25" font-weight="800" fill="#FFFFFF">مَدار إدارة</text>
+<text x="332" y="64" text-anchor="end" font-family="Cairo, sans-serif" font-size="13.5" font-weight="600" fill="#B9CBD2">مركز إدارة المنظومة التعليمية</text>
+</svg>
