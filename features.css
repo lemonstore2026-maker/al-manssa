@@ -434,3 +434,67 @@ body.pin-locked #feat-dock{visibility:hidden}
   #feat-dock .float-btn,#dock-tools,#assistant-panel:not([hidden]){animation:none;transition:none}
   #quran-fab.playing .fab-play{animation:none}
 }
+
+/* صفحة دخول الإدارة والمعلمين بالرمز السري — اللون الأساسي MADAR Premium:
+   كحلي #142B3A مع تدرج فيروزي #075E63/#087F83 (طلب محمود 2026-12-16) */
+#pin-gate{
+  background:
+    radial-gradient(720px 460px at 85% -10%, rgba(18,175,165,.38), transparent 62%),
+    radial-gradient(640px 520px at 8% 112%, rgba(233,184,91,.16), transparent 60%),
+    linear-gradient(135deg,#142B3A 0%,#075E63 58%,#087F83 100%);
+  overflow:hidden;
+}
+#pin-gate::before,#pin-gate::after{
+  content:"";position:absolute;border-radius:50%;pointer-events:none;
+  border:1.5px solid rgba(168,220,215,.22);
+}
+#pin-gate::before{width:560px;height:560px;inset-inline-start:-190px;top:-230px;
+  box-shadow:0 0 0 46px rgba(18,175,165,.05),0 0 0 96px rgba(18,175,165,.035)}
+#pin-gate::after{width:420px;height:420px;inset-inline-end:-150px;bottom:-210px;
+  border-color:rgba(233,184,91,.20);
+  box-shadow:0 0 0 38px rgba(233,184,91,.045),0 0 0 80px rgba(233,184,91,.03)}
+#pin-gate .pin-card{
+  position:relative;z-index:1;overflow:hidden;
+  background:#FFFFFF;color:#203B40;
+  border:1px solid rgba(168,220,215,.55);border-top:0;border-radius:24px;
+  box-shadow:0 30px 80px rgba(8,28,38,.45),0 4px 18px rgba(8,28,38,.22);
+}
+#pin-gate .pin-card::before{
+  content:"";position:absolute;inset-inline:0;top:0;height:6px;
+  background:linear-gradient(90deg,#142B3A 0%,#075E63 38%,#087F83 68%,#12AFA5 88%,#E9B85B 100%);
+}
+#pin-gate .pin-card h2{color:#142B3A;font-weight:900}
+#pin-gate .pin-card .muted{color:#4E666D;line-height:1.85}
+#pin-gate .pin-card input{
+  background:#F5F8F8;color:#142B3A;
+  border:1.5px solid #CFE3E1;border-radius:14px;outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease,background .15s ease;
+}
+#pin-gate .pin-card input::placeholder{color:#7B898D;letter-spacing:0}
+#pin-gate .pin-card input:focus{
+  background:#FFFFFF;border-color:#087F83;
+  box-shadow:0 0 0 4px rgba(8,127,131,.16);
+}
+#pin-gate .pin-err{color:#C0393F}
+#pin-gate .pin-card .btn-gold{
+  background:linear-gradient(135deg,#075E63 0%,#087F83 100%);
+  color:#FFFFFF;border:1px solid transparent;border-radius:14px;
+  box-shadow:0 12px 26px rgba(7,94,99,.32);
+  transition:filter .15s ease,transform .15s ease,box-shadow .15s ease;
+}
+#pin-gate .pin-card .btn-gold:hover{
+  background:linear-gradient(135deg,#142B3A 0%,#075E63 100%);
+  filter:brightness(1.04);transform:translateY(-1px);
+  box-shadow:0 16px 32px rgba(20,43,58,.36);
+}
+#pin-gate .pin-card .btn-gold:active{transform:translateY(0)}
+#pin-gate .pin-card .btn-gold:focus-visible,
+#pin-gate .pin-card .btn-ghost:focus-visible{
+  outline:3px solid rgba(233,184,91,.75);outline-offset:2px;
+}
+#pin-gate .pin-card .btn-ghost{color:#075E63;border-radius:14px}
+#pin-gate .pin-card .btn-ghost:hover{background:#E2F5F2;color:#142B3A}
+@media (prefers-reduced-motion:reduce){
+  #pin-gate .pin-card .btn-gold,#pin-gate .pin-card input{transition:none}
+  #pin-gate .pin-card .btn-gold:hover{transform:none}
+}
