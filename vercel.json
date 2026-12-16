@@ -49,6 +49,10 @@
     { "source": "/terms", "destination": "/#terms", "permanent": false },
     { "source": "/teachers", "destination": "/#teachers", "permanent": false },
     { "source": "/subjects", "destination": "/#subjects", "permanent": false },
-    { "source": "/courses", "destination": "/#courses", "permanent": false }
+    { "source": "/courses", "destination": "/#courses", "permanent": false },
+    { "source": "/signup", "destination": "/#signup", "permanent": false },
+    { "source": "/branches", "destination": "/#branches", "permanent": false },
+    { "source": "/howto", "destination": "/#howto", "permanent": false },
+    { "source": "/faq", "destination": "/#faq", "permanent": false }
   ]
 }
