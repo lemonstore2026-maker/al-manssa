@@ -513,3 +513,11 @@ create policy subject_files_storage_read on storage.objects
     )
   );
 -- سياسة الكتابة القائمة (subject_files_storage_write: أدمن/معلم) تبقى كما هي.
+
+-- إصلاح صلاحيات الزائر (2026-12-16): سياسات القراءة العامة تستدعي هذه
+-- الدوال، وبدون منح التنفيذ للزائر يفشل قراءة الباقات وملفات الشروحات.
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.current_teacher_id() to anon, authenticated;
+grant execute on function public.current_student_id() to anon, authenticated;
+grant execute on function public.current_parent_id() to anon, authenticated;
+grant execute on function public.has_library_access(text, text, text) to anon, authenticated;
