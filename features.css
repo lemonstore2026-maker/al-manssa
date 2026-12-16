@@ -323,3 +323,114 @@ body.pin-locked #feat-dock{visibility:hidden}
  border-radius:14px;padding:13px 14px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;
  box-shadow:0 8px 22px rgba(240,90,90,.35)}
 #q-resume[hidden]{display:none}
+
+/* ---------- أزرار عائمة منفصلة: إدارة / قرآن / أدوات / مساعد ----------
+   كل زر مستقل وقابل للسحب وحفظ مكانه؛ التقويم وحده داخل الأدوات. */
+#feat-dock{position:fixed;inset:0;z-index:920;display:block;width:auto;max-width:none;
+ padding:0;pointer-events:none;cursor:default;touch-action:auto}
+#feat-dock .float-btn,#feat-dock .float-tools-wrap{pointer-events:auto}
+#feat-dock .float-btn{
+  position:fixed;right:18px;left:auto;z-index:920;
+  display:flex;align-items:center;gap:10px;box-sizing:border-box;
+  font-family:inherit;text-decoration:none;cursor:grab;
+  touch-action:none;user-select:none;-webkit-user-select:none;
+  box-shadow:0 10px 26px rgba(20,43,58,.28);
+  transition:transform .15s ease,background .15s ease,border-color .15s ease;
+}
+#feat-dock .float-btn:hover{transform:translateY(-1px)}
+#feat-dock .float-btn:focus-visible{outline:3px solid #C6A15B;outline-offset:3px}
+#feat-dock .float-dragging{cursor:grabbing!important;opacity:.95;
+ filter:drop-shadow(0 14px 28px rgba(20,43,58,.35));transition:none}
+#feat-dock .float-svg{width:24px;height:24px;display:block;flex:none}
+#feat-dock .fab-ico{display:grid;place-items:center;color:inherit;font-size:0;line-height:0}
+#feat-dock .fab-txt{display:flex;flex-direction:column;flex:1;font-weight:900;font-size:15px;line-height:1.25}
+#feat-dock .fab-txt small{font-weight:700;font-size:11px;opacity:.82}
+#feat-dock .float-mini-label{font-size:10.5px;font-weight:900;line-height:1.1}
+/* مَدار إدارة: كبسولة كحلية مستقلة خارج الأدوات */
+#control-fab.float-admin{bottom:226px;width:198px;min-height:58px;border-radius:999px;
+ padding:8px 16px 8px 12px;background:#142B3A;color:#fff;border:2px solid #C6A15B}
+#control-fab.float-admin:hover{background:#075E63}
+#control-fab.float-admin .fab-ico{color:#A8DCD7}
+#control-fab.float-admin .fab-txt small{color:#A8DCD7;letter-spacing:.04em}
+/* القرآن: كبسولة فيروزية مستقلة وحدها */
+#quran-fab.float-quran{bottom:158px;width:198px;min-height:58px;border-radius:999px;
+ padding:8px 12px 8px 10px;background:#087F83;color:#FFF8EF;border:2px solid #C6A15B;text-align:start}
+#quran-fab.float-quran:hover{background:#075E63}
+#quran-fab.float-quran .fab-ico{color:#A8DCD7}
+#quran-fab.float-quran .fab-txt{color:#FFF8EF}
+#quran-fab.float-quran .fab-txt small{color:#A8DCD7}
+#quran-fab .fab-play{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+ background:#F05A5A;color:#fff;flex:none}
+#quran-fab .fab-play .float-svg{width:17px;height:17px}
+#quran-fab.playing{border-color:#F05A5A}
+#quran-fab.playing .fab-play{animation:q-pulse 1.2s ease-in-out infinite}
+/* الأدوات: أيقونة دائرية فيها التقويم وإرجاع الأماكن */
+#dock-tools-wrap.float-tools-wrap{position:fixed;right:18px;bottom:90px;z-index:921;
+ width:58px;height:58px}
+#dock-fab.float-tools{position:absolute;inset:0;right:auto;bottom:auto;width:58px;height:58px;
+ border-radius:50%;padding:6px 2px;background:#fff;color:#075E63;border:2px solid #A8DCD7;
+ flex-direction:column;justify-content:center;gap:1px}
+#dock-fab.float-tools:hover{background:#E2F5F2;border-color:#087F83}
+#dock-tools-wrap.tools-open #dock-fab{background:#142B3A;color:#fff;border-color:#C6A15B}
+#dock-fab .float-svg{width:22px;height:22px}
+#dock-tools{position:absolute;right:0;bottom:calc(100% + 10px);width:218px;
+ max-width:calc(100vw - 24px);display:flex;flex-direction:column;gap:8px;pointer-events:auto;
+ animation:float-pop .16s ease-out}
+#dock-tools[hidden]{display:none!important}
+#dock-tools-wrap.menu-below #dock-tools{bottom:auto;top:calc(100% + 10px)}
+#cal-fab{width:100%;min-height:54px;display:flex;align-items:center;gap:10px;background:#fff;
+ color:#203B40;border:1.5px solid #A8DCD7;border-radius:16px;padding:8px 13px;cursor:pointer;
+ font-family:inherit;text-align:start;box-shadow:0 8px 22px rgba(20,43,58,.20)}
+#cal-fab:hover{background:#FFF8EF;border-color:#087F83}
+#cal-fab:focus-visible,#dock-reset:focus-visible{outline:3px solid rgba(198,161,91,.7);outline-offset:2px}
+#cal-fab .fab-ico{color:#087F83}
+#cal-fab .fab-txt{color:#203B40}
+#cal-fab .fab-txt small{color:#718487}
+#dock-reset{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin:0;
+ background:rgba(255,248,239,.97);color:#075E63;border:1px solid #A8DCD7;border-radius:999px;
+ width:auto;height:auto;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;
+ font-family:inherit;box-shadow:0 4px 14px rgba(20,43,58,.16)}
+#dock-reset .float-svg{width:15px;height:15px}
+#dock-reset:hover{background:#A8DCD7;color:#142B3A}
+/* المساعد: أيقونة منبثقة وحدها، التأشير أو الضغط يخرج المحادثة */
+#assistant-fab.float-assistant{bottom:18px;width:58px;height:58px;border-radius:50%;
+ padding:6px 2px;background:#F05A5A;color:#fff;border:2px solid #C6A15B;
+ flex-direction:column;justify-content:center;gap:1px}
+#assistant-fab.float-assistant:hover{background:#d94a4a}
+#assistant-fab .float-svg{width:23px;height:23px}
+/* اللوحات تنبثق بجوار زرها على الشاشات الواسعة */
+#quran-panel,#cal-panel,#assistant-panel{bottom:auto;z-index:930}
+@keyframes float-pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+#assistant-panel:not([hidden]){animation:float-pop .18s ease-out}
+#assistant-panel.panel-pop-left{transform-origin:bottom right}
+#assistant-panel.panel-pop-right{transform-origin:bottom left}
+.feat-close{display:grid;place-items:center}
+.feat-close .float-svg{width:17px;height:17px}
+.q-controls button{display:grid;place-items:center}
+.q-controls button .float-svg{width:21px;height:21px}
+#q-play .float-svg{width:27px;height:27px}
+body.pin-locked #feat-dock{visibility:hidden}
+@media (max-width:640px){
+  /* موبايل: أربع أيقونات دائرية مدمجة في عمود واحد بلا تداخل */
+  #feat-dock .float-btn{right:12px}
+  #control-fab.float-admin,#quran-fab.float-quran{width:58px;height:58px;min-height:58px;
+   border-radius:50%;padding:6px 2px;flex-direction:column;justify-content:center;gap:1px}
+  #control-fab.float-admin{bottom:212px}
+  #quran-fab.float-quran{bottom:146px}
+  #dock-tools-wrap.float-tools-wrap{right:12px;bottom:80px;width:56px;height:56px}
+  #dock-fab.float-tools{width:56px;height:56px}
+  #assistant-fab.float-assistant{bottom:14px;width:56px;height:56px}
+  #control-fab .fab-txt,#quran-fab .fab-txt{flex:none;font-size:9.5px;line-height:1.1;text-align:center;white-space:nowrap}
+  #control-fab .fab-txt small,#quran-fab .fab-txt small{display:none}
+  #control-fab .float-svg,#quran-fab .float-svg{width:21px;height:21px}
+  #quran-fab .fab-play{position:absolute;top:-3px;inset-inline-end:-3px;width:21px;height:21px;
+   border:2px solid #FFF8EF}
+  #quran-fab .fab-play .float-svg{width:11px;height:11px}
+  #quran-panel,#cal-panel,#assistant-panel{inset-inline:0;top:auto;bottom:0;width:100%;
+   max-height:86dvh;border-radius:22px 22px 0 0}
+  body{padding-bottom:82px}
+}
+@media (prefers-reduced-motion:reduce){
+  #feat-dock .float-btn,#dock-tools,#assistant-panel:not([hidden]){animation:none;transition:none}
+  #quran-fab.playing .fab-play{animation:none}
+}

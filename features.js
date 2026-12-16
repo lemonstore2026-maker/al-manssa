@@ -129,10 +129,10 @@
       a: 'مدير مَدار يدخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول بالميل وكلمة المرور والرمز السري. من لوحته: طلبات التسجيل، الحسابات والاعتماد والربط، و«إدارة المواد والمجموعات» بزر إدارة على بطاقة كل مادة وكل مدرس. وزر «العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، و«لوحة الإدارة» يعيده للوحة دون رمز جديد في نفس الجلسة.',
       links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['قران', 'مشغل', 'قارئ', 'سوره', 'منشاوي'],
-      a: 'اضغط زر الأدوات العائم الصغير في زاوية الشاشة ثم «القرآن» لفتح مشغل القرآن الكريم: اختر القارئ من ستة قراء (المنشاوي، محمود علي البنا، الحصري، عبد الباسط، محمد أيوب، علي جابر) واختر السورة واستمع.',
+      a: 'اضغط زر «القرآن» العائم المنفصل في جانب الشاشة لفتح مشغل القرآن الكريم: اختر القارئ من ستة قراء (المنشاوي، محمود علي البنا، الحصري، عبد الباسط، محمد أيوب، علي جابر) واختر السورة واستمع.',
       links: [] },
     { k: ['تقويم', 'مناسبات', 'اجازه', 'امتحان', 'رمضان'],
-      a: 'اضغط زر الأدوات العائم الصغير في زاوية الشاشة ثم «التقويم» لعرض مواعيد الدراسة والامتحانات والمناسبات الإسلامية والقومية في مصر، مع المناسبات القادمة.',
+      a: 'اضغط زر «أدوات» العائم ثم «التقويم» لعرض مواعيد الدراسة والامتحانات والمناسبات الإسلامية والقومية في مصر، مع المناسبات القادمة.',
       links: [] },
     { k: ['سعر', 'اسعار', 'فلوس', 'دفع', 'اشتراكات', 'كام'],
       a: 'لكل مجموعة سعر اشتراك شهري يحدده مدير مَدار أو معلم المادة، ويظهر على بطاقة المجموعة في لوحات الإدارة والمعلم. بعد ربط الحساب يرى الطالب وولي أمره اشتراكه فقط: المستحق والمدفوع والمتبقي وتاريخ الاستحقاق وحالته (مدفوع/جزئي/متأخر)، وتسجَّل الدفعات بإيصالات مرقمة. املأ طلب التسجيل وسيتواصل معك فريق مَدار بسعر مجموعة ابنك وتفاصيل السداد.',
@@ -179,8 +179,33 @@
       });
     });
   }
+  var assistantHoverOpenedAt = 0;
   function wireAssistant() {
-    document.getElementById('assistant-fab').addEventListener('click', function () { togglePanel('assistant-panel'); });
+    var fab = document.getElementById('assistant-fab');
+    var assistantHoverTimer = null;
+    fab.addEventListener('pointerenter', function (e) {
+      /* على أجهزة التأشير الدقيق: التأشير على الأيقونة يخرج المحادثة،
+         بمهلة قصيرة حتى لا تفتح عند المرور العابر أو بدء السحب */
+      if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+      clearTimeout(assistantHoverTimer);
+      assistantHoverTimer = setTimeout(function () {
+        if (fab.classList.contains('float-dragging')) return;
+        var panel = document.getElementById('assistant-panel');
+        if (panel.hidden) {
+          assistantHoverOpenedAt = Date.now();
+          togglePanel('assistant-panel');
+        }
+      }, 220);
+    });
+    ['pointerleave', 'pointerdown'].forEach(function (ev) {
+      fab.addEventListener(ev, function () { clearTimeout(assistantHoverTimer); });
+    });
+    fab.addEventListener('click', function () {
+      /* الضغطة التي تلي الفتح بالتأشير مباشرة لا تغلق المحادثة */
+      if (Date.now() - assistantHoverOpenedAt < 700 &&
+          !document.getElementById('assistant-panel').hidden) return;
+      togglePanel('assistant-panel');
+    });
     document.querySelectorAll('[data-assistant-q]').forEach(function (b) {
       b.addEventListener('click', function () {
         assistantSay('user', b.dataset.assistantQ);
@@ -207,48 +232,70 @@
   };
 
 
-  /* ---------- زر أدوات عائم مدمج قابل للسحب وحفظ مكانه ---------- */
-  var DOCK_POS_KEY = 'al-manssa-tools-fab-pos-v2';
-  var dockSuppressClickUntil = 0;
+  /* ---------- أزرار عائمة منفصلة قابلة للسحب وحفظ مكان كل زر ----------
+     مَدار إدارة وحده، والقرآن وحده، والمساعد أيقونة منبثقة،
+     والتقويم داخل زر الأدوات حتى لا تزدحم الشاشة. */
+  var FLOAT_POS_KEY = 'al-manssa-floating-buttons-pos-v3';
+  var floatSuppressClick = {};
+  var FLOAT_ITEMS = [
+    { key: 'admin', elId: 'control-fab', handleId: 'control-fab' },
+    { key: 'quran', elId: 'quran-fab', handleId: 'quran-fab' },
+    { key: 'tools', elId: 'dock-tools-wrap', handleId: 'dock-fab' },
+    { key: 'assistant', elId: 'assistant-fab', handleId: 'assistant-fab' }
+  ];
   function clampNum(v, min, max) { return Math.max(min, Math.min(max, v)); }
   function dockEl() { return document.getElementById('feat-dock'); }
-  function applyDockPos(left, top, save) {
-    var dock = dockEl(); if (!dock) return;
-    var r = dock.getBoundingClientRect();
+  function floatItem(key) {
+    return FLOAT_ITEMS.filter(function (i) { return i.key === key; })[0];
+  }
+  function loadFloatPositions() {
+    try { return JSON.parse(localStorage.getItem(FLOAT_POS_KEY) || '{}') || {}; }
+    catch (e) { return {}; }
+  }
+  function applyFloatPos(item, left, top, save) {
+    var el = document.getElementById(item.elId); if (!el) return;
+    var r = el.getBoundingClientRect();
     var maxL = Math.max(8, window.innerWidth - r.width - 8);
     var maxT = Math.max(8, window.innerHeight - r.height - 8);
     left = clampNum(left, 8, maxL); top = clampNum(top, 8, maxT);
-    dock.classList.add('dock-custom-pos');
-    dock.style.left = left + 'px'; dock.style.top = top + 'px';
-    dock.style.right = 'auto'; dock.style.bottom = 'auto';
+    el.classList.add('float-custom-pos');
+    el.style.left = left + 'px'; el.style.top = top + 'px';
+    el.style.right = 'auto'; el.style.bottom = 'auto';
+    if (item.key === 'tools') {
+      el.classList.toggle('menu-below', top < 190);
+    }
     if (save) {
       try {
-        localStorage.setItem(DOCK_POS_KEY, JSON.stringify({
+        var all = loadFloatPositions();
+        all[item.key] = {
           xr: maxL > 8 ? (left - 8) / (maxL - 8) : 0,
           yr: maxT > 8 ? (top - 8) / (maxT - 8) : 0
-        }));
+        };
+        localStorage.setItem(FLOAT_POS_KEY, JSON.stringify(all));
       } catch (e) {}
     }
     positionOpenPanels();
   }
-  function restoreDockPos() {
-    var dock = dockEl(); if (!dock) return;
-    var raw = null;
-    try { raw = localStorage.getItem(DOCK_POS_KEY); } catch (e) {}
-    if (!raw) return;
-    try {
-      var pos = JSON.parse(raw), r = dock.getBoundingClientRect();
+  function restoreFloatPositions() {
+    var all = loadFloatPositions();
+    FLOAT_ITEMS.forEach(function (item) {
+      var el = document.getElementById(item.elId), pos = all[item.key];
+      if (!el || !pos) return;
+      var r = el.getBoundingClientRect();
       var maxL = Math.max(8, window.innerWidth - r.width - 8);
       var maxT = Math.max(8, window.innerHeight - r.height - 8);
-      applyDockPos(8 + clampNum(Number(pos.xr) || 0, 0, 1) * (maxL - 8),
-                   8 + clampNum(Number(pos.yr) || 0, 0, 1) * (maxT - 8), false);
-    } catch (e) {}
+      applyFloatPos(item,
+        8 + clampNum(Number(pos.xr) || 0, 0, 1) * (maxL - 8),
+        8 + clampNum(Number(pos.yr) || 0, 0, 1) * (maxT - 8), false);
+    });
   }
-  function resetDockPos() {
-    var dock = dockEl(); if (!dock) return;
-    try { localStorage.removeItem(DOCK_POS_KEY); } catch (e) {}
-    dock.classList.remove('dock-custom-pos');
-    dock.style.left = dock.style.top = dock.style.right = dock.style.bottom = '';
+  function resetFloatPositions() {
+    try { localStorage.removeItem(FLOAT_POS_KEY); } catch (e) {}
+    FLOAT_ITEMS.forEach(function (item) {
+      var el = document.getElementById(item.elId); if (!el) return;
+      el.classList.remove('float-custom-pos', 'menu-below');
+      el.style.left = el.style.top = el.style.right = el.style.bottom = '';
+    });
     ['quran-panel','cal-panel','assistant-panel'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.style.left = el.style.top = el.style.right = el.style.bottom = el.style.width = el.style.maxHeight = '';
@@ -256,42 +303,50 @@
     positionOpenPanels();
   }
   function setToolsOpen(open) {
-    var dock = dockEl(), fab = document.getElementById('dock-fab');
+    var wrap = document.getElementById('dock-tools-wrap');
+    var fab = document.getElementById('dock-fab');
     var menu = document.getElementById('dock-tools');
-    if (!dock || !fab || !menu) return;
-    dock.classList.toggle('tools-open', open);
+    if (!wrap || !fab || !menu) return;
+    wrap.classList.toggle('tools-open', open);
     menu.hidden = !open;
     fab.setAttribute('aria-expanded', String(open));
-    fab.setAttribute('aria-label', open
-      ? 'إغلاق أدوات مَدار: القرآن والتقويم والمساعد الآلي'
-      : 'فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي');
-    if (dock.classList.contains('dock-custom-pos')) {
-      var r = dock.getBoundingClientRect();
-      applyDockPos(r.left, r.top, false);
+    fab.setAttribute('aria-label', open ? 'إغلاق الأدوات' : 'فتح الأدوات: التقويم');
+    if (wrap.classList.contains('float-custom-pos')) {
+      var r = wrap.getBoundingClientRect();
+      wrap.classList.toggle('menu-below', r.top < 190);
     }
   }
+  function panelAnchor(el) {
+    if (el.id === 'quran-panel') return document.getElementById('quran-fab');
+    if (el.id === 'assistant-panel') return document.getElementById('assistant-fab');
+    return document.getElementById('dock-fab');
+  }
   function positionPanel(el) {
-    var dock = dockEl(); if (!dock || !el || el.hidden) return;
+    if (!el || el.hidden) return;
     /* على الجوال اللوحة Bottom Sheet نظيفة لا تلاحق مكان الزر */
     if (window.innerWidth <= 640) {
       el.style.left = el.style.top = el.style.right = el.style.bottom = '';
       el.style.width = el.style.maxHeight = '';
+      el.classList.remove('panel-pop-left', 'panel-pop-right');
       return;
     }
-    var fab = document.getElementById('dock-fab') || dock;
-    var dr = fab.getBoundingClientRect();
-    var margin = 8, gap = 10;
+    var anchor = panelAnchor(el); if (!anchor) return;
+    var dr = anchor.getBoundingClientRect();
+    var margin = 8, gap = 12;
     var width = Math.min(el.id === 'cal-panel' ? 560 : 400, window.innerWidth - margin * 2);
     el.style.width = width + 'px';
     el.style.right = 'auto'; el.style.bottom = 'auto';
     el.style.maxHeight = Math.min(window.innerHeight - margin * 2, 720) + 'px';
     var pr = el.getBoundingClientRect();
-    var left = clampNum(dr.left, margin, Math.max(margin, window.innerWidth - width - margin));
-    var below = dr.bottom + gap, above = dr.top - gap - pr.height;
-    var top;
-    if (above >= margin) top = above;
-    else if (below + pr.height <= window.innerHeight - margin) top = below;
-    else top = clampNum(below, margin, Math.max(margin, window.innerHeight - pr.height - margin));
+    /* اللوحة تنبثق بجوار زرها: يساره إن كان في النصف الأيمن، والعكس */
+    var left, popLeft = dr.left + dr.width / 2 > window.innerWidth / 2;
+    if (popLeft && dr.left - gap - width >= margin) left = dr.left - gap - width;
+    else if (!popLeft && dr.right + gap + width <= window.innerWidth - margin) left = dr.right + gap;
+    else left = clampNum(dr.left, margin, Math.max(margin, window.innerWidth - width - margin));
+    el.classList.toggle('panel-pop-left', popLeft);
+    el.classList.toggle('panel-pop-right', !popLeft);
+    var top = clampNum(dr.bottom - pr.height, margin,
+      Math.max(margin, window.innerHeight - pr.height - margin));
     el.style.left = left + 'px'; el.style.top = top + 'px';
   }
   function positionOpenPanels() {
@@ -300,113 +355,152 @@
       if (el && !el.hidden) positionPanel(el);
     });
   }
-  function wireDraggableDock() {
-    var dock = dockEl(), fab = document.getElementById('dock-fab');
-    if (!dock || !fab) return;
-    restoreDockPos();
-    var drag = null;
-    fab.addEventListener('pointerdown', function (e) {
-      if (e.button !== undefined && e.button !== 0) return;
-      var r = dock.getBoundingClientRect();
-      drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
-               left: r.left, top: r.top, moved: false };
-    });
-    fab.addEventListener('pointermove', function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
-      if (!drag.moved && Math.hypot(dx, dy) < 8) return;
-      if (!drag.moved) {
-        drag.moved = true;
-        dock.classList.add('dock-dragging');
-        try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+  function wireDraggableFloats() {
+    restoreFloatPositions();
+    FLOAT_ITEMS.forEach(function (item) {
+      var el = document.getElementById(item.elId);
+      var handle = document.getElementById(item.handleId);
+      if (!el || !handle) return;
+      var drag = null;
+      handle.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        var r = el.getBoundingClientRect();
+        drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY,
+                 left: r.left, top: r.top, moved: false };
+      });
+      handle.addEventListener('pointermove', function (e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) < 7) return;
+        if (!drag.moved) {
+          drag.moved = true;
+          el.classList.add('float-dragging');
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        e.preventDefault();
+        applyFloatPos(item, drag.left + dx, drag.top + dy, false);
+      });
+      function endDrag(e) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (drag.moved) {
+          floatSuppressClick[item.key] = Date.now() + 350;
+          var r = el.getBoundingClientRect();
+          applyFloatPos(item, r.left, r.top, true);
+        }
+        el.classList.remove('float-dragging');
+        drag = null;
       }
-      e.preventDefault();
-      applyDockPos(drag.left + dx, drag.top + dy, false);
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+      /* بعد السحب لا تُفتح الوجهة/اللوحة بالضغطة نفسها */
+      handle.addEventListener('click', function (e) {
+        if (Date.now() < (floatSuppressClick[item.key] || 0)) {
+          e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+        }
+      }, true);
+      handle.addEventListener('keydown', function (e) {
+        var step = e.shiftKey ? 40 : 12, r = el.getBoundingClientRect(), handled = true;
+        if (e.key === 'ArrowLeft') applyFloatPos(item, r.left - step, r.top, true);
+        else if (e.key === 'ArrowRight') applyFloatPos(item, r.left + step, r.top, true);
+        else if (e.key === 'ArrowUp') applyFloatPos(item, r.left, r.top - step, true);
+        else if (e.key === 'ArrowDown') applyFloatPos(item, r.left, r.top + step, true);
+        else if (e.key === 'Home') resetFloatPositions();
+        else handled = false;
+        if (handled) e.preventDefault();
+      });
     });
-    function endDrag(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      if (drag.moved) {
-        dockSuppressClickUntil = Date.now() + 350;
-        var r = dock.getBoundingClientRect();
-        applyDockPos(r.left, r.top, true);
-      }
-      dock.classList.remove('dock-dragging');
-      drag = null;
-    }
-    fab.addEventListener('pointerup', endDrag);
-    fab.addEventListener('pointercancel', endDrag);
-    fab.addEventListener('click', function (e) {
-      if (Date.now() < dockSuppressClickUntil) {
-        e.preventDefault(); e.stopPropagation(); return;
-      }
-      setToolsOpen(!dock.classList.contains('tools-open'));
-    });
-    fab.addEventListener('keydown', function (e) {
-      var step = e.shiftKey ? 40 : 12, r = dock.getBoundingClientRect(), handled = true;
-      if (e.key === 'ArrowLeft') applyDockPos(r.left - step, r.top, true);
-      else if (e.key === 'ArrowRight') applyDockPos(r.left + step, r.top, true);
-      else if (e.key === 'ArrowUp') applyDockPos(r.left, r.top - step, true);
-      else if (e.key === 'ArrowDown') applyDockPos(r.left, r.top + step, true);
-      else if (e.key === 'Home') resetDockPos();
-      else if (e.key === 'Escape' && dock.classList.contains('tools-open')) setToolsOpen(false);
-      else handled = false;
-      if (handled) e.preventDefault();
+    document.getElementById('dock-fab').addEventListener('click', function () {
+      var wrap = document.getElementById('dock-tools-wrap');
+      setToolsOpen(!wrap.classList.contains('tools-open'));
     });
     document.getElementById('dock-reset').addEventListener('click', function (e) {
-      e.stopPropagation(); resetDockPos();
+      e.stopPropagation(); resetFloatPositions(); setToolsOpen(false);
     });
     document.getElementById('dock-tools').addEventListener('click', function (e) {
-      if (e.target.closest('#quran-fab,#cal-fab,#assistant-fab,#control-fab')) setToolsOpen(false);
+      if (e.target.closest('#cal-fab')) setToolsOpen(false);
     });
     document.addEventListener('click', function (e) {
-      if (dock.classList.contains('tools-open') && !e.target.closest('#feat-dock')) {
-        setToolsOpen(false);
-      }
+      if (e.target.closest('#feat-dock,#quran-panel,#cal-panel,#assistant-panel')) return;
+      setToolsOpen(false);
+      ['quran-panel','cal-panel','assistant-panel'].forEach(function (id) {
+        document.getElementById(id).hidden = true;
+      });
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && dock.classList.contains('tools-open')) {
-        setToolsOpen(false); fab.focus();
-      }
+      if (e.key !== 'Escape') return;
+      setToolsOpen(false);
+      ['quran-panel','cal-panel','assistant-panel'].forEach(function (id) {
+        document.getElementById(id).hidden = true;
+      });
     });
     var resizeTimer = null;
     window.addEventListener('resize', function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
-        if (dock.classList.contains('dock-custom-pos')) restoreDockPos();
+        restoreFloatPositions();
         positionOpenPanels();
       }, 120);
     });
+  }
+  function svgIcon(name) {
+    var paths = {
+      admin: '<path d="M4 14a8 8 0 1 1 16 0"/><path d="M12 14l4.2-4.2"/><circle cx="12" cy="14" r="1.6"/><path d="M4 18h16M6.5 10.5l-1.4-1.4M17.5 10.5l1.4-1.4M12 6V4"/>',
+      quran: '<path d="M12 6c-1.8-1.5-4-2.2-7-2.2v14c3 0 5.2.7 7 2.2 1.8-1.5 4-2.2 7-2.2v-14c-3 0-5.2.7-7 2.2Z"/><path d="M12 6v14"/>',
+      assistant: '<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/>',
+      calendar: '<rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M13.5 14h3M7.5 17.5h3"/>',
+      tools: '<path d="M5 7h9M18 7h1M5 12h3M12 12h7M5 17h11M20 17h-1"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
+      reset: '<path d="M4 5v5h5"/><path d="M4.6 10a8 8 0 1 1-.6 5"/>',
+      close: '<path d="M6 6l12 12M18 6L6 18"/>',
+      play: '<path d="M8 5.5v13l11-6.5Z" fill="currentColor" stroke="none"/>',
+      pause: '<path d="M8 5v14M16 5v14" stroke-width="3"/>',
+      prev: '<path d="M6 5v14"/><path d="M19 6l-9 6 9 6Z" fill="currentColor" stroke="none"/>',
+      next: '<path d="M18 5v14"/><path d="M5 6l9 6-9 6Z" fill="currentColor" stroke="none"/>',
+      volume: '<path d="M4 10v4h3.5L12 18V6l-4.5 4Z"/><path d="M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10"/>',
+      mute: '<path d="M4 10v4h3.5L12 18V6l-4.5 4Z"/><path d="M16 10l5 5M21 10l-5 5"/>'
+    };
+    return '<svg class="float-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      (paths[name] || '') + '</svg>';
   }
 
   function mount() {
     if (document.getElementById('feat-dock')) return;
     var dock = document.createElement('div');
     dock.id = 'feat-dock';
+    dock.setAttribute('aria-label', 'أزرار مَدار العائمة');
     dock.innerHTML =
+      '<a id="control-fab" class="float-btn float-admin" href="/control" draggable="false" ' +
+      'aria-label="فتح مَدار إدارة — MADAR ADMIN للمدير والمعلم" title="مَدار إدارة — اضغط للفتح، واسحب لتحريك الزر">' +
+      '<span class="fab-ico" aria-hidden="true">' + svgIcon('admin') + '</span>' +
+      '<span class="fab-txt">مَدار إدارة<small>MADAR ADMIN</small></span></a>' +
+      '<button type="button" id="quran-fab" class="float-btn float-quran" aria-haspopup="dialog" ' +
+      'aria-label="فتح مشغل القرآن الكريم" title="القرآن — اضغط للفتح، واسحب لتحريك الزر">' +
+      '<span class="fab-ico" aria-hidden="true">' + svgIcon('quran') + '</span>' +
+      '<span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
+      '<span class="fab-play" id="quran-fab-play" aria-hidden="true">' + svgIcon('play') + '</span></button>' +
+      '<div id="dock-tools-wrap" class="float-tools-wrap">' +
       '<div id="dock-tools" role="group" aria-label="أدوات مَدار" hidden>' +
-      '<button type="button" id="quran-fab" aria-haspopup="dialog" aria-label="فتح مشغل القرآن الكريم">' +
-      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
-      '<span class="fab-play" id="quran-fab-play" aria-hidden="true">▶</span></button>' +
       '<button type="button" id="cal-fab" aria-haspopup="dialog" aria-label="فتح التقويم">' +
-      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
-      '<button type="button" id="assistant-fab" aria-haspopup="dialog" aria-label="فتح المساعد الآلي لمَدار">' +
-      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>' +
-      '<a id="control-fab" href="/control" aria-label="فتح مَدار إدارة — MADAR ADMIN للمدير والمعلم">' +
-      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">مَدار إدارة<small>MADAR ADMIN</small></span></a>' +
-      '<button type="button" id="dock-reset" aria-label="إرجاع زر الأدوات لمكانه الافتراضي" title="إرجاع زر الأدوات لمكانه الافتراضي">↺ المكان الافتراضي</button></div>' +
-      '<button type="button" id="dock-fab" aria-haspopup="true" aria-expanded="false" aria-controls="dock-tools" ' +
-      'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي ومَدار إدارة" ' +
-      'title="أدوات مَدار — اضغط للفتح، واسحب لتحريك الزر">' +
-      '<span class="dock-fab-icon" aria-hidden="true"></span>' +
-      '<span class="dock-fab-label">أدوات</span>' +
-      '<span class="dock-playing-dot" aria-hidden="true"></span></button>';
+      '<span class="fab-ico" aria-hidden="true">' + svgIcon('calendar') + '</span>' +
+      '<span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
+      '<button type="button" id="dock-reset" aria-label="إرجاع كل الأزرار العائمة لأماكنها الافتراضية" ' +
+      'title="إرجاع كل الأزرار العائمة لأماكنها الافتراضية">' + svgIcon('reset') +
+      '<span>المكان الافتراضي</span></button></div>' +
+      '<button type="button" id="dock-fab" class="float-btn float-tools" aria-haspopup="true" aria-expanded="false" ' +
+      'aria-controls="dock-tools" aria-label="فتح الأدوات: التقويم" title="أدوات مَدار — اضغط للفتح، واسحب لتحريك الزر">' +
+      '<span class="fab-ico" aria-hidden="true">' + svgIcon('tools') + '</span>' +
+      '<span class="float-mini-label">أدوات</span></button></div>' +
+      '<button type="button" id="assistant-fab" class="float-btn float-assistant" aria-haspopup="dialog" ' +
+      'aria-label="فتح المساعد الآلي لمَدار" title="المساعد الآلي — أشّر أو اضغط لفتح المحادثة، واسحب لتحريك الأيقونة">' +
+      '<span class="fab-ico" aria-hidden="true">' + svgIcon('assistant') + '</span>' +
+      '<span class="float-mini-label">المساعد</span></button>';
     document.body.appendChild(dock);
 
     var qp = document.createElement('div');
     qp.id = 'quran-panel'; qp.hidden = true; qp.setAttribute('role', 'dialog'); qp.setAttribute('aria-label', 'مشغل القرآن الكريم');
     qp.innerHTML =
       '<div class="feat-head"><div><strong>القرآن الكريم</strong><small>اختر القارئ والسورة واستمع</small></div>' +
-      '<button type="button" class="feat-close" data-close="quran-panel" aria-label="إغلاق"></button></div>' +
+      '<button type="button" class="feat-close" data-close="quran-panel" aria-label="إغلاق">' + svgIcon('close') + '</button></div>' +
       '<label class="feat-lbl">القارئ<select id="q-reciter">' +
       RECITERS.map(function (r, i) { return '<option value="' + i + '">' + esc(r.name) + '</option>'; }).join('') + '</select></label>' +
       '<div class="q-featured" aria-label="سور مختارة">' +
@@ -417,10 +511,10 @@
       '<input type="range" id="q-progress" min="0" max="100" value="0" step="0.1" aria-label="تقدم التشغيل">' +
       '<div class="q-times"><span id="q-cur">0:00</span><span id="q-dur">0:00</span></div>' +
       '<div class="q-controls">' +
-      '<button type="button" id="q-prev" aria-label="السورة السابقة">⏮</button>' +
-      '<button type="button" id="q-play" aria-label="تشغيل أو إيقاف">▶</button>' +
-      '<button type="button" id="q-next" aria-label="السورة التالية">⏭</button>' +
-      '<button type="button" id="q-mute" aria-label="كتم الصوت"></button>' +
+      '<button type="button" id="q-prev" aria-label="السورة السابقة">' + svgIcon('prev') + '</button>' +
+      '<button type="button" id="q-play" aria-label="تشغيل أو إيقاف">' + svgIcon('play') + '</button>' +
+      '<button type="button" id="q-next" aria-label="السورة التالية">' + svgIcon('next') + '</button>' +
+      '<button type="button" id="q-mute" aria-label="كتم الصوت">' + svgIcon('volume') + '</button>' +
       '<input type="range" id="q-volume" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت"></div>' +
       '<button type="button" id="q-resume" hidden></button>' +
       '<audio id="q-audio" preload="none"></audio>';
@@ -430,7 +524,7 @@
     cp.id = 'cal-panel'; cp.hidden = true; cp.setAttribute('role', 'dialog'); cp.setAttribute('aria-label', 'التقويم');
     cp.innerHTML =
       '<div class="feat-head"><div><strong>التقويم</strong><small>مواعيد الدراسة والمناسبات الإسلامية والقومية في مصر</small></div>' +
-      '<button type="button" class="feat-close" data-close="cal-panel" aria-label="إغلاق"></button></div>' +
+      '<button type="button" class="feat-close" data-close="cal-panel" aria-label="إغلاق">' + svgIcon('close') + '</button></div>' +
       '<div class="cal-legend"><span class="cat-study">دراسة</span><span class="cat-islamic">إسلامية</span><span class="cat-national">قومية</span></div>' +
       '<div class="cal-nav"><button type="button" id="cal-prev" aria-label="الشهر السابق">›</button>' +
       '<strong id="cal-title"></strong><button type="button" id="cal-next" aria-label="الشهر التالي">‹</button>' +
@@ -445,7 +539,7 @@
     ap.id = 'assistant-panel'; ap.hidden = true; ap.setAttribute('role', 'dialog'); ap.setAttribute('aria-label', 'المساعد الآلي لمَدار');
     ap.innerHTML =
       '<div class="feat-head"><div><strong>المساعد الآلي</strong><small>إجابات فورية عن التسجيل والمواد والدخول والمجموعات والشروحات</small></div>' +
-      '<button type="button" class="feat-close" data-close="assistant-panel" aria-label="إغلاق"></button></div>' +
+      '<button type="button" class="feat-close" data-close="assistant-panel" aria-label="إغلاق">' + svgIcon('close') + '</button></div>' +
       '<div id="assistant-log" aria-live="polite"></div>' +
       '<div class="assistant-suggestions">' +
       ASSISTANT_SUGGESTIONS.map(function (q) {
@@ -456,7 +550,7 @@
       '<button type="submit">اسأل</button></form>';
     document.body.appendChild(ap);
 
-    wireQuran(); wireCalendar(); wireAssistant(); wireDraggableDock();
+    wireQuran(); wireCalendar(); wireAssistant(); wireDraggableFloats();
   }
 
   function audio() { return document.getElementById('q-audio'); }
@@ -475,18 +569,16 @@
     if (autoplay) a.play().catch(function () { showResume(); });
   }
   function syncPlay() {
-    var icon = q.playing ? '⏸' : '▶';
-    document.getElementById('q-play').textContent = icon;
-    document.getElementById('quran-fab-play').textContent = icon;
+    var icon = svgIcon(q.playing ? 'pause' : 'play');
+    document.getElementById('q-play').innerHTML = icon;
+    document.getElementById('quran-fab-play').innerHTML = icon;
     document.getElementById('quran-fab').classList.toggle('playing', q.playing);
-    var dockFab = document.getElementById('dock-fab');
-    if (dockFab) dockFab.classList.toggle('playing', q.playing);
   }
   function showResume() {
     var saved = qLoad(), btn = document.getElementById('q-resume');
     if (!btn || !saved || !saved.playing) return;
     btn.hidden = false;
-    btn.textContent = '▶ استئناف سورة ' + SURAHS[q.surah - 1] + ' — ' + RECITERS[q.reciter].name +
+    btn.textContent = 'استئناف سورة ' + SURAHS[q.surah - 1] + ' — ' + RECITERS[q.reciter].name +
       ' من حيث توقفت قبل التحديث';
   }
   function hideResume() {
@@ -528,7 +620,7 @@
       a.volume = Number(e.target.value); a.muted = a.volume === 0; syncMute();
     });
     document.getElementById('q-mute').addEventListener('click', function () { a.muted = !a.muted; syncMute(); });
-    function syncMute() { document.getElementById('q-mute').textContent = a.muted ? '' : ''; }
+    function syncMute() { document.getElementById('q-mute').innerHTML = svgIcon(a.muted ? 'mute' : 'volume'); }
     a.addEventListener('play', function () { q.playing = true; hideResume(); syncPlay(); qSave(); });
     a.addEventListener('pause', function () {
       /* أثناء إغلاق/تحديث الصفحة لا نمسح نية التشغيل المحفوظة */
