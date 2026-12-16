@@ -237,6 +237,7 @@
         uploaded_by: opts.userId || null
       };
       if (opts.branchId) row.branch_id = opts.branchId;
+      if (opts.extra) Object.assign(row, opts.extra);
       return sb.from('subject_files').insert(row).then(function (ins) {
         if (ins.error) {
           return sb.storage.from('subject-files').remove([path])

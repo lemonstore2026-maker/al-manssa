@@ -286,6 +286,8 @@ const NAV_GROUPS = [
   ['الإدارة المالية', [
     ['payments', 'wallet', 'المدفوعات والاشتراكات', 'finance', { financeTab: 'all' }],
     ['overdue', 'alert', 'المتأخرات', 'finance', { financeTab: 'overdue' }],
+    ['platform-subs', 'platform', 'اشتراكات المنصة', 'platform-subs'],
+    ['library', 'book', 'مكتبة مَدار', 'library'],
   ]],
   ['التقارير', [
     ['reports', 'reports', 'تقارير أولياء الأمور', 'reports'],
@@ -302,6 +304,7 @@ const VIEW_TITLE = {
   home: 'لوحة المعلومات', requests: 'طلبات التسجيل', students: 'الطلاب والمجموعات',
   subjects: 'المواد الدراسية', teachers: 'المدرسون', attendance: 'الحضور والغياب',
   reports: 'تقارير أولياء الأمور', finance: 'الإدارة المالية', account: 'الحساب والصلاحيات',
+  'platform-subs': 'اشتراكات المنصة', library: 'مكتبة مَدار للمادة العلمية',
 };
 const activeNav = () => NAV_FLAT.find((n) => n.key === state.navKey) || NAV_FLAT[0];
 
@@ -315,7 +318,9 @@ function renderShell() {
   const badge = (key) => key === 'requests' && newRequests().length
     ? `<span class="count" aria-label="${newRequests().length} طلب جديد">${newRequests().length}</span>`
     : key === 'overdue' && overdueSubs().length
-      ? `<span class="count" aria-label="${overdueSubs().length} اشتراك متأخر">${overdueSubs().length}</span>` : '';
+      ? `<span class="count" aria-label="${overdueSubs().length} اشتراك متأخر">${overdueSubs().length}</span>`
+      : key === 'platform-subs'
+        ? '<span class="count" data-ps-pending-badge style="display:none"></span>' : '';
   $('#control-app').innerHTML = `
   <div class="shell${collapsed ? ' collapsed' : ''}" id="shell">
   <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
@@ -509,6 +514,11 @@ async function renderView() {
     if (state.view === 'attendance') return await viewAttendance(root);
     if (state.view === 'reports') return viewReports(root);
     if (state.view === 'finance') return viewFinance(root);
+    if (state.view === 'platform-subs') {
+      return isAdmin() ? window.MadarPlatformSubs.renderAdmin(root)
+        : window.MadarPlatformSubs.renderTeacher(root);
+    }
+    if (state.view === 'library') return window.MadarPlatformSubs.renderLibrary(root);
     return viewHome(root);
   } catch (err) {
     root.innerHTML = emptyHTML('تعذّر تحميل هذا القسم', 'تحقق من الاتصال ثم اضغط «تحديث».');
@@ -582,6 +592,7 @@ function viewHome(root) {
         <span>${icon('shield', 18)} ${esc(adminName)} — ${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</span>
       </div>
     </section>
+    <div id="ps-control-card"></div>
     <section class="kpi-grid" aria-label="مؤشرات الأداء الرئيسية">
       ${kpis.map(([ico, val, label, sub, nav, cls]) => `
         <button type="button" class="kpi${cls}" data-gonav="${nav}">
@@ -647,6 +658,11 @@ function viewHome(root) {
         </div><div class="item-actions">
           <button type="button" class="btn btn-wa btn-sm" data-absent-wa="${esc(a.student_id)}">رسالة غياب واتساب</button>
         </div></div>`).join('')}</div></section>` : ''}`;
+  if (window.MadarPlatformSubs) {
+    if (isAdmin()) window.MadarPlatformSubs.mountAdminCard($('#ps-control-card'));
+    else window.MadarPlatformSubs.mountTeacherCard($('#ps-control-card'));
+    window.MadarPlatformSubs.refreshBadge();
+  }
   $$('[data-gonav]', root).forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.gonav === 'create-group') createGroupModal();
     else goNav(b.dataset.gonav);

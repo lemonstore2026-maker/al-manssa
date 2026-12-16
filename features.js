@@ -775,6 +775,39 @@
 
   function esc2(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
+  /* مكتبة مَدار: اختيار صريح لكل ملف عند الرفع (opt-in المعلم أو اعتماد
+     الإدارة) + صف وترم. قبل تشغيل platform-subscriptions.sql لا تُرسل
+     الحقول الجديدة حتى لا ينكسر الرفع القائم. */
+  function libraryFieldsHTML() {
+    var grades = ['الصف الأول الإعدادي','الصف الثاني الإعدادي','الصف الثالث الإعدادي',
+      'الصف الأول الثانوي','الصف الثاني الثانوي','الصف الثالث الثانوي'];
+    return '<label>الصف الدراسي للملف (للمكتبة)<select name="grade_label">' +
+      '<option value="">كل الصفوف / غير محدد</option>' +
+      grades.map(function (g) { return '<option value="' + g + '">' + g + '</option>'; }).join('') +
+      '</select></label>' +
+      '<label>الترم<select name="term_label"><option value="">الترمان</option>' +
+      '<option value="الترم الأول">الترم الأول</option><option value="الترم الثاني">الترم الثاني</option></select></label>' +
+      '<label style="display:flex;gap:.6rem;align-items:flex-start;font-weight:700;line-height:1.8">' +
+      '<input type="checkbox" name="library_opt_in" style="width:20px;height:20px;margin-top:.25rem">' +
+      '<span>نشر هذا الشرح في مكتبة مَدار لمشتركي المكتبة (باختياري) — عندها لا يفتحه إلا مشترك مكتبة يغطي اشتراكه مادته وصفه، ويُسجَّل استحقاقي بنسبة التقاسم المضبوطة من الإدارة.</span></label>';
+  }
+  function libraryExtra(fd, userId, role) {
+    if (!window.MadarPlatformSubs) return Promise.resolve(null);
+    return window.MadarPlatformSubs.ready().then(function (ok) {
+      if (!ok) return null;
+      var extra = { grade_label: fd.get('grade_label') || null,
+        term_label: fd.get('term_label') || null };
+      if (!fd.get('library_opt_in')) return extra;
+      if (role === 'admin') { extra.library_approved = true; return extra; }
+      return sb.from('teachers').select('id').eq('profile_id', userId).maybeSingle()
+        .then(function (r) {
+          extra.library_opt_in = true;
+          if (r.data) extra.owner_teacher_id = r.data.id;
+          return extra;
+        }).catch(function () { extra.library_opt_in = true; return extra; });
+    }).catch(function () { return null; });
+  }
+
   /* ---------- صفحات المواد ---------- */
   function openSubject(name) {
     var page = SUBJECT_PAGES[name] || { slug: 'subject', title: name, desc: 'مادة ' + name + ' في مَدار، بمتابعة أولًا بأول.' };
@@ -793,6 +826,8 @@
       '<button type="button" class="btn btn-outline btn-lg" id="sp-downloads-btn">الشروحات والتنزيلات</button>' +
       '<button type="button" class="btn btn-outline btn-lg" id="sp-upload-btn">رفع مواد / شروحات</button>' +
       '<button type="button" class="btn btn-outline btn-lg" id="sp-teacher-btn">لوحة تحكم المعلم</button>' +
+      '<a class="btn btn-outline btn-lg" href="/#library">مكتبة المادة العلمية</a>' +
+      '<a class="btn btn-outline btn-lg" href="/pricing">اشتراكات مَدار</a>' +
       '</div><p class="sp-hero-note" id="sp-hero-note" role="status"></p></div>' +
       '<div class="sp-body">' + (name === 'اللغة الفرنسية' ?
       '<div class="teacher-card"><img id="sp-french-photo" data-teacher-photo-name="Sayed Messalm" src="assets/teachers/sayed-messalm.png" alt="Sayed Messalm — معلم اللغة الفرنسية">' +
@@ -914,13 +949,12 @@
     function render(list) {
       box.innerHTML = uploadUI + (list && list.length ?
         '<ul class="sp-files">' + list.map(function (f) {
-          var url = '';
-          try { url = sb.storage.from('subject-files').getPublicUrl(f.file_path).data.publicUrl; } catch (e) {}
           return '<li><div><strong>' + esc2(f.title || f.file_name) + '</strong>' +
-            '<small>' + esc2(f.file_name || '') + (f.file_size ? ' — ' + Math.round(f.file_size / 1024) + ' KB' : '') + '</small></div>' +
-            '<span class="sp-file-actions"><a class="btn btn-outline btn-sm" href="' + esc2(url) + '" target="_blank" rel="noopener">عرض</a>' +
-            '<a class="btn btn-gold btn-sm" href="' + esc2(url) + '" download>تنزيل</a></span></li>';
-        }).join('') + '</ul>' : empty);
+            '<small>' + esc2(f.file_name || '') + (f.file_size ? ' — ' + Math.round(f.file_size / 1024) + ' KB' : '') +
+            ((f.library_opt_in || f.library_approved) ? ' — في مكتبة مَدار' : '') + '</small></div>' +
+            '<span class="sp-file-actions"><a class="btn btn-gold btn-sm" href="#" data-signed-path="' + esc2(f.file_path) + '">عرض / تنزيل</a>' +
+            (window.MadarPlatformSubs ? window.MadarPlatformSubs.libraryToggleHTML(f) : '') + '</span></li>';
+        }).join('') + '</ul><p class="muted">شروحات مكتبة مَدار المقفلة تظهر بمعاينتها في <a href="/#library">المكتبة</a> ولا تُفتح إلا باشتراك يغطيها.</p>' : empty);
       maybeUploadUI(name);
     }
     try {
@@ -965,6 +999,7 @@
           '<input name="title" placeholder="عنوان الملف" aria-label="عنوان الملف">' +
           '<input name="file" type="file" accept="' + window.MadarUpload.ACCEPT.subject + '" required aria-label="اختر ملفًا">' +
           '<small class="muted">PDF أو Word أو PowerPoint أو Excel أو صورة — حتى 25 ميجابايت. اسم الملف بالعربي عادي، سيظهر كما هو للطلاب.</small>' +
+          libraryFieldsHTML() +
           '<button type="submit" class="btn btn-gold">رفع الملف</button>' +
           '<p class="muted" id="sp-upload-note" role="status"></p></form>';
         document.getElementById('sp-upload-form').addEventListener('submit', function (e) {
@@ -978,9 +1013,11 @@
           if (problem) { note.textContent = problem; return; }
           if (btn) btn.disabled = true;
           note.textContent = 'جارٍ الرفع…';
-          window.MadarUpload.uploadSubjectFile(sb, {
-            subjectName: name, title: String(fd.get('title') || '').trim(),
-            file: file, userId: user.id
+          libraryExtra(fd, user.id, role).then(function (extra) {
+            return window.MadarUpload.uploadSubjectFile(sb, {
+              subjectName: name, title: String(fd.get('title') || '').trim(),
+              file: file, userId: user.id, extra: extra
+            });
           }).then(function () {
             note.textContent = 'تم رفع الملف ';
             loadSubjectFiles(name);
@@ -1234,6 +1271,7 @@
       '<h3 id="sa-sec-upload">رفع مواد / شروحات للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
       '<input name="file" type="file" required accept="'+window.MadarUpload.ACCEPT.subject+'" aria-label="اختر ملفًا">'+
       '<small class="muted">PDF أو Word أو PowerPoint أو Excel أو صورة — حتى 25 ميجابايت. اسم الملف بالعربي عادي، سيظهر كما هو للطلاب.</small>'+
+      libraryFieldsHTML() +
       '<button class="btn btn-gold" type="submit">رفع الملف</button><p class="muted" id="sa-note" role="status"></p></form>'+
       '<h3 id="sa-sec-files">الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
       '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
@@ -1393,7 +1431,7 @@
     sb.from('subject_files').select('*').eq('subject_name',ctx.name).order('created_at',{ascending:false}).then(function(r){
       if(r.error){box.innerHTML='<p class="muted">الملفات قريبًا — شغّل ملف subject-files.sql أولًا.</p>';return;}
       box.innerHTML=(r.data||[]).length?'<ul class="sp-files">'+r.data.map(function(f){
-        return '<li><strong>'+esc3(f.title||f.file_name)+'</strong><button type="button" class="btn btn-outline btn-sm" data-del-file="'+f.id+'" data-path="'+esc3(f.file_path)+'">حذف</button></li>';
+        return '<li><strong>'+esc3(f.title||f.file_name)+'</strong>'+'<a class="btn btn-outline btn-sm" href="#" data-signed-path="'+esc3(f.file_path)+'">عرض / تنزيل</a>'+(window.MadarPlatformSubs?window.MadarPlatformSubs.libraryToggleHTML(f):'')+'<button type="button" class="btn btn-outline btn-sm" data-del-file="'+f.id+'" data-path="'+esc3(f.file_path)+'">حذف</button></li>';
       }).join('')+'</ul>':'<p class="muted">لا ملفات بعد.</p>';
       box.querySelectorAll('[data-del-file]').forEach(function(b){b.addEventListener('click',function(){
         sb.storage.from('subject-files').remove([b.dataset.path]).then(function(){
@@ -1620,9 +1658,11 @@
         var user=r.data&&r.data.user;
         if(!user)throw new Error('انتهت جلسة تسجيل الدخول — سجّل دخولك من جديد ثم أعد الرفع.');
         /* مفتاح ASCII آمن والاسم والعنوان الأصليان في قاعدة البيانات (upload.js) */
-        return window.MadarUpload.uploadSubjectFile(sb,{
-          subjectName:ctx.name,branchId:ctx.branchIds[0]||null,
-          title:String(fd.get('title')||'').trim(),file:file,userId:user.id});
+        return libraryExtra(fd,user.id,ctx.role).then(function(extra){
+          return window.MadarUpload.uploadSubjectFile(sb,{
+            subjectName:ctx.name,branchId:ctx.branchIds[0]||null,
+            title:String(fd.get('title')||'').trim(),file:file,userId:user.id,extra:extra});
+        });
       }).then(function(){
         if(btn)btn.disabled=false;
         e.target.reset();

@@ -11,7 +11,7 @@
   const routes = {
     '/register': '#register', '/branches': '#branches',
     '/howto': '#howto', '/faq': '#faq', '/privacy': '#privacy',
-    '/french': '#subject/french',
+    '/french': '#subject/french', '/library': '#library',
   };
   const path = location.pathname.replace(/\/+$/, '') || '/';
   let target = routes[path];
@@ -248,6 +248,7 @@ const NAV_ICON = {
   attendance: 'attendance', 'my-attendance': 'attendance',
   finance: 'payments', 'my-subscriptions': 'payments',
   content: 'exams', 'my-content': 'book',
+  'platform-subs': 'payments', library: 'book', 'my-platform': 'payments',
   notifications: 'bell', announcements: 'reports', children: 'roles/student', accounts: 'profile', files: 'book',
 };
 const attIconPath = (status) => ({ present: 'present', absent: 'absent', late: 'late', excused: 'excused' }[status] || 'pending');
@@ -698,6 +699,8 @@ async function renderPublic(opts) {
       <a href="#branches">المواد الدراسية</a>
       <a href="#knowledge">المكتبة المعرفية</a>
       <a class="home-nav-podcast" href="/podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
+      <a href="/pricing">الاشتراكات والأسعار</a>
+      <a href="#library">مكتبة المادة العلمية</a>
       <a href="#faq">الأسئلة الشائعة</a>
       <a href="#contact">تواصل معنا</a>
     </nav>
@@ -711,7 +714,7 @@ async function renderPublic(opts) {
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
         <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
         <a href="#knowledge">المكتبة المعرفية</a><a href="/podcast">مَدار بودكاست</a>
-        <a href="#register">طلب تسجيل طالب</a><a href="#howto">طريقة الاستخدام</a>
+        <a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
         <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
         ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
@@ -893,7 +896,7 @@ async function renderPublic(opts) {
       <article>${icon('profile','ico-feature')}<h3>تسجيل الطلاب</h3><p>طلب تسجيل واضح يصل للإدارة ولمعلم المادة.</p><a href="#register">اطلب التسجيل ←</a></article>
       <article>${icon('groups','ico-feature')}<h3>المجموعات والمواعيد</h3><p>مجموعات منظمة بمواعيد معلنة على بطاقة كل مجموعة.</p><a href="#branches">استكشف المواد ←</a></article>
       <article>${icon('attendance','ico-feature')}<h3>الحضور والغياب</h3><p>تسجيل حضور وغياب ومتابعة فورية داخل مَدار.</p><a href="#howto">كيف تعمل المتابعة؟ ←</a></article>
-      <article>${icon('payments','ico-feature')}<h3>الاشتراكات والمدفوعات</h3><p>اشتراكات المجموعات والمتبقي والمدفوع بوضوح.</p><a href="#faq">أسئلة الاشتراكات ←</a></article>
+      <article>${icon('payments','ico-feature')}<h3>اشتراكات المنصة</h3><p>باقات للمعلمين وباقات مكتبة للطلاب وأولياء الأمور.</p><a href="/pricing">الأسعار والباقات ←</a></article>
       <article>${icon('reports','ico-feature')}<h3>متابعة تقدم الطلاب</h3><p>لوحات للطالب وولي الأمر والمعلم حسب الصلاحية.</p><a href="/login">تسجيل الدخول ←</a></article>
       <article>${icon('chat','ico-feature')}<h3>تقارير أولياء الأمور</h3><p>تقارير حضور ومتابعة تصل ولي الأمر أولًا بأول.</p><a href="#howto">طريقة الاستخدام ←</a></article>
     </div>
@@ -1020,7 +1023,7 @@ async function renderPublic(opts) {
         <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
       </div>
       <nav aria-label="روابط تعليمية"><h3>التعليم</h3>
-        <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a>
+        <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
         <a href="#knowledge">مَدار المعرفة</a><a href="/podcast">مَدار بودكاست</a>
@@ -1779,20 +1782,24 @@ const NAV_BY_ROLE = {
     ['teachers', 'المعلمون'], ['parents', 'أولياء الأمور'],
     ['branches', 'إدارة الأقسام والمواد'], ['manage', 'إدارة المواد والمجموعات'],
     ['groups', 'المجموعات'], ['accounts', 'الحسابات'],
-    ['attendance', 'الحضور والغياب'], ['finance', 'الاشتراكات والمدفوعات'],
+    ['attendance', 'الحضور والغياب'], ['finance', 'اشتراكات المجموعات والمدفوعات'],
+    ['platform-subs', 'اشتراكات المنصة'], ['library', 'مكتبة مَدار'],
     ['content', 'المحتوى والامتحانات'], ['files', 'الملفات والشروحات'],
     ['announcements', 'التقارير والإعلانات'],
   ],
   teacher: [
     ['dashboard', 'الرئيسية'], ['groups', 'مجموعاتي'], ['attendance', 'الحضور والغياب'],
-    ['finance', 'اشتراكات مجموعاتي'], ['content', 'الدروس والواجبات'],
+    ['finance', 'اشتراكات مجموعاتي'], ['platform-subs', 'اشتراكي في مَدار'],
+    ['library', 'مكتبة مَدار'], ['content', 'الدروس والواجبات'],
   ],
   student: [
     ['dashboard', 'لوحتي'], ['my-groups', 'مجموعاتي'], ['my-attendance', 'حضوري'],
-    ['my-subscriptions', 'اشتراكاتي'], ['my-content', 'الدروس والامتحانات'], ['announcements', 'الإعلانات'],
+    ['my-subscriptions', 'اشتراكات مجموعاتي'], ['library', 'مكتبة مَدار'],
+    ['my-platform', 'اشتراك المكتبة'], ['my-content', 'الدروس والامتحانات'], ['announcements', 'الإعلانات'],
   ],
   parent: [
-    ['dashboard', 'لوحتي'], ['children', 'أبنائي'], ['notifications', 'الإشعارات'],
+    ['dashboard', 'لوحتي'], ['children', 'أبنائي'], ['library', 'مكتبة مَدار'],
+    ['my-platform', 'اشتراك المكتبة'], ['notifications', 'الإشعارات'],
     ['announcements', 'الإعلانات'],
   ],
 };
@@ -1945,7 +1952,7 @@ async function enterApp(user) {
     /* رابط قسم عام مباشر من صفحة الروابط (#register/#branches/#faq
        #login/#signup/#privacy/#subject/...): افتح القسم المقصود مع
        بقاء الجلسة، لا تسحب الزائر للوحته وكأن الرابط رجع للرئيسية. */
-    if (!state.managerLoginEmail && /^#(register|branches|howto|faq|privacy|login|signup|auth|podcast-home|subject\/)/.test(location.hash)) {
+    if (!state.managerLoginEmail && /^#(register|branches|howto|faq|privacy|login|signup|auth|podcast-home|library|subject\/)/.test(location.hash)) {
       await renderPublic({ keepSession: true });
       return;
     }
@@ -1987,14 +1994,15 @@ const ADMIN_NAV_GROUPS = [
   ['الرئيسية', ['dashboard']],
   ['إدارة الطلاب', ['requests', 'students', 'parents']],
   ['الإدارة الأكاديمية', ['teachers', 'branches', 'manage', 'groups', 'content', 'files']],
-  ['المتابعة والماليات', ['attendance', 'finance']],
+  ['المتابعة والماليات', ['attendance', 'finance', 'platform-subs', 'library']],
   ['الإدارة', ['accounts', 'announcements']],
 ];
 const VIEW_TITLES = {
   dashboard: 'الرئيسية', requests: 'طلبات التسجيل', students: 'الطلاب',
   teachers: 'المعلمون', parents: 'أولياء الأمور', branches: 'إدارة الأقسام والمواد',
   manage: 'إدارة المواد والمجموعات', groups: 'المجموعات', accounts: 'الحسابات',
-  attendance: 'الحضور والغياب', finance: 'الاشتراكات والمدفوعات',
+  attendance: 'الحضور والغياب', finance: 'اشتراكات المجموعات والمدفوعات', 'platform-subs': 'اشتراكات المنصة',
+  library: 'مكتبة مَدار للمادة العلمية', 'my-platform': 'اشتراك مكتبة مَدار',
   content: 'المحتوى والامتحانات', files: 'الملفات والشروحات',
   announcements: 'التقارير والإعلانات', 'subject-manage': 'إدارة المادة',
   'teacher-manage': 'إدارة المعلم',
@@ -2138,7 +2146,7 @@ function renderShell() {
       <nav class="app-nav" aria-label="أقسام مَدار"><div class="app-nav-in">
       ${nav.map(([key, label]) => `
         <button type="button" class="nav-item${state.view === key ? ' active' : ''}" data-view="${key}"${state.view === key ? ' aria-current="page"' : ''}>
-          ${NAV_ICON[key] ? icon(NAV_ICON[key], 'ico-sm') : ''}<span class="nav-label">${esc(label)}</span>${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
+          ${NAV_ICON[key] ? icon(NAV_ICON[key], 'ico-sm') : ''}<span class="nav-label">${esc(label)}</span>${key === 'platform-subs' ? '<span class="count" data-ps-pending-badge style="display:none"></span>' : ''}${key === 'requests' && pendingRequests ? `<span class="count">${pendingRequests}</span>` : ''}
         </button>`).join('')}
       </div></nav>
       <button type="button" class="app-nav-arrow app-nav-arrow--left" data-nav-scroll="left" aria-label="تمرير أقسام مَدار لليسار" hidden>‹</button>
@@ -2656,6 +2664,8 @@ async function renderAdminView(root) {
   if (v === 'groups') return adminGroups(root);
   if (v === 'attendance') return attendanceView(root, state.groups);
   if (v === 'finance') return adminFinance(root);
+  if (v === 'platform-subs') return window.MadarPlatformSubs.renderAdmin(root);
+  if (v === 'library') return window.MadarPlatformSubs.renderLibrary(root);
   if (v === 'content') return contentView(root, state.groups, true);
   if (v === 'files') return adminFiles(root);
   if (v === 'announcements') return announcementsView(root, true);
@@ -2849,6 +2859,7 @@ async function adminDashboard(root) {
         <span>${distinctSubjects} مادة في ${state.branches.length} قسم</span>
       </button>
     </section>
+    <div id="ps-admin-card"></div>
     <section aria-label="المؤشرات الرئيسية"><div class="stats kpi-grid">
       ${statBtn(activeStudents, 'الطلاب النشطون', 'students', 'navy', 'roles/student')}
       ${statBtn(state.teachers.length, 'المعلمون', 'teachers', 'green', 'roles/teacher')}
@@ -2997,6 +3008,7 @@ async function adminDashboard(root) {
     </div>`;
 
   $$('[data-go]', root).forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+  if (window.MadarPlatformSubs) window.MadarPlatformSubs.mountAdminCard($('#ps-admin-card'));
   $('#qa-requests-top').addEventListener('click', () => go('requests'));
   const rag = $('#req-alert-go');
   if (rag) rag.addEventListener('click', () => go('requests'));
@@ -3352,13 +3364,14 @@ async function adminSubjectManage(root) {
     <h3 class="manage-h">ملفات وشروحات المادة</h3>
     ${files === null ? emptyState('جدول الملفات غير متاح بعد', 'شغّل supabase/subject-files.sql في Supabase SQL Editor أولًا.')
       : files.length ? `<div class="list">${files.map((f) => {
-        const url = sb.storage.from('subject-files').getPublicUrl(f.file_path).data.publicUrl;
+        const url = '#';
         return `<div class="item-card"><div class="item-main">
           <div class="item-title">${esc(f.title || f.file_name || 'ملف')}</div>
           <div class="item-meta">${f.file_name ? `<span>${esc(f.file_name)}</span>` : ''}
           ${f.created_at ? `<span>${esc(fmtDate(String(f.created_at).slice(0, 10)))}</span>` : ''}</div></div>
           <div class="item-actions">
-            <a class="btn btn-outline btn-sm" href="${esc(url)}" target="_blank" rel="noopener">عرض / تنزيل</a>
+            <a class="btn btn-outline btn-sm" href="${esc(url)}" data-signed-path="${esc(f.file_path)}">عرض / تنزيل</a>
+            ${window.MadarPlatformSubs ? window.MadarPlatformSubs.libraryToggleHTML(f) : ''}
             <button class="btn btn-ghost btn-sm" data-sm-del-file="${esc(f.id)}" data-path="${esc(f.file_path)}" style="color:var(--danger)">حذف</button>
           </div></div>`;
       }).join('')}</div>`
@@ -3911,6 +3924,10 @@ function teacherGroupForm(teacher, group) {
           fee_due_day: v.fee_due_day == null ? null : Math.min(28, Math.max(1, Math.round(v.fee_due_day))),
         } : {}),
       };
+      if (!group && window.MadarPlatformSubs) {
+        const gate = await window.MadarPlatformSubs.checkTeacherCanAdd();
+        if (!gate.ok) { toastErr(gate.message); return false; }
+      }
       if (group) { await updateRow('groups', group.id, payload); toastOk('تم حفظ تعديلات المجموعة'); }
       else { await insertRow('groups', payload); toastOk('تم إنشاء المجموعة تظهر الآن لطلابك وأولياء أمورهم بمواعيدها'); }
       state.groups = await q('groups', (x) => x.order('name'));
@@ -3939,14 +3956,15 @@ async function adminFiles(root) {
       ${subjects.map((n) => `<option value="${esc(n)}"${n === filter ? ' selected' : ''}>${esc(n)}</option>`).join('')}
       </select></div></div>
     ${list.length ? `<div class="list">${list.map((f) => {
-      const url = sb.storage.from('subject-files').getPublicUrl(f.file_path).data.publicUrl;
+      const url = '#';
       return `<div class="item-card"><div class="item-main">
         <div class="item-title">${esc(f.title || f.file_name || 'ملف')}</div>
         <div class="item-meta"><span class="chip gold">${esc(f.subject_name || '')}</span>
         ${f.file_name ? `<span>${esc(f.file_name)}</span>` : ''}
         ${f.created_at ? `<span>${esc(fmtDate(String(f.created_at).slice(0, 10)))}</span>` : ''}</div></div>
         <div class="item-actions">
-          <a class="btn btn-outline btn-sm" href="${esc(url)}" target="_blank" rel="noopener">عرض / تنزيل</a>
+          <a class="btn btn-outline btn-sm" href="${esc(url)}" data-signed-path="${esc(f.file_path)}">عرض / تنزيل</a>
+            ${window.MadarPlatformSubs ? window.MadarPlatformSubs.libraryToggleHTML(f) : ''}
           <button class="btn btn-ghost btn-sm" data-del-file="${esc(f.id)}" data-path="${esc(f.file_path)}" style="color:var(--danger)">حذف</button>
         </div></div>`;
     }).join('')}</div>`
@@ -5256,6 +5274,8 @@ async function renderTeacherView(root) {
   const myGroups = state.groups.filter((g) => g.teacher_id === teacher.id);
   const v = state.view;
   if (v === 'finance') return financeView(root, myGroups, false);
+  if (v === 'platform-subs') return window.MadarPlatformSubs.renderTeacher(root);
+  if (v === 'library') return window.MadarPlatformSubs.renderLibrary(root);
   if (v === 'attendance') return attendanceView(root, myGroups);
   if (v === 'content') return contentView(root, myGroups, false);
   if (v === 'groups') {
@@ -5322,6 +5342,7 @@ async function renderTeacherView(root) {
   const myFin = financeSummary(mySubs);
   root.innerHTML = `
     ${viewHead(`أهلًا، ${teacher.full_name}`, `معلم ${subjectName(teacher.subject_id)} — ${branchName(subjectBranchId(teacher.subject_id))}`)}
+    <div id="ps-teacher-card"></div>
     <div class="stats">
       <div class="stat navy"><div class="num">${myGroups.length}</div><div class="lbl">مجموعاتي</div></div>
       <div class="stat green"><div class="num">${todaySessions.length}</div><div class="lbl">حصص اليوم</div></div>
@@ -5373,6 +5394,7 @@ async function renderTeacherView(root) {
       if (b) b.click();
     }, 350);
   };
+  if (window.MadarPlatformSubs) window.MadarPlatformSubs.mountTeacherCard($('#ps-teacher-card'));
   $('#t-upload').addEventListener('click', () => openMySubject('sp-upload-btn'));
   $('#t-panel').addEventListener('click', () => openMySubject('sp-teacher-btn'));
   $('#t-attendance').addEventListener('click', () => go('attendance'));
@@ -5443,6 +5465,8 @@ async function renderStudentView(root) {
   const v = state.view;
 
   if (v === 'announcements') return announcementsView(root, false);
+  if (v === 'library') return window.MadarPlatformSubs.renderLibrary(root);
+  if (v === 'my-platform') return window.MadarPlatformSubs.renderMySubs(root);
 
   if (v === 'my-groups' || v === 'dashboard') {
     let nextNote = '';
@@ -5463,7 +5487,9 @@ async function renderStudentView(root) {
       ${v === 'dashboard' ? `<div class="quick-actions">
         <button class="btn btn-green btn-lg" data-go="my-attendance">حضوري</button>
         <button class="btn btn-gold btn-lg" data-go="my-content">الدروس والواجبات</button>
-        <button class="btn btn-lg" data-go="my-subscriptions">اشتراكاتي</button>
+        <button class="btn btn-lg" data-go="my-subscriptions">اشتراكات مجموعاتي</button>
+        <button class="btn btn-gold btn-lg" data-go="library">مكتبة مَدار</button>
+        <button class="btn btn-outline btn-lg" data-go="my-platform">اشتراك المكتبة</button>
         <button class="btn btn-outline btn-lg" data-go="announcements">الإعلانات</button>
       </div>` : ''}
       ${groups.length ? `<div class="list">${groups.map((g) => `
@@ -5588,6 +5614,8 @@ async function renderParentView(root) {
   const v = state.view;
 
   if (v === 'announcements') return announcementsView(root, false);
+  if (v === 'library') return window.MadarPlatformSubs.renderLibrary(root);
+  if (v === 'my-platform') return window.MadarPlatformSubs.renderMySubs(root);
 
   if (v === 'notifications') {
     const notifs = await q('notifications', (x) => x.eq('parent_id', parent.id)
@@ -5658,6 +5686,8 @@ async function renderParentView(root) {
     <div class="quick-actions">
       <button class="btn btn-gold btn-lg" data-go="notifications">الإشعارات${notifs.length ? ` (${notifs.length})` : ''}</button>
       <button class="btn btn-lg" data-go="children">أبنائي</button>
+      <button class="btn btn-gold btn-lg" data-go="library">مكتبة مَدار</button>
+      <button class="btn btn-outline btn-lg" data-go="my-platform">اشتراك المكتبة</button>
       <button class="btn btn-outline btn-lg" data-go="announcements">الإعلانات</button>
     </div>` : ''}
     ${children.length ? childrenHTML
