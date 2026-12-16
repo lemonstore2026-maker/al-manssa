@@ -1,21 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 290" role="img" aria-label="الشعار أحادي اللون لمَدار">
-<title>الشعار أحادي اللون لمَدار</title>
-
-<g transform="translate(80 15) scale(1.0)">
-<g stroke-linecap="round" stroke-linejoin="round">
-  <path d="M18 38 L100 8 L182 38 L100 68 Z" fill="#263238"/>
-  <path d="M43 48 L43 76 Q100 108 157 76 L157 48" fill="none" stroke="#263238" stroke-width="8"/>
-  <path d="M182 38 L182 79" fill="none" stroke="#263238" stroke-width="5"/>
-  <circle cx="182" cy="87" r="7" fill="#263238"/>
-  <path d="M12 120 Q52 91 96 123 L100 144 Q55 112 12 145 Z" fill="#263238"/>
-  <path d="M188 120 Q148 91 104 123 L100 144 Q145 112 188 145 Z" fill="#263238"/>
-  <circle cx="76" cy="91" r="11" fill="#263238" stroke="#263238" stroke-width="3"/>
-  <circle cx="100" cy="84" r="14" fill="#263238"/>
-  <circle cx="124" cy="91" r="11" fill="#263238"/>
-</g></g>
-<text x="180" y="235" text-anchor="middle"
- font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="50" font-weight="800" fill="#263238">مَدار | MADAR</text>
-<text x="180" y="274" text-anchor="middle"
- font-family="Cairo, Noto Sans Arabic, sans-serif" font-size="22" font-weight="600" fill="#263238">تعليم يصنع مستقبلك</text>
-
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320" role="img" aria-label="مَدار"><title>مَدار</title><path fill="#263238" fill-rule="evenodd" d="M6 74 L224 6 L442 74 L398 100 C340 138 282 158 224 158 C166 158 108 138 52 100 L38 88 L60 86 Z M82 106 C142 124 186 131 224 132 C262 131 306 124 366 106 C314 116 270 121 224 121 C178 121 134 116 82 106 Z"/>
+<rect x="430" y="74" width="15" height="96" fill="#263238"/>
+<circle cx="437" cy="197" r="27" fill="#263238"/>
+<circle cx="168" cy="190" r="34" fill="#FFFFFF" stroke="#263238" stroke-width="12"/>
+<circle cx="254" cy="182" r="53" fill="#263238"/>
+<circle cx="344" cy="193" r="44" fill="#263238"/>
+<path fill="#263238" d="M6 246 L128 194 L260 300 L248 264 L128 226 L6 282 Z"/>
+<path fill="#263238" d="M260 300 L372 194 L448 232 L448 292 L372 232 L274 268 Z"/></svg>

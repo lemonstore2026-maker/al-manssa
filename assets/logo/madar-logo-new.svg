@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="320" viewBox="0 0 480 320" role="img" aria-label="شعار مَدار الجديد"><title>شعار مَدار الجديد</title><path fill="#087F83" fill-rule="evenodd" d="M6 74 L224 6 L442 74 L398 100 C340 138 282 158 224 158 C166 158 108 138 52 100 L38 88 L60 86 Z M82 106 C142 124 186 131 224 132 C262 131 306 124 366 106 C314 116 270 121 224 121 C178 121 134 116 82 106 Z"/>
+<rect x="430" y="74" width="15" height="96" fill="#C6A15B"/>
+<circle cx="437" cy="197" r="27" fill="#F05A5B"/>
+<circle cx="168" cy="190" r="34" fill="#BFE3DE" stroke="#087F83" stroke-width="12"/>
+<circle cx="254" cy="182" r="53" fill="#F05A5B"/>
+<circle cx="344" cy="193" r="44" fill="#263238"/>
+<path fill="#087F83" d="M6 246 L128 194 L260 300 L248 264 L128 226 L6 282 Z"/>
+<path fill="#F05A5B" d="M260 300 L372 194 L448 232 L448 292 L372 232 L274 268 Z"/></svg>
