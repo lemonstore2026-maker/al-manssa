@@ -235,7 +235,7 @@
   /* ---------- أزرار عائمة منفصلة قابلة للسحب وحفظ مكان كل زر ----------
      مَدار إدارة وحده، والقرآن وحده، والمساعد أيقونة منبثقة،
      والتقويم داخل زر الأدوات حتى لا تزدحم الشاشة. */
-  var FLOAT_POS_KEY = 'al-manssa-floating-buttons-pos-v3';
+  var FLOAT_POS_KEY = 'al-manssa-floating-buttons-pos-v4';
   var floatSuppressClick = {};
   var FLOAT_ITEMS = [
     { key: 'admin', elId: 'control-fab', handleId: 'control-fab' },

@@ -8,7 +8,8 @@
   /* --- Reveal + stagger --- */
   function tagReveals(root) {
     var groups = root.querySelectorAll(
-      '.ecosystem-grid,.features-grid,.howto-grid,.stages-grid,.kpi-grid,.quick-grid,.faq-list');
+      '.ecosystem-grid,.features-grid,.howto-grid,.stages-grid,.kpi-grid,.quick-grid,.faq-list,' +
+      '.subject-row,.home-benefits ul');
     groups.forEach(function (g) {
       Array.prototype.forEach.call(g.children, function (child, i) {
         if (!child.hasAttribute('data-reveal')) {
@@ -40,7 +41,7 @@
             revealIO.unobserve(en.target);
           }
         });
-      }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+      }, { threshold: 0.08, rootMargin: '0px 0px -4% 0px' });
     }
     els.forEach(function (el) { revealIO.observe(el); });
   }
@@ -128,12 +129,58 @@
     }, true);
   });
 
+  /* --- لفّ سهم «←» في الأزرار ليتحرك عند المرور --- */
+  function wrapArrows(root) {
+    root.querySelectorAll('a.btn,button.btn,.eco-btn').forEach(function (btn) {
+      if (btn.dataset.arrowWrapped === '1' || btn.querySelector('.btn-arrow')) return;
+      for (var i = btn.childNodes.length - 1; i >= 0; i--) {
+        var node = btn.childNodes[i];
+        if (node.nodeType !== 3 || node.nodeValue.indexOf('←') === -1) continue;
+        var parts = node.nodeValue.split('←');
+        var frag = document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(parts[0]));
+        var span = document.createElement('span');
+        span.className = 'btn-arrow';
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = '←';
+        frag.appendChild(span);
+        frag.appendChild(document.createTextNode(parts.slice(1).join('←')));
+        btn.replaceChild(frag, node);
+        btn.dataset.arrowWrapped = '1';
+        break;
+      }
+    });
+  }
+
+  /* --- Parallax خفيف جدًا لصورة Hero (متغير CSS فقط، بلا إعادة رسم) --- */
+  var parallaxTicking = false, lastParallax = null;
+  function updateParallax() {
+    parallaxTicking = false;
+    var photo = document.querySelector('.hero-photo');
+    if (!photo) return;
+    var rect = photo.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    var progress = Math.min(1, Math.max(0, window.scrollY / Math.max(1, rect.height)));
+    var value = Math.round(progress * 14 * 2) / 2;
+    if (value === lastParallax) return;
+    lastParallax = value;
+    photo.style.setProperty('--hero-parallax', value + 'px');
+  }
+  if (!reduced) {
+    window.addEventListener('scroll', function () {
+      if (parallaxTicking) return;
+      parallaxTicking = true;
+      requestAnimationFrame(updateParallax);
+    }, { passive: true });
+  }
+
   /* --- مسح DOM عند التغيّر فقط، بلا حلقات كتابة --- */
   var scheduled = false;
   function scan() {
     scheduled = false;
     try {
       tagReveals(document);
+      wrapArrows(document);
       observeReveals(document);
       observeCounts(document);
       observeCharts(document);

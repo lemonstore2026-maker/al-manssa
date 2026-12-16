@@ -548,3 +548,172 @@ body.pc-playing .pc-wave span,.podcast-wave span{animation:flat-wave 1.1s ease-i
 .ps-home-student .ps-home-ico{background:#FCF3DF!important;color:#8A5A12!important}
 .ps-home .ps-note{background:#FCF6E7!important}
 @media (max-width:1400px){.home-nav a[href="#library"]{display:none}.home-nav a{padding-inline:.5rem;font-size:.94rem}}
+
+/* ---------- إصلاح قص زر «طلب تسجيل طالب» في الهيدر (2026-12-16) ----------
+   محتوى الهيدر (شعار + 8 روابط + بحث/دخول/تسجيل) أوسع من حاوية
+   المحتوى 1200px، فكان يفيض لليسار في RTL ويُقص الزر عند الحافة.
+   الحل: حاوية هيدر أوسع (1540px) + ضغط تدريجي لتباعد الروابط،
+   دون إخفاء أي رابط تنقل. */
+.home-header{padding-inline:max(1.25rem,calc((100% - 1380px)/2))!important;gap:.9rem}
+.home-header .brand,.home-header .head-actions{flex:0 0 auto}
+.home-nav{gap:.25rem;min-width:0}
+.home-nav a{padding-inline:.55rem}
+@media (max-width:1560px){
+  .home-header{gap:.8rem}
+  .home-nav a{padding-inline:.45rem;font-size:.94rem}
+}
+@media (max-width:1480px){
+  .home-nav{gap:.15rem}
+  .home-nav a{padding-inline:.38rem;font-size:.9rem}
+}
+/* موبايل: زر التسجيل ظاهر كاملًا في الهيدر (كان مخفيًا ≤560px وكان
+   زر القائمة يُقص جزئيًا) — شعار رمزي فقط وأزرار أضيق، والبحث
+   والدخول والقائمة باقية، مع التفاف آمن عند تسجيل الدخول. */
+@media (max-width:560px){
+  .home-header{padding-inline:.75rem!important;gap:.5rem;flex-wrap:wrap}
+  .home-header .brand-words{display:none}
+  .home-header .head-actions{gap:.3rem;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+  .home-header .head-actions .btn{padding-inline:.5rem;font-size:.85rem}
+  .home-header .home-register-btn{display:inline-flex}
+}
+/* هيدر الأسعار: لا يتجاوز عرض الشاشة أبدًا */
+.ps-topbar{width:min(1180px,100%);box-sizing:border-box}
+
+/* ---------- تبسيط الهيدر والعائمات والتنبيهات (طلب محمود 2026-12-16) ----------
+   روابط أساسية أصغر نصًا، الثانوي في «المزيد»، والبحث والدخول
+   وطلب التسجيل ظاهرون كاملين دائمًا بلا قص ولا تمرير أفقي. */
+.home-nav a{font-size:.92rem;padding:.45rem .5rem}
+.home-header .head-menu-toggle{display:inline-flex}
+.home-header .head-actions .btn{padding-inline:.85rem}
+@media (max-width:1400px){
+  .home-nav a{font-size:.88rem;padding-inline:.4rem}
+  .home-header .head-actions .btn{padding-inline:.7rem;font-size:.92rem}
+  /* رابط MADAR ADMIN مكرر مع الزر العائم وقائمة المزيد عند الضيق */
+  .home-header .home-admin-link{display:none}
+}
+@media (max-width:760px){.head-search-label{display:none}}
+@media (max-width:560px){
+  .home-header .head-actions .btn{padding-inline:.45rem;font-size:.82rem}
+}
+
+/* أزرار عائمة صغيرة في ركن واحد (يمين أسفل) لا تغطي نص Hero:
+   دوائر 48px بأيقونة واسم صغير، وقابلة للسحب كما هي. */
+#feat-dock .float-btn{right:14px;box-shadow:0 4px 14px rgba(20,45,59,.18)}
+#control-fab.float-admin,#quran-fab.float-quran,
+#dock-fab.float-tools,#assistant-fab.float-assistant{
+  width:48px;height:48px;min-height:48px;border-radius:50%;
+  padding:5px 2px;flex-direction:column;justify-content:center;gap:0;
+  border-width:1.5px}
+#control-fab.float-admin{bottom:182px}
+#quran-fab.float-quran{bottom:126px}
+#dock-tools-wrap.float-tools-wrap{right:14px;bottom:70px;width:48px;height:48px}
+#assistant-fab.float-assistant{bottom:14px}
+#control-fab .fab-txt,#quran-fab .fab-txt{
+  flex:none;font-size:8.5px;line-height:1.15;text-align:center;white-space:nowrap}
+#control-fab .fab-txt small,#quran-fab .fab-txt small{display:none}
+#feat-dock .float-svg{width:20px;height:20px}
+#feat-dock .float-mini-label{font-size:9px}
+#quran-fab .fab-play{position:absolute;top:-3px;inset-inline-end:-3px;
+  width:19px;height:19px;border:2px solid #FFF8EF}
+#quran-fab .fab-play .float-svg{width:10px;height:10px}
+@media (max-width:640px){
+  #feat-dock .float-btn{right:10px}
+  #control-fab.float-admin,#quran-fab.float-quran,
+  #dock-fab.float-tools,#assistant-fab.float-assistant{width:46px;height:46px;min-height:46px}
+  #control-fab.float-admin{bottom:176px}
+  #quran-fab.float-quran{bottom:122px}
+  #dock-tools-wrap.float-tools-wrap{right:10px;bottom:68px;width:46px;height:46px}
+  #assistant-fab.float-assistant{bottom:14px}
+}
+
+/* تنبيهات صغيرة أسفل يسار الشاشة قابلة للإغلاق، لا تغطي الأزرار */
+#toast-root{inset-inline:auto;left:1rem;right:auto;bottom:1rem;justify-items:start}
+.toast{pointer-events:auto;display:flex;align-items:flex-start;gap:.6rem;
+  max-width:min(400px,calc(100vw - 110px));padding:.65rem .9rem;
+  font-size:.9rem;line-height:1.6;text-align:start}
+.toast-close{background:transparent;border:0;color:inherit;cursor:pointer;
+  font-size:1.15rem;line-height:1;padding:.1rem .25rem;flex:0 0 auto}
+
+/* Hero أهدأ وأقل ازدحامًا دون حذف أي قسم أو وظيفة */
+.home-hero-inner{padding:clamp(2rem,4.5vw,3.4rem) 1.25rem;gap:clamp(1.5rem,3.5vw,2.8rem)}
+.hero-copy h1{font-size:clamp(2.1rem,4.2vw,3.1rem)}
+.hero-sub{font-size:1.12rem}
+.hero-lead{font-size:1.02rem;max-width:30rem}
+.hero-photo{min-height:260px}
+.hero-strip>span{padding:.65rem .9rem;font-size:.88rem}
+.home-benefits ul{padding:.85rem 1.25rem}
+@media (min-width:761px){.head-search-label{display:inline}}
+#dock-fab.float-tools{right:auto}
+
+/* ---------- لمسة Motion راقية (استلهام مبادئ AnimatedWebs/Awwwards) ----------
+   دخول Hero مُخرج بهدوء، كشف عند التمرير، ولمسات hover خفيفة.
+   بلا WebGL ولا مكتبات، وكلها تنطفئ مع تقليل الحركة. */
+@keyframes madar-line-in{
+  from{opacity:0;clip-path:inset(0 0 110% 0);transform:translateY(26px)}
+  to{opacity:1;clip-path:inset(-14% -4% -14% -4%);transform:none}}
+@keyframes madar-word-in{
+  from{opacity:0;transform:translateY(.55em)}
+  to{opacity:1;transform:none}}
+@keyframes madar-visual-in{
+  from{opacity:0;clip-path:inset(7% 5% 7% 5% round 18px);transform:scale(.985)}
+  to{opacity:1;clip-path:inset(0 0 0 0 round 18px);transform:none}}
+.hero-copy>*{animation:madar-line-in 620ms var(--flat-ease) both}
+.hero-copy>*:nth-child(1){animation-delay:40ms}
+.hero-copy>*:nth-child(2){animation-delay:140ms}
+.hero-copy>*:nth-child(3){animation-delay:320ms}
+.hero-copy>*:nth-child(4){animation-delay:410ms}
+.hero-copy>*:nth-child(5){animation-delay:500ms}
+.hero-copy>*:nth-child(6){animation-delay:590ms}
+.hero-h1-coral{display:inline-block;animation:madar-word-in 620ms var(--flat-ease) 280ms both}
+.hero-actions .btn{animation:madar-line-in 520ms var(--flat-ease) both}
+.hero-actions .btn:nth-child(1){animation-delay:520ms}
+.hero-actions .btn:nth-child(2){animation-delay:600ms}
+.hero-visual{animation:madar-visual-in 820ms var(--flat-ease) 180ms both}
+.hero-photo{transform:translateY(var(--hero-parallax,0px)) scale(1.07);will-change:transform}
+.hero-strip{position:relative;z-index:1;background:#fff}
+.hero-strip>span{animation:madar-line-in 520ms var(--flat-ease) both}
+.hero-strip>span:nth-child(1){animation-delay:680ms}
+.hero-strip>span:nth-child(2){animation-delay:750ms}
+.hero-strip>span:nth-child(3){animation-delay:820ms}
+
+/* كشف الأقسام عند التمرير: أهدأ وأطول قليلًا من الانتقالات العادية */
+[data-reveal]{transform:translateY(18px);
+  transition:opacity 460ms var(--flat-ease),transform 460ms var(--flat-ease);
+  transition-delay:calc(var(--reveal-i,0)*70ms)}
+[data-reveal].revealed{opacity:1;transform:none}
+.section-head .gold-rule{transform-origin:right;transform:scaleX(0);
+  transition:transform 560ms var(--flat-ease) 180ms}
+.section-head.revealed .gold-rule{transform:scaleX(1)}
+
+/* خط سفلي متحرك لروابط الهيدر */
+.home-nav a{position:relative}
+.home-nav a::after{content:"";position:absolute;bottom:3px;inset-inline:.55rem;height:2px;
+  border-radius:99px;background:var(--flat-gold);transform:scaleX(0);transform-origin:right;
+  transition:transform 300ms var(--flat-ease)}
+.home-nav a:hover::after,.home-nav a:focus-visible::after{transform:scaleX(1)}
+
+/* سهم الأزرار وبطاقات المواد يتحرك عند المرور */
+.btn-arrow,.subject-card-arrow{display:inline-block;
+  transition:transform 260ms var(--flat-ease)}
+.btn:hover .btn-arrow,.btn:focus-visible .btn-arrow{transform:translateX(-4px)}
+.subject-btn.subject-card:hover .subject-card-arrow,
+.subject-btn.subject-card:focus-visible .subject-card-arrow{transform:translateX(-4px)}
+.subject-icon-wrap{transition:transform 320ms var(--flat-ease),background var(--flat-motion)}
+.subject-btn.subject-card:hover .subject-icon-wrap,
+.subject-btn.subject-card:focus-visible .subject-icon-wrap{transform:translateY(-2px) scale(1.07) rotate(-2deg)}
+.subject-icon-img{transition:transform 320ms var(--flat-ease)}
+
+/* لمسات صور وأيقونات هادئة */
+.eco-card>img{transition:transform 600ms var(--flat-ease)}
+.eco-card:hover>img{transform:scale(1.03)}
+.stage-card .stage-ico{transition:transform 320ms var(--flat-ease),background var(--flat-motion)}
+.stage-card:hover .stage-ico{transform:translateY(-2px) scale(1.06)}
+.home-benefits .ico-benefit{transition:transform 320ms var(--flat-ease)}
+.home-benefits li:hover .ico-benefit{transform:translateY(-2px) scale(1.08)}
+
+@media (prefers-reduced-motion:reduce){
+  .hero-copy>*,.hero-h1-coral,.hero-actions .btn,.hero-visual,.hero-strip>span{animation:none!important}
+  .hero-photo{transform:none!important}
+  .section-head .gold-rule{transform:none!important}
+  .home-nav a::after{transition:none!important}
+}

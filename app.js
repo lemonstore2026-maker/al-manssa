@@ -258,7 +258,13 @@ function toast(message, type) {
   const root = $('#toast-root');
   const el = document.createElement('div');
   el.className = 'toast' + (type ? ' ' + type : '');
-  el.textContent = message;
+  const msg = document.createElement('span');
+  msg.textContent = message;
+  const close = document.createElement('button');
+  close.type = 'button'; close.className = 'toast-close';
+  close.setAttribute('aria-label', 'إغلاق التنبيه'); close.textContent = '×';
+  close.addEventListener('click', () => el.remove());
+  el.append(msg, close);
   root.appendChild(el);
   setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 4600);
 }
@@ -700,22 +706,21 @@ async function renderPublic(opts) {
       <a href="#knowledge">المكتبة المعرفية</a>
       <a class="home-nav-podcast" href="/podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
       <a href="/pricing">الاشتراكات والأسعار</a>
-      <a href="#library">مكتبة المادة العلمية</a>
-      <a href="#faq">الأسئلة الشائعة</a>
-      <a href="#contact">تواصل معنا</a>
     </nav>
     <div class="head-actions">
       <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
       ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="btn btn-sm home-admin-link" href="/control">MADAR ADMIN</a>' : ''}
-      ${state.profile ? panelReturnBtn('btn-sm home-panel-btn') : '<a class="btn btn-outline btn-sm head-login" href="/login">تسجيل الدخول</a><a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>'}
+      ${state.profile ? panelReturnBtn('btn-sm home-panel-btn') : '<a class="btn btn-outline btn-sm head-login" href="/login">تسجيل الدخول</a>'}
+      <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
-        <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">القائمة</span>
+        <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
       </button>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
         <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
         <a href="#knowledge">المكتبة المعرفية</a><a href="/podcast">مَدار بودكاست</a>
         <a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
+        ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}
         <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
         ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
       </nav>
@@ -1775,7 +1780,6 @@ async function backToPlatform() {
   closeModal();
   await renderPublic({ keepSession: true });
   window.scrollTo({ top: 0 });
-  toast(`أنت الآن في مَدار وما زلت مسجلًا كـ${ROLE_LABEL[state.profile.role] || state.profile.role} — زر «${panelReturnLabel()}» في الأعلى يرجعك للوحتك.`);
 }
 async function returnToPanel() {
   if (!state.user) { renderPublic(); return; }
@@ -1898,7 +1902,7 @@ function stopRequestNotifications() {
   document.title = 'مَدار | MADAR — تعليم يصنع مستقبلك';
 }
 
-async function enterApp(user) {
+async function enterApp(user, opts) {
   state.user = user;
   $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار" />
     <div class="spinner"></div>
@@ -1973,6 +1977,14 @@ async function enterApp(user) {
       return;
     }
     state.profile = profile;
+    /* دخول المنصة من رابطها الرئيسي: الصفحة الرئيسية أولًا دائمًا
+       حتى للمدير، ومنها يتنقل لأي صفحة/لوحة بالروابط الظاهرة.
+       اللوحة تُفتح فقط بضغطة صريحة (زر اللوحة/تسجيل دخول جديد). */
+    if (opts && opts.homeFirst) {
+      state.publicBrowse = true;
+      await renderPublic({ keepSession: true });
+      return;
+    }
     /* رابط قسم عام مباشر من صفحة الروابط (#register/#branches/#faq
        #login/#signup/#privacy/#subject/...): افتح القسم المقصود مع
        بقاء الجلسة، لا تسحب الزائر للوحته وكأن الرابط رجع للرئيسية. */
@@ -5730,10 +5742,11 @@ async function init() {
     return;
   }
   let firstEvent = true;
+  let booting = true; /* فتح الرابط الرئيسي بجلسة قائمة: هوم بيج أولًا */
   sb.auth.onAuthStateChange(async (event, session) => {
     if (session && session.user) {
       if (!state.user || state.user.id !== session.user.id) {
-        await enterApp(session.user);
+        await enterApp(session.user, booting ? { homeFirst: true } : undefined);
       }
     } else if (!firstEvent || !state.user) {
       if (state.user) {
@@ -5753,11 +5766,12 @@ async function init() {
   const { data } = await sb.auth.getSession();
   if (data.session && data.session.user) {
     if (!state.user || state.user.id !== data.session.user.id) {
-      await enterApp(data.session.user);
+      await enterApp(data.session.user, { homeFirst: true });
     }
   } else if (!state.user) {
     renderPublic();
   }
+  booting = false;
 }
 
 document.addEventListener('keydown', (e) => {
