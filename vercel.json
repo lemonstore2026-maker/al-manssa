@@ -34,50 +34,21 @@
         {
           "key": "Content-Type",
           "value": "application/manifest+json"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "no-cache"
         }
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/register",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/branches",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/login",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/signup",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/howto",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/faq",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/privacy",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/french",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/subject/:slug",
-      "destination": "/index.html"
-    }
+  "redirects": [
+    { "source": "/french", "destination": "/#subject/french", "permanent": false },
+    { "source": "/arabic", "destination": "/#subject/arabic", "permanent": false },
+    { "source": "/english", "destination": "/#subject/english", "permanent": false },
+    { "source": "/history", "destination": "/#subject/history", "permanent": false },
+    { "source": "/register", "destination": "/#register", "permanent": false },
+    { "source": "/login", "destination": "/#login", "permanent": false },
+    { "source": "/privacy", "destination": "/#privacy", "permanent": false },
+    { "source": "/terms", "destination": "/#terms", "permanent": false },
+    { "source": "/teachers", "destination": "/#teachers", "permanent": false },
+    { "source": "/subjects", "destination": "/#subjects", "permanent": false },
+    { "source": "/courses", "destination": "/#courses", "permanent": false }
   ]
 }
