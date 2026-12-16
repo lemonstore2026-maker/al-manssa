@@ -1170,3 +1170,29 @@ img { max-width: 100%; }
 @media (prefers-reduced-motion:reduce){
   .app-shell--staff *{transition:none!important}
 }
+
+/* ===== MADAR Premium Design System (brand guide v1.0) ===== */
+:root{--md-navy:#142B3A;--md-deep:#075E63;--md-teal:#087F83;--md-turq:#12AFA5;--md-gold:#E9B85B;--md-coral:#F16B70;--md-blue:#397FAD;--md-bg:#F5F8F8;--md-line:#E6ECEC;--md-grad:linear-gradient(135deg,#075E63 0%,#087F83 55%,#12AFA5 100%);--md-grad-dark:linear-gradient(135deg,#142B3A 0%,#075E63 100%);--md-radius:18px;--md-shadow:0 10px 30px rgba(20,43,58,.08)}
+body{background:var(--md-bg)}
+.hero{background:var(--md-grad-dark)}
+.hero-visual{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 24px 50px rgba(20,43,58,.35)}
+.hero-photo{width:100%;height:100%;min-height:300px;object-fit:cover;display:block}
+.hero-logo--official{position:absolute;inset-inline-start:14px;bottom:14px;width:118px;background:rgba(255,255,255,.94);border-radius:14px;padding:8px}
+.hero-visual-chips{position:absolute;inset-inline-end:14px;top:14px}
+.btn-gold{background:linear-gradient(135deg,var(--md-gold),#F2CE8B);color:var(--md-navy)}
+.card,.panel{border:1px solid var(--md-line);border-radius:var(--md-radius);box-shadow:var(--md-shadow)}
+.subject-btn.subject-card{border-radius:20px;border:1px solid var(--md-line);transition:transform .25s,box-shadow .25s,border-color .25s}
+.subject-btn.subject-card:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(7,94,99,.14);border-color:#BFE3DE}
+.subject-icon-wrap{background:linear-gradient(145deg,#E2F5F2,#fff)}
+.section-head h2{color:var(--md-navy)}
+.gold-rule{background:linear-gradient(90deg,var(--md-gold),var(--md-turq))}
+.app-shell--staff .adm-welcome{background:var(--md-grad-dark);border-radius:24px;overflow:hidden;position:relative}
+.app-shell--staff .adm-welcome-art{padding:0;overflow:hidden;border-radius:18px;min-width:min(360px,100%)}
+.app-shell--staff .adm-welcome-photo{width:100%;height:190px;object-fit:cover;display:block}
+.app-shell--staff .adm-welcome-art span{display:block;padding:.55rem .8rem;color:#fff;font-weight:800}
+.app-shell--staff .kpi-grid .stat,.app-shell--staff .qa-card{border-radius:18px;box-shadow:var(--md-shadow)}
+table{border-radius:14px;overflow:hidden}
+input,select,textarea{border-radius:12px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(18,175,165,.45);border-color:var(--md-teal)!important}
+@media(max-width:820px){.hero-photo{min-height:210px}.hero-logo--official{width:92px}}
+@media(prefers-reduced-motion:reduce){.subject-btn.subject-card{transition:none}}

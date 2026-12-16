@@ -623,7 +623,7 @@ async function renderPublic(opts) {
         ${state.profile ? `<p class="hero-session">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> — تصفح مَدار بحرية، وزر «${panelReturnLabel()}» يرجعك للوحتك مباشرة دون تسجيل خروج أو رمز جديد.</p>` : ''}
       </div>
       <div class="hero-visual" aria-hidden="true">
-        <img class="hero-logo" src="assets/logo/logo-primary-stacked.svg" alt="" />
+        <img class="hero-photo" src="assets/hero-students.jpg" alt="" loading="eager" /><img class="hero-logo hero-logo--official" src="assets/logo/madar-primary-official.svg" alt="" />
         <div class="hero-visual-chips">
           <span>جميع المواد</span><span>مجموعات</span><span>تقارير ولي الأمر</span>
         </div>
@@ -2670,8 +2670,7 @@ async function adminDashboard(root) {
         </div>
       </div>
       <button type="button" class="adm-welcome-art" data-go="branches" title="فتح إدارة الأقسام والمواد" aria-label="مواد مَدار — فتح إدارة الأقسام والمواد">
-        ${['arabic', 'math', 'science', 'french'].map((id) =>
-          `<img src="assets/subjects/${id}.svg" alt="" aria-hidden="true" loading="lazy">`).join('')}
+<img class="adm-welcome-photo" src="assets/hero-students.jpg" alt="" aria-hidden="true" loading="lazy">
         <span>${distinctSubjects} مادة في ${state.branches.length} قسم</span>
       </button>
     </section>

@@ -601,7 +601,8 @@ function viewHome(root) {
   const recent = recentStudents(8);
   root.innerHTML = `
     <section class="welcome" aria-labelledby="welcome-title">
-      <div>
+      <img class="welcome-photo" src="assets/hero-students.jpg" alt="" aria-hidden="true" loading="lazy">
+      <div class="welcome-copy">
         <h2 id="welcome-title">مرحبًا بك في MADAR ADMIN</h2>
         <p>إدارة منظومتك التعليمية أصبحت أكثر تنظيمًا وسهولة.</p>
       </div>

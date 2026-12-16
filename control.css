@@ -616,3 +616,18 @@ h1,h2,h3{color:var(--navy);font-weight:800}
   .content{margin:0!important}
   .main{padding:0;max-width:none}
 }
+
+/* ===== MADAR ADMIN Premium (brand guide v1.0) ===== */
+:root{--navy:#142B3A;--deep:#075E63;--teal:#087F83;--turq:#12AFA5;--gold:#E9B85B;--coral:#F16B70;--bg:#F5F8F8;--line:#E6ECEC}
+body{background:var(--bg)}
+.welcome{position:relative;overflow:hidden;background:linear-gradient(135deg,#142B3A 0%,#075E63 58%,#087F83 100%);color:#fff;border-radius:24px;padding:1.4rem;box-shadow:0 18px 40px rgba(20,43,58,.18)}
+.welcome-photo{position:absolute;inset-inline-end:0;top:0;height:100%;width:min(44%,520px);object-fit:cover;opacity:.92;mask-image:linear-gradient(to left,#000 72%,transparent)}
+[dir="rtl"] .welcome-photo{mask-image:linear-gradient(to right,#000 72%,transparent)}
+.welcome-copy,.welcome-meta{position:relative;z-index:1}
+.welcome h2{color:#fff;font-size:1.75rem}.welcome p{color:#D7EFEC}
+.welcome-meta{color:#EAF6F4}
+.kpi{border-radius:18px;box-shadow:0 10px 26px rgba(20,43,58,.07);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;background:linear-gradient(90deg,#12AFA5,#E9B85B)}
+.panel{border-radius:18px;box-shadow:0 10px 26px rgba(20,43,58,.06)}
+.quick-action{border-radius:16px}
+@media(max-width:820px){.welcome-photo{width:100%;opacity:.28}.welcome h2{font-size:1.35rem}}
