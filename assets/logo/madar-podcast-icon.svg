@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="مَدار بودكاست">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#211B3B"/><stop offset=".58" stop-color="#5946A5"/><stop offset="1" stop-color="#8875DB"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9B85B"/><stop offset="1" stop-color="#F4D28A"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="30" fill="url(#bg)"/>
+  <ellipse cx="64" cy="64" rx="47" ry="17" fill="none" stroke="url(#gold)" stroke-width="4" transform="rotate(-18 64 64)" opacity=".95"/>
+  <circle cx="106" cy="42" r="5" fill="url(#gold)"/>
+  <rect x="54" y="26" width="20" height="42" rx="10" fill="#F7F6FC"/>
+  <path d="M58 38h12M58 47h12M58 56h12" stroke="#5946A5" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M42 56a22 22 0 0 0 44 0" fill="none" stroke="#F7F6FC" stroke-width="6" stroke-linecap="round"/>
+  <path d="M64 78v16M48 100h32" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M28 48v16M36 42v28M92 42v28M100 48v16" stroke="#C9BFF5" stroke-width="4" stroke-linecap="round"/>
+</svg>
