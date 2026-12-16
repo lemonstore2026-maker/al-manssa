@@ -1276,7 +1276,7 @@ function reportCalendarHTML(d) {
 function reportVisualHTML(student, d) {
   const pct = d.pct;
   return `<div class="rep-brand">
-      <img class="rep-logo" src="assets/logo/logo-horizontal.svg" alt="شعار مَدار | MADAR الرسمي">
+      <img class="rep-logo" src="assets/logo/madar-icon-official.svg" alt="شعار مَدار | MADAR الرسمي">
       <div><b>مَدار | MADAR</b><span>تعليم يصنع مستقبلك — تقرير ولي أمر رسمي</span></div>
       <span class="rep-date">${esc(fmtDate(todayISO()))}</span>
     </div>

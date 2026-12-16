@@ -558,7 +558,7 @@ const panelReturnBtn = (cls) => state.profile
    فيبقى الزائر في الأعلى وكأن الرابط لا يعمل. لذا نمرّر للقسم
    بأنفسنا بعد الرسم، ونعيد التمرير بعد تحميل المواد (يتغير طول
    الصفحة) ما لم يكن الزائر قد بدأ التفاعل بنفسه. */
-const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy'];
+const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy', 'knowledge', 'podcast', 'features', 'contact'];
 let userInteracted = false;
 ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) =>
   window.addEventListener(ev, () => { userInteracted = true; }, { passive: true, once: true }));
@@ -581,68 +581,70 @@ async function renderPublic(opts) {
   }
   const app = $('#app');
   app.innerHTML = `
-  <header class="hero">
-    <div class="topbar-public">
-      <a class="brand" href="#" id="brand-home">
-        <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="مَدار | MADAR — تعليم يصنع مستقبلك" /></span>
-      </a>
-      <div class="head-actions">
-        <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار"><span class="head-search-label">بحث</span></button>
-        ${state.profile ? panelReturnBtn('btn-sm')
-          : '<a class="btn btn-outline btn-sm head-login" href="#auth" data-auth-tab="login">تسجيل الدخول</a>'}
-        <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle"
-          aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
-          <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="head-menu-label">القائمة</span>
-        </button>
-        <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
-          <a href="#register">طلب تسجيل طالب</a>
-          <a href="#branches">مواد مَدار</a>
-          <a href="#howto">طريقة الاستخدام</a>
-          <a href="#faq">الأسئلة الشائعة</a>
-          <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
-          ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
-        </nav>
-      </div>
+  <div class="home-top" id="top">
+  <header class="home-header" id="home-header">
+    <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
+    <nav class="home-nav" aria-label="روابط مَدار الرئيسية">
+      <a href="#top">الرئيسية</a>
+      <a href="#branches">المواد الدراسية</a>
+      <a href="#knowledge">المكتبة المعرفية</a>
+      <a class="home-nav-podcast" href="#podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
+      <a href="#faq">الأسئلة الشائعة</a>
+      <a href="#contact">تواصل معنا</a>
+    </nav>
+    <div class="head-actions">
+      <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
+      ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="btn btn-sm home-admin-link" href="/control">MADAR ADMIN</a>' : ''}
+      ${state.profile ? panelReturnBtn('btn-sm home-panel-btn') : '<a class="btn btn-outline btn-sm head-login" href="#auth" data-auth-tab="login">تسجيل الدخول</a><a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>'}
+      <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
+        <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">القائمة</span>
+      </button>
+      <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
+        <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
+        <a href="#knowledge">المكتبة المعرفية</a><a href="#podcast">مَدار بودكاست</a>
+        <a href="#register">طلب تسجيل طالب</a><a href="#howto">طريقة الاستخدام</a>
+        <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
+        <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
+        ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
+      </nav>
     </div>
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <span class="hero-kicker">مَدار | MADAR</span>
-        <h1>تعليم يصنع<br><span class="hero-h1-coral">مستقبلك</span></h1>
-        <p class="hero-pill">كل المواد... <b>في منصة واحدة</b></p>
-        <p class="hero-lead">
-          أكاديمية تعليمية شاملة لطلاب المرحلتين الإعدادية والثانوية:
-          مواد ومجموعات وحضور واشتراكات وتقارير فورية لولي الأمر.
-        </p>
-        <div class="hero-actions">
-          <a class="btn btn-gold btn-lg hero-primary" href="#register">ابدأ الآن — طلب تسجيل ←</a>
-          ${state.profile ? panelReturnBtn('btn-lg')
-          : `<span class="hero-auth-links">لديك حساب؟ <a href="#auth" data-auth-tab="login">تسجيل الدخول</a>
-            <span aria-hidden="true">·</span> جديد؟ <a href="#auth" data-auth-tab="signup">إنشاء حساب</a></span>`}
-        </div>
-        ${state.profile ? `<p class="hero-session">أنت مسجل دخولك كـ<b>${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</b> — تصفح مَدار بحرية، وزر «${panelReturnLabel()}» يرجعك للوحتك مباشرة دون تسجيل خروج أو رمز جديد.</p>` : ''}
-      </div>
-      <div class="hero-visual" aria-hidden="true">
-        <img class="hero-photo" src="assets/hero-students.jpg" alt="" loading="eager" /><img class="hero-logo hero-logo--official" src="assets/logo/madar-primary-official.svg" alt="" />
-        <div class="hero-visual-chips">
-          <span>جميع المواد</span><span>مجموعات</span><span>تقارير ولي الأمر</span>
-        </div>
-      </div>
-    </div>
-    <ul class="hero-features">
-      <li><button type="button" class="hf-btn" data-feature="subjects"><span class="hf-ico"></span>جميع المواد الدراسية</button></li>
-      <li><button type="button" class="hf-btn" data-feature="attendance"><span class="hf-ico"></span>الحضور والغياب</button></li>
-      <li><button type="button" class="hf-btn" data-feature="groups"><span class="hf-ico"></span>المواعيد والمجموعات</button></li>
-      <li><button type="button" class="hf-btn" data-feature="subscriptions"><span class="hf-ico"></span>الاشتراكات</button></li>
-      <li><button type="button" class="hf-btn" data-feature="exams"><span class="hf-ico"></span>الامتحانات والواجبات</button></li>
-      <li><button type="button" class="hf-btn" data-feature="reports"><span class="hf-ico"></span>تقارير فورية لولي الأمر</button></li>
-    </ul>
   </header>
+  <section class="home-hero" aria-labelledby="home-hero-title">
+    <div class="home-hero-inner">
+      <div class="hero-copy">
+        <span class="hero-kicker" dir="ltr">MADAR EDUCATION</span>
+        <h1 id="home-hero-title">تعليم يصنع <span class="hero-h1-coral">مستقبلك</span></h1>
+        <p class="hero-sub">كل المواد الدراسية في منصة واحدة</p>
+        <p class="hero-lead">منظومة تعليمية متكاملة تساعد الطلاب على التعلم والمتابعة، وتمنح أولياء الأمور رؤية واضحة لتقدم أبنائهم.</p>
+        <div class="hero-actions">
+          <a class="btn btn-lg hero-primary" href="#register">ابدأ الآن — طلب تسجيل</a>
+          <a class="btn btn-lg hero-secondary" href="#branches">استكشف المواد الدراسية</a>
+        </div>
+        ${state.profile ? '' : '<p class="hero-auth-links">لديك حساب؟ <a href="#auth" data-auth-tab="login">تسجيل الدخول</a> <span aria-hidden="true">·</span> جديد؟ <a href="#auth" data-auth-tab="signup">إنشاء حساب</a></p>'}
+      </div>
+      <div class="hero-visual">
+        <img class="hero-photo" src="assets/hero-students.jpg" alt="طلاب يتعلمون في بيئة تعليمية حديثة" loading="eager" />
+        <div class="hero-float hero-float-a">${icon('book','ico-sm')}<span><b>جميع المواد الدراسية</b><small>إعدادي وثانوي في مكان واحد</small></span></div>
+        <div class="hero-float hero-float-b">${icon('attendance','ico-sm')}<span><b>متابعة الحضور والغياب</b><small>تسجيل ومتابعة أولًا بأول</small></span></div>
+        <div class="hero-float hero-float-c">${icon('reports','ico-sm')}<span><b>تقارير ولي الأمر</b><small>رؤية واضحة لتقدم ابنك</small></span></div>
+      </div>
+    </div>
+  </section>
+  </div>
+  <section class="home-benefits" aria-label="مزايا مَدار">
+    <ul>
+      <li>${icon('home','ico-benefit')}<span><b>منظومة تعليمية متكاملة</b><small>مواد ومجموعات ومتابعة</small></span></li>
+      <li>${icon('reports','ico-benefit')}<span><b>متابعة مستمرة للطلاب</b><small>حضور وتقدم واشتراكات</small></span></li>
+      <li>${icon('schedule','ico-benefit')}<span><b>مجموعات ومواعيد منظمة</b><small>جداول واضحة لكل مجموعة</small></span></li>
+      <li>${icon('groups','ico-benefit')}<span><b>تقارير لأولياء الأمور</b><small>داخل مَدار أولًا بأول</small></span></li>
+      <li>${icon('book','ico-benefit')}<span><b>مصادر تعليمية متنوعة</b><small>شروحات وملفات لكل مادة</small></span></li>
+    </ul>
+  </section>
   ${setupNoticeHTML()}
   <section class="section" id="branches">
     <div class="section-head">
-      <h2>مواد مَدار</h2>
-      <p>اختر المادة وسجّل ابنك فيها مباشرة — كل المواد تحت إدارة واحدة ومتابعة أولًا بأول.</p>
+      <span class="section-kicker" dir="ltr">MADAR EDUCATION</span><h2>اكتشف عالمك الدراسي</h2>
+      <p>كل ما تحتاجه للتعلم في مكان واحد — اختر المادة وسجّل فيها مباشرة.</p>
       <div class="gold-rule"></div>
     </div>
     <div id="branches-box">${subjectSkeletonHTML()}</div>
@@ -694,6 +696,60 @@ async function renderPublic(opts) {
         </div>
         <div id="auth-box"></div>
       </div>
+    </div>
+  </section>
+  <section class="section home-knowledge" id="knowledge">
+    <div class="knowledge-grid">
+      <div class="knowledge-copy">
+        <span class="section-kicker" dir="ltr">MADAR KNOWLEDGE</span>
+        <h2>المعرفة تبدأ بفكرة</h2>
+        <p>مَدار المعرفة — اكتشف مقالات وأفكارًا وموضوعات تثري تجربتك التعليمية.</p>
+        <div class="knowledge-actions">
+          <a class="btn home-btn-teal" href="#howto">طريقة استخدام مَدار</a>
+          <a class="btn btn-outline home-btn-outline" href="#faq">الأسئلة الشائعة</a>
+        </div>
+      </div>
+      <div class="knowledge-empty" role="status">
+        ${icon('book','ico-empty')}
+        <h3>المكتبة المعرفية قيد الإعداد</h3>
+        <p>لا توجد مقالات منشورة بعد في مَدار المعرفة. عند نشر أول مقالات ستظهر هنا بتصنيفاتها ووقت قراءتها، دون أي محتوى تجريبي.</p>
+        <a href="#branches">تصفح المواد الدراسية الآن ←</a>
+      </div>
+    </div>
+  </section>
+  <section class="home-podcast" id="podcast" aria-labelledby="podcast-title">
+    <div class="podcast-inner">
+      <div class="podcast-copy">
+        <span class="podcast-kicker"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg><span dir="ltr">MADAR PODCAST</span></span>
+        <h2 id="podcast-title">مَدار بودكاست</h2>
+        <p class="podcast-tagline">المعرفة لا تُقرأ فقط... بل تُسمع.</p>
+        <p class="podcast-lead">منصة صوتية ضمن منظومة مَدار، بهوية بنفسجية مستقلة وتجربة استماع مخصصة.</p>
+        <div class="podcast-actions">
+          <a class="btn podcast-btn" href="#podcast">اكتشف مَدار بودكاست</a>
+          <a class="btn podcast-btn-ghost" href="#knowledge">مَدار المعرفة</a>
+        </div>
+      </div>
+      <div class="podcast-stage" role="status">
+        <div class="podcast-wave" aria-hidden="true">${'<span></span>'*28}</div>
+        <h3>الحلقات قيد الإعداد</h3>
+        <p>لا توجد حلقات منشورة بعد، لذلك لا نعرض مشغّلًا أو حلقات تجريبية. عند نشر أول حلقة ستظهر هنا للاستماع مباشرة.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section home-features" id="features">
+    <div class="section-head">
+      <span class="section-kicker" dir="ltr">MADAR EXPERIENCE</span>
+      <h2>تجربة تعليمية منظمة من أول خطوة</h2>
+      <p>كل ما تحتاجه الأسرة والمعلم والإدارة في منظومة واحدة واضحة.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="features-grid">
+      <article>${icon('profile','ico-feature')}<h3>تسجيل الطلاب</h3><p>طلب تسجيل واضح يصل للإدارة ولمعلم المادة.</p><a href="#register">اطلب التسجيل ←</a></article>
+      <article>${icon('groups','ico-feature')}<h3>المجموعات والمواعيد</h3><p>مجموعات منظمة بمواعيد معلنة على بطاقة كل مجموعة.</p><a href="#branches">استكشف المواد ←</a></article>
+      <article>${icon('attendance','ico-feature')}<h3>الحضور والغياب</h3><p>تسجيل حضور وغياب ومتابعة فورية داخل مَدار.</p><a href="#howto">كيف تعمل المتابعة؟ ←</a></article>
+      <article>${icon('payments','ico-feature')}<h3>الاشتراكات والمدفوعات</h3><p>اشتراكات المجموعات والمتبقي والمدفوع بوضوح.</p><a href="#faq">أسئلة الاشتراكات ←</a></article>
+      <article>${icon('reports','ico-feature')}<h3>متابعة تقدم الطلاب</h3><p>لوحات للطالب وولي الأمر والمعلم حسب الصلاحية.</p><a href="#auth" data-auth-tab="login">تسجيل الدخول ←</a></article>
+      <article>${icon('chat','ico-feature')}<h3>تقارير أولياء الأمور</h3><p>تقارير حضور ومتابعة تصل ولي الأمر أولًا بأول.</p><a href="#howto">طريقة الاستخدام ←</a></article>
     </div>
   </section>
   <section class="section" id="howto" style="padding-top:0">
@@ -800,21 +856,50 @@ async function renderPublic(opts) {
       <p>يمكن لولي الأمر طلب تصحيح بيانات ابنه أو حذف طلب لم يكتمل تسجيله بالتواصل مع إدارة مَدار من رقم الواتساب المسجل لديها.</p>
     </div>
   </section>
-  <footer class="footer">
-    <img class="footer-logo" src="assets/logo/logo-white.svg" alt="مَدار" />
-    <div>متابعة دقيقة للحضور، وتقارير تصل ولي الأمر أولًا بأول.</div>
-    <nav class="footer-links" aria-label="روابط مَدار">
-      <a href="#branches">مواد مَدار</a><a href="#register">طلب تسجيل طالب</a>
-      <a href="#howto">طريقة استخدام مَدار والتسجيل</a><a href="#faq">الأسئلة الشائعة</a><a href="#privacy">سياسة الخصوصية</a><a href="/control">مَدار إدارة | MADAR ADMIN — للمدير والمعلم</a>
-    </nav>
-    ${state.profile
-      ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`
-      : `<button type="button" id="admin-entry" class="admin-entry manager-link" data-admin-entry>دخول مدير مَدار</button>`}
-    <div class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></div>
+  <section class="home-cta" aria-labelledby="cta-title">
+    <div class="home-cta-inner">
+      <img class="cta-logo" src="assets/logo/madar-knockout-white.svg" alt="" />
+      <div>
+        <h2 id="cta-title">ابدأ رحلتك التعليمية مع مَدار</h2>
+        <p>خطوة واحدة تفصلك عن تجربة تعليمية أكثر تنظيمًا وفاعلية.</p>
+      </div>
+      <a class="btn btn-lg cta-btn" href="#register">اطلب تسجيلك الآن</a>
+    </div>
+  </section>
+  <footer class="footer home-footer" id="contact">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img class="footer-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار | MADAR" />
+        <p>منظومة تعليمية ومعرفية متكاملة — تعليم يصنع مستقبلك.</p>
+        <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
+      </div>
+      <nav aria-label="روابط تعليمية"><h3>التعليم</h3>
+        <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a>
+        <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
+      <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
+        <a href="#knowledge">مَدار المعرفة</a><a href="#podcast">مَدار بودكاست</a>
+        <a href="/links">كل روابط مَدار</a>
+        ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
+      <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
+        <a href="#register">تواصل عبر طلب التسجيل</a><a href="#privacy">سياسة الخصوصية</a>
+        <a href="#auth" data-auth-tab="login">تسجيل الدخول</a><a href="#auth" data-auth-tab="signup">إنشاء حساب</a></nav>
+    </div>
+    <div class="footer-bottom">
+      ${state.profile
+        ? `<button type="button" id="admin-entry" class="admin-entry" data-return-panel>${panelReturnLabel()}</button>`
+        : `<button type="button" id="admin-entry" class="admin-entry manager-link" data-admin-entry>دخول مدير مَدار</button>`}
+      <span>© مَدار | MADAR — تعليم يصنع مستقبلك</span>
+    </div>
   </footer>`;
 
   renderAuthBox();
   bindGlobalSearchButtons();
+  const homeHeader = $('#home-header');
+  if (homeHeader) {
+    const onScroll = () => { if (document.contains(homeHeader)) homeHeader.classList.toggle('is-stuck', window.scrollY > 24); };
+    onScroll();
+    if (!window.__madarHomeScroll) { window.__madarHomeScroll = true; window.addEventListener('scroll', () => { const h = $('#home-header'); if (h) h.classList.toggle('is-stuck', window.scrollY > 24); }, { passive: true }); }
+  }
   /* قائمة الهيدر على الشاشات المتوسطة والضيقة: روابط ثانوية في
      قائمة واحدة حتى يبقى الهيدر صفًا واحدًا بلا التفاف. */
   const headMenuToggle = $('#head-menu-toggle');
@@ -1714,7 +1799,7 @@ function stopRequestNotifications() {
 
 async function enterApp(user) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/logo-white.svg" alt="مَدار" />
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار" />
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
@@ -1865,7 +1950,7 @@ function renderStaffShell(p, nav, pendingRequests) {
     <div class="adm-backdrop" data-adm-close hidden></div>
     <aside class="adm-sidebar" aria-label="أقسام إدارة مَدار">
       <a class="adm-brand" href="#" id="shell-home" aria-label="مَدار — الرئيسية">
-        <img class="adm-brand-logo" src="assets/logo/logo-white.svg" alt="مَدار | MADAR" />
+        <img class="adm-brand-logo" src="assets/logo/madar-knockout-white.svg" alt="مَدار | MADAR" />
         <span class="adm-brand-text"><b>MADAR</b><small>نظام إدارة المنظومة التعليمية</small></span>
       </a>
       <nav class="adm-nav">${navHTML}</nav>
@@ -1956,7 +2041,7 @@ function renderShell() {
     <header class="app-header">
       <div class="app-header-in">
         <a class="brand" href="#" id="shell-home">
-          <span class="brand-plate"><img class="brand-logo" src="assets/logo/logo-horizontal.svg" alt="مَدار | MADAR — تعليم يصنع مستقبلك" /></span>
+          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span>
         </a>
         <div class="user-chip">
           ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}
