@@ -1204,7 +1204,9 @@ body{background:var(--hm-warm);color:var(--hm-ink);font-family:"Cairo","IBM Plex
 .home-top::before{content:"";position:absolute;width:560px;height:560px;border-radius:50%;border:70px solid rgba(18,175,165,.14);top:-360px;inset-inline-end:-180px;pointer-events:none}
 .home-header{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:1.2rem;max-width:1240px;margin:0 auto;padding:.85rem 1.25rem;transition:background .25s,box-shadow .25s,padding .25s}
 .home-header.is-stuck{background:rgba(20,43,58,.96);box-shadow:0 10px 30px rgba(0,0,0,.25);padding-block:.55rem;max-width:none;padding-inline:max(1.25rem,calc((100% - 1240px)/2 + 1.25rem))}
-.brand-lockup{display:inline-flex;align-items:center;gap:.6rem;background:#fff;border-radius:14px;padding:.35rem .8rem .35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.home-header .brand{flex:none}
+.brand-lockup{display:inline-flex;align-items:center;gap:.6rem;background:#fff;border-radius:14px;padding:.35rem .8rem .35rem .6rem;box-shadow:0 6px 18px rgba(0,0,0,.18);white-space:nowrap}
+.brand-words{flex:none}
 .brand-logo-official{height:42px;width:auto;display:block}
 .brand-words{display:flex;flex-direction:column;line-height:1.05;color:var(--hm-navy)}
 .brand-words b{font-size:1.35rem;font-weight:900}
@@ -1312,6 +1314,7 @@ body{background:var(--hm-warm);color:var(--hm-ink);font-family:"Cairo","IBM Plex
 .boot-logo{height:170px;width:auto}
 .adm-brand-logo{height:46px;width:auto}
 .brand-logo{height:42px;width:auto}
+@media(max-width:1320px){.home-header{gap:.8rem}.home-nav{gap:.75rem}.home-nav a{font-size:.92rem}.home-header .head-actions{gap:.4rem}}
 @media(max-width:1100px){.home-nav{display:none}.home-header .head-menu-toggle{display:inline-flex}.home-benefits ul{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){
 .home-hero-inner{grid-template-columns:1fr;padding-top:1.8rem}

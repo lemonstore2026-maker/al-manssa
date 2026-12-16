@@ -730,7 +730,7 @@ async function renderPublic(opts) {
         </div>
       </div>
       <div class="podcast-stage" role="status">
-        <div class="podcast-wave" aria-hidden="true">${'<span></span>'*28}</div>
+        <div class="podcast-wave" aria-hidden="true">${'<span></span>'.repeat(28)}</div>
         <h3>الحلقات قيد الإعداد</h3>
         <p>لا توجد حلقات منشورة بعد، لذلك لا نعرض مشغّلًا أو حلقات تجريبية. عند نشر أول حلقة ستظهر هنا للاستماع مباشرة.</p>
       </div>
