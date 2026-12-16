@@ -60,6 +60,18 @@ const ICON_PATHS = {
   book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.7A1.7 1.7 0 0 0 5 19.7z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H19v4H6.5A1.5 1.5 0 0 1 5 19.5z"/>',
   groups:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
   activity:'<path d="M3.5 12h4l2.5-6 4 12 2.5-6h4"/>',
+  dashboard:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><path d="M3.5 15.5h7v5h-7zM13.5 15.5h7v5h-7z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  alert:'<path d="M12 4 21 20H3z"/><path d="M12 10v4.5M12 17.3v.2"/>',
+  wallet:'<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H19v3"/><path d="M4 7.5V18a2 2 0 0 0 2 2h14a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 20 9H6.5A2.5 2.5 0 0 1 4 6.5z"/><circle cx="16.8" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>',
+  shield:'<path d="M12 3.5 5 6v5c0 4.6 2.9 7.8 7 9.5 4.1-1.7 7-4.9 7-9.5V6z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  userPlus:'<circle cx="10" cy="8" r="3.4"/><path d="M4 20c.7-3.6 3-5.4 6-5.4 1.7 0 3.2.6 4.3 1.8M18 14v6M15 17h6"/>',
+  check:'<path d="m4.5 12.5 5 5L19.5 7"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  x:'<path d="m6 6 12 12M18 6 6 18"/>',
+  chevron:'<path d="m9 6 6 6-6 6"/>',
+  chart:'<path d="M4 4v16h16"/><path d="M8 16v-5M12 16V8M16 16v-8"/>',
   empty:'<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.6" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
 };
 const icon = (name, size) => `<svg class="ic" width="${size||22}" height="${size||22}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]||''}</svg>`;
@@ -80,6 +92,7 @@ const state = {
   todaySessions: [], todayAttendance: [],
   attGroupId: '', attSessionId: '', attDraft: {},
   financeTab: 'overdue', search: '', reportStudentId: '', reportMonthOffset: 0,
+  navKey: 'home', studentSection: 'follow', attFocus: '',
 };
 const isAdmin = () => state.profile && state.profile.role === 'admin';
 const subjectName = (id) => (state.subjects.find((s) => s.id === id) || {}).name_ar || '—';
@@ -140,7 +153,10 @@ function confirmModal(title, text, okLabel, onOk) {
   });
 }
 const emptyHTML = (title, sub) => `<div class="empty"><span class="empty-ico">${icon('empty',44)}</span><b>${esc(title)}</b><span>${esc(sub || '')}</span></div>`;
-const loadingHTML = (t) => `<div class="loading-box"><div class="spinner"></div><span>${esc(t || 'جارٍ التحميل…')}</span></div>`;
+const loadingHTML = (t) => `<div class="skeleton-wrap" role="status" aria-label="${esc(t || 'جارٍ التحميل')}">
+  <div class="skeleton sk-title"></div><div class="skeleton-grid">
+  ${'<div class="skeleton sk-card"></div>'.repeat(4)}</div>
+  <div class="skeleton sk-panel"></div><span class="sr-only">${esc(t || 'جارٍ التحميل…')}</span></div>`;
 
 /* ---------- بيانات ---------- */
 async function q(table, build) {
@@ -272,59 +288,109 @@ async function logout() {
 }
 
 /* ---------- هيكل وتنقل ---------- */
-const NAV = [
-  ['home', 'home', 'الرئيسية'],
-  ['requests', 'requests', 'الطلبات'],
-  ['students', 'students', 'المتابعة'],
-  ['attendance', 'attendance', 'الحضور'],
-  ['reports', 'reports', 'التقارير'],
-  ['finance', 'finance', 'الماليات'],
+const NAV_GROUPS = [
+  ['الرئيسية', [
+    ['home', 'dashboard', 'الرئيسية — لوحة المعلومات', 'home'],
+  ]],
+  ['إدارة الطلاب', [
+    ['requests', 'requests', 'طلبات التسجيل', 'requests'],
+    ['students-all', 'students', 'الطلاب', 'students', { studentSection: 'students' }],
+    ['groups', 'groups', 'المجموعات والفصول', 'students', { studentSection: 'groups' }],
+    ['follow', 'activity', 'متابعة الطلاب', 'students', { studentSection: 'follow' }],
+  ]],
+  ['الإدارة الأكاديمية', [
+    ['subjects', 'book', 'المواد الدراسية', 'subjects'],
+    ['teachers', 'teacher', 'المدرسون', 'teachers'],
+  ]],
+  ['الحضور', [
+    ['attendance', 'attendance', 'الحضور', 'attendance', { attFocus: '' }],
+    ['absences', 'clock', 'الغياب والتأخيرات', 'attendance', { attFocus: 'absences' }],
+  ]],
+  ['الإدارة المالية', [
+    ['payments', 'wallet', 'المدفوعات والاشتراكات', 'finance', { financeTab: 'all' }],
+    ['overdue', 'alert', 'المتأخرات', 'finance', { financeTab: 'overdue' }],
+  ]],
+  ['التقارير', [
+    ['reports', 'reports', 'تقارير أولياء الأمور', 'reports'],
+  ]],
+  ['الإعدادات', [
+    ['account', 'shield', 'الحساب والصلاحيات', 'account'],
+  ]],
 ];
-const VIEW_TITLE = { home:'الرئيسية', requests:'طلبات التسجيل', students:'المتابعة', attendance:'الحضور والغياب', reports:'تقارير ولي الأمر', finance:'الماليات' };
+const NAV_FLAT = NAV_GROUPS.flatMap(([group, items]) =>
+  items.map(([key, ico, label, view, opts]) => ({ key, ico, label, view, opts: opts || {}, group })));
+const MOBILE_NAV = ['home', 'requests', 'students-all', 'attendance', 'reports', 'payments']
+  .map((k) => NAV_FLAT.find((n) => n.key === k));
+const VIEW_TITLE = {
+  home: 'الرئيسية', requests: 'طلبات التسجيل', students: 'الطلاب والمجموعات',
+  subjects: 'المواد الدراسية', teachers: 'المدرسون', attendance: 'الحضور والغياب',
+  reports: 'تقارير أولياء الأمور', finance: 'الإدارة المالية', account: 'الحساب والصلاحيات',
+};
+const activeNav = () => NAV_FLAT.find((n) => n.key === state.navKey) || NAV_FLAT[0];
+
 function renderShell() {
   const p = state.profile;
   const name = p.full_name || state.user.email || '';
-  const initials = name.trim().split(/\s+/).slice(0,2).map((w)=>w[0]||'').join('') || 'م';
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('') || 'م';
   const notifCount = newRequests().length + overdueSubs().length;
   const collapsed = localStorage.getItem('madar-admin-collapsed') === '1';
+  const current = activeNav();
+  const badge = (key) => key === 'requests' && newRequests().length
+    ? `<span class="count" aria-label="${newRequests().length} طلب جديد">${newRequests().length}</span>`
+    : key === 'overdue' && overdueSubs().length
+      ? `<span class="count" aria-label="${overdueSubs().length} اشتراك متأخر">${overdueSubs().length}</span>` : '';
   $('#control-app').innerHTML = `
   <div class="shell${collapsed ? ' collapsed' : ''}" id="shell">
-  <aside class="sidebar" aria-label="أقسام مَدار إدارة">
-    <a class="side-brand" href="#" id="brand-home" aria-label="مَدار إدارة — الرئيسية">
-      <img class="brand-full" src="assets/logo/madar-admin-horizontal.svg" alt="مَدار إدارة | MADAR ADMIN" />
-      <img class="brand-symbol" src="assets/logo/madar-admin-symbol.svg" alt="" />
-    </a>
-    <div class="side-system" aria-label="منظومة مَدار">
-      <span class="sys on">MADAR ADMIN</span><span class="sys">MADAR</span>
-      <span class="sys">STUDENT</span><span class="sys">TEACHER</span>
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="sidebar" id="sidebar" aria-label="أقسام مَدار إدارة">
+    <div class="side-top">
+      <a class="side-brand" href="#" id="brand-home" aria-label="مَدار إدارة — الرئيسية">
+        <img class="brand-full" src="assets/logo/madar-admin-horizontal.svg" alt="مَدار إدارة | MADAR ADMIN" />
+        <img class="brand-symbol" src="assets/logo/madar-admin-symbol.svg" alt="" />
+      </a>
+      <button type="button" class="side-close" id="side-close" aria-label="إغلاق القائمة">${icon('x', 20)}</button>
     </div>
-    <nav class="side-nav">
-    ${NAV.map(([key, ico, label]) => `
-      <button type="button" class="snav${state.view === key ? ' active' : ''}" data-view="${key}" title="${label}"
-        ${state.view === key ? 'aria-current="page"' : ''}>
-        <span class="ico">${icon(ico)}</span><span class="snav-label">${label}</span>
-        ${key === 'requests' && newRequests().length ? `<span class="count">${newRequests().length}</span>` : ''}
-      </button>`).join('')}
+    <p class="side-desc">مركز إدارة المنظومة التعليمية</p>
+    <nav class="side-nav" aria-label="التنقل الرئيسي">
+    ${NAV_GROUPS.map(([group, items]) => `
+      <div class="nav-group"><h3>${esc(group)}</h3>
+      ${items.map(([key, ico, label]) => `
+        <button type="button" class="snav${state.navKey === key ? ' active' : ''}" data-navkey="${key}" title="${esc(label)}"
+          ${state.navKey === key ? 'aria-current="page"' : ''}>
+          <span class="ico">${icon(ico, 20)}</span><span class="snav-label">${esc(label)}</span>${badge(key)}
+        </button>`).join('')}
+      </div>`).join('')}
     </nav>
     <div class="side-foot">
-      <a class="snav" href="/" title="مَدار الرئيسية"><span class="ico">${icon('platform')}</span><span class="snav-label">مَدار الرئيسية</span></a>
+      <div class="side-system" aria-label="منظومة مَدار">
+        <span class="sys on">MADAR ADMIN</span><span class="sys">MADAR</span>
+        <span class="sys">STUDENT</span><span class="sys">TEACHER</span>
+      </div>
+      <a class="snav" href="/" title="مَدار الرئيسية"><span class="ico">${icon('platform', 20)}</span><span class="snav-label">مَدار الرئيسية</span></a>
       <button type="button" class="snav" id="collapse-btn" title="تصغير القائمة" aria-label="تصغير أو توسيع القائمة الجانبية">
-        <span class="ico collapse-ico">${icon('collapse')}</span><span class="snav-label">تصغير القائمة</span></button>
+        <span class="ico collapse-ico">${icon('collapse', 20)}</span><span class="snav-label">تصغير القائمة</span></button>
     </div>
   </aside>
   <div class="content">
   <header class="topbar"><div class="topbar-in">
-    <img class="top-symbol" src="assets/logo/madar-admin-symbol.svg" alt="" />
-    <div class="top-title"><b>${esc(VIEW_TITLE[state.view] || 'مَدار إدارة')}</b>
-      <span>مَدار إدارة · مركز إدارة المنظومة التعليمية</span></div>
+    <button type="button" class="icon-btn menu-btn" id="menu-btn" aria-label="فتح القائمة" aria-expanded="false">${icon('menu', 21)}</button>
+    <div class="top-title">
+      <nav class="breadcrumb" aria-label="مسار التنقل">
+        <button type="button" data-crumb="home">MADAR ADMIN</button>
+        <span aria-hidden="true">${icon('chevron', 14)}</span><span>${esc(current.group)}</span>
+        <span aria-hidden="true">${icon('chevron', 14)}</span><span aria-current="page">${esc(current.label)}</span>
+      </nav>
+      <b>${esc(VIEW_TITLE[state.view] || current.label)}</b>
+    </div>
     <div class="global-search">
-      <span class="gs-ico">${icon('search',19)}</span>
-      <input id="global-search" type="search" placeholder="بحث سريع: طالب، معلم، مجموعة، مادة…" aria-label="بحث سريع" autocomplete="off">
-      <div class="gs-results" id="gs-results" hidden></div>
+      <span class="gs-ico">${icon('search', 18)}</span>
+      <input id="global-search" type="search" placeholder="بحث سريع: طالب، معلم، مجموعة، مادة…  (Ctrl+K)"
+        aria-label="بحث سريع" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="gs-results">
+      <div class="gs-results" id="gs-results" role="listbox" hidden></div>
     </div>
     <div class="top-actions">
-      <button type="button" class="icon-btn" id="refresh-btn" aria-label="تحديث البيانات" title="تحديث البيانات">${icon('refresh',20)}</button>
-      <button type="button" class="icon-btn" id="notif-btn" aria-label="الإشعارات" title="الإشعارات">${icon('bell',20)}
+      <button type="button" class="icon-btn" id="refresh-btn" aria-label="تحديث البيانات" title="تحديث البيانات">${icon('refresh', 20)}</button>
+      <button type="button" class="icon-btn" id="notif-btn" aria-label="الإشعارات${notifCount ? `، ${notifCount} جديد` : ''}" title="الإشعارات">${icon('bell', 20)}
         ${notifCount ? `<span class="count">${notifCount}</span>` : ''}</button>
       <div class="profile-wrap">
         <button type="button" class="profile-btn" id="profile-btn" aria-haspopup="menu" aria-expanded="false">
@@ -335,22 +401,23 @@ function renderShell() {
         <div class="profile-menu" id="profile-menu" role="menu" hidden>
           <div class="pm-head"><b>${esc(name)}</b><span dir="ltr">${esc(state.user.email || '')}</span>
             <span class="chip green">${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
-          <a role="menuitem" href="/">${icon('platform',18)} مَدار الرئيسية</a>
-          <a role="menuitem" href="/links">${icon('groups',18)} كل روابط مَدار</a>
-          <button type="button" role="menuitem" id="pm-refresh">${icon('refresh',18)} تحديث البيانات</button>
-          <button type="button" role="menuitem" class="danger" id="logout-btn">${icon('logout',18)} تسجيل الخروج</button>
+          <button type="button" role="menuitem" id="pm-account">${icon('shield', 18)} الحساب والصلاحيات</button>
+          <a role="menuitem" href="/">${icon('platform', 18)} مَدار الرئيسية</a>
+          <a role="menuitem" href="/links">${icon('groups', 18)} كل روابط مَدار</a>
+          <button type="button" role="menuitem" id="pm-refresh">${icon('refresh', 18)} تحديث البيانات</button>
+          <button type="button" role="menuitem" class="danger" id="logout-btn">${icon('logout', 18)} تسجيل الخروج</button>
         </div>
       </div>
     </div>
   </div></header>
-  <main class="main" id="view-root">${loadingHTML()}</main>
+  <main class="main" id="view-root" tabindex="-1">${loadingHTML()}</main>
   </div></div>
-  <nav class="bottomnav" aria-label="أقسام مَدار إدارة"><div class="bottomnav-in">
-    ${NAV.map(([key, ico, label]) => `
-      <button type="button" class="bnav${state.view === key ? ' active' : ''}" data-view="${key}"
-        ${state.view === key ? 'aria-current="page"' : ''}>
-        <span class="ico">${icon(ico,21)}</span>${label}
-        ${key === 'requests' && newRequests().length ? `<span class="count">${newRequests().length}</span>` : ''}
+  <nav class="bottomnav" aria-label="أقسام مَدار إدارة السريعة"><div class="bottomnav-in">
+    ${MOBILE_NAV.map((n) => `
+      <button type="button" class="bnav${state.view === n.view && (n.view !== 'students' || state.navKey === n.key) ? ' active' : ''}"
+        data-navkey="${n.key}" ${state.navKey === n.key ? 'aria-current="page"' : ''}>
+        <span class="ico">${icon(n.ico, 21)}</span>${esc(n.key === 'students-all' ? 'الطلاب' : n.key === 'payments' ? 'الماليات' : n.label)}
+        ${badge(n.key)}
       </button>`).join('')}
   </div></nav>`;
   const doRefresh = async () => {
@@ -359,50 +426,100 @@ function renderShell() {
     toastOk('تم التحديث');
   };
   $('#logout-btn').addEventListener('click', logout);
-  $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); go('home'); });
+  $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); goNav('home'); });
+  $('[data-crumb]').addEventListener('click', () => goNav('home'));
   $('#refresh-btn').addEventListener('click', doRefresh);
   $('#pm-refresh').addEventListener('click', doRefresh);
+  $('#pm-account').addEventListener('click', () => goNav('account'));
+  const shell = $('#shell'), backdrop = $('#drawer-backdrop'), menuBtn = $('#menu-btn');
+  const setDrawer = (open) => {
+    shell.classList.toggle('drawer-open', open);
+    backdrop.hidden = !open;
+    menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) $('#side-close').focus();
+  };
+  menuBtn.addEventListener('click', () => setDrawer(!shell.classList.contains('drawer-open')));
+  $('#side-close').addEventListener('click', () => { setDrawer(false); menuBtn.focus(); });
+  backdrop.addEventListener('click', () => setDrawer(false));
   $('#collapse-btn').addEventListener('click', () => {
-    const sh = $('#shell'); sh.classList.toggle('collapsed');
-    localStorage.setItem('madar-admin-collapsed', sh.classList.contains('collapsed') ? '1' : '0');
+    shell.classList.toggle('collapsed');
+    localStorage.setItem('madar-admin-collapsed', shell.classList.contains('collapsed') ? '1' : '0');
   });
   const pm = $('#profile-menu'), pb = $('#profile-btn');
   pb.addEventListener('click', (e) => { e.stopPropagation();
     pm.hidden = !pm.hidden; pb.setAttribute('aria-expanded', String(!pm.hidden)); });
-  document.addEventListener('click', (e) => { if (!pm.hidden && !pm.contains(e.target)) pm.hidden = true; }, { once: true });
+  document.addEventListener('click', (e) => {
+    if (!pm.hidden && !pm.contains(e.target) && e.target !== pb) {
+      pm.hidden = true; pb.setAttribute('aria-expanded', 'false');
+    }
+  });
   $('#notif-btn').addEventListener('click', () => {
     const items = [
-      ...newRequests().slice(0,5).map((r) => `<button type="button" class="notif-item" data-go="requests">${icon('requests',18)}<span><b>طلب تسجيل جديد</b><small>${esc(r.student_name || '')} — ${esc(r.grade || '')}</small></span></button>`),
-      ...overdueSubs().slice(0,5).map((x) => `<button type="button" class="notif-item" data-go="finance">${icon('finance',18)}<span><b>اشتراك متأخر</b><small>${esc(studentName(x.student_id))} — متبقي ${fmtMoney(subRest(x))}</small></span></button>`),
+      ...newRequests().slice(0, 5).map((r) => `<button type="button" class="notif-item" data-go="requests">${icon('requests', 18)}<span><b>طلب تسجيل جديد</b><small>${esc(r.student_name || '')} — ${esc(r.grade_label || r.grade || '')}</small></span></button>`),
+      ...overdueSubs().slice(0, 5).map((x) => `<button type="button" class="notif-item" data-go="finance">${icon('finance', 18)}<span><b>اشتراك متأخر</b><small>${esc(studentName(x.student_id))} — متبقي ${fmtMoney(subRest(x))}</small></span></button>`),
     ];
     openModal('الإشعارات', items.length ? `<div class="list">${items.join('')}</div>`
       : emptyHTML('لا إشعارات جديدة', 'طلبات التسجيل والاشتراكات المتأخرة ستظهر هنا.'));
     $$('#modal-root [data-go]').forEach((b) => b.addEventListener('click', () => { closeModal(); go(b.dataset.go); }));
   });
   const gs = $('#global-search'), gr = $('#gs-results');
+  const closeSearch = () => { gr.hidden = true; gs.setAttribute('aria-expanded', 'false'); };
   gs.addEventListener('input', () => {
     const t = gs.value.trim();
-    if (t.length < 2) { gr.hidden = true; gr.innerHTML = ''; return; }
+    if (t.length < 2) { closeSearch(); gr.innerHTML = ''; return; }
     const hit = (v) => String(v || '').includes(t);
     const rows = [
-      ...state.students.filter((x) => hit(x.full_name)).slice(0,4).map((x) =>
-        `<button type="button" data-go="students" data-q="${esc(x.full_name)}">${icon('students',17)} طالب: ${esc(x.full_name)}</button>`),
-      ...state.teachers.filter((x) => hit(x.full_name)).slice(0,3).map((x) =>
-        `<button type="button" data-go="students" data-q="${esc(x.full_name)}">${icon('teacher',17)} معلم: ${esc(x.full_name)}</button>`),
-      ...state.groups.filter((x) => hit(x.name)).slice(0,3).map((x) =>
-        `<button type="button" data-go="students" data-q="${esc(x.name)}">${icon('groups',17)} مجموعة: ${esc(x.name)}</button>`),
-      ...state.subjects.filter((x) => hit(x.name_ar)).slice(0,3).map((x) =>
-        `<button type="button" data-go="students" data-q="${esc(x.name_ar)}">${icon('book',17)} مادة: ${esc(x.name_ar)}</button>`),
+      ...state.students.filter((x) => hit(x.full_name)).slice(0, 4).map((x) =>
+        `<button type="button" role="option" data-go="students" data-q="${esc(x.full_name)}">${icon('students', 17)} طالب: ${esc(x.full_name)}</button>`),
+      ...state.teachers.filter((x) => hit(x.full_name)).slice(0, 3).map((x) =>
+        `<button type="button" role="option" data-gonav="teachers" data-q="${esc(x.full_name)}">${icon('teacher', 17)} معلم: ${esc(x.full_name)}</button>`),
+      ...state.groups.filter((x) => hit(x.name)).slice(0, 3).map((x) =>
+        `<button type="button" role="option" data-gonav="groups" data-q="${esc(x.name)}">${icon('groups', 17)} مجموعة: ${esc(x.name)}</button>`),
+      ...state.subjects.filter((x) => hit(x.name_ar)).slice(0, 3).map((x) =>
+        `<button type="button" role="option" data-gonav="subjects" data-q="${esc(x.name_ar)}">${icon('book', 17)} مادة: ${esc(x.name_ar)}</button>`),
     ];
     gr.innerHTML = rows.length ? rows.join('') : '<div class="gs-none">لا نتائج مطابقة</div>';
-    gr.hidden = false;
+    gr.hidden = false; gs.setAttribute('aria-expanded', 'true');
     $$('button', gr).forEach((b) => b.addEventListener('click', () => {
-      state.search = b.dataset.q || ''; gr.hidden = true; go(b.dataset.go);
+      state.search = b.dataset.q || ''; closeSearch();
+      if (b.dataset.gonav) goNav(b.dataset.gonav); else go(b.dataset.go);
     }));
   });
-  $$('.bnav, .snav[data-view]').forEach((b) => b.addEventListener('click', () => go(b.dataset.view)));
+  gs.addEventListener('keydown', (e) => {
+    const btns = $$('button', gr);
+    if (e.key === 'Escape') { closeSearch(); gs.blur(); }
+    if (e.key === 'ArrowDown' && btns.length) { e.preventDefault(); btns[0].focus(); }
+    if (e.key === 'Enter' && btns.length) { e.preventDefault(); btns[0].click(); }
+  });
+  gr.addEventListener('keydown', (e) => {
+    const btns = $$('button', gr); const i = btns.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && i < btns.length - 1) { e.preventDefault(); btns[i + 1].focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (i > 0 ? btns[i - 1] : gs).focus(); }
+    if (e.key === 'Escape') { closeSearch(); gs.focus(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); const el = $('#global-search'); if (el) { el.focus(); el.select(); }
+    }
+    if (e.key === 'Escape') {
+      if ($('#modal-root').innerHTML) closeModal();
+      else if (shell.classList.contains('drawer-open')) setDrawer(false);
+    }
+  });
+  $$('[data-navkey]').forEach((b) => b.addEventListener('click', () => goNav(b.dataset.navkey)));
+}
+async function goNav(key) {
+  const item = NAV_FLAT.find((n) => n.key === key) || NAV_FLAT[0];
+  state.navKey = item.key;
+  Object.assign(state, item.opts);
+  state.view = item.view;
+  renderShell();
+  await renderView();
+  window.scrollTo({ top: 0 });
 }
 async function go(view) {
+  const item = NAV_FLAT.find((n) => n.view === view);
+  if (item) state.navKey = item.key;
   state.view = view;
   renderShell();
   await renderView();
@@ -415,6 +532,9 @@ async function renderView() {
   try {
     if (state.view === 'requests') return viewRequests(root);
     if (state.view === 'students') return viewStudents(root);
+    if (state.view === 'subjects') return viewSubjects(root);
+    if (state.view === 'teachers') return viewTeachers(root);
+    if (state.view === 'account') return viewAccount(root);
     if (state.view === 'attendance') return await viewAttendance(root);
     if (state.view === 'reports') return viewReports(root);
     if (state.view === 'finance') return viewFinance(root);
@@ -424,67 +544,215 @@ async function renderView() {
     toastErr('تعذّر تحميل البيانات', err);
   }
 }
+
 const viewHead = (title, sub) => `<div class="view-head"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
 
 /* ---------- الرئيسية: اختصارات سريعة ---------- */
+function recentStudents(limit) {
+  return [...state.students].sort((a, b) =>
+    String(b.created_at || '').localeCompare(String(a.created_at || ''))).slice(0, limit || 8);
+}
+function studentSubState(sid) {
+  const subs = state.subscriptions.filter((x) => x.student_id === sid);
+  if (!subs.length) return { label: 'لا اشتراك مسجل', cls: '' };
+  const rest = subs.reduce((a, x) => a + subRest(x), 0);
+  if (subs.some(subOverdue)) return { label: `متأخر — ${fmtMoney(rest)}`, cls: 'danger' };
+  if (rest > 0) return { label: `متبقي — ${fmtMoney(rest)}`, cls: 'warn' };
+  return { label: 'خالص', cls: 'green' };
+}
 function viewHome(root) {
   const overdue = overdueSubs();
   const overdueSum = overdue.reduce((a, s) => a + subRest(s), 0);
+  const activeStudents = state.students.filter((s) => s.is_active !== false).length;
+  const adminName = state.profile.full_name || state.user.email || '';
+  const kpis = [
+    ['students', activeStudents, 'إجمالي الطلاب', isAdmin() ? 'طالب نشط في المنظومة' : 'طالب نشط في مجموعاتك', 'students-all', ''],
+    ['teacher', state.teachers.length, 'عدد المدرسين', 'معلم مسجل في مَدار', 'teachers', ''],
+    ['requests', newRequests().length, 'طلبات التسجيل الجديدة', 'بانتظار المراجعة والاعتماد', 'requests', newRequests().length ? ' alert' : ''],
+    ['attendance', todayAbsences().length, 'حالات الغياب اليوم', 'من حصص اليوم المسجلة', 'absences', todayAbsences().length ? ' alert' : ''],
+  ];
+  const actions = [
+    ['requests', 'مراجعة طلبات التسجيل', 'قبول وتسجيل طالب أو تواصل واتساب', 'requests'],
+    ['attendance', 'تسجيل الحضور', 'حصة اليوم وحالات كل طالب', 'attendance'],
+    ['students', 'متابعة الطلاب', 'بحث وربط الطالب بمجموعة', 'follow'],
+    ['wallet', 'تسجيل دفعة', 'اشتراكات ومتأخرات وإيصالات', 'payments'],
+    ['reports', 'إنشاء تقرير', 'تقرير ولي أمر بالحضور والاشتراك', 'reports'],
+    ['plus', 'إنشاء مجموعة', 'مجموعة جديدة بمواعيدها وسعرها', 'create-group'],
+  ];
+  const activity = [
+    ...state.requests.map((r) => ({
+      at: r.created_at || '', ico: 'requests', title: `طلب تسجيل: ${r.student_name || 'طالب'}`,
+      meta: [r.subject_name || subjectName(r.subject_id), r.grade_label || r.grade || ''].filter(Boolean).join(' · '),
+      status: REQUEST_STATUS[r.status || 'new'] || r.status || '', cls: r.status === 'accepted' ? 'green' : r.status === 'rejected' ? 'danger' : 'warn',
+    })),
+    ...state.subscriptions.map((x) => ({
+      at: x.created_at || x.due_date || '', ico: 'wallet',
+      title: `اشتراك: ${studentName(x.student_id)}`,
+      meta: [groupName(x.group_id), x.month_label || ''].filter(Boolean).join(' · '),
+      status: `${subInfo(x).label} — متبقي ${fmtMoney(subRest(x))}`, cls: subInfo(x).cls,
+    })),
+    ...state.todayAttendance.map((a) => ({
+      at: a.created_at || todayISO(), ico: 'attendance',
+      title: `${ATT_LABEL[a.status] || a.status}: ${studentName(a.student_id)}`,
+      meta: groupName((state.todaySessions.find((x) => x.id === a.session_id) || {}).group_id),
+      status: 'اليوم', cls: a.status === 'absent' ? 'danger' : a.status === 'present' ? 'green' : 'warn',
+    })),
+  ].sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, 7);
+  const recent = recentStudents(8);
   root.innerHTML = `
-    ${viewHead('مَدار إدارة — مركز إدارة المنظومة التعليمية',
-      `${isAdmin() ? 'مدير مَدار: كل الطلبات والمجموعات والماليات.' : 'معلم ' + subjectName(state.teacher.subject_id) + ': طلبات مادتك ومجموعاتك فقط.'} ${fmtDate(todayISO())}`)}
-    <div class="stats">
-      <button type="button" class="stat${newRequests().length ? ' alert' : ''}" data-go="requests">
-        <span class="stat-ico">${icon('requests')}</span><b>${newRequests().length}</b><span>طلب تسجيل جديد</span></button>
-      <button type="button" class="stat" data-go="students">
-        <span class="stat-ico">${icon('students')}</span><b>${state.students.filter((s) => s.is_active !== false).length}</b><span>طالب${isAdmin() ? '' : ' في مجموعاتك'}</span></button>
-      <button type="button" class="stat" data-go="students">
-        <span class="stat-ico">${icon('teacher')}</span><b>${state.teachers.length}</b><span>معلم</span></button>
-      <button type="button" class="stat" data-go="students">
-        <span class="stat-ico">${icon('book')}</span><b>${state.subjects.length}</b><span>مادة دراسية</span></button>
-      <button type="button" class="stat" data-go="students">
-        <span class="stat-ico">${icon('groups')}</span><b>${state.groups.length}</b><span>مجموعة${isAdmin() ? '' : ' في نطاقك'}</span></button>
-      <button type="button" class="stat" data-go="finance">
-        <span class="stat-ico">${icon('finance')}</span><b>${state.subscriptions.length}</b><span>اشتراك مسجل</span></button>
-      <button type="button" class="stat${todayAbsences().length ? ' alert' : ''}" data-go="attendance">
-        <span class="stat-ico">${icon('attendance')}</span><b>${todayAbsences().length}</b><span>غياب اليوم</span></button>
-      <button type="button" class="stat${overdue.length ? ' alert' : ''}" data-go="finance">
-        <span class="stat-ico">${icon('bell')}</span><b>${overdue.length}</b><span>اشتراك متأخر (${fmtMoney(overdueSum)})</span></button>
+    <section class="welcome" aria-labelledby="welcome-title">
+      <div>
+        <h2 id="welcome-title">مرحبًا بك في MADAR ADMIN</h2>
+        <p>إدارة منظومتك التعليمية أصبحت أكثر تنظيمًا وسهولة.</p>
+      </div>
+      <div class="welcome-meta">
+        <span>${icon('attendance', 18)} ${esc(fmtDate(todayISO()))}</span>
+        <span>${icon('shield', 18)} ${esc(adminName)} — ${esc(ROLE_LABEL[state.profile.role] || state.profile.role)}</span>
+      </div>
+    </section>
+    <section class="kpi-grid" aria-label="مؤشرات الأداء الرئيسية">
+      ${kpis.map(([ico, val, label, sub, nav, cls]) => `
+        <button type="button" class="kpi${cls}" data-gonav="${nav}">
+          <span class="kpi-ico">${icon(ico, 24)}</span>
+          <span class="kpi-body"><b>${val}</b><span>${esc(label)}</span><small>${esc(sub)}</small></span>
+        </button>`).join('')}
+    </section>
+    <div class="home-grid">
+      <section class="panel quick-panel" aria-labelledby="quick-title">
+        <div class="panel-head"><h3 id="quick-title">${icon('chart', 20)} إجراءات سريعة</h3></div>
+        <div class="quick-grid">
+          ${actions.map(([ico, label, sub, nav]) => `
+            <button type="button" class="quick-action" data-gonav="${nav}">
+              <span class="ico">${icon(ico, 22)}</span><b>${esc(label)}</b><span>${esc(sub)}</span>
+            </button>`).join('')}
+        </div>
+        <div class="summary-strip" aria-label="ملخص المنظومة">
+          <span><b>${state.subjects.length}</b> مادة</span>
+          <span><b>${state.groups.length}</b> مجموعة</span>
+          <span><b>${state.subscriptions.length}</b> اشتراك</span>
+          <span class="${overdue.length ? 'danger-text' : ''}"><b>${overdue.length}</b> متأخر (${fmtMoney(overdueSum)})</span>
+        </div>
+      </section>
+      <section class="panel activity-panel" aria-labelledby="activity-title">
+        <div class="panel-head"><h3 id="activity-title">${icon('activity', 20)} النشاط الأخير</h3></div>
+        ${activity.length ? `<div class="activity-list">${activity.map((a) => `
+          <div class="activity-item"><span class="act-ico">${icon(a.ico, 18)}</span>
+            <div class="item-main"><div class="item-title">${esc(a.title)}</div>
+              <div class="item-meta"><span>${esc(a.meta)}</span>${a.at ? `<span>${esc(fmtDate(a.at))}</span>` : ''}</div></div>
+            <span class="chip ${a.cls}">${esc(a.status)}</span>
+          </div>`).join('')}</div>`
+        : emptyHTML('لا نشاط مسجل بعد', 'أحدث الطلبات والاشتراكات والحضور ستظهر هنا من البيانات الفعلية.')}
+      </section>
     </div>
-    <div class="shortcuts">
-      <button type="button" class="shortcut" data-go="requests"><span class="ico">${icon('requests',26)}</span>
-        <b>طلبات التسجيل</b><span>اعتماد أو رفض أو تواصل واتساب</span></button>
-      <button type="button" class="shortcut" data-go="attendance"><span class="ico">${icon('attendance',26)}</span>
-        <b>حضور وغياب اليوم</b><span>سجّل حصة اليوم ورسائل الغياب</span></button>
-      <button type="button" class="shortcut" data-go="students"><span class="ico">${icon('students',26)}</span>
-        <b>متابعة الطلاب والمجموعات</b><span>بحث سريع وربط الطالب بمجموعة</span></button>
-      <button type="button" class="shortcut" data-go="reports"><span class="ico">${icon('reports',26)}</span>
-        <b>تقرير ولي الأمر</b><span>نص جاهز للتحرير والإرسال بيدك</span></button>
-      <button type="button" class="shortcut" data-go="finance"><span class="ico">${icon('finance',26)}</span>
-        <b>الماليات والمتأخرات</b><span>تسجيل دفعة وتذكير واتساب</span></button>
-      <a class="shortcut" href="/" style="text-decoration:none"><span class="ico">${icon('platform',26)}</span>
-        <b>فتح مَدار الرئيسية</b><span>المنصة العامة وكل أقسامها</span></a>
-    </div>
-    <div class="panel mt"><div class="panel-head"><h3>${icon('activity',20)} النشاط الأخير</h3></div>
-      ${(state.requests.length || state.subscriptions.length) ? `<div class="list">
-        ${state.requests.slice(0,3).map((r) => `<div class="item-card"><span class="act-ico">${icon('requests',19)}</span>
-          <div class="item-main"><div class="item-title">طلب تسجيل: ${esc(r.student_name || 'طالب')}</div>
-          <div class="item-meta"><span>${esc(REQUEST_STATUS[r.status || 'new'] || r.status || '')}</span><span>${esc(r.grade || '')}</span></div></div></div>`).join('')}
-        ${state.subscriptions.slice(0,3).map((x) => `<div class="item-card"><span class="act-ico">${icon('finance',19)}</span>
-          <div class="item-main"><div class="item-title">اشتراك: ${esc(studentName(x.student_id))}</div>
-          <div class="item-meta"><span>${esc(groupName(x.group_id))}</span><span>${subInfo(x).label} — متبقي ${fmtMoney(subRest(x))}</span></div></div></div>`).join('')}
-      </div>` : emptyHTML('لا نشاط مسجل بعد', 'أحدث الطلبات والاشتراكات ستظهر هنا من البيانات الفعلية.')}
-    </div>
-    ${todayAbsences().length ? `<div class="panel mt"><h3>غياب اليوم</h3>
+    <section class="panel recent-panel" aria-labelledby="recent-title">
+      <div class="panel-head"><h3 id="recent-title">${icon('students', 20)} أحدث الطلاب</h3>
+        <button type="button" class="btn btn-outline btn-sm" data-gonav="students-all">عرض كل الطلاب</button></div>
+      ${recent.length ? `<div class="table-wrap"><table class="data-table">
+        <thead><tr><th>اسم الطالب</th><th>المجموعة</th><th>تاريخ التسجيل</th>
+          <th>حالة الاشتراك</th><th>حالة الطالب</th><th>إجراءات</th></tr></thead>
+        <tbody>${recent.map((s) => {
+          const gs = studentGroups(s.id); const sub = studentSubState(s.id);
+          return `<tr>
+            <td><b>${esc(s.full_name)}</b>${s.code ? `<small class="cell-sub">${esc(s.code)}</small>` : ''}</td>
+            <td>${gs.length ? gs.map((g) => esc(g.name)).join('، ') : 'غير مسجل في مجموعة'}</td>
+            <td>${s.created_at ? esc(fmtDate(s.created_at)) : '—'}</td>
+            <td><span class="chip ${sub.cls}">${esc(sub.label)}</span></td>
+            <td><span class="chip ${s.is_active === false ? 'danger' : 'green'}">${s.is_active === false ? 'غير نشط' : 'نشط'}</span></td>
+            <td><div class="row-actions">
+              <button type="button" class="btn btn-outline btn-sm" data-report="${esc(s.id)}">تقرير</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-assign="${esc(s.id)}">مجموعة</button>
+            </div></td></tr>`;
+        }).join('')}</tbody></table></div>`
+      : emptyHTML('لا يوجد طلاب بعد', 'اعتمد أول طلب تسجيل ليظهر الطالب هنا.')}
+    </section>
+    ${todayAbsences().length ? `<section class="panel"><div class="panel-head">
+      <h3>${icon('alert', 20)} غياب اليوم</h3>
+      <button type="button" class="btn btn-outline btn-sm" data-gonav="absences">كل الغياب والتأخيرات</button></div>
       <div class="list">${todayAbsences().map((a) => `
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(studentName(a.student_id))}</div>
           <div class="item-meta"><span>${esc(groupName((state.todaySessions.find((s) => s.id === a.session_id) || {}).group_id))}</span></div>
         </div><div class="item-actions">
           <button type="button" class="btn btn-wa btn-sm" data-absent-wa="${esc(a.student_id)}">رسالة غياب واتساب</button>
-        </div></div>`).join('')}</div></div>` : ''}`;
-  $$('[data-go]', root).forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+        </div></div>`).join('')}</div></section>` : ''}`;
+  $$('[data-gonav]', root).forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.gonav === 'create-group') createGroupModal();
+    else goNav(b.dataset.gonav);
+  }));
+  $$('[data-report]', root).forEach((b) => b.addEventListener('click', () => {
+    state.reportStudentId = b.dataset.report; go('reports');
+  }));
+  $$('[data-assign]', root).forEach((b) => b.addEventListener('click', () => assignGroupModal(b.dataset.assign)));
   $$('[data-absent-wa]', root).forEach((b) => b.addEventListener('click', () => absenceWhatsApp(b.dataset.absentWa)));
+}
+
+/* ---------- أكاديمي: مواد ومدرسون وحساب (بيانات فعلية محملة) ---------- */
+function viewSubjects(root) {
+  const qText = state.search.trim();
+  const list = state.subjects.filter((s) => !qText || (s.name_ar || '').includes(qText));
+  root.innerHTML = `
+    ${viewHead('المواد الدراسية', `${state.subjects.length} مادة في منظومة مَدار — المجموعات والمدرسون من البيانات الفعلية.`)}
+    ${list.length ? `<div class="card-grid">${list.map((s) => {
+      const gs = state.groups.filter((g) => g.subject_id === s.id);
+      const ts = state.teachers.filter((t) => t.subject_id === s.id);
+      const stu = new Set(gs.flatMap((g) => groupStudents(g.id).map((x) => x.id))).size;
+      return `<article class="info-card">
+        <span class="info-ico">${icon('book', 24)}</span>
+        <h3>${esc(s.name_ar || 'مادة')}</h3>
+        <div class="info-stats"><span><b>${gs.length}</b> مجموعة</span>
+          <span><b>${ts.length}</b> مدرس</span><span><b>${stu}</b> طالب</span></div>
+        ${ts.length ? `<p class="muted small">${ts.map((t) => esc(t.full_name)).join('، ')}</p>` : '<p class="muted small">لا مدرس مسجل لهذه المادة بعد.</p>'}
+        <button type="button" class="btn btn-outline btn-sm" data-subject-groups="${esc(s.name_ar || '')}">مجموعات المادة</button>
+      </article>`;
+    }).join('')}</div>`
+    : emptyHTML('لا توجد مواد مطابقة', 'جرّب بحثًا آخر من البحث السريع بالأعلى.')}`;
+  $$('[data-subject-groups]', root).forEach((b) => b.addEventListener('click', () => {
+    state.search = b.dataset.subjectGroups; goNav('groups');
+  }));
+}
+function viewTeachers(root) {
+  const qText = state.search.trim();
+  const list = state.teachers.filter((t) => !qText || (t.full_name || '').includes(qText));
+  root.innerHTML = `
+    ${viewHead('المدرسون', `${state.teachers.length} مدرس مسجل — موادهم ومجموعاتهم من البيانات الفعلية.`)}
+    ${list.length ? `<div class="table-wrap panel-table"><table class="data-table">
+      <thead><tr><th>المدرس</th><th>المادة</th><th>المجموعات</th><th>الطلاب</th><th>إجراءات</th></tr></thead>
+      <tbody>${list.map((t) => {
+        const gs = state.groups.filter((g) => g.teacher_id === t.id);
+        const stu = new Set(gs.flatMap((g) => groupStudents(g.id).map((x) => x.id))).size;
+        return `<tr><td><b>${esc(t.full_name)}</b></td><td>${esc(subjectName(t.subject_id))}</td>
+          <td>${gs.length ? gs.map((g) => esc(g.name)).join('، ') : 'لا مجموعات بعد'}</td>
+          <td>${stu}</td>
+          <td><button type="button" class="btn btn-outline btn-sm" data-teacher-groups="${esc(t.full_name)}">متابعة</button></td></tr>`;
+      }).join('')}</tbody></table></div>`
+    : emptyHTML('لا يوجد مدرسون مطابقون', 'المدرسون المسجلون في مَدار سيظهرون هنا.')}`;
+  $$('[data-teacher-groups]', root).forEach((b) => b.addEventListener('click', () => {
+    state.search = b.dataset.teacherGroups; goNav('follow');
+  }));
+}
+function viewAccount(root) {
+  const p = state.profile;
+  const name = p.full_name || state.user.email || '';
+  root.innerHTML = `
+    ${viewHead('الحساب والصلاحيات', 'بيانات حسابك الحالي وصلاحياته على الخادم — لا تُعدَّل من هنا.')}
+    <section class="panel account-panel">
+      <div class="account-head"><span class="avatar avatar-lg">${esc(name.trim().charAt(0) || 'م')}</span>
+        <div><h3>${esc(name)}</h3><p class="muted" dir="ltr">${esc(state.user.email || '')}</p></div>
+        <span class="chip green">${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
+      <dl class="account-grid">
+        <div><dt>الدور</dt><dd>${esc(ROLE_LABEL[p.role] || p.role)}</dd></div>
+        <div><dt>نطاق الوصول</dt><dd>${isAdmin() ? 'كل الطلبات والطلاب والمجموعات والماليات'
+          : 'مادة ' + esc(subjectName(state.teacher && state.teacher.subject_id)) + ' ومجموعاتها فقط'}</dd></div>
+        <div><dt>المصادقة</dt><dd>Supabase Auth — بريد إلكتروني وكلمة مرور</dd></div>
+        <div><dt>حماية البيانات</dt><dd>صلاحيات RLS على الخادم حسب الدور</dd></div>
+      </dl>
+      <div class="rep-actions">
+        <a class="btn btn-outline" href="/">${icon('platform', 18)} مَدار الرئيسية</a>
+        <a class="btn btn-outline" href="/links">${icon('groups', 18)} كل روابط مَدار</a>
+        <button type="button" class="btn btn-danger" id="account-logout">${icon('logout', 18)} تسجيل الخروج</button>
+      </div>
+    </section>`;
+  $('#account-logout').addEventListener('click', logout);
 }
 
 /* ---------- طلبات التسجيل ---------- */
@@ -523,7 +791,7 @@ function viewRequests(root) {
       'قبول وتسجيل', async () => {
         const { error } = await sb.rpc('accept_registration_request', { p_request_id: r.id });
         if (error) throw error;
-        toastOk(`تم تسجيل الطالب «${r.student_name}» ★`);
+        toastOk(`تم تسجيل الطالب «${r.student_name}»`);
         await loadAll(); renderShell(); await renderView();
       });
   }));
@@ -546,15 +814,24 @@ function viewStudents(root) {
   const qText = state.search.trim();
   const students = state.students.filter((s) => !qText ||
     s.full_name.includes(qText) || (s.code || '').includes(qText) ||
-    (s.phone || '').includes(qText));
+    (s.phone || '').includes(qText) ||
+    studentGroups(s.id).some((g) => g.name.includes(qText)));
+  const groupsList = state.groups.filter((g) => !qText || g.name.includes(qText) ||
+    subjectName(g.subject_id).includes(qText) || teacherName(g.teacher_id).includes(qText));
+  const section = state.studentSection || 'follow';
+  const sectionTitle = { students: 'الطلاب', groups: 'المجموعات والفصول', follow: 'متابعة الطلاب' }[section];
   root.innerHTML = `
-    ${viewHead('المتابعة — الطلاب والمجموعات',
+    ${viewHead(sectionTitle,
       `${state.groups.length} مجموعة · ${state.students.length} طالب${isAdmin() ? '' : ' في نطاقك'}`)}
+    <div class="tabs" role="tablist" aria-label="أقسام إدارة الطلاب">
+      ${[['students','الطلاب'],['groups','المجموعات والفصول'],['follow','متابعة الطلاب']].map(([k,l]) =>
+        `<button type="button" role="tab" aria-selected="${section===k}" class="tab${section===k?' active':''}" data-student-section="${k}">${l}</button>`).join('')}
+    </div>
     <div class="toolbar"><div class="field">
       <input id="stu-search" type="search" placeholder="ابحث باسم الطالب أو الكود أو الهاتف…" value="${esc(state.search)}">
     </div></div>
-    <div class="panel"><div class="panel-head"><h3>المجموعات (${state.groups.length})</h3>${createGroupBtnHTML()}</div>
-      ${state.groups.length ? `<div class="list">${state.groups.map((g) => `
+    ${section !== 'students' ? `<div class="panel"><div class="panel-head"><h3>المجموعات والفصول (${groupsList.length})</h3>${createGroupBtnHTML()}</div>
+      ${groupsList.length ? `<div class="list">${groupsList.map((g) => `
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(g.name)} <span class="chip gold">${esc(subjectName(g.subject_id))}</span></div>
           <div class="item-meta">
@@ -569,9 +846,9 @@ function viewStudents(root) {
             <button type="button" class="btn btn-sm" data-att-group="${esc(g.id)}">حضور اليوم</button>
             <button type="button" class="btn btn-outline btn-sm" data-fin-group="${esc(g.id)}">اشتراكاتها</button>
           </div></div>`).join('')}</div>`
-      : emptyHTML('لا توجد مجموعات بعد', 'اضغط «إنشاء مجموعة» بالأعلى لإنشاء أول مجموعة من مَدار إدارة نفسها.')}
-    </div>
-    <h3 style="margin:.6rem 0">الطلاب (${students.length})</h3>
+      : emptyHTML('لا توجد مجموعات مطابقة', 'اضغط «إنشاء مجموعة» بالأعلى لإنشاء مجموعة من مَدار إدارة نفسها.')}
+    </div>` : ''}
+    ${section !== 'groups' ? `<h3 class="section-title">الطلاب (${students.length})</h3>
     ${students.length ? `<div class="list">${students.map((s) => {
       const gs = studentGroups(s.id);
       const subs = state.subscriptions.filter((x) => x.student_id === s.id);
@@ -588,7 +865,7 @@ function viewStudents(root) {
           <button type="button" class="btn btn-outline btn-sm" data-assign="${esc(s.id)}">تسجيل في مجموعة</button>
         </div></div>`;
     }).join('')}</div>`
-    : emptyHTML('لا يوجد طلاب مطابقون', 'جرّب بحثًا آخر، أو اعتمد طلب تسجيل من قسم الطلبات.')}`;
+    : emptyHTML('لا يوجد طلاب مطابقون', 'جرّب بحثًا آخر، أو اعتمد طلب تسجيل من قسم الطلبات.')}` : ''}`;
   const search = $('#stu-search');
   search.addEventListener('input', () => {
     state.search = search.value;
@@ -597,6 +874,11 @@ function viewStudents(root) {
     const again = $('#stu-search');
     again.focus(); again.setSelectionRange(pos, pos);
   });
+  $$('[data-student-section]', root).forEach((b) => b.addEventListener('click', () => {
+    state.studentSection = b.dataset.studentSection;
+    state.navKey = { students: 'students-all', groups: 'groups', follow: 'follow' }[b.dataset.studentSection];
+    renderShell(); renderView();
+  }));
   wireCreateGroup(root);
   $$('[data-att-group]', root).forEach((b) => b.addEventListener('click', () => {
     state.attGroupId = b.dataset.attGroup; state.attSessionId = ''; state.attDraft = {};
@@ -665,7 +947,7 @@ function createGroupModal(prefill) {
     btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
     try {
       const created = await insertRow('groups', payload);
-      toastOk(`تم إنشاء مجموعة «${created.name}» ★ سجّل طلابها من المتابعة.`);
+      toastOk(`تم إنشاء مجموعة «${created.name}» سجّل طلابها من المتابعة.`);
       closeModal(); await loadAll(); renderShell(); await renderView();
     } catch (err) {
       /* لو عمود السعر غير موجود بعد، أعد المحاولة بدونه ووضّح */
@@ -682,7 +964,7 @@ function createGroupModal(prefill) {
   });
 }
 const createGroupBtnHTML = (label) =>
-  `<button type="button" class="btn btn-coral" data-create-group>${esc(label||'➕ إنشاء مجموعة')}</button>`;
+  `<button type="button" class="btn btn-coral" data-create-group>${esc(label||'إنشاء مجموعة')}</button>`;
 function wireCreateGroup(root) {
   $$('[data-create-group]', root).forEach((b)=>b.addEventListener('click', ()=>createGroupModal()));
   $$('[data-create-group-demo]', root).forEach((b)=>b.addEventListener('click', ()=>{
@@ -708,7 +990,7 @@ function assignGroupModal(studentId) {
     ok.disabled = true;
     try {
       await insertRow('group_students', { group_id: $('#as-group').value, student_id: studentId });
-      toastOk(`تم تسجيل ${s.full_name} في المجموعة ★`);
+      toastOk(`تم تسجيل ${s.full_name} في المجموعة`);
       closeModal(); await loadAll(); renderShell(); await renderView();
     } catch (err) { toastErr('تعذّر التسجيل في المجموعة', err); ok.disabled = false; }
   });
@@ -719,7 +1001,7 @@ async function viewAttendance(root) {
   if (!state.groups.length) {
     root.innerHTML = viewHead('الحضور والغياب') +
       emptyHTML('لا توجد مجموعات بعد', 'أنشئ أول مجموعة من هنا ثم أسند طلابها وسجّل الحضور.') +
-      `<div class="center-actions">${createGroupBtnHTML('➕ إنشاء أول مجموعة')}</div>`;
+      `<div class="center-actions">${createGroupBtnHTML('إنشاء أول مجموعة')}</div>`;
     wireCreateGroup(root);
     return;
   }
@@ -770,7 +1052,7 @@ async function viewAttendance(root) {
             <button type="button" class="btn btn-lg btn-block mt" id="save-att">حفظ الحضور</button>
             <div id="att-result" class="mt"></div>
           </div>`}
-    <div class="panel"><h3>غياب اليوم (${todayAbsences().length})</h3>
+    <div class="panel" id="absences-panel"><div class="panel-head"><h3>الغياب والتأخيرات — غياب اليوم (${todayAbsences().length})</h3></div>
       ${todayAbsences().length ? `<div class="list">${todayAbsences().map((a) => `
         <div class="item-card"><div class="item-main">
           <div class="item-title">${esc(studentName(a.student_id))}</div>
@@ -835,7 +1117,7 @@ async function viewAttendance(root) {
           } catch (e) { /* إشعار المنصة إضافي؛ رسالة الواتساب هي الأساس */ }
         }
       }
-      toastOk(`تم حفظ الحضور ★${absent.length
+      toastOk(`تم حفظ الحضور${absent.length
         ? ` الغائبون: ${absent.length}${notified ? `، و${notified} إشعار داخل مَدار` : ''}.` : ''}`);
       state.attDraft = {};
       await loadAll(); renderShell();
@@ -862,8 +1144,11 @@ async function viewAttendance(root) {
       saveBtn.disabled = false; saveBtn.textContent = 'حفظ الحضور';
     }
   });
+  if (state.attFocus === 'absences') {
+    const panel = $('#absences-panel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }
-
 async function studentParents(studentId) {
   const links = await q('student_parents', (x) => x.eq('student_id', studentId)).catch(() => []);
   if (!links.length) return [];
@@ -945,11 +1230,11 @@ async function reportData(student) {
     monthName: base.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}) };
 }
 function reportText(student, d) {
-  const lines = ['★ تقرير متابعة من «مَدار» ★',
+  const lines = ['★ تقرير متابعة من «مَدار»',
     `الطالب: ${student.full_name}${student.code?` (كود: ${student.code})`:''}`];
   if (student.grade_label) lines.push(`الصف: ${student.grade_label}${student.stage_label?' — '+student.stage_label:''}`);
   if (d.gs.length) lines.push(`المجموعات: ${d.gs.map((g)=>g.name).join('، ')}`);
-  lines.push(`📅 حضور ${d.monthName}:`);
+  lines.push(`حضور ${d.monthName}:`);
   if (d.recorded) {
     lines.push(`نسبة الحضور: ${d.pct}% — حاضر ${d.counts.present} · غائب ${d.counts.absent} · متأخر ${d.counts.late}` +
       (d.counts.excused?` · بعذر ${d.counts.excused}`:'') + ` (من ${d.recorded} حصة مسجلة)`);
@@ -983,7 +1268,7 @@ function reportCalendarHTML(d) {
   return `<div class="rc-wrap">
     <div class="rc-head">
       <button type="button" class="btn btn-outline btn-sm" id="rep-prev" aria-label="الشهر السابق">› السابق</button>
-      <strong>📅 ${esc(d.monthName)}</strong>
+      <strong>${esc(d.monthName)}</strong>
       <button type="button" class="btn btn-outline btn-sm" id="rep-next" aria-label="الشهر التالي"
         ${state.reportMonthOffset>=0?'disabled':''}>التالي ‹</button>
     </div>
@@ -1057,7 +1342,7 @@ function viewReports(root) {
         <textarea id="rep-text" style="min-height:220px">${esc(text)}</textarea></div>
       <div class="rep-actions">
       <a class="btn btn-wa btn-lg" id="rep-send" target="_blank" rel="noopener" href="#">فتح واتساب وإرسال التقرير</a>
-      <button type="button" class="btn btn-outline btn-lg" id="rep-print">🖨️ طباعة / حفظ PDF بالشعار</button>
+      <button type="button" class="btn btn-outline btn-lg" id="rep-print">طباعة / حفظ PDF بالشعار</button>
       </div>
       <p class="muted small mt">لن يُرسل أي شيء تلقائيًا — الإرسال بيدك من واتساب.</p></div>`;
     const sync = () => {
@@ -1170,7 +1455,7 @@ function viewFinance(root) {
         <b>${fmtMoney(overdueSum)}</b><span>متأخرات (${overdue.length})</span></button>
     </div>
     <div class="tabs" role="tablist">
-      <button type="button" class="tab${tab === 'overdue' ? ' active' : ''}" data-tab="overdue">⏰ كشف المتأخرات</button>
+      <button type="button" class="tab${tab === 'overdue' ? ' active' : ''}" data-tab="overdue">كشف المتأخرات</button>
       <button type="button" class="tab${tab === 'all' ? ' active' : ''}" data-tab="all">كل الاشتراكات</button>
       ${state.groups.map((g) =>
         `<button type="button" class="tab${tab === 'group:' + g.id ? ' active' : ''}" data-tab="group:${esc(g.id)}">${esc(g.name)}</button>`).join('')}
@@ -1224,7 +1509,7 @@ function paymentModal(sub) {
       const newPaid = Number(sub.paid_amount || 0) + amount;
       const status = newPaid >= Number(sub.amount) ? 'paid' : 'partially_paid';
       await updateRow('subscriptions', sub.id, { paid_amount: newPaid, status });
-      toastOk(`تم تسجيل الدفعة ★ رقم الإيصال: ${receipt}` +
+      toastOk(`تم تسجيل الدفعة رقم الإيصال: ${receipt}` +
         (newPaid >= Number(sub.amount) ? ' — الاشتراك خالص بالكامل ✓' : ''));
       closeModal(); await loadAll(); renderShell(); await renderView();
     } catch (err) { toastErr('تعذّر تسجيل الدفعة', err); btn.disabled = false; }
@@ -1273,7 +1558,7 @@ function bulkSubsModal(group) {
         created += 1;
       }
       toastOk(`تم إنشاء ${created} اشتراك في ${group.name} عن ${month}` +
-        (skipped ? ` — وتخطي ${skipped} لهم اشتراك لنفس الشهر.` : ' ★'));
+        (skipped ? ` — وتخطي ${skipped} لهم اشتراك لنفس الشهر.` : ''));
       closeModal(); await loadAll(); renderShell(); await renderView();
     } catch (err) { toastErr('تعذّر إنشاء الاشتراكات', err); btn.disabled = false; }
   });
