@@ -790,3 +790,188 @@ body.pc-playing .pc-wave span,.podcast-wave span{animation:flat-wave 1.1s ease-i
 @media (prefers-reduced-motion:reduce){.book-system{opacity:1}}
 .orbit-mobile .book-planet{opacity:.5}
 .orbit-mobile .book-ring{opacity:.18}
+
+/* ============================================================
+   وضع العرض الداكن — مَدار | MADAR (2026-12-16)
+   كحلي عميق فاخر لا أسود صرف، نص فاتح عالي التباين،
+   فيروزي أفتح للإجراءات وذهبي لمسات. يُفعَّل بـ data-theme.
+   ============================================================ */
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  width:44px;height:44px;border-radius:11px;cursor:pointer;
+  background:#fff;color:var(--flat-navy);border:1px solid var(--flat-line-strong);
+  transition:background var(--flat-motion),color var(--flat-motion),border-color var(--flat-motion)}
+.theme-toggle:hover{border-color:var(--flat-primary);color:var(--flat-primary-dark);background:#EFF7F6}
+.theme-toggle-float{position:fixed;top:14px;inset-inline-end:14px;z-index:200;
+  box-shadow:0 6px 20px rgba(20,45,59,.16)}
+html{transition:background-color .25s ease}
+body{transition:background-color .25s ease,color .25s ease}
+
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --flat-primary:#14A8A4; --flat-primary-dark:#7FD1CB; --flat-navy:#EAF3F6;
+  --flat-bg:#0E1E28; --flat-surface:#162E3D; --flat-text:#EAF3F6;
+  --flat-secondary:#A9BEC8; --flat-secondary-soft:#8FA8B2;
+  --flat-gold:#F2C15D; --flat-success:#3ECF97; --flat-warning:#F0B45C; --flat-error:#FF8A90;
+  --flat-line:#26465A; --flat-line-strong:#35596F;
+  --flat-shadow-hover:0 4px 16px rgba(0,0,0,.35);
+  --deep:#14A8A4; --soft:#1C3D4E; --coral:#FF8A90; --cream:#0E1E28;
+  --charcoal:#EAF3F6; --muted-gold:#F2C15D; --navy:#EAF3F6; --navy-2:#7FD1CB;
+  --navy-3:#EAF3F6; --green:#14A8A4; --green-2:#1C3D4E; --gold:#F2C15D;
+  --vein:#F2C15D; --gold-2:#14A8A4; --paper:#162E3D; --ink:#EAF3F6;
+  --muted:#A9BEC8; --line:#26465A; --danger:#FF8A90; --ok:#3ECF97; --warn:#F0B45C;
+  --md-navy:#EAF3F6; --md-deep:#7FD1CB; --md-teal:#14A8A4; --md-turq:#14A8A4;
+  --md-gold:#F2C15D; --md-coral:#FF8A90; --md-bg:#0E1E28; --md-line:#26465A;
+  --md-grad:#14A8A4; --md-grad-dark:#0B1821;
+  --hm-navy:#EAF3F6; --hm-deep:#7FD1CB; --hm-teal:#14A8A4; --hm-turq:#14A8A4;
+  --hm-coral:#FF8A90; --hm-coral-dark:#FF8A90; --hm-gold:#F2C15D; --hm-warm:#0E1E28;
+  --hm-ink:#EAF3F6; --hm-sec:#A9BEC8; --hm-line:#26465A;
+  --hm-grad:#14A8A4; --hm-grad-dark:#0B1821;
+}
+html[data-theme="dark"] body{background:#0E1E28!important;color:#EAF3F6}
+html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,
+html[data-theme="dark"] h4{color:#F4FAFC}
+html[data-theme="dark"] ::selection{background:#14565C;color:#fff}
+html[data-theme="dark"] .theme-toggle{background:#162E3D;color:#F2C15D;border-color:#35596F}
+html[data-theme="dark"] .theme-toggle:hover{background:#1C3D4E;color:#F2C15D;border-color:#F2C15D}
+
+/* أسطح وبطاقات */
+html[data-theme="dark"] .card,html[data-theme="dark"] .panel,html[data-theme="dark"] .kpi,
+html[data-theme="dark"] .eco-card,html[data-theme="dark"] .stage-card,
+html[data-theme="dark"] .faq-list details,html[data-theme="dark"] .howto-card,
+html[data-theme="dark"] .knowledge-empty,html[data-theme="dark"] .ps-card,
+html[data-theme="dark"] .ps-home-card,html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .modal,html[data-theme="dark"] .dialog,
+html[data-theme="dark"] .quick-action,html[data-theme="dark"] .features-grid,
+html[data-theme="dark"] .subject-btn.subject-card,html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .data-table,html[data-theme="dark"] .head-menu,
+html[data-theme="dark"] .profile-menu,html[data-theme="dark"] .gs-results{
+  background:#162E3D!important;color:#EAF3F6;border-color:#26465A}
+html[data-theme="dark"] .subject-btn.subject-card:hover,
+html[data-theme="dark"] .features-grid article:hover,
+html[data-theme="dark"] .data-table tbody tr:hover{background:#1C3D4E!important}
+html[data-theme="dark"] .data-table th{background:#122836;color:#F4FAFC}
+html[data-theme="dark"] .data-table td{color:#EAF3F6;border-bottom-color:#26465A}
+html[data-theme="dark"] .features-grid article{border-color:#26465A}
+html[data-theme="dark"] .stage-card{background:#122836}
+html[data-theme="dark"] .stage-grades span{background:#162E3D;color:#EAF3F6;border-color:#26465A}
+html[data-theme="dark"] .subject-icon-wrap,html[data-theme="dark"] .stage-card .stage-ico,
+html[data-theme="dark"] .kpi-ico,html[data-theme="dark"] .qa-card .ico,
+html[data-theme="dark"] .info-ico,html[data-theme="dark"] .act-ico,
+html[data-theme="dark"] .ps-home-ico,html[data-theme="dark"] .eco-logo{
+  background:#1C3D4E!important;color:#7FD1CB!important}
+html[data-theme="dark"] .ps-home-student .ps-home-ico{background:#3A2E14!important;color:#F2C15D!important}
+html[data-theme="dark"] .subject-name,html[data-theme="dark"] .item-title,
+html[data-theme="dark"] .kpi b,html[data-theme="dark"] .stat b,
+html[data-theme="dark"] .kpi-body span,html[data-theme="dark"] .quick-action b,
+html[data-theme="dark"] .summary-strip b,html[data-theme="dark"] .flat-chart-row label,
+html[data-theme="dark"] .flat-chart-val,html[data-theme="dark"] .faq-list summary,
+html[data-theme="dark"] .eco-education h3,html[data-theme="dark"] .eco-podcast h3,
+html[data-theme="dark"] .eco-knowledge h3,html[data-theme="dark"] .ps-price{color:#F4FAFC!important}
+html[data-theme="dark"] .eco-education p,html[data-theme="dark"] .eco-podcast p,
+html[data-theme="dark"] .eco-knowledge p{color:#A9BEC8!important}
+html[data-theme="dark"] .flat-chart-track{background:#26465A}
+html[data-theme="dark"] .skeleton,html[data-theme="dark"] .skl{
+  background:linear-gradient(100deg,#162E3D 40%,#1C3D4E 50%,#162E3D 60%)!important;background-size:200% 100%!important}
+
+/* أقسام الهوم بيج والهيرو والمدار */
+html[data-theme="dark"] .home-top,html[data-theme="dark"] .home-header,
+html[data-theme="dark"] .home-header.is-stuck,html[data-theme="dark"] .app-header,
+html[data-theme="dark"] .adm-topbar,html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .ps-topbar,html[data-theme="dark"] .bottomnav{
+  background:#0B1821!important;border-bottom-color:#26465A}
+html[data-theme="dark"] .bottomnav{border-top-color:#26465A}
+html[data-theme="dark"] .home-header .brand-words b{color:#F4FAFC}
+html[data-theme="dark"] .home-nav a{color:#EAF3F6!important}
+html[data-theme="dark"] .home-nav a:hover,html[data-theme="dark"] .head-menu a:hover,
+html[data-theme="dark"] .head-menu button:hover,html[data-theme="dark"] .icon-btn:hover,
+html[data-theme="dark"] .profile-btn:hover{background:#1C3D4E!important;color:#7FD1CB!important}
+html[data-theme="dark"] .head-menu a,html[data-theme="dark"] .head-menu button{color:#EAF3F6}
+html[data-theme="dark"] .home-header .btn-search,html[data-theme="dark"] .home-header .head-login,
+html[data-theme="dark"] .home-header .head-menu-toggle{
+  background:#162E3D!important;color:#EAF3F6!important;border-color:#35596F!important}
+html[data-theme="dark"] .home-header .hamburger span{background:#EAF3F6!important}
+html[data-theme="dark"] .home-hero{background:linear-gradient(180deg,#10262F 0%,#0E1E28 88%)!important}
+html[data-theme="dark"] .hero-copy h1{color:#F4FAFC}
+html[data-theme="dark"] .hero-sub{color:#7FD1CB}
+html[data-theme="dark"] .hero-secondary,html[data-theme="dark"] .home-btn-outline,
+html[data-theme="dark"] .btn-outline,html[data-theme="dark"] .ps-btn.outline,
+html[data-theme="dark"] .eco-btn{
+  background:#162E3D!important;color:#EAF3F6!important;border-color:#35596F!important}
+html[data-theme="dark"] .hero-secondary:hover,html[data-theme="dark"] .btn-outline:hover,
+html[data-theme="dark"] .ps-btn.outline:hover,html[data-theme="dark"] .eco-btn:hover{
+  background:#1C3D4E!important;border-color:#14A8A4!important;color:#7FD1CB!important}
+html[data-theme="dark"] .hero-visual{background:#162E3D;border-color:#26465A}
+html[data-theme="dark"] .hero-strip{background:#0B1821;border-top-color:#26465A}
+html[data-theme="dark"] .hero-strip>span{color:#EAF3F6}
+html[data-theme="dark"] .hero-strip>span+span{border-color:#26465A}
+html[data-theme="dark"] .home-benefits,html[data-theme="dark"] .home-stages,
+html[data-theme="dark"] .home-knowledge{background:#0B1821;border-block-color:#26465A}
+html[data-theme="dark"] .home-benefits b{color:#F4FAFC}
+html[data-theme="dark"] .home-ecosystem,html[data-theme="dark"] #branches,
+html[data-theme="dark"] .home-features,html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .shell,html[data-theme="dark"] .auth-layout{background:#0E1E28!important}
+html[data-theme="dark"] .ps-home{background:#07565C!important}
+html[data-theme="dark"] .ps-badge{background:#1C3D4E;color:#7FD1CB;border-color:#35596F}
+html[data-theme="dark"] .ps-note,html[data-theme="dark"] .ps-home .ps-note{
+  background:#3A2E14!important;border-color:#6B5312;color:#F6D98B}
+html[data-theme="dark"] .ps-setup{background:#3D1B1E;border-color:#7C2027;color:#FFB3B8}
+html[data-theme="dark"] .home-podcast{background:#0B1821}
+html[data-theme="dark"] .podcast-stage{background:#162E3D;border-color:#26465A}
+html[data-theme="dark"] .home-cta{background:#07565C}
+html[data-theme="dark"] .home-footer{background:#08141C!important}
+html[data-theme="dark"] .footer-bottom{border-top-color:#1C3D4E}
+html[data-theme="dark"] .bnav.active{color:#7FD1CB!important}
+html[data-theme="dark"] .top-title b{color:#F4FAFC}
+
+/* نماذج ومدخلات */
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{
+  background:#0B1821!important;color:#EAF3F6!important;border-color:#35596F!important}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#8FA8B2}
+html[data-theme="dark"] input:focus,html[data-theme="dark"] select:focus,
+html[data-theme="dark"] textarea:focus{border-color:#14A8A4!important}
+html[data-theme="dark"] .global-search input{background:#0B1821!important}
+html[data-theme="dark"] .global-search input:focus{background:#122836!important}
+html[data-theme="dark"] label{color:#EAF3F6}
+html[data-theme="dark"] .tabs button,html[data-theme="dark"] .ps-tabs button{color:#A9BEC8}
+html[data-theme="dark"] .tabs button.active,html[data-theme="dark"] .ps-tabs button.active{
+  background:#087F83!important;color:#fff!important}
+html[data-theme="dark"] .btn,html[data-theme="dark"] .ps-btn{background:#087F83;color:#fff;border-color:#087F83}
+html[data-theme="dark"] .btn:hover,html[data-theme="dark"] .ps-btn:hover{background:#0A9A9E}
+html[data-theme="dark"] .cta-btn{background:#F2C15D!important;border-color:#F2C15D!important;color:#142D3B!important}
+html[data-theme="dark"] .toast{background:#1C3D4E!important;color:#F4FAFC!important;border:1px solid #35596F}
+html[data-theme="dark"] .modal-backdrop{background:rgba(4,10,14,.7)!important}
+
+/* روابط مَدار (links) والبودكاست */
+html[data-theme="dark"] body .link{background:#162E3D;border-color:#26465A;color:#EAF3F6}
+html[data-theme="dark"] body .link .d{color:#A9BEC8}
+html[data-theme="dark"] body .link.primary{background:#087F83;border-color:#087F83;color:#fff}
+html[data-theme="dark"] body .link.coral{background:#D94F57;border-color:#D94F57;color:#fff}
+html[data-theme="dark"] body .sub{color:#A9BEC8}
+html[data-theme="dark"] #copy-btn{background:#162E3D;color:#7FD1CB;border-color:#14A8A4}
+html[data-theme="dark"] .pc-header{background:#140B2B!important}
+/* إصلاحات تباين بعد لقطات الداكن: أسماء المواد وبطاقات الباقات */
+html[data-theme="dark"] .subject-card-name{color:#F4FAFC!important}
+html[data-theme="dark"] .subject-card-desc{color:#A9BEC8!important}
+html[data-theme="dark"] .subject-card-arrow{background:#1C3D4E!important;color:#7FD1CB!important}
+html[data-theme="dark"] .ps-plan,html[data-theme="dark"] .ps-stat,
+html[data-theme="dark"] .ps-lib-item,html[data-theme="dark"] .ps-modal,
+html[data-theme="dark"] .ps-table,html[data-theme="dark"] .ps-empty{
+  background:#162E3D!important;color:#EAF3F6;border-color:#26465A}
+html[data-theme="dark"] .ps-plan h3,html[data-theme="dark"] .ps-price,
+html[data-theme="dark"] .ps-home-plan-name,html[data-theme="dark"] .ps-home-plan-price,
+html[data-theme="dark"] .ps-stat b{color:#F4FAFC!important}
+html[data-theme="dark"] .ps-desc,html[data-theme="dark"] .ps-hint,
+html[data-theme="dark"] .ps-meta,html[data-theme="dark"] .ps-head p{color:#A9BEC8!important}
+html[data-theme="dark"] .ps-tab{background:#162E3D!important;color:#A9BEC8!important;border-color:#35596F!important}
+html[data-theme="dark"] .ps-tab.active{background:#087F83!important;color:#fff!important;border-color:#087F83!important}
+html[data-theme="dark"] .ps-chip{background:#1C3D4E;color:#7FD1CB}
+html[data-theme="dark"] .ps-chip.warn{background:#3A2E14;color:#F6D98B}
+html[data-theme="dark"] .ps-table th{background:#122836;color:#F4FAFC}
+html[data-theme="dark"] .ps-table td{color:#EAF3F6;border-bottom-color:#26465A}
+html[data-theme="dark"] .ps-field input,html[data-theme="dark"] .ps-field select,
+html[data-theme="dark"] .ps-field textarea{background:#0B1821!important;color:#EAF3F6!important}
+html[data-theme="dark"] .ps-plan li,html[data-theme="dark"] .ps-home-card li,
+html[data-theme="dark"] .ps-home-card p,html[data-theme="dark"] .ps-card li,
+html[data-theme="dark"] .ps-card p,html[data-theme="dark"] .ps-card ol,
+html[data-theme="dark"] .ps-home-feats li{color:#C9DCE4!important}
+html[data-theme="dark"] .ps-plan li::marker,html[data-theme="dark"] .ps-home-card li::marker{color:#F2C15D}
