@@ -114,19 +114,19 @@
       a: 'إنشاء الحساب من «إنشاء حساب جديد» واختر نوعك: طالب أو معلم جديد أو ولي أمر. بعد اعتماد مدير مَدار وربط حسابك ببياناتك تفتح لوحتك عند تسجيل الدخول. مدير مَدار يدخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول بالميل وكلمة المرور والرمز السري. لو نسيت كلمة المرور تواصل مع إدارة مَدار، ولا تشاركها مع أحد.',
       links: [['تسجيل الدخول / إنشاء حساب', 'auth'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['مجموعه', 'مجموعات', 'مواعيد', 'ميعاد', 'حصه', 'حصص'],
-      a: 'مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة بعد الدخول وربط الحساب. المعلم يدير مجموعات مادته ومواعيدها وطلابها من «لوحة تحكم المعلم»، ومدير مَدار يدير كل المواد والمجموعات من «⚙️ إدارة المواد والمجموعات».',
+      a: 'مواعيد كل مجموعة مكتوبة على بطاقتها في صفحة المادة، وللطالب وولي الأمر داخل اللوحة بعد الدخول وربط الحساب. المعلم يدير مجموعات مادته ومواعيدها وطلابها من «لوحة تحكم المعلم»، ومدير مَدار يدير كل المواد والمجموعات من «إدارة المواد والمجموعات».',
       links: [['مواد مَدار', 'branches'], ['طريقة الاستخدام', 'howto']] },
     { k: ['شرح', 'شروحات', 'ملف', 'ملفات', 'تنزيل', 'تحميل', 'مذكره'],
-      a: 'الشروحات والتنزيلات في صفحة كل مادة من زر «📚 الشروحات والتنزيلات» — عرض وتنزيل مباشر. المعلم يرفع ملفات مادته من «⬆ رفع مواد / شروحات» أو لوحة تحكمه.',
+      a: 'الشروحات والتنزيلات في صفحة كل مادة من زر «الشروحات والتنزيلات» — عرض وتنزيل مباشر. المعلم يرفع ملفات مادته من «رفع مواد / شروحات» أو لوحة تحكمه.',
       links: [['مواد مَدار', 'branches'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['معلم', 'مدرس', 'تدريس', 'لوحه تحكم المعلم'],
-      a: 'المعلم الجديد ينشئ حسابًا ويختار «معلم جديد» ويحدد مادته. بعد اعتماد مدير مَدار وربط حسابه بمادته، يفتح صفحة مادته ويضغط «🧑‍🏫 لوحة تحكم المعلم» ويدخل الرمز السري لإدارة طلبات مادته ومجموعاته وطلابه وملفاته — صلاحيته لقسمه فقط.',
+      a: 'المعلم الجديد ينشئ حسابًا ويختار «معلم جديد» ويحدد مادته. بعد اعتماد مدير مَدار وربط حسابه بمادته، يفتح صفحة مادته ويضغط «لوحة تحكم المعلم» ويدخل الرمز السري لإدارة طلبات مادته ومجموعاته وطلابه وملفاته — صلاحيته لقسمه فقط.',
       links: [['إنشاء حساب', 'auth'], ['طريقة الاستخدام', 'howto']] },
     { k: ['ولي امر', 'ابني', 'حضور', 'غياب', 'اشتراك', 'متابعه', 'تقرير'],
       a: 'ولي الأمر ينشئ حسابًا ويختار «ولي أمر» ويكتب اسم ابنه. بعد ربط الإدارة لحسابه بابنه يتابع من لوحته مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته وإشعارات مَدار. عند الغياب يصل إشعار داخل مَدار، ورسالة الواتساب يرسلها المعلم أو الإدارة بأنفسهم.',
       links: [['إنشاء حساب', 'auth'], ['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['مدير', 'اداره', 'الرمز', 'رمز سري', 'لوحه الاداره', 'اعتماد'],
-      a: 'مدير مَدار يدخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول بالميل وكلمة المرور والرمز السري. من لوحته: طلبات التسجيل، الحسابات والاعتماد والربط، و«⚙️ إدارة المواد والمجموعات» بزر إدارة على بطاقة كل مادة وكل مدرس. وزر «🏠 العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، و«👑 لوحة الإدارة» يعيده للوحة دون رمز جديد في نفس الجلسة.',
+      a: 'مدير مَدار يدخل من رابط «دخول مدير مَدار» في تذييل الصفحة أو أسفل نافذة تسجيل الدخول بالميل وكلمة المرور والرمز السري. من لوحته: طلبات التسجيل، الحسابات والاعتماد والربط، و«إدارة المواد والمجموعات» بزر إدارة على بطاقة كل مادة وكل مدرس. وزر «العودة إلى مَدار» يرجعه للصفحة العامة مع بقاء دخوله، و«لوحة الإدارة» يعيده للوحة دون رمز جديد في نفس الجلسة.',
       links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['قران', 'مشغل', 'قارئ', 'سوره', 'منشاوي'],
       a: 'اضغط زر الأدوات العائم الصغير في زاوية الشاشة ثم «القرآن» لفتح مشغل القرآن الكريم: اختر القارئ من ستة قراء (المنشاوي، محمود علي البنا، الحصري، عبد الباسط، محمد أيوب، علي جابر) واختر السورة واستمع.',
@@ -141,7 +141,7 @@
       a: 'قسم «طريقة استخدام مَدار والتسجيل» فيه خطوات الطالب وولي الأمر والمعلم والمدير، وقسم «الأسئلة الشائعة» فيه إجابات التسجيل والدخول والمواد والمجموعات والملفات والمتابعة.',
       links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] },
     { k: ['سلام', 'اهلا', 'مرحبا', 'هاي'],
-      a: 'أهلًا بك في «مَدار» ★ اسألني عن التسجيل أو المواد أو الدخول أو المجموعات والمواعيد أو الشروحات، أو اضغط سؤالًا مقترحًا بالأسفل.',
+      a: 'أهلًا بك في «مَدار» اسألني عن التسجيل أو المواد أو الدخول أو المجموعات والمواعيد أو الشروحات، أو اضغط سؤالًا مقترحًا بالأسفل.',
       links: [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']] }
   ];
   var ASSISTANT_SUGGESTIONS = ['كيف أسجّل ابني؟', 'ما المواد المتاحة؟', 'كيف أنشئ حسابًا؟',
@@ -198,7 +198,7 @@
       var r = assistantAnswer(text);
       assistantSay('bot', r.a, r.links);
     });
-    assistantSay('bot', 'أهلًا بك في «مَدار | MADAR» ★ تعليم يصنع مستقبلك. أنا المساعد الآلي. اسألني عن التسجيل والمواد والدخول والمجموعات والشروحات، أو اضغط سؤالًا مقترحًا.',
+    assistantSay('bot', 'أهلًا بك في «مَدار | MADAR» تعليم يصنع مستقبلك. أنا المساعد الآلي. اسألني عن التسجيل والمواد والدخول والمجموعات والشروحات، أو اضغط سؤالًا مقترحًا.',
       [['طريقة الاستخدام', 'howto'], ['الأسئلة الشائعة', 'faq']]);
   }
   window.AlManssaAssistant = {
@@ -385,19 +385,19 @@
     dock.innerHTML =
       '<div id="dock-tools" role="group" aria-label="أدوات مَدار" hidden>' +
       '<button type="button" id="quran-fab" aria-haspopup="dialog" aria-label="فتح مشغل القرآن الكريم">' +
-      '<span class="fab-ico" aria-hidden="true">🕌</span><span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
+      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">القرآن<small id="quran-fab-sub">الفاتحة — المنشاوي</small></span>' +
       '<span class="fab-play" id="quran-fab-play" aria-hidden="true">▶</span></button>' +
       '<button type="button" id="cal-fab" aria-haspopup="dialog" aria-label="فتح التقويم">' +
-      '<span class="fab-ico" aria-hidden="true">📅</span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
+      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">التقويم<small>دراسة ومناسبات</small></span></button>' +
       '<button type="button" id="assistant-fab" aria-haspopup="dialog" aria-label="فتح المساعد الآلي لمَدار">' +
-      '<span class="fab-ico" aria-hidden="true">🤖</span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>' +
+      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">المساعد الآلي<small>اسأل عن مَدار</small></span></button>' +
       '<a id="control-fab" href="/control" aria-label="فتح مَدار إدارة — MADAR ADMIN للمدير والمعلم">' +
-      '<span class="fab-ico" aria-hidden="true">🎛️</span><span class="fab-txt">مَدار إدارة<small>MADAR ADMIN</small></span></a>' +
+      '<span class="fab-ico" aria-hidden="true"></span><span class="fab-txt">مَدار إدارة<small>MADAR ADMIN</small></span></a>' +
       '<button type="button" id="dock-reset" aria-label="إرجاع زر الأدوات لمكانه الافتراضي" title="إرجاع زر الأدوات لمكانه الافتراضي">↺ المكان الافتراضي</button></div>' +
       '<button type="button" id="dock-fab" aria-haspopup="true" aria-expanded="false" aria-controls="dock-tools" ' +
       'aria-label="فتح أدوات مَدار: القرآن والتقويم والمساعد الآلي ومَدار إدارة" ' +
       'title="أدوات مَدار — اضغط للفتح، واسحب لتحريك الزر">' +
-      '<span class="dock-fab-icon" aria-hidden="true">✦</span>' +
+      '<span class="dock-fab-icon" aria-hidden="true"></span>' +
       '<span class="dock-fab-label">أدوات</span>' +
       '<span class="dock-playing-dot" aria-hidden="true"></span></button>';
     document.body.appendChild(dock);
@@ -406,7 +406,7 @@
     qp.id = 'quran-panel'; qp.hidden = true; qp.setAttribute('role', 'dialog'); qp.setAttribute('aria-label', 'مشغل القرآن الكريم');
     qp.innerHTML =
       '<div class="feat-head"><div><strong>القرآن الكريم</strong><small>اختر القارئ والسورة واستمع</small></div>' +
-      '<button type="button" class="feat-close" data-close="quran-panel" aria-label="إغلاق">✕</button></div>' +
+      '<button type="button" class="feat-close" data-close="quran-panel" aria-label="إغلاق"></button></div>' +
       '<label class="feat-lbl">القارئ<select id="q-reciter">' +
       RECITERS.map(function (r, i) { return '<option value="' + i + '">' + esc(r.name) + '</option>'; }).join('') + '</select></label>' +
       '<div class="q-featured" aria-label="سور مختارة">' +
@@ -420,7 +420,7 @@
       '<button type="button" id="q-prev" aria-label="السورة السابقة">⏮</button>' +
       '<button type="button" id="q-play" aria-label="تشغيل أو إيقاف">▶</button>' +
       '<button type="button" id="q-next" aria-label="السورة التالية">⏭</button>' +
-      '<button type="button" id="q-mute" aria-label="كتم الصوت">🔊</button>' +
+      '<button type="button" id="q-mute" aria-label="كتم الصوت"></button>' +
       '<input type="range" id="q-volume" min="0" max="1" step="0.05" value="1" aria-label="مستوى الصوت"></div>' +
       '<button type="button" id="q-resume" hidden></button>' +
       '<audio id="q-audio" preload="none"></audio>';
@@ -430,7 +430,7 @@
     cp.id = 'cal-panel'; cp.hidden = true; cp.setAttribute('role', 'dialog'); cp.setAttribute('aria-label', 'التقويم');
     cp.innerHTML =
       '<div class="feat-head"><div><strong>التقويم</strong><small>مواعيد الدراسة والمناسبات الإسلامية والقومية في مصر</small></div>' +
-      '<button type="button" class="feat-close" data-close="cal-panel" aria-label="إغلاق">✕</button></div>' +
+      '<button type="button" class="feat-close" data-close="cal-panel" aria-label="إغلاق"></button></div>' +
       '<div class="cal-legend"><span class="cat-study">دراسة</span><span class="cat-islamic">إسلامية</span><span class="cat-national">قومية</span></div>' +
       '<div class="cal-nav"><button type="button" id="cal-prev" aria-label="الشهر السابق">›</button>' +
       '<strong id="cal-title"></strong><button type="button" id="cal-next" aria-label="الشهر التالي">‹</button>' +
@@ -444,8 +444,8 @@
     var ap = document.createElement('div');
     ap.id = 'assistant-panel'; ap.hidden = true; ap.setAttribute('role', 'dialog'); ap.setAttribute('aria-label', 'المساعد الآلي لمَدار');
     ap.innerHTML =
-      '<div class="feat-head"><div><strong>🤖 المساعد الآلي</strong><small>إجابات فورية عن التسجيل والمواد والدخول والمجموعات والشروحات</small></div>' +
-      '<button type="button" class="feat-close" data-close="assistant-panel" aria-label="إغلاق">✕</button></div>' +
+      '<div class="feat-head"><div><strong>المساعد الآلي</strong><small>إجابات فورية عن التسجيل والمواد والدخول والمجموعات والشروحات</small></div>' +
+      '<button type="button" class="feat-close" data-close="assistant-panel" aria-label="إغلاق"></button></div>' +
       '<div id="assistant-log" aria-live="polite"></div>' +
       '<div class="assistant-suggestions">' +
       ASSISTANT_SUGGESTIONS.map(function (q) {
@@ -528,7 +528,7 @@
       a.volume = Number(e.target.value); a.muted = a.volume === 0; syncMute();
     });
     document.getElementById('q-mute').addEventListener('click', function () { a.muted = !a.muted; syncMute(); });
-    function syncMute() { document.getElementById('q-mute').textContent = a.muted ? '🔇' : '🔊'; }
+    function syncMute() { document.getElementById('q-mute').textContent = a.muted ? '' : ''; }
     a.addEventListener('play', function () { q.playing = true; hideResume(); syncPlay(); qSave(); });
     a.addEventListener('pause', function () {
       /* أثناء إغلاق/تحديث الصفحة لا نمسح نية التشغيل المحفوظة */
@@ -698,16 +698,16 @@
       '<h2>' + esc2(page.title) + '</h2><p>' + esc2(page.desc) + '</p>' +
       '<div class="sp-actions">' +
       '<button type="button" class="btn btn-gold btn-lg" id="sp-register">سجّل في ' + esc2(name) + ' الآن</button>' +
-      '<button type="button" class="btn btn-outline btn-lg" id="sp-downloads-btn">📚 الشروحات والتنزيلات</button>' +
-      '<button type="button" class="btn btn-outline btn-lg" id="sp-upload-btn">⬆ رفع مواد / شروحات</button>' +
-      '<button type="button" class="btn btn-outline btn-lg" id="sp-teacher-btn">🧑‍🏫 لوحة تحكم المعلم</button>' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-downloads-btn">الشروحات والتنزيلات</button>' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-upload-btn">رفع مواد / شروحات</button>' +
+      '<button type="button" class="btn btn-outline btn-lg" id="sp-teacher-btn">لوحة تحكم المعلم</button>' +
       '</div><p class="sp-hero-note" id="sp-hero-note" role="status"></p></div>' +
       '<div class="sp-body">' + (name === 'اللغة الفرنسية' ?
       '<div class="teacher-card"><img id="sp-french-photo" data-teacher-photo-name="Sayed Messalm" src="assets/teachers/sayed-messalm.png" alt="Sayed Messalm — معلم اللغة الفرنسية">' +
       '<div><h3>Sayed Messalm</h3><p class="muted">سيد مسلم — معلم اللغة الفرنسية في «الجنرال في اللغة الفرنسية»</p>' +
       '<a class="btn btn-gold" href="https://wa.me/201288887524" target="_blank" rel="noopener">تواصل واتساب</a></div></div>' : '') +
       '<h3>المعلمون والمجموعات</h3><div id="sp-data"><p class="muted">جارٍ التحميل…</p></div>' +
-      '<h3 id="sp-downloads">📚 الشروحات والتنزيلات — ملفات المادة</h3><div id="sp-files"><p class="muted">جارٍ تحميل الملفات…</p></div></div>';
+      '<h3 id="sp-downloads">الشروحات والتنزيلات — ملفات المادة</h3><div id="sp-files"><p class="muted">جارٍ تحميل الملفات…</p></div></div>';
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     history.replaceState(null, '', '#subject/' + page.slug);
@@ -807,7 +807,7 @@
                 '<p class="muted">معلم ' + esc2(name) + ' في مَدار</p></div></div>';
             }).join('') + '</div>' : '') +
             (groups.filter(function(g){return g.is_active!==false;}).length ? '<h4>المجموعات والمواعيد</h4><ul class="sp-list">' + groups.filter(function(g){return g.is_active!==false;}).map(function (g) {
-              return '<li><strong>' + esc2(g.name || 'مجموعة') + '</strong>' + (g.grade_label ? ' — ' + esc2(g.grade_label) : '') + (g.schedule_text ? '<br><span>🗓️ ' + esc2(g.schedule_text) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '');
+              return '<li><strong>' + esc2(g.name || 'مجموعة') + '</strong>' + (g.grade_label ? ' — ' + esc2(g.grade_label) : '') + (g.schedule_text ? '<br><span>' + esc2(g.schedule_text) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '');
         }).catch(function () { box.innerHTML = fallback; });
       }).catch(function () { box.innerHTML = fallback; });
     } catch (e) { box.innerHTML = fallback; }
@@ -839,7 +839,7 @@
     } catch (e) { render([]); }
   }
   function uploadGate(host, msg, showLogin) {
-    host.innerHTML = '<div class="sp-upload sp-upload-gate"><strong>⬆ رفع مواد / شروحات</strong>' +
+    host.innerHTML = '<div class="sp-upload sp-upload-gate"><strong>رفع مواد / شروحات</strong>' +
       '<p class="muted">' + esc2(msg) + '</p>' +
       (showLogin ? '<button type="button" class="btn btn-gold" id="sp-upload-login">تسجيل دخول المعلم</button>' : '') +
       '</div>';
@@ -869,7 +869,7 @@
         }
         function showForm() {
         host.innerHTML = '<form id="sp-upload-form" class="sp-upload">' +
-          '<strong>⬆ رفع مواد / شروحات للطلاب</strong>' +
+          '<strong>رفع مواد / شروحات للطلاب</strong>' +
           '<input name="title" placeholder="عنوان الملف" aria-label="عنوان الملف">' +
           '<input name="file" type="file" accept="' + window.MadarUpload.ACCEPT.subject + '" required aria-label="اختر ملفًا">' +
           '<small class="muted">PDF أو Word أو PowerPoint أو Excel أو صورة — حتى 25 ميجابايت. اسم الملف بالعربي عادي، سيظهر كما هو للطلاب.</small>' +
@@ -890,7 +890,7 @@
             subjectName: name, title: String(fd.get('title') || '').trim(),
             file: file, userId: user.id
           }).then(function () {
-            note.textContent = 'تم رفع الملف ✅';
+            note.textContent = 'تم رفع الملف ';
             loadSubjectFiles(name);
           }).catch(function (err) {
             if (btn) btn.disabled = false;
@@ -979,7 +979,7 @@
     el.innerHTML =
       '<div class="pin-card">' +
       '<img class="pin-logo" src="assets/logo/logo-horizontal.svg" alt="مَدار" />' +
-      '<div class="pin-lock" aria-hidden="true">🔐</div><h2>دخول الإدارة والمعلمين</h2>' +
+      '<div class="pin-lock" aria-hidden="true"></div><h2>دخول الإدارة والمعلمين</h2>' +
       '<p class="muted">' + (hasPin ? 'هذه المنطقة للإدارة والمعلمين فقط. أدخل الرمز السري للمتابعة.'
         : 'أول مرة: عيّن الرمز السري للإدارة والمعلمين (4–8 أرقام) وسيُطلب عند دخول مناطق الإدارة.') + '</p>' +
       '<form id="pin-form"><input id="pin-input" type="password" inputmode="numeric" autocomplete="off" ' +
@@ -1087,7 +1087,7 @@
     if(!document.getElementById('sp-teacher-btn')){
       var hero=document.querySelector('.sp-hero'); if(!hero)return;
       var b=document.createElement('button');b.type='button';b.id='sp-teacher-btn';
-      b.className='btn btn-outline btn-lg';b.textContent='🧑‍🏫 لوحة تحكم المعلم';
+      b.className='btn btn-outline btn-lg';b.textContent='لوحة تحكم المعلم';
       b.addEventListener('click',function(){openTeacherPanel(ctx.name);});
       hero.appendChild(b);
     }
@@ -1123,27 +1123,27 @@
         if(r.error)return;
         var n=(r.data||[]).filter(function(x){
           return requestBelongs(x)&&x.status!=='accepted'&&x.status!=='rejected';}).length;
-        b.textContent='🧑‍🏫 لوحة تحكم المعلم'+(n?' ('+n+' طلب تسجيل جديد)':'');
+        b.textContent='لوحة تحكم المعلم'+(n?' ('+n+' طلب تسجيل جديد)':'');
       }).catch(function(){});
   }
   function openPanel(){
     var el=document.getElementById('section-admin');
     if(!el){el=document.createElement('div');el.id='section-admin';el.setAttribute('role','dialog');document.body.appendChild(el);}
-    el.innerHTML='<div class="sa-card"><button type="button" class="feat-close" id="sa-close">✕</button>'+
-      '<button type="button" class="btn btn-gold btn-sm" id="sa-back-platform">🏠 العودة إلى مَدار</button>'+
-      '<h2>🧑‍🏫 لوحة تحكم المعلم — '+esc3(ctx.name)+'</h2><p class="muted">إدارة قسم المادة: '+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
+    el.innerHTML='<div class="sa-card"><button type="button" class="feat-close" id="sa-close"></button>'+
+      '<button type="button" class="btn btn-gold btn-sm" id="sa-back-platform">العودة إلى مَدار</button>'+
+      '<h2>لوحة تحكم المعلم — '+esc3(ctx.name)+'</h2><p class="muted">إدارة قسم المادة: '+(ctx.role==='admin'?'صلاحية الأدمن الرئيسي — تحكم كامل.':'صلاحية معلم المادة — هذا القسم فقط.')+'</p>'+
       '<nav class="sa-nav" aria-label="أقسام لوحة تحكم المعلم">'+
-      '<button type="button" data-sa-go="sa-sec-requests">📥 طلبات المادة</button>'+
-      '<button type="button" data-sa-go="sa-sec-upload">⬆ رفع مواد / شروحات</button>'+
-      '<button type="button" data-sa-go="sa-sec-files">📚 ملفاتي</button>'+
-      '<button type="button" data-sa-go="sa-sec-groups">👥 المجموعات والمواعيد</button></nav>'+
-      '<h3 id="sa-sec-requests">📥 طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
+      '<button type="button" data-sa-go="sa-sec-requests">طلبات المادة</button>'+
+      '<button type="button" data-sa-go="sa-sec-upload">رفع مواد / شروحات</button>'+
+      '<button type="button" data-sa-go="sa-sec-files">ملفاتي</button>'+
+      '<button type="button" data-sa-go="sa-sec-groups">المجموعات والمواعيد</button></nav>'+
+      '<h3 id="sa-sec-requests">طلبات تسجيل المادة</h3><p class="muted">طلبات التسجيل الواردة لهذه المادة — القبول يسجّل الطالب ويربطه بولي أمره فورًا، وتظهر أيضًا في لوحة الإدارة الرئيسية.</p>'+
       '<div id="sa-requests">جارٍ تحميل طلبات التسجيل…</div><p class="muted" id="sa-requests-note"></p>'+
-      '<h3 id="sa-sec-upload">⬆ رفع مواد / شروحات للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
+      '<h3 id="sa-sec-upload">رفع مواد / شروحات للطلاب</h3><form id="sa-upload" class="sp-upload"><input name="title" placeholder="عنوان الملف">'+
       '<input name="file" type="file" required accept="'+window.MadarUpload.ACCEPT.subject+'" aria-label="اختر ملفًا">'+
       '<small class="muted">PDF أو Word أو PowerPoint أو Excel أو صورة — حتى 25 ميجابايت. اسم الملف بالعربي عادي، سيظهر كما هو للطلاب.</small>'+
       '<button class="btn btn-gold" type="submit">رفع الملف</button><p class="muted" id="sa-note" role="status"></p></form>'+
-      '<h3 id="sa-sec-files">📚 الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
+      '<h3 id="sa-sec-files">الشروحات والتنزيلات — ملفات القسم</h3><div id="sa-files">جارٍ التحميل…</div>'+
       '<h3>صورة المعلم</h3><form id="sa-photo" class="sp-upload sa-photo-form">'+
       '<label>المعلم<select name="teacher" id="sa-photo-teacher" required><option value="">جارٍ التحميل…</option></select></label>'+
       '<div class="sa-photo-preview" id="sa-photo-preview">'+
@@ -1153,7 +1153,7 @@
       '<div class="sa-photo-actions"><button class="btn btn-gold" type="submit">حفظ الصورة</button>'+
       '<button class="btn btn-outline" type="button" id="sa-photo-remove">إزالة الصورة</button></div>'+
       '<p class="muted" id="sa-photo-note"></p></form>'+
-      '<h3 id="sa-sec-groups">👥 مجموعات القسم ومواعيدها</h3><div id="sa-groups-list">جارٍ تحميل المجموعات…</div>'+
+      '<h3 id="sa-sec-groups">مجموعات القسم ومواعيدها</h3><div id="sa-groups-list">جارٍ تحميل المجموعات…</div>'+
       '<h4 id="sa-group-form-title">إضافة مجموعة جديدة</h4><form id="sa-group" class="sp-upload"><input type="hidden" name="gid">'+
       '<input name="name" required placeholder="اسم المجموعة">'+
       '<input name="grade" placeholder="الصف الدراسي">'+
@@ -1279,13 +1279,13 @@
     btn.disabled=true;requestsNote('جارٍ قبول الطلب وتسجيل الطالب…');
     sb.rpc('accept_registration_request',{p_request_id:req.id}).then(function(r){
       if(!r.error){
-        requestsNote('تم قبول الطلب وتسجيل الطالب وربطه بولي أمره ✅');
+        requestsNote('تم قبول الطلب وتسجيل الطالب وربطه بولي أمره ');
         loadRequests();refreshRequestBadge();return;
       }
       var missing=/accept_registration_request|function|schema cache|PGRST202|42883/i.test(r.error.message||'');
       if(missing&&ctx.role==='admin'){
         acceptDirect(req).then(function(){
-          requestsNote('تم قبول الطلب وتسجيل الطالب وربطه بولي أمره ✅');
+          requestsNote('تم قبول الطلب وتسجيل الطالب وربطه بولي أمره ');
           loadRequests();refreshRequestBadge();
         }).catch(function(e){btn.disabled=false;requestsNote('تعذّر القبول: '+(e&&e.message||e));});
         return;
@@ -1323,7 +1323,7 @@
       box.innerHTML=sectionGroups.length?'<ul class="sa-groups">'+sectionGroups.map(function(g){
         return '<li class="sa-group"><div class="sa-request-main"><strong>'+esc3(g.name)+'</strong>'+
           (g.is_active===false?' <span class="chip danger">غير مفعّلة</span>':'')+
-          '<small>'+esc3([g.grade_label,g.schedule_text?'🗓️ '+g.schedule_text:''].filter(Boolean).join(' · ')||'لا مواعيد بعد')+'</small></div>'+
+          '<small>'+esc3([g.grade_label,g.schedule_text?''+g.schedule_text:''].filter(Boolean).join(' · ')||'لا مواعيد بعد')+'</small></div>'+
           '<div class="sa-request-actions">'+
           '<button type="button" class="btn btn-outline btn-sm" data-sa-enroll="'+g.id+'">طلاب المجموعة</button>'+
           '<button type="button" class="btn btn-ghost btn-sm" data-sa-edit-group="'+g.id+'">تعديل المواعيد</button>'+
@@ -1392,7 +1392,7 @@
         });
         Promise.all(ops).then(function(results){
           var err=results.filter(function(x){return x&&x.error;})[0];
-          groupNote(err?'تعذّر الحفظ: '+err.error.message+' — تأكد من تشغيل supabase/teacher-group-students.sql.':'تم حفظ طلاب المجموعة ✅');
+          groupNote(err?'تعذّر الحفظ: '+err.error.message+' — تأكد من تشغيل supabase/teacher-group-students.sql.':'تم حفظ طلاب المجموعة ');
           if(!err)box.hidden=true;
         });
       });
@@ -1497,7 +1497,7 @@
               photoNote(window.MadarUpload.errorMessage(r.error,'photo'));return;
             }
             t.photo_url=res.url;showPhotoPreview(t,res.url);refreshSubjectPhoto(t,res.url);
-            photoNote('تم حفظ صورة المعلم ✅ تظهر الآن في بطاقته بصفحة المادة.');
+            photoNote('تم حفظ صورة المعلم تظهر الآن في بطاقته بصفحة المادة.');
           });
         })
         .catch(function(err){
@@ -1534,7 +1534,7 @@
       }).then(function(){
         if(btn)btn.disabled=false;
         e.target.reset();
-        note('تم رفع الملف ✅');loadFiles();
+        note('تم رفع الملف ');loadFiles();
       }).catch(function(err){
         if(btn)btn.disabled=false;
         note(err&&err.message?err.message:'تعذّر رفع الملف — حاول مجددًا.');
@@ -1562,7 +1562,7 @@
         : sb.from('groups').insert(Object.assign(payload,{branch_id:ctx.branchIds[0]||null,
             subject_id:ctx.subjectIds[0]||null,teacher_id:ctx.teacher?ctx.teacher.id:null}));
       op.then(function(r){
-        groupNote(r.error?'تعذّر: '+r.error.message:(gid?'تم حفظ تعديلات المجموعة ✅':'تمت إضافة المجموعة ✅ تظهر الآن بمواعيدها للطلاب وأولياء الأمور.'));
+        groupNote(r.error?'تعذّر: '+r.error.message:(gid?'تم حفظ تعديلات المجموعة ':'تمت إضافة المجموعة تظهر الآن بمواعيدها للطلاب وأولياء الأمور.'));
         if(!r.error)resetGroupForm();
         loadGroups();
       });
@@ -1570,14 +1570,14 @@
     document.getElementById('sa-lesson').addEventListener('submit',function(e){
       e.preventDefault();var fd=new FormData(e.target);
       sb.from('lessons').insert({group_id:fd.get('group'),title:fd.get('title'),body:fd.get('body')||null}).then(function(r){
-        note(r.error?'تعذّر: '+r.error.message:'تمت إضافة الدرس ✅');
+        note(r.error?'تعذّر: '+r.error.message:'تمت إضافة الدرس ');
       });
     });
     document.getElementById('sa-ann').addEventListener('submit',function(e){
       e.preventDefault();var fd=new FormData(e.target);
       sb.from('announcements').insert({title:fd.get('title'),body:fd.get('body')||null,audience:'student',
         subject_name:ctx.name,branch_id:ctx.branchIds[0]||null}).then(function(r){
-        note(r.error?'تعذّر (قد يحتاج تشغيل subject-files.sql): '+r.error.message:'تم نشر الإعلان ✅');
+        note(r.error?'تعذّر (قد يحتاج تشغيل subject-files.sql): '+r.error.message:'تم نشر الإعلان ');
       });
     });
   }
