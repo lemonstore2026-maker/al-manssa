@@ -886,6 +886,79 @@ async function renderPublic(opts) {
   <section class="ps-home" id="subscriptions" aria-labelledby="subscriptions-title">
     <div id="home-subs"></div>
   </section>
+
+  <section class="story" id="story" aria-labelledby="story-title">
+    <div class="section-head">
+      <span class="section-kicker">رحلة التعلم في مَدار</span>
+      <h2 id="story-title">من أول مادة… إلى رؤية واضحة للتقدم</h2>
+      <p>مرّر لترى كيف تتحرك رحلة الطالب داخل المنصة خطوة بخطوة.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="story-grid">
+      <div class="story-steps">
+        <article class="story-step is-active" data-scene="0"><span class="story-num">٠١</span><h3>مكتبة تعليمية في متناولك</h3><p>مواد وملفات وشروحات منظمة لكل مادة وصف، تصل إليها الطالب وولي الأمر من مكان واحد.</p></article>
+        <article class="story-step" data-scene="1"><span class="story-num">٠٢</span><h3>اختر المادة والمرحلة</h3><p>ثلاث مراحل كاملة — ابتدائية وإعدادية وثانوية — و٣٠ مادة دراسية، يختار منها الطالب ما يناسب صفه ويسجّل مباشرة.</p></article>
+        <article class="story-step" data-scene="2"><span class="story-num">٠٣</span><h3>درس واضح ومتابعة أولًا بأول</h3><p>مجموعات ومواعيد منظمة، وحضور وغياب يُسجَّل ويُتابَع، فلا يضيع على الطالب درس دون أن يعرف ولي أمره.</p></article>
+        <article class="story-step" data-scene="3"><span class="story-num">٠٤</span><h3>تقدم تراه بعينك</h3><p>تقارير ولي الأمر داخل مَدار توضح الحضور والاشتراكات ومسار الطالب، بلا انتظار وبلا تخمين.</p></article>
+        <article class="story-step" data-scene="4"><span class="story-num">٠٥</span><h3>إنجاز يبني المستقبل</h3><p>كل خطوة في مدارها الصحيح: تعليم منظم ومتابعة مستمرة تصنع مستقبل الطالب فعلًا.</p><a class="btn btn-lg hero-primary" href="#register">ابدأ رحلة ابنك الآن</a></article>
+      </div>
+      <div class="story-panel" aria-hidden="true">
+        <div class="story-frame">
+          <div class="story-bar"><span></span><span></span><span></span><b>مَدار | MADAR</b></div>
+          <div class="story-scene is-active" data-scene="0">
+            <div class="s-head"><h4>المكتبة التعليمية</h4><span class="s-chip on">كل المواد</span></div>
+            <div class="s-terms"><span class="on">الكل</span><span>الترم الأول</span><span>الترم الثاني</span></div>
+            <div class="s-files">
+              <div class="s-file s-item" style="--d:.05s"><img src="assets/subjects/arabic.svg" alt="" width="46" height="46"><div><b>اللغة العربية</b><small>ملفات وشروحات</small></div><em>عرض</em></div>
+              <div class="s-file s-item" style="--d:.12s"><img src="assets/subjects/math.svg" alt="" width="46" height="46"><div><b>الرياضيات</b><small>ملفات وشروحات</small></div><em>عرض</em></div>
+              <div class="s-file s-item" style="--d:.19s"><img src="assets/subjects/english.svg" alt="" width="46" height="46"><div><b>اللغة الإنجليزية</b><small>ملفات وشروحات</small></div><em>عرض</em></div>
+              <div class="s-file s-item" style="--d:.26s"><img src="assets/subjects/science.svg" alt="" width="46" height="46"><div><b>العلوم</b><small>ملفات وشروحات</small></div><em>عرض</em></div>
+            </div>
+            <p class="story-tag">٣٠ مادة دراسية — ملفات وشروحات لكل مادة وصف</p>
+          </div>
+          <div class="story-scene" data-scene="1">
+            <div class="s-head"><h4>اختر مرحلتك ومادتك</h4></div>
+            <p class="s-label">المرحلة</p>
+            <div class="s-pick s-item" style="--d:.05s"><span>ابتدائية</span><span>إعدادية</span><span class="on">ثانوية</span></div>
+            <p class="s-label">الصف</p>
+            <div class="s-pick s-item" style="--d:.12s"><span class="on">الأول الثانوي</span><span>الثاني الثانوي</span><span>الثالث الثانوي</span></div>
+            <p class="s-label">المادة</p>
+            <div class="s-branch s-item" style="--d:.19s"><img src="assets/subjects/french.svg" alt="" width="52" height="52"><div><b>الجنرال في اللغة الفرنسية</b><small>فرع اللغة الفرنسية في مَدار</small></div><span class="s-check">✓</span></div>
+            <div class="story-stats s-item" style="--d:.26s"><div><b>30</b><small>مادة دراسية</small></div><div><b>3</b><small>مراحل</small></div><div><b>12</b><small>صفًا دراسيًا</small></div></div>
+          </div>
+          <div class="story-scene" data-scene="2">
+            <div class="s-head"><h4>درس اليوم</h4><span class="s-chip">الجنرال في اللغة الفرنسية</span></div>
+            <div class="story-lesson s-item" style="--d:.05s"><span class="story-play"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span><div><b>شرح الدرس</b><small>مجموعة منظمة بمواعيد واضحة</small></div><em class="s-open">افتح الدرس</em></div>
+            <div class="s-rows">
+              <div class="s-row s-item" style="--d:.12s"><span class="s-type">ملف</span><div><b>ملف الدرس</b><small>قابل للعرض والتنزيل</small></div><em>تنزيل</em></div>
+              <div class="s-row s-item" style="--d:.19s"><span class="s-type gold">مراجعة</span><div><b>مراجعة الدرس</b><small>تثبيت قبل الدرس التالي</small></div><em>عرض</em></div>
+              <div class="s-row s-item" style="--d:.26s"><span class="s-check">✓</span><div><b>الحضور والغياب</b><small>يُسجَّل ويُتابَع أولًا بأول</small></div></div>
+            </div>
+          </div>
+          <div class="story-scene" data-scene="3">
+            <div class="s-head"><h4>تقرير ولي الأمر</h4><span class="s-chip on">متابعة مستمرة</span></div>
+            <div class="s-rows">
+              <div class="s-row s-item" style="--d:.05s"><span class="s-check">✓</span><div><b>الحضور والغياب</b><small>يصل ولي الأمر أولًا بأول</small></div></div>
+              <div class="s-row s-item" style="--d:.12s"><span class="s-check">✓</span><div><b>اشتراكات المجموعات</b><small>المستحق والمدفوع والمتبقي بوضوح</small></div></div>
+              <div class="s-row s-item" style="--d:.19s"><span class="s-check">✓</span><div><b>مسار الطالب</b><small>المادة والمجموعة والمواعيد في مكان واحد</small></div></div>
+            </div>
+            <div class="s-wa s-item" style="--d:.26s"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Zm4.4 12.6c-.2.6-1.2 1.1-1.7 1.2-.4 0-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .6-.2 1.1Z" fill="currentColor"/></svg><span>إرسال التقرير لولي الأمر عبر واتساب</span></div>
+            <p class="story-tag">تقدم تراه بعينك — بلا انتظار وبلا تخمين</p>
+          </div>
+          <div class="story-scene" data-scene="4">
+            <div class="s-cert s-item" style="--d:.05s">
+              <img class="s-cert-logo" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" width="120" height="72">
+              <b class="s-cert-name">مَدار <span dir="ltr">MADAR</span></b>
+              <h4>تعليم يصنع مستقبلك</h4>
+              <div class="s-path"><span>ابتدائية</span><i>←</i><span>إعدادية</span><i>←</i><span class="on">ثانوية</span></div>
+              <p>متابعة مستمرة من أول مادة… حتى الإنجاز</p>
+            </div>
+          </div>
+        </div>
+        <div class="story-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+  </section>
   ${setupNoticeHTML()}
   <section class="section" id="branches">
     <div class="section-head">

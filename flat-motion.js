@@ -9,7 +9,7 @@
   function tagReveals(root) {
     var groups = root.querySelectorAll(
       '.ecosystem-grid,.features-grid,.howto-grid,.stages-grid,.kpi-grid,.quick-grid,.faq-list,' +
-      '.subject-row,.home-benefits ul');
+      '.subject-row,.home-benefits ul,.ps-home-grid,.ecosystem-grid');
     groups.forEach(function (g) {
       Array.prototype.forEach.call(g.children, function (child, i) {
         if (!child.hasAttribute('data-reveal')) {
@@ -152,6 +152,37 @@
     });
   }
 
+
+  /* --- سهم خفيف لأزرار CTA الأساسية (هيرو/ختامي/اشتراكات) --- */
+  function addCtaArrows(root) {
+    root.querySelectorAll('.hero-primary,.cta-btn,.ps-home .ps-btn.gold,.ps-home .ps-btn:not(.outline)').forEach(function (btn) {
+      if (btn.dataset.arrowAdded === '1' || btn.querySelector('.btn-arrow')) return;
+      var span = document.createElement('span');
+      span.className = 'btn-arrow';
+      span.setAttribute('aria-hidden', 'true');
+      span.textContent = '←';
+      btn.appendChild(span);
+      btn.dataset.arrowAdded = '1';
+    });
+  }
+
+  /* --- ظل هيدر خفيف عند التمرير (كتابة عند التغيّر فقط) --- */
+  var stuckState = null, stuckTicking = false;
+  function updateStuck() {
+    stuckTicking = false;
+    var header = document.querySelector('.home-header');
+    if (!header) return;
+    var stuck = window.scrollY > 8;
+    if (stuck === stuckState) return;
+    stuckState = stuck;
+    header.classList.toggle('is-stuck', stuck);
+  }
+  window.addEventListener('scroll', function () {
+    if (stuckTicking) return;
+    stuckTicking = true;
+    requestAnimationFrame(updateStuck);
+  }, { passive: true });
+
   /* --- Parallax خفيف جدًا لصورة Hero (متغير CSS فقط، بلا إعادة رسم) --- */
   var parallaxTicking = false, lastParallax = null;
   function updateParallax() {
@@ -174,6 +205,24 @@
     }, { passive: true });
   }
 
+
+  /* --- Sticky storytelling --- */
+  var storyIO = null;
+  function setupStory() {
+    var steps = document.querySelectorAll('.story-step:not([data-story-obs])');
+    if (!steps.length) return;
+    function activate(i) {
+      document.querySelectorAll('.story-step').forEach(function (el) { el.classList.toggle('is-active', el.dataset.scene === String(i)); });
+      document.querySelectorAll('.story-scene').forEach(function (el) { el.classList.toggle('is-active', el.dataset.scene === String(i)); });
+      document.querySelectorAll('.story-dots i').forEach(function (d, j) { d.classList.toggle('on', j === Number(i)); });
+    }
+    if (reduced || !('IntersectionObserver' in window)) { steps.forEach(function(el){el.classList.add('is-active');}); return; }
+    if (!storyIO) storyIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) activate(en.target.dataset.scene); });
+    }, { rootMargin: window.innerWidth <= 900 ? '-60% 0px -12% 0px' : '-42% 0px -42% 0px' });
+    steps.forEach(function (el) { el.setAttribute('data-story-obs','1'); storyIO.observe(el); });
+  }
+
   /* --- مسح DOM عند التغيّر فقط، بلا حلقات كتابة --- */
   var scheduled = false;
   function scan() {
@@ -181,9 +230,12 @@
     try {
       tagReveals(document);
       wrapArrows(document);
+      addCtaArrows(document);
+      updateStuck();
       observeReveals(document);
       observeCounts(document);
       observeCharts(document);
+      setupStory();
     } catch (err) {
       document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('revealed'); });
     }
@@ -204,3 +256,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
   else schedule();
 })();
+
