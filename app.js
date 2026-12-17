@@ -617,7 +617,7 @@ function renderPodcastPage() {
   <div class="podcast-page">
     <header class="podcast-header">
       <a class="podcast-brand" href="/podcast" aria-label="مَدار بودكاست — الرئيسية">
-        <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
+        <img src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
         <span><b>مَدار بودكاست</b><small dir="ltr">MADAR PODCAST</small></span>
       </a>
       <nav class="podcast-nav" aria-label="روابط مَدار بودكاست">
@@ -654,7 +654,7 @@ function renderPodcastPage() {
         <div class="podcast-section-head"><h2>الحلقة المميزة وأحدث الحلقات</h2>
         <p>ستظهر هنا الحلقات المنشورة فعليًا بغلافها ومدتها وتاريخها وزر تشغيلها.</p></div>
         <div class="podcast-empty" role="status">
-          <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
+          <img src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
           <h3>لا توجد حلقات منشورة بعد</h3>
           <p>مكتبة مَدار الصوتية قيد الإعداد. لن نعرض حلقات أو مشغّلًا تجريبيًا؛ عند نشر أول حلقة ستجدها هنا للاستماع مباشرة.</p>
           <a class="btn podcast-btn" href="#branches" data-podcast-back>تصفح مواد مَدار التعليمية</a>
@@ -681,7 +681,7 @@ function renderPodcastPage() {
       </section>
     </main>
     <footer class="podcast-footer">
-      <img src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
+      <img src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
       <span>مَدار بودكاست | MADAR PODCAST — جزء من منظومة مَدار</span>
       <a href="#privacy" data-podcast-back>سياسة الخصوصية</a>
       <a href="#top" data-podcast-back>العودة إلى مَدار</a>
@@ -727,7 +727,7 @@ async function renderPublic(opts) {
   app.innerHTML = `
   <div class="home-top" id="top">
   <header class="home-header" id="home-header">
-    <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
+    <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
     <nav class="home-nav" aria-label="روابط مَدار الرئيسية">
       <a href="#top">الرئيسية</a>
       <a href="#branches">المواد الدراسية</a>
@@ -857,7 +857,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-education">
         <img src="assets/hero-students.jpg" alt="طالب يتعلم داخل مَدار التعليمية" loading="lazy" />
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" />
+          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" />
           <h3>مَدار التعليمية</h3><span class="eco-en" dir="ltr">MADAR EDUCATION</span>
           <p>منصة تعليمية متكاملة لجميع المراحل والمواد، بمتابعة وتقارير أولًا بأول.</p>
           <a class="btn eco-btn" href="#branches">ابدأ التعلم الآن ←</a>
@@ -866,7 +866,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-knowledge">
         <img src="assets/knowledge-books.jpg" alt="كتب ومكتبة مَدار المعرفة" loading="lazy" />
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" />
+          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" />
           <h3>مَدار المعرفة</h3><span class="eco-en" dir="ltr">MADAR KNOWLEDGE</span>
           <p>مقالات ومدونات وموارد معرفية تثري رحلتك التعليمية.</p>
           <a class="btn eco-btn" href="#knowledge">اكتشف المزيد ←</a>
@@ -875,7 +875,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-podcast">
         <img src="assets/podcast-mic.jpg" alt="ميكروفون وسماعات مَدار بودكاست" loading="lazy" />
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg?v=capm-20261216" alt="" />
+          <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
           <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
           <p>أفكار تستحق أن تُسمع — المعرفة لا تُقرأ فقط... بل تُسمع.</p>
           <a class="btn eco-btn" href="/podcast">اكتشف مَدار بودكاست ←</a>
@@ -1122,7 +1122,7 @@ async function renderPublic(opts) {
   </section>
   <section class="home-cta" aria-labelledby="cta-title">
     <div class="home-cta-inner">
-      <img class="cta-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="" />
+      <img class="cta-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="" />
       <div>
         <h2 id="cta-title">ابدأ رحلتك التعليمية مع مَدار</h2>
         <p>خطوة واحدة تفصلك عن تجربة تعليمية أكثر تنظيمًا وفاعلية.</p>
@@ -1133,7 +1133,7 @@ async function renderPublic(opts) {
   <footer class="footer home-footer" id="contact">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img class="footer-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="مَدار | MADAR" />
+        <img class="footer-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار | MADAR" />
         <p>منظومة تعليمية ومعرفية متكاملة — تعليم يصنع مستقبلك.</p>
         <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
       </div>
@@ -1999,7 +1999,7 @@ function stopRequestNotifications() {
 
 async function enterApp(user, opts) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="مَدار" />
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار" />
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
@@ -2159,7 +2159,7 @@ function renderStaffShell(p, nav, pendingRequests) {
     <div class="adm-backdrop" data-adm-close hidden></div>
     <aside class="adm-sidebar" aria-label="أقسام إدارة مَدار">
       <a class="adm-brand" href="#" id="shell-home" aria-label="مَدار — الرئيسية">
-        <img class="adm-brand-logo" src="assets/logo/madar-knockout-white.svg?v=capm-20261216" alt="مَدار | MADAR" />
+        <img class="adm-brand-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار | MADAR" />
         <span class="adm-brand-text"><b>MADAR</b><small>نظام إدارة المنظومة التعليمية</small></span>
       </a>
       <nav class="adm-nav">${navHTML}</nav>
@@ -2250,7 +2250,7 @@ function renderShell() {
     <header class="app-header">
       <div class="app-header-in">
         <a class="brand" href="#" id="shell-home">
-          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=capm-20261216" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span>
+          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span>
         </a>
         <div class="user-chip">
           ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}

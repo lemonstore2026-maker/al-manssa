@@ -76,7 +76,7 @@ async function resolveIdentifier(raw) {
 function renderLogin() {
   const reason = params.get('reason');
   $('#auth-card').innerHTML = `
-    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=capm-20261216" alt="مَدار | MADAR">
+    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=brand-20261217" alt="مَدار | MADAR">
     <h1>أهلًا بعودتك إلى مَدار</h1>
     <p class="auth-sub">سجّل دخولك وستنتقل تلقائيًا إلى لوحتك حسب صلاحياتك: مدير، معلم، طالب أو ولي أمر.</p>
     <nav class="auth-tabs" aria-label="الدخول والتسجيل">
@@ -124,7 +124,7 @@ function renderLogin() {
 
 function renderForgot() {
   $('#auth-card').innerHTML = `
-    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=capm-20261216" alt="مَدار | MADAR">
+    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=brand-20261217" alt="مَدار | MADAR">
     <h1>استعادة كلمة المرور</h1>
     <p class="auth-sub">أدخل بريدك المسجل في مَدار وسنرسل لك رابطًا آمنًا لتعيين كلمة مرور جديدة.</p>
     <div class="auth-alert" id="auth-alert" role="alert"></div>
@@ -150,7 +150,7 @@ function renderForgot() {
 
 function renderReset() {
   $('#auth-card').innerHTML = `
-    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=capm-20261216" alt="مَدار | MADAR">
+    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=brand-20261217" alt="مَدار | MADAR">
     <h1>تعيين كلمة مرور جديدة</h1>
     <p class="auth-sub">اختر كلمة مرور قوية لحسابك في مَدار.</p>
     <div class="auth-alert" id="auth-alert" role="alert"></div>
@@ -192,7 +192,7 @@ function renderSignup() {
   const type = params.get('type') || 'student';
   if (type === 'admin') {
     $('#auth-card').innerHTML = `
-      <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=capm-20261216" alt="مَدار | MADAR">
+      <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=brand-20261217" alt="مَدار | MADAR">
       <div class="admin-closed">${ICONS.shield}
         <h1>حسابات المديرين مغلقة</h1>
         <p class="auth-sub">لا تُنشأ حسابات إدارية من صفحة التسجيل العامة. يعيّن المدير الرئيسي المديرين من داخل مَدار من قسم «الحسابات» فقط.</p>
@@ -224,7 +224,7 @@ function renderSignup() {
         <input id="f-child" name="child_name" placeholder="اسم ابنك المسجل أو المطلوب تسجيله في مَدار">
         <div class="hint">يساعد الإدارة على ربط حسابك بأبنائك بسرعة.</div></div>`;
   $('#auth-card').innerHTML = `
-    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=capm-20261216" alt="مَدار | MADAR">
+    <img class="auth-card-logo" src="assets/logo/madar-primary-official.svg?v=brand-20261217" alt="مَدار | MADAR">
     <h1>${meta.title}</h1>
     <p class="auth-sub">${meta.note}</p>
     <nav class="auth-tabs" aria-label="الدخول والتسجيل">

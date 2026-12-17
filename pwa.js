@@ -78,7 +78,7 @@
     wrap.innerHTML =
       '<div class="pwa-guide" role="dialog" aria-modal="true" aria-label="تثبيت تطبيق مَدار">' +
       '<button type="button" class="pwa-guide-x" aria-label="إغلاق">✕</button>' +
-      '<img src="assets/icons/icon-192.png?v=capm-20261216" alt="" width="72" height="72" />' +
+      '<img src="assets/icons/icon-192.png?v=brand-20261217" alt="" width="72" height="72" />' +
       '<h2>📲 ثبّت تطبيق مَدار</h2>' +
       '<p>ثبّت مَدار على جوالك ' + (ios ? '(آيفون)' : '(أندرويد)') + ' في خطوات بسيطة:</p>' +
       '<ol>' + steps + '</ol>' +
