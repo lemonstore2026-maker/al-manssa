@@ -1,15 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="أيقونة المتصفح للمنصة">
-<title>أيقونة المتصفح للمنصة</title>
-<rect width="100" height="100" rx="22" fill="#FFF8EF"/><g transform="translate(4 13) scale(.48)">
-<g stroke-linecap="round" stroke-linejoin="round">
-  <path d="M18 38 L100 8 L182 38 L100 68 Z" fill="#087F83"/>
-  <path d="M43 48 L43 76 Q100 108 157 76 L157 48" fill="none" stroke="#087F83" stroke-width="8"/>
-  <path d="M182 38 L182 79" fill="none" stroke="#C6A15B" stroke-width="5"/>
-  <circle cx="182" cy="87" r="7" fill="#F05A5A"/>
-  <path d="M12 120 Q52 91 96 123 L100 144 Q55 112 12 145 Z" fill="#087F83"/>
-  <path d="M188 120 Q148 91 104 123 L100 144 Q145 112 188 145 Z" fill="#F05A5A"/>
-  <circle cx="76" cy="91" r="11" fill="#A8DCD7" stroke="#087F83" stroke-width="3"/>
-  <circle cx="100" cy="84" r="14" fill="#F05A5A"/>
-  <circle cx="124" cy="91" r="11" fill="#263238"/>
-</g></g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="580" viewBox="110 87 980 580"><defs>
+    <linearGradient id="linear-gradient-1" x1="315" y1="177.295" x2="412.273" y2="492.706" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#075e63"/>
+      <stop offset="0.55" stop-color="#087f83"/>
+      <stop offset="1" stop-color="#12afa5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-2" x1="210.49" y1="287.219" x2="394.097" y2="623.246" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#075e63"/>
+      <stop offset="0.55" stop-color="#087f83"/>
+      <stop offset="1" stop-color="#12afa5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-3" x1="609.783" y1="287.183" x2="792.832" y2="624.177" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#075e63"/>
+      <stop offset="0.55" stop-color="#087f83"/>
+      <stop offset="1" stop-color="#12afa5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient-4" x1="210.49" y1="420.313" x2="267.061" y2="715.997" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#142b3a"/>
+      <stop offset="1" stop-color="#075e63"/>
+    </linearGradient>
+  <mask id="gut" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="1000"><rect width="1200" height="1000" fill="#fff"/><line x1="610" y1="466" x2="610" y2="584" stroke="#000" stroke-width="18" stroke-linecap="round"/></mask></defs><path d="M315 350 C405 258 550 185 690 178 C934.417 164.421 1086.291 422.343 765 575 C604 651 430 646 347 572 C330 557 319 540 314 523" fill="none" stroke="url(#linear-gradient-1)" stroke-width="34" stroke-linecap="round"/><g mask="url(#gut)"><path d="M210.49 399.485 L233.62 299.661 C343.182 272.88 452.744 288.705 534.307 353.225 C586.653 395.833 608.565 449.396 609.783 505.395 C518.481 439.657 396.745 406.789 210.49 431.136 Z" fill="url(#linear-gradient-2)"/><path d="M609.783 505.395 C612.217 446.962 637.782 393.398 690.128 352.008 C769.256 288.705 878.818 272.88 988.38 299.661 L1011.51 399.485 L1011.51 431.136 C825.255 406.789 703.519 439.657 609.783 505.395 Z" fill="url(#linear-gradient-3)"/><path d="M210.49 431.136 C382.137 401.919 511.177 433.571 609.783 505.395 C707.171 433.571 837.428 401.919 1011.51 431.136 L981.076 483.482 C825.255 468.874 705.954 495.656 609.783 573.567 C513.612 495.656 395.528 468.874 240.924 483.482 Z" fill="url(#linear-gradient-4)"/></g><path d="M769.854 127.623 C780.854 167.623 793.854 180.623 834.854 191.623 C793.854 202.623 780.854 215.623 769.854 256.623 C758.854 215.623 745.854 202.623 704.854 191.623 C745.854 180.623 758.854 167.623 769.854 127.623 Z" fill="#e9b85b"/></svg>
