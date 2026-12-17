@@ -5,8 +5,8 @@
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0F2A44" />
-<title>مكتبة ماز | MAZ LIBRARY — متجر الأدوات المدرسية والطباعة والهدايا داخل مَدار</title>
-<meta name="description" content="مكتبة ماز — متجر داخل منصة مَدار: أدوات مدرسية وقرطاسية، طباعة وتصوير وتجليد، طباعة مخصصة وهدايا، هدايا دعائية، دروع وأوشحة وشهادات، زي وشنط. التغطية التجريبية: ههيا وأبو كبير والزقازيق. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب." />
+<title>مكتبة ماز | MAZ LIBRARY — متجر الأدوات المدرسية والطباعة والألعاب والإلكترونيات داخل مَدار</title>
+<meta name="description" content="مكتبة ماز — متجر داخل منصة مَدار: أدوات مدرسية وقرطاسية، طباعة وتصوير وتجليد، طباعة مخصصة وهدايا، هدايا دعائية، دروع وأوشحة وشهادات، زي وشنط، ألعاب وإلكترونيات وبلايستيشن ولابتوب وإكسسوارات موبايل، وطباعة ذاتية تحددها بنفسك وتوصلك. التغطية التجريبية: ههيا وأبو كبير والزقازيق. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب." />
 <link rel="canonical" href="https://al-manssa.vercel.app/maz-library" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="مكتبة ماز | MAZ LIBRARY" />
@@ -43,7 +43,7 @@
 
     <form class="mz-search" id="mz-search-form" role="search">
       <label class="mz-sr" for="mz-search">ابحث في مكتبة ماز</label>
-      <input id="mz-search" type="search" placeholder="ابحث عن كراسة، شنطة، درع، مج مطبوع…" autocomplete="off" />
+      <input id="mz-search" type="search" placeholder="ابحث عن كراسة، شنطة، بلايستيشن، لابتوب، طباعة ذاتية…" autocomplete="off" />
       <button type="submit" aria-label="بحث">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <span>بحث</span>
@@ -70,10 +70,11 @@
       <div class="mz-hero-copy">
         <span class="mz-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> متجر مكتبة ماز داخل منظومة مَدار | MADAR</span>
         <h1 id="mz-hero-title">كل اللي الطالب يحتاجه… <span class="mz-hl">من متجر واحد</span></h1>
-        <p class="mz-lead">أدوات مدرسية وقرطاسية، طباعة وهدايا مخصصة، دروع وأوشحة، زي وشنط — تسوّق وضيف للسلة واطلب من داخل مَدار بدل ما تنزل تدور بره.</p>
+        <p class="mz-lead">أدوات مدرسية وقرطاسية، طباعة وهدايا مخصصة، دروع وأوشحة، زي وشنط، ألعاب وإلكترونيات وبلايستيشن ولابتوب — وطباعة ذاتية تحددها بنفسك وتوصلك. تسوّق وضيف للسلة واطلب من داخل مَدار بدل ما تنزل تدور بره.</p>
         <div class="mz-hero-actions">
           <a class="mz-btn mz-btn-primary" href="#shop">تسوّق الآن</a>
           <a class="mz-btn mz-btn-ghost" href="#hot">الأكثر طلبًا</a>
+          <a class="mz-btn mz-btn-ghost" href="#self-print">الطباعة الذاتية</a>
         </div>
         <div class="mz-hero-badges">
           <span>الدفع عند الاستلام للجاهز</span>
@@ -165,6 +166,101 @@
     </div>
   </section>
 
+
+  <!-- الطباعة الذاتية: مهيئ طلب -->
+  <section class="mz-section mz-selfprint" id="self-print" aria-labelledby="mz-sp-title">
+    <div class="mz-section-head">
+      <span class="mz-section-kicker">قسم جديد — حدد طباعتك بنفسك</span>
+      <h2 id="mz-sp-title">الطباعة الذاتية</h2>
+      <p>اختار نوع الطباعة والمقاس والألوان والنسخ والتجليد بنفسك، وضيف طلبك للسلة بمواصفاته الكاملة — ويوصلك لمدينتك. السعر النهائي عند تأكيد الطلب حسب المواصفات، ويوصلك للتأكيد قبل أي تنفيذ.</p>
+    </div>
+    <form class="mz-sp-grid" id="mz-sp-form" novalidate>
+      <div class="mz-sp-fields">
+        <fieldset class="mz-sp-group">
+          <legend>نوع الطباعة</legend>
+          <div class="mz-sp-chips">
+            <label><input type="radio" name="sp-type" value="مستندات ومذكرات" checked /><span>مستندات ومذكرات</span></label>
+            <label><input type="radio" name="sp-type" value="صور" /><span>صور</span></label>
+            <label><input type="radio" name="sp-type" value="ملصقات" /><span>ملصقات</span></label>
+            <label><input type="radio" name="sp-type" value="كتب وملازم" /><span>كتب وملازم</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="mz-sp-group">
+          <legend>المقاس</legend>
+          <div class="mz-sp-chips">
+            <label><input type="radio" name="sp-size" value="A4" checked /><span>A4</span></label>
+            <label><input type="radio" name="sp-size" value="A5" /><span>A5</span></label>
+            <label><input type="radio" name="sp-size" value="A3" /><span>A3</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="mz-sp-group">
+          <legend>الألوان والوجوه</legend>
+          <div class="mz-sp-chips">
+            <label><input type="radio" name="sp-color" value="أبيض وأسود" checked /><span>أبيض وأسود</span></label>
+            <label><input type="radio" name="sp-color" value="ألوان" /><span>ألوان</span></label>
+          </div>
+          <div class="mz-sp-chips mz-sp-chips-sub">
+            <label><input type="radio" name="sp-sides" value="وجه واحد" checked /><span>وجه واحد</span></label>
+            <label><input type="radio" name="sp-sides" value="وجهين" /><span>وجهين</span></label>
+          </div>
+        </fieldset>
+        <div class="mz-sp-numbers">
+          <div class="mz-field">
+            <label for="sp-pages">عدد الصفحات <span class="mz-req">*</span></label>
+            <input id="sp-pages" type="number" min="1" max="5000" inputmode="numeric" placeholder="مثال: 40" />
+          </div>
+          <div class="mz-field">
+            <label for="sp-copies">عدد النسخ <span class="mz-req">*</span></label>
+            <input id="sp-copies" type="number" min="1" max="500" inputmode="numeric" value="1" />
+          </div>
+        </div>
+        <fieldset class="mz-sp-group">
+          <legend>نوع الورق</legend>
+          <div class="mz-sp-chips">
+            <label><input type="radio" name="sp-paper" value="ورق عادي" checked /><span>ورق عادي</span></label>
+            <label><input type="radio" name="sp-paper" value="ورق تقيل" /><span>ورق تقيل</span></label>
+            <label><input type="radio" name="sp-paper" value="ورق صور لامع" /><span>ورق صور لامع</span></label>
+            <label><input type="radio" name="sp-paper" value="ورق ملصقات" /><span>ورق ملصقات</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="mz-sp-group">
+          <legend>التجليد</legend>
+          <div class="mz-sp-chips">
+            <label><input type="radio" name="sp-binding" value="بدون تجليد" checked /><span>بدون تجليد</span></label>
+            <label><input type="radio" name="sp-binding" value="تجليد سلك" /><span>سلك</span></label>
+            <label><input type="radio" name="sp-binding" value="تجليد حلزوني" /><span>حلزوني</span></label>
+            <label><input type="radio" name="sp-binding" value="تجليد حراري" /><span>حراري</span></label>
+          </div>
+        </fieldset>
+        <div class="mz-field">
+          <label for="sp-file">ملف الطباعة (اختياري دلوقتي)</label>
+          <input id="sp-file" type="file" />
+          <small>اختيار الملف هنا بيسجل اسمه في طلبك بس — الملف نفسه هتبعته واتساب عند تأكيد الطلب، لأن رفع الملفات للخادم لسه مش مربوط.</small>
+        </div>
+        <div class="mz-field">
+          <label for="sp-city">مدينة التوصيل <span class="mz-req">*</span></label>
+          <select id="sp-city">
+            <option value="">اختر المدينة</option>
+            <option value="ههيا">ههيا</option>
+            <option value="أبو كبير">أبو كبير</option>
+            <option value="الزقازيق">الزقازيق</option>
+          </select>
+        </div>
+        <div class="mz-field">
+          <label for="sp-notes">ملاحظات على الطباعة</label>
+          <textarea id="sp-notes" rows="2" placeholder="ترتيب الصفحات، غلاف ملون، موعد الاستلام المطلوب…"></textarea>
+        </div>
+      </div>
+      <aside class="mz-sp-summary-card" aria-label="ملخص مواصفات الطباعة">
+        <h3>مواصفات طباعتك</h3>
+        <div id="sp-summary" aria-live="polite"></div>
+        <p class="mz-form-error" id="sp-error" role="alert" hidden></p>
+        <button type="button" class="mz-btn mz-btn-primary mz-btn-block" id="sp-add">أضف طلب الطباعة للسلة</button>
+        <p class="mz-form-hint">الدفع عند الاستلام أو بمقدم حسب ما يتفق عليه عند تأكيد الطلب.</p>
+      </aside>
+    </form>
+  </section>
+
   <!-- إتمام الطلب -->
   <section class="mz-section" id="checkout" aria-labelledby="mz-checkout-title">
     <div class="mz-section-head">
@@ -238,6 +334,7 @@
     <nav aria-label="روابط مكتبة ماز">
       <a href="#shop">تسوّق حسب القسم</a>
       <a href="#hot">الأكثر طلبًا</a>
+      <a href="#self-print">الطباعة الذاتية</a>
       <a href="#checkout">إتمام الطلب</a>
       <a href="#my-orders">طلباتي</a>
       <a href="/">منصة مَدار</a>

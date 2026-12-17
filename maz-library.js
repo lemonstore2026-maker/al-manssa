@@ -29,7 +29,13 @@
       subs: ['دروع تكريم', 'كؤوس وميداليات', 'أوشحة تخرج وتفوق', 'شهادات تقدير'] },
     { id: 'uniform', color: '#0E7C61', name: 'زي وشنط',
       desc: 'يونيفورم وشنط ومستلزمات مدرسية للطالب من أول يوم دراسة.',
-      subs: ['زي مدرسي', 'شنط مدرسية', 'زمزميات ولانش بوكس', 'إكسسوارات مدرسية'] }
+      subs: ['زي مدرسي', 'شنط مدرسية', 'زمزميات ولانش بوكس', 'إكسسوارات مدرسية'] },
+    { id: 'games', color: '#5B2EE5', name: 'ألعاب وإلكترونيات',
+      desc: 'ألعاب إلكترونية وبلايستيشن ولابتوب وإكسسوارات موبايل — التوفر والموديل والسعر يتأكدوا معاك قبل التنفيذ.',
+      subs: ['ألعاب إلكترونية', 'بلايستيشن', 'لابتوب وإكسسواراته', 'إكسسوارات موبايل'] },
+    { id: 'selfprint', color: '#C2185B', name: 'الطباعة الذاتية',
+      desc: 'حدد طباعتك بنفسك: النوع والمقاس والألوان والنسخ والتجليد، وتوصلك لمدينتك.',
+      subs: ['مستندات ومذكرات', 'صور', 'ملصقات', 'كتب وملازم'] }
   ];
 
   /* type: ready جاهز (عند الاستلام) · custom مخصص (بمقدم) · service خدمة بالطلب */
@@ -75,7 +81,23 @@
     { id: 'p-backpack', cat: 'uniform', sub: 'شنط مدرسية', name: 'شنطة ظهر مدرسية', desc: 'شنط ظهر بجيوب متعددة ومقاسات للابتدائي والإعدادي والثانوي.', type: 'ready', art: 'backpack', c: ['#0174E9', '#F16B70'], hot: true },
     { id: 'p-trolley', cat: 'uniform', sub: 'شنط مدرسية', name: 'شنطة عجل مدرسية', desc: 'شنطة بعجل ويد سحب تخفف الحمل عن ظهر الطالب.', type: 'ready', art: 'trolley', c: ['#7C4DBE', '#12AFA5'] },
     { id: 'p-bottle', cat: 'uniform', sub: 'زمزميات ولانش بوكس', name: 'زمزمية ولانش بوكس', desc: 'زمزميات ولانش بوكس عملية وآمنة للاستخدام اليومي.', type: 'ready', art: 'bottle', c: ['#12AFA5', '#FFD500'] },
-    { id: 'p-accessories', cat: 'uniform', sub: 'إكسسوارات مدرسية', name: 'إكسسوارات زي مدرسي', desc: 'كاب وشرابات وربطة وإكسسوارات تكمل الزي المدرسي.', type: 'ready', art: 'accessories', c: ['#E4572E', '#087F83'], isNew: true }
+    { id: 'p-accessories', cat: 'uniform', sub: 'إكسسوارات مدرسية', name: 'إكسسوارات زي مدرسي', desc: 'كاب وشرابات وربطة وإكسسوارات تكمل الزي المدرسي.', type: 'ready', art: 'accessories', c: ['#E4572E', '#087F83'], isNew: true },
+    /* ألعاب وإلكترونيات — أسماء عامة، التوفر والموديل والسعر يتأكدوا قبل التنفيذ */
+    { id: 'p-gamepad', cat: 'games', sub: 'ألعاب إلكترونية', name: 'يد تحكم لاسلكية للألعاب', desc: 'يد تحكم للألعاب على الموبايل والكمبيوتر وأجهزة اللعب، حسب التوافق المتاح.', type: 'ready', art: 'gamepad', c: ['#5B2EE5', '#FFD500'], hot: true, kw: 'دراع كنترولر جيم باد' },
+    { id: 'p-headset', cat: 'games', sub: 'ألعاب إلكترونية', name: 'سماعة ألعاب بمايك', desc: 'سماعة محيطية بمايك للعب والمذاكرة أونلاين والمكالمات.', type: 'ready', art: 'headset', c: ['#0F2A44', '#12AFA5'], kw: 'هيدسيت جيمينج' },
+    { id: 'p-console', cat: 'games', sub: 'بلايستيشن', name: 'جهاز بلايستيشن منزلي', desc: 'جهاز ألعاب منزلي بالطلب — الموديل والتوفر والسعر يتأكدوا معاك قبل التنفيذ.', type: 'custom', art: 'console', c: ['#142B3A', '#5B2EE5'], hot: true, kw: 'بلاي ستيشن ps كونسول' },
+    { id: 'p-psgames', cat: 'games', sub: 'بلايستيشن', name: 'ألعاب بلايستيشن', desc: 'ألعاب بلايستيشن على أقراص أو بطاقات شحن، حسب العناوين المتاحة وقت الطلب.', type: 'ready', art: 'disc', c: ['#0174E9', '#F16B70'], kw: 'بلاي ستيشن اسطوانات العاب ps' },
+    { id: 'p-pscontroller', cat: 'games', sub: 'بلايستيشن', name: 'يد تحكم بلايستيشن', desc: 'يد تحكم إضافية أو بديلة لجهاز البلايستيشن، وشواحن وقواعد شحن لها.', type: 'ready', art: 'pscontroller', c: ['#5B2EE5', '#12AFA5'], isNew: true, kw: 'دراع بلاي ستيشن كنترولر' },
+    { id: 'p-laptop', cat: 'games', sub: 'لابتوب وإكسسواراته', name: 'لابتوب للدراسة والشغل', desc: 'لابتوب بالطلب حسب استخدامك وميزانيتك — المواصفات والموديل والسعر يتأكدوا قبل التنفيذ.', type: 'custom', art: 'laptop', c: ['#087F83', '#FFD500'], hot: true, kw: 'لاب توب كمبيوتر محمول نوت بوك' },
+    { id: 'p-laptopbag', cat: 'games', sub: 'لابتوب وإكسسواراته', name: 'شنطة وحامل لابتوب', desc: 'شنطة مبطنة وحامل وماوس وكيبورد وإكسسوارات تكمل شغل اللابتوب.', type: 'ready', art: 'laptopbag', c: ['#E4572E', '#0174E9'], kw: 'لاب توب ماوس كيبورد' },
+    { id: 'p-earbuds', cat: 'games', sub: 'إكسسوارات موبايل', name: 'سماعات موبايل لاسلكية', desc: 'سماعات بلوتوث بعلبة شحن للمكالمات والموسيقى والمحاضرات.', type: 'ready', art: 'earbuds', c: ['#12AFA5', '#FFD500'], hot: true, kw: 'ايربودز بلوتوث' },
+    { id: 'p-charger', cat: 'games', sub: 'إكسسوارات موبايل', name: 'شاحن وكابل موبايل', desc: 'شواحن وكابلات وباور بانك بأنواع منافذ مختلفة حسب جهازك.', type: 'ready', art: 'charger', c: ['#F16B70', '#087F83'], kw: 'باور بانك كابل شحن' },
+    { id: 'p-phonecase', cat: 'games', sub: 'إكسسوارات موبايل', name: 'جراب وحماية شاشة موبايل', desc: 'جرابات وحماية شاشة وحوامل موبايل — اكتب موديل جهازك في تفاصيل الطلب.', type: 'ready', art: 'phonecase', c: ['#7C4DBE', '#FFD500'], isNew: true, kw: 'كفر اسكرينة' },
+    /* الطباعة الذاتية — بطاقات تفتح المهيئ */
+    { id: 'p-sp-docs', cat: 'selfprint', sub: 'مستندات ومذكرات', name: 'طباعة ذاتية — مستندات ومذكرات', desc: 'حدد المقاس والألوان وعدد الصفحات والنسخ والتجليد بنفسك، وتوصلك لمدينتك.', type: 'service', art: 'printer', c: ['#C2185B', '#FFD500'], hot: true, selfprint: 'مستندات ومذكرات', kw: 'طباعه ذاتيه مذكرات' },
+    { id: 'p-sp-photos', cat: 'selfprint', sub: 'صور', name: 'طباعة ذاتية — صور', desc: 'اطبع صورك بالمقاس والورق اللي تختاره، وحدد عدد النسخ بنفسك.', type: 'service', art: 'photoprint', c: ['#E4572E', '#12AFA5'], selfprint: 'صور', kw: 'طباعه ذاتيه صور فوتو' },
+    { id: 'p-sp-stickers', cat: 'selfprint', sub: 'ملصقات', name: 'طباعة ذاتية — ملصقات', desc: 'ملصقات باسمك أو تصميمك بالمقاس والكمية اللي تحددها.', type: 'service', art: 'stickers', c: ['#5B2EE5', '#FFD500'], isNew: true, selfprint: 'ملصقات', kw: 'طباعه ذاتيه استيكر' },
+    { id: 'p-sp-books', cat: 'selfprint', sub: 'كتب وملازم', name: 'طباعة ذاتية — كتب وملازم', desc: 'ملازم وكتب بوجهين وتجليد من اختيارك، بعدد نسخ تحدده بنفسك.', type: 'service', art: 'bookprint', c: ['#087F83', '#E9B85B'], selfprint: 'كتب وملازم', kw: 'طباعه ذاتيه ملازم كتب' }
   ];
 
   var TYPE_LABEL = {
@@ -127,7 +149,22 @@
       backpack: '<path d="M76 40a24 18 0 0 1 48 0" fill="none" stroke="' + c1 + '" stroke-width="10"/><rect x="54" y="38" width="92" height="92" rx="26" fill="' + c1 + '"/><rect x="54" y="38" width="92" height="34" rx="17" fill="rgba(0,0,0,.14)"/><rect x="74" y="84" width="52" height="36" rx="13" fill="' + c2 + '"/><path d="M74 96h52" stroke="rgba(0,0,0,.2)" stroke-width="5"/><circle cx="100" cy="58" r="10" fill="#fff"/><path d="M100 51l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z" fill="' + c1 + '"/><path d="M54 66H42v44h12M146 66h12v44h-12" fill="' + c2 + '"/>',
       trolley: '<path d="M84 14v30M116 14v30M84 14h32" stroke="#9FB3BC" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="56" y="42" width="88" height="78" rx="22" fill="' + c1 + '"/><rect x="74" y="80" width="52" height="32" rx="12" fill="' + c2 + '"/><circle cx="100" cy="62" r="10" fill="#fff"/><path d="M100 55l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z" fill="' + c1 + '"/><circle cx="72" cy="130" r="10" fill="#0F2A44"/><circle cx="128" cy="130" r="10" fill="#0F2A44"/><circle cx="72" cy="130" r="4" fill="#fff"/><circle cx="128" cy="130" r="4" fill="#fff"/>',
       bottle: '<rect x="58" y="42" width="34" height="84" rx="13" fill="' + c1 + '"/><rect x="66" y="28" width="18" height="18" rx="5" fill="' + c2 + '"/><path d="M58 70h34" stroke="rgba(255,255,255,.7)" stroke-width="6"/><circle cx="75" cy="96" r="10" fill="#fff"/><path d="M75 89l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z" fill="' + c1 + '"/><rect x="102" y="76" width="56" height="50" rx="12" fill="' + c2 + '"/><path d="M102 92h56" stroke="rgba(0,0,0,.16)" stroke-width="6"/><rect x="122" y="86" width="16" height="12" rx="4" fill="#fff"/>',
-      accessories: '<path d="M44 74a44 34 0 0 1 88 0z" fill="' + c1 + '"/><ellipse cx="88" cy="79" rx="62" ry="11" fill="' + c2 + '"/><circle cx="88" cy="42" r="6" fill="' + c2 + '"/><path d="M118 92h20v38a10 10 0 0 1-20 0z" fill="#fff"/><path d="M118 104h20M118 116h20" stroke="' + c1 + '" stroke-width="6"/><path d="M140 92h18v32a9 9 0 0 1-18 0z" fill="#fff"/><path d="M140 103h18" stroke="' + c2 + '" stroke-width="6"/>'
+      accessories: '<path d="M44 74a44 34 0 0 1 88 0z" fill="' + c1 + '"/><ellipse cx="88" cy="79" rx="62" ry="11" fill="' + c2 + '"/><circle cx="88" cy="42" r="6" fill="' + c2 + '"/><path d="M118 92h20v38a10 10 0 0 1-20 0z" fill="#fff"/><path d="M118 104h20M118 116h20" stroke="' + c1 + '" stroke-width="6"/><path d="M140 92h18v32a9 9 0 0 1-18 0z" fill="#fff"/><path d="M140 103h18" stroke="' + c2 + '" stroke-width="6"/>',
+      gamepad: '<path d="M62 52h76a30 30 0 0 1 28 40l-6 22a16 16 0 0 1-27 7l-9-11H76l-9 11a16 16 0 0 1-27-7l-6-22a30 30 0 0 1 28-40z" fill="' + c1 + '"/><path d="M62 74v22M51 85h22" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="132" cy="76" r="7" fill="' + c2 + '"/><circle cx="148" cy="90" r="7" fill="#F16B70"/><circle cx="116" cy="90" r="7" fill="#12AFA5"/><circle cx="132" cy="104" r="7" fill="#0174E9"/><circle cx="88" cy="98" r="9" fill="rgba(0,0,0,.3)"/><circle cx="112" cy="98" r="9" fill="rgba(0,0,0,.3)"/>',
+      headset: '<path d="M56 104V82a44 44 0 0 1 88 0v22" fill="none" stroke="' + c1 + '" stroke-width="13"/><rect x="42" y="88" width="30" height="46" rx="14" fill="' + c1 + '"/><rect x="128" y="88" width="30" height="46" rx="14" fill="' + c1 + '"/><rect x="50" y="98" width="14" height="26" rx="7" fill="' + c2 + '"/><rect x="136" y="98" width="14" height="26" rx="7" fill="' + c2 + '"/><path d="M143 134c0 12-14 16-30 16" fill="none" stroke="' + c1 + '" stroke-width="8" stroke-linecap="round"/><circle cx="108" cy="150" r="7" fill="' + c2 + '"/>',
+      console: '<path d="M78 18c8 10 8 104 0 114h16c6-8 6-106 0-114z" fill="' + c1 + '"/><path d="M122 18c-8 10-8 104 0 114h-16c-6-8-6-106 0-114z" fill="#fff"/><rect x="94" y="18" width="12" height="114" fill="' + c2 + '"/><circle cx="100" cy="52" r="6" fill="' + c2 + '"/><rect x="64" y="130" width="72" height="9" rx="4" fill="#0F2A44"/><circle cx="150" cy="46" r="4" fill="' + c2 + '"/><circle cx="162" cy="62" r="4" fill="#F16B70"/>',
+      disc: '<circle cx="88" cy="76" r="52" fill="' + c1 + '"/><circle cx="88" cy="76" r="34" fill="rgba(255,255,255,.35)"/><circle cx="88" cy="76" r="15" fill="#fff"/><circle cx="88" cy="76" r="6" fill="' + c1 + '"/><path d="M52 44a52 52 0 0 1 30-18" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><rect x="126" y="52" width="42" height="66" rx="8" fill="' + c2 + '"/><circle cx="147" cy="76" r="13" fill="#fff"/><path d="M147 68l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z" fill="' + c2 + '"/><path d="M136 102h22" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+      pscontroller: '<path d="M66 58h68a26 26 0 0 1 24 34l-5 20a14 14 0 0 1-24 6l-8-10H79l-8 10a14 14 0 0 1-24-6l-5-20a26 26 0 0 1 24-34z" fill="#fff"/><path d="M66 58h68a26 26 0 0 1 24 34l-5 20a14 14 0 0 1-24 6l-8-10H79l-8 10a14 14 0 0 1-24-6l-5-20a26 26 0 0 1 24-34z" fill="none" stroke="' + c1 + '" stroke-width="5"/><rect x="86" y="66" width="28" height="18" rx="5" fill="' + c1 + '"/><path d="M62 80v18M53 89h18" stroke="' + c1 + '" stroke-width="7" stroke-linecap="round"/><circle cx="130" cy="82" r="6" fill="' + c2 + '"/><circle cx="144" cy="94" r="6" fill="#F16B70"/><circle cx="116" cy="94" r="6" fill="#12AFA5"/><circle cx="130" cy="106" r="6" fill="#0174E9"/>',
+      laptop: '<rect x="52" y="34" width="96" height="68" rx="8" fill="' + c1 + '"/><rect x="60" y="42" width="80" height="52" rx="5" fill="#EAF6FF"/><circle cx="100" cy="62" r="12" fill="' + c2 + '"/><path d="M100 55l2.2 4.4 4.8.7-3.5 3.4.8 4.8-4.3-2.3-4.3 2.3.8-4.8-3.5-3.4 4.8-.7z" fill="#fff"/><path d="M76 86h48" stroke="#B9D2D8" stroke-width="5" stroke-linecap="round"/><path d="M42 106h116l8 16H34z" fill="#0F2A44"/><rect x="88" y="109" width="24" height="6" rx="3" fill="rgba(255,255,255,.5)"/>',
+      laptopbag: '<rect x="48" y="44" width="104" height="84" rx="16" fill="' + c1 + '"/><path d="M78 44v-8a22 14 0 0 1 44 0v8" fill="none" stroke="' + c1 + '" stroke-width="9"/><rect x="48" y="76" width="104" height="12" fill="rgba(0,0,0,.16)"/><rect x="76" y="94" width="48" height="24" rx="9" fill="' + c2 + '"/><circle cx="100" cy="106" r="7" fill="#fff"/><path d="M62 60h76" stroke="rgba(255,255,255,.65)" stroke-width="5" stroke-linecap="round" stroke-dasharray="3 8"/>',
+      earbuds: '<rect x="58" y="66" width="84" height="62" rx="20" fill="' + c1 + '"/><path d="M58 92h84" stroke="rgba(0,0,0,.16)" stroke-width="6"/><circle cx="100" cy="110" r="7" fill="' + c2 + '"/><path d="M76 66V44a13 13 0 1 1 13 13" fill="none" stroke="' + c1 + '" stroke-width="11" stroke-linecap="round"/><circle cx="76" cy="40" r="13" fill="' + c1 + '"/><path d="M124 66V44a13 13 0 1 0-13 13" fill="none" stroke="' + c2 + '" stroke-width="11" stroke-linecap="round"/><circle cx="124" cy="40" r="13" fill="' + c2 + '"/>',
+      charger: '<rect x="52" y="52" width="52" height="52" rx="14" fill="' + c1 + '"/><path d="M66 52V34M90 52V34" stroke="#9FB3BC" stroke-width="8" stroke-linecap="round"/><path d="M78 66l-10 18h12l-8 16 22-24H82l8-10z" fill="' + c2 + '"/><path d="M104 92c26 4 34 18 30 34" fill="none" stroke="' + c1 + '" stroke-width="8" stroke-linecap="round"/><rect x="124" y="122" width="24" height="15" rx="6" fill="#0F2A44" transform="rotate(18 136 130)"/>',
+      phonecase: '<rect x="70" y="18" width="60" height="114" rx="16" fill="' + c1 + '"/><rect x="78" y="30" width="44" height="90" rx="10" fill="rgba(255,255,255,.22)"/><rect x="80" y="28" width="26" height="26" rx="8" fill="rgba(0,0,0,.25)"/><circle cx="88" cy="36" r="5" fill="#fff"/><circle cx="98" cy="36" r="5" fill="#fff"/><circle cx="88" cy="46" r="5" fill="#fff"/><circle cx="100" cy="92" r="14" fill="#fff"/><path d="M100 83l2.8 5.6 6.2.9-4.5 4.4 1.1 6.1-5.6-2.9-5.6 2.9 1.1-6.1-4.5-4.4 6.2-.9z" fill="' + c2 + '"/>',
+      printer: '<rect x="66" y="22" width="68" height="44" rx="5" fill="#fff"/><path d="M78 36h44M78 47h30" stroke="#C9D8DE" stroke-width="5" stroke-linecap="round"/><rect x="42" y="58" width="116" height="48" rx="12" fill="' + c1 + '"/><rect x="42" y="58" width="116" height="17" rx="8" fill="rgba(0,0,0,.18)"/><circle cx="142" cy="66" r="5" fill="' + c2 + '"/><rect x="64" y="92" width="72" height="42" rx="5" fill="#fff"/><path d="M76 105h48M76 116h34" stroke="' + c1 + '" stroke-width="5" stroke-linecap="round"/>',
+      photoprint: '<rect x="50" y="30" width="72" height="88" rx="7" fill="#fff" transform="rotate(-6 86 74)"/><rect x="78" y="26" width="72" height="88" rx="7" fill="#fff" transform="rotate(5 114 70)"/><rect x="88" y="36" width="52" height="52" fill="#EAF6FF" transform="rotate(5 114 62)"/><circle cx="104" cy="52" r="8" fill="' + c2 + '"/><path d="M88 84l18-18 12 11 9-8 13 15z" fill="' + c1 + '"/><path d="M96 102h36" stroke="#C9D8DE" stroke-width="5" stroke-linecap="round"/>',
+      stickers: '<circle cx="78" cy="66" r="36" fill="' + c1 + '"/><path d="M78 46l6.2 12.4 13.8 2-10 9.7 2.4 13.6L78 77.2l-12.4 6.5L68 70.1l-10-9.7 13.8-2z" fill="#fff"/><rect x="104" y="78" width="58" height="42" rx="12" fill="' + c2 + '" transform="rotate(8 133 99)"/><path d="M118 99h30" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M52 118h44" stroke="' + c1 + '" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 10"/>',
+      bookprint: '<path d="M100 34c-14-9-30-10-44-5v86c14-5 30-4 44 5 14-9 30-10 44-5V29c-14-5-30-4-44 5z" fill="' + c1 + '"/><path d="M100 34v86" stroke="' + c2 + '" stroke-width="5"/><path d="M66 48c8-2 16-1 24 3M66 64c8-2 16-1 24 3M66 80c8-2 16-1 24 3M110 51c8-4 16-5 24-3M110 67c8-4 16-5 24-3M110 83c8-4 16-5 24-3" stroke="rgba(255,255,255,.8)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 126h88" stroke="#8A6D3B" stroke-width="7" stroke-linecap="round"/>'
+
     };
     return '<svg viewBox="0 0 200 150" role="img" aria-hidden="true">' +
       '<rect width="200" height="150" fill="' + c1 + '" opacity=".1"/>' +
@@ -185,10 +222,12 @@
       '<p>' + esc(p.desc) + '</p>' +
       '<div class="mz-price"><span class="mz-price-label">السعر</span><b>عند تأكيد الطلب</b></div>' +
       '<div class="mz-card-foot">' +
-      '<span class="mz-qty" aria-label="الكمية"><button type="button" data-qdec="' + p.id + '" aria-label="تقليل كمية ' + esc(p.name) + '">−</button><b data-qval="' + p.id + '">' + qty + '</b><button type="button" data-qinc="' + p.id + '" aria-label="زيادة كمية ' + esc(p.name) + '">+</button></span>' +
-      '<button type="button" class="mz-add-btn" data-add="' + p.id + '">' +
+      (p.selfprint
+        ? '<button type="button" class="mz-add-btn" data-configure="' + esc(p.selfprint) + '">هيئ طباعتك بنفسك ←</button>'
+        : '<span class="mz-qty" aria-label="الكمية"><button type="button" data-qdec="' + p.id + '" aria-label="تقليل كمية ' + esc(p.name) + '">−</button><b data-qval="' + p.id + '">' + qty + '</b><button type="button" data-qinc="' + p.id + '" aria-label="زيادة كمية ' + esc(p.name) + '">+</button></span>' +
+          '<button type="button" class="mz-add-btn" data-add="' + p.id + '">' +
       '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="10" cy="21" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>' +
-      'أضف للسلة</button></div></div></article>';
+      'أضف للسلة</button>') + '</div></div></article>';
   }
   function bindCards(root) {
     root.querySelectorAll('[data-add]').forEach(function (b) {
@@ -198,6 +237,9 @@
         b.innerHTML = 'اتضاف للسلة ✓'; b.classList.add('added');
         setTimeout(function () { b.innerHTML = old; b.classList.remove('added'); }, 1600);
       });
+    });
+    root.querySelectorAll('[data-configure]').forEach(function (b) {
+      b.addEventListener('click', function () { openSelfPrint(b.dataset.configure); });
     });
     root.querySelectorAll('[data-quick]').forEach(function (b) {
       b.addEventListener('click', function () { openQuick(b.dataset.quick); });
@@ -222,7 +264,7 @@
       if (state.sub !== 'all' && p.sub !== state.sub) return false;
       if (state.type !== 'all' && p.type !== state.type) return false;
       if (q) {
-        var hay = norm(p.name + ' ' + p.desc + ' ' + p.sub + ' ' + catById(p.cat).name);
+        var hay = norm(p.name + ' ' + p.desc + ' ' + p.sub + ' ' + catById(p.cat).name + ' ' + (p.kw || ''));
         if (!q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; })) return false;
       }
       return true;
@@ -281,7 +323,10 @@
     $('#mz-catnav').innerHTML =
       '<button type="button" data-navcat="all" class="' + (state.cat === 'all' ? 'is-active' : '') + '">كل الأقسام</button>' +
       CATS.map(function (c) {
-        return '<button type="button" data-navcat="' + c.id + '" style="--cat:' + c.color + '" class="' + (state.cat === c.id ? 'is-active' : '') + '">' + esc(c.name) + '</button>';
+        var short = { supplies: 'أدوات مدرسية', printing: 'طباعة وتجليد', custom: 'هدايا مخصصة',
+          promo: 'هدايا دعائية', shields: 'دروع وأوشحة', uniform: 'زي وشنط',
+          games: 'ألعاب وإلكترونيات', selfprint: 'الطباعة الذاتية' }[c.id] || c.name;
+        return '<button type="button" data-navcat="' + c.id + '" style="--cat:' + c.color + '" class="' + (state.cat === c.id ? 'is-active' : '') + '">' + esc(short) + '</button>';
       }).join('');
     document.querySelectorAll('[data-navcat]').forEach(function (b) {
       b.addEventListener('click', function () { selectCat(b.dataset.navcat, true); });
@@ -314,7 +359,7 @@
   function selectCat(id, scroll) {
     state.cat = id; state.sub = 'all';
     renderShop();
-    if (scroll) document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll) document.getElementById(id === 'selfprint' ? 'self-print' : 'shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function clearFilters() {
     state.q = ''; state.cat = 'all'; state.sub = 'all'; state.type = 'all';
@@ -331,7 +376,9 @@
       { cat: 'supplies', title: 'تجهيزات المدرسة', text: 'كراسات وأقلام وألوان وهندسة ومقالم', c: '#0174E9' },
       { cat: 'custom', title: 'هدايا مخصصة بالاسم والصورة', text: 'مجات وتيشيرتات وميداليات بمعاينة قبل التنفيذ', c: '#E4572E' },
       { cat: 'shields', title: 'تكريم المتفوقين', text: 'دروع وكؤوس وأوشحة وشهادات للمدارس والمجموعات', c: '#B8860B' },
-      { cat: 'uniform', title: 'زي وشنط من أول يوم', text: 'يونيفورم وشنط ظهر وعجل وزمزميات', c: '#0E7C61' }
+      { cat: 'uniform', title: 'زي وشنط من أول يوم', text: 'يونيفورم وشنط ظهر وعجل وزمزميات', c: '#0E7C61' },
+      { cat: 'games', title: 'ألعاب وإلكترونيات', text: 'بلايستيشن ولابتوب وإكسسوارات موبايل وألعاب', c: '#5B2EE5' },
+      { cat: 'selfprint', title: 'الطباعة الذاتية', text: 'حدد طباعتك بنفسك وتوصلك لمدينتك', c: '#C2185B' }
     ];
     $('#mz-promos').innerHTML = promos.map(function (pr) {
       var p = PRODUCTS.filter(function (x) { return x.cat === pr.cat && x.hot; })[0] ||
@@ -371,7 +418,9 @@
       (p.file ? '<p class="mz-modal-type">هتحتاج تبعت ملف التصميم أو الطباعة مع رسالة الواتساب عند تأكيد الطلب.</p>' : '') +
       '<div class="mz-price mz-price-lg"><span class="mz-price-label">السعر</span><b>عند تأكيد الطلب</b><small>يوصلك السعر النهائي للتأكيد قبل أي تنفيذ</small></div>' +
       '<div class="mz-modal-foot"><span class="mz-qty mz-qty-lg"><button type="button" id="mz-modal-dec" aria-label="تقليل الكمية">−</button><b id="mz-modal-qty">' + modalQty + '</b><button type="button" id="mz-modal-inc" aria-label="زيادة الكمية">+</button></span>' +
-      '<button type="button" class="mz-add-btn mz-add-btn-lg" id="mz-modal-add">أضف للسلة</button></div>' +
+      (p.selfprint
+        ? '<button type="button" class="mz-add-btn mz-add-btn-lg" id="mz-modal-configure">هيئ طباعتك بنفسك ←</button></div>'
+        : '<button type="button" class="mz-add-btn mz-add-btn-lg" id="mz-modal-add">أضف للسلة</button></div>') +
       '<p class="mz-modal-note">التغطية التجريبية: ههيا · أبو كبير · الزقازيق</p></div></div>' +
       (related.length ? '<div class="mz-related"><h3>من نفس القسم</h3><div class="mz-related-row">' +
         related.map(function (r) {
@@ -381,7 +430,11 @@
     document.body.classList.add('mz-lock');
     $('#mz-modal-inc').addEventListener('click', function () { modalQty = Math.min(99, modalQty + 1); $('#mz-modal-qty').textContent = modalQty; });
     $('#mz-modal-dec').addEventListener('click', function () { modalQty = Math.max(1, modalQty - 1); $('#mz-modal-qty').textContent = modalQty; });
-    $('#mz-modal-add').addEventListener('click', function () { addToCart(modalId, modalQty); closeQuick(); openDrawer(); });
+    if (p.selfprint) {
+      $('#mz-modal-configure').addEventListener('click', function () { closeQuick(); openSelfPrint(p.selfprint); });
+    } else {
+      $('#mz-modal-add').addEventListener('click', function () { addToCart(modalId, modalQty); closeQuick(); openDrawer(); });
+    }
     document.querySelectorAll('[data-related]').forEach(function (b) {
       b.addEventListener('click', function () { openQuick(b.dataset.related); });
     });
@@ -403,11 +456,13 @@
   }
   function cartItemHtml(i, idx) {
     var p = i.id ? prodById(i.id) : null;
+    var thumb = p ? art(p.art, p.c[0], p.c[1]) : (i.art ? art(i.art, '#C2185B', '#FFD500') : '');
     return '<div class="mz-cart-item">' +
-      (p ? '<span class="mz-cart-thumb">' + art(p.art, p.c[0], p.c[1]) + '</span>' : '') +
+      (thumb ? '<span class="mz-cart-thumb">' + thumb + '</span>' : '') +
       '<div class="mz-cart-item-main"><b>' + esc(i.name) + '</b>' +
       '<small>' + esc(i.catName) + (i.sub ? ' · ' + esc(i.sub) : '') + '</small>' +
-      '<small class="mz-cart-type">' + TYPE_LABEL[i.type] + ' · السعر عند تأكيد الطلب</small></div>' +
+      '<small class="mz-cart-type">' + TYPE_LABEL[i.type] + ' · السعر عند تأكيد الطلب</small>' +
+      (i.details ? '<small class="mz-cart-specs">' + esc(i.details) + '</small>' : '') + '</div>' +
       '<div class="mz-qty"><button type="button" data-cdec="' + idx + '" aria-label="تقليل الكمية">−</button><b>' + i.qty + '</b><button type="button" data-cinc="' + idx + '" aria-label="زيادة الكمية">+</button></div>' +
       '<button type="button" class="mz-remove" data-cremove="' + idx + '" aria-label="حذف ' + esc(i.name) + ' من السلة">حذف</button></div>';
   }
@@ -476,7 +531,8 @@
         '<span class="mz-status">' + esc(o.status) + '</span>' +
         '<small>' + esc(o.city) + ' · ' + esc(o.dateLabel) + '</small></div>' +
         '<ul>' + o.items.map(function (i) {
-          return '<li>' + esc(i.name) + ' × ' + i.qty + ' — ' + esc(i.catName) + '</li>';
+          return '<li>' + esc(i.name) + ' × ' + i.qty + ' — ' + esc(i.catName) +
+            (i.details ? '<br /><small>' + esc(i.details) + '</small>' : '') + '</li>';
         }).join('') + '</ul>' +
         (o.details ? '<p class="mz-order-details">تفاصيل: ' + esc(o.details) + '</p>' : '') + '</article>';
     }).join('');
@@ -486,6 +542,7 @@
     o.items.forEach(function (i, n) {
       lines.push((n + 1) + ') ' + i.name + ' × ' + i.qty + ' — ' + i.catName +
         (i.type === 'custom' ? ' (مخصص — مقدم يحدد عند تأكيد الطلب)' : i.type === 'ready' ? ' (جاهز — دفع عند الاستلام)' : ' (خدمة بالطلب)'));
+      if (i.details) lines.push('   المواصفات: ' + i.details);
     });
     lines.push('', 'مدينة الاستلام: ' + o.city, 'رقم التواصل: ' + o.phone);
     if (o.details) lines.push('تفاصيل: ' + o.details);
@@ -522,7 +579,7 @@
           String(now.getDate()).padStart(2, '0') + '-' + String(now.getTime()).slice(-5),
         name: name, phone: phone, city: city, details: details,
         fileName: file ? file.name : '',
-        items: cart.map(function (i) { return { id: i.id || '', cat: i.cat, catName: i.catName, sub: i.sub || '', name: i.name, type: i.type, qty: i.qty }; }),
+        items: cart.map(function (i) { return { id: i.id || '', cat: i.cat, catName: i.catName, sub: i.sub || '', name: i.name, type: i.type, qty: i.qty, details: i.details || '', art: i.art || '' }; }),
         status: 'بانتظار التأكيد',
         dateLabel: now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }),
         createdAt: now.toISOString()
@@ -557,6 +614,92 @@
     });
   }
 
+
+  /* ================= الطباعة الذاتية: مهيئ طلب ================= */
+  function spVal(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : '';
+  }
+  function spSpecs() {
+    var pages = Math.max(0, parseInt(($('#sp-pages') || {}).value, 10) || 0);
+    var copies = Math.max(0, parseInt(($('#sp-copies') || {}).value, 10) || 0);
+    var fileEl = $('#sp-file');
+    var file = fileEl && fileEl.files && fileEl.files[0];
+    return {
+      type: spVal('sp-type'), size: spVal('sp-size'), color: spVal('sp-color'),
+      sides: spVal('sp-sides'), paper: spVal('sp-paper'), binding: spVal('sp-binding'),
+      pages: pages, copies: copies,
+      city: ($('#sp-city') || {}).value || '',
+      notes: (($('#sp-notes') || {}).value || '').trim(),
+      fileName: file ? file.name : ''
+    };
+  }
+  function spSummaryText(sp) {
+    var parts = [
+      'النوع: ' + sp.type, 'المقاس: ' + sp.size, sp.color, sp.sides,
+      'عدد الصفحات: ' + (sp.pages || '—'), 'عدد النسخ: ' + (sp.copies || '—'),
+      'الورق: ' + sp.paper, 'التجليد: ' + sp.binding,
+      'مدينة التوصيل: ' + (sp.city || 'لسه ما اخترتش')
+    ];
+    if (sp.fileName) parts.push('الملف: ' + sp.fileName + ' (يُرسل واتساب عند التأكيد)');
+    if (sp.notes) parts.push('ملاحظات: ' + sp.notes);
+    return parts.join(' · ');
+  }
+  function renderSpSummary() {
+    var sp = spSpecs();
+    var box = $('#sp-summary');
+    if (!box) return;
+    box.innerHTML =
+      '<div class="mz-sp-sum-row"><span>نوع الطباعة</span><b>' + esc(sp.type) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>المقاس</span><b>' + esc(sp.size) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>الألوان</span><b>' + esc(sp.color) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>الوجوه</span><b>' + esc(sp.sides) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>الصفحات × النسخ</span><b>' + (sp.pages || '—') + ' صفحة × ' + (sp.copies || '—') + ' نسخة</b></div>' +
+      '<div class="mz-sp-sum-row"><span>نوع الورق</span><b>' + esc(sp.paper) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>التجليد</span><b>' + esc(sp.binding) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>مدينة التوصيل</span><b>' + esc(sp.city || 'لسه ما اخترتش') + '</b></div>' +
+      (sp.fileName ? '<div class="mz-sp-sum-row"><span>الملف</span><b>' + esc(sp.fileName) + '</b></div>' : '') +
+      (sp.notes ? '<div class="mz-sp-sum-row"><span>ملاحظاتك</span><b>' + esc(sp.notes) + '</b></div>' : '') +
+      '<p class="mz-sp-price">السعر النهائي عند تأكيد الطلب حسب المواصفات — يوصلك للتأكيد قبل أي تنفيذ، والدفع عند الاستلام أو بمقدم حسب ما يتفق عليه عند التأكيد.</p>';
+  }
+  function openSelfPrint(type) {
+    if (type) {
+      document.querySelectorAll('input[name="sp-type"]').forEach(function (r) {
+        r.checked = r.value === type;
+      });
+      renderSpSummary();
+    }
+    var sec = document.getElementById('self-print');
+    if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function initSelfPrint() {
+    var form = $('#mz-sp-form');
+    if (!form) return;
+    form.addEventListener('input', renderSpSummary);
+    form.addEventListener('change', renderSpSummary);
+    renderSpSummary();
+    $('#sp-add').addEventListener('click', function () {
+      var sp = spSpecs();
+      var err = $('#sp-error');
+      function fail(msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      err.hidden = true;
+      if (!sp.pages || sp.pages < 1) return fail('اكتب عدد الصفحات — رقم واحد على الأقل.');
+      if (!sp.copies || sp.copies < 1) return fail('اكتب عدد النسخ — نسخة واحدة على الأقل.');
+      if (!sp.city) return fail('اختر مدينة التوصيل: ههيا أو أبو كبير أو الزقازيق.');
+      cart.push({
+        id: 'self-print-' + Date.now(), cat: 'selfprint', catName: 'الطباعة الذاتية',
+        sub: sp.type, name: 'طباعة ذاتية — ' + sp.type + ' ' + sp.size + ' ' + sp.color,
+        type: 'service', qty: 1, art: 'printer', details: spSummaryText(sp)
+      });
+      save('maz-cart', cart);
+      renderCart();
+      var citySel = $('#mz-city');
+      if (citySel && !citySel.value) citySel.value = sp.city;
+      toast('اتضاف طلب الطباعة الذاتية بمواصفاته لسلتك');
+      openDrawer();
+    });
+  }
+
   /* ================= بدء وروابط عميقة ================= */
   function init() {
     renderPromos();
@@ -565,6 +708,7 @@
     renderCart();
     renderOrders();
     initForm();
+    initSelfPrint();
 
     var searchTimer = null;
     $('#mz-search').addEventListener('input', function (e) {
@@ -615,6 +759,7 @@
     var quickParam = params.get('quick');
     if (quickParam && prodById(quickParam)) openQuick(quickParam);
     if (params.get('cart') === '1') openDrawer();
+    if (catParam === 'selfprint') setTimeout(function () { openSelfPrint(subParam || ''); }, 350);
   }
   init();
 })();

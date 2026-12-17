@@ -759,30 +759,48 @@ async function renderPublic(opts) {
       </nav>
     </div>
   </header>
-  <section class="maz-front" aria-labelledby="maz-front-title">
+  <section class="maz-front" aria-label="الدخول إلى مَدار أو التسوق من مكتبة ماز">
     <div class="maz-front-in">
-      <div class="maz-front-copy">
-        <span class="maz-front-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> مكتبة ماز | MAZ LIBRARY — متجر الطالب داخل مَدار</span>
-        <h2 id="maz-front-title">أدواتك المدرسية وطباعتك وهداياك… <span>من متجر مَدار</span></h2>
-        <p>أدوات مدرسية وقرطاسية، طباعة وتجليد، هدايا مخصصة بالاسم والصورة، دروع وأوشحة، زي وشنط — تسوّق وضيف للسلة واطلب من مكانك. التغطية التجريبية: ههيا · أبو كبير · الزقازيق، والدفع عند الاستلام للجاهز.</p>
-        <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
-          <a href="/maz-library?cat=supplies">أدوات مدرسية وقرطاسية</a>
-          <a href="/maz-library?cat=printing">طباعة وتجليد</a>
-          <a href="/maz-library?cat=custom">هدايا مخصصة</a>
-          <a href="/maz-library?cat=promo">هدايا دعائية</a>
-          <a href="/maz-library?cat=shields">دروع وأوشحة</a>
-          <a href="/maz-library?cat=uniform">زي وشنط</a>
-        </div>
-        <div class="maz-front-choice">
-          <a class="maz-front-btn maz-front-btn-store" href="/maz-library">ادخل مكتبة ماز وتسوّق ←</a>
-          <a class="maz-front-btn maz-front-btn-platform" href="#madar-home">ادخل منصة مَدار التعليمية ↓</a>
-        </div>
+      <div class="maz-entry">
+        <a class="maz-entry-card maz-entry-platform" href="#madar-home">
+          <span class="maz-entry-ic maz-entry-ic-platform"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /></span>
+          <strong>ادخل مَدار</strong>
+          <small>المنصة التعليمية</small>
+        </a>
+        <a class="maz-entry-card maz-entry-store" href="/maz-library">
+          <span class="maz-entry-ic maz-entry-ic-store"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 22h14l8 58a10 10 0 0 0 10 8h48a10 10 0 0 0 10-8l6-42H34" fill="none" stroke="#332A00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 52h62" stroke="#332A00" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="104" r="8" fill="#332A00"/><circle cx="92" cy="104" r="8" fill="#332A00"/><path d="M70 30l4.5 9 10 1.4-7.2 7 1.7 9.9-9-4.7-9 4.7 1.7-9.9-7.2-7 10-1.4z" fill="#E4572E"/></svg></span>
+          <strong>تسوّق من مكتبة ماز</strong>
+          <small>متجر الطالب — توصيل لباب البيت</small>
+        </a>
       </div>
-      <div class="maz-front-art" aria-hidden="true">
-        <span class="maz-front-card maz-front-card-1"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#0174E9" opacity=".1"/><circle cx="172" cy="24" r="26" fill="#F16B70" opacity=".22"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><path d="M76 40a24 18 0 0 1 48 0" fill="none" stroke="#0174E9" stroke-width="10"/><rect x="54" y="38" width="92" height="92" rx="26" fill="#0174E9"/><rect x="54" y="38" width="92" height="34" rx="17" fill="rgba(0,0,0,.14)"/><rect x="74" y="84" width="52" height="36" rx="13" fill="#F16B70"/><circle cx="100" cy="58" r="10" fill="#fff"/></svg><small>شنط مدرسية</small></span>
-        <span class="maz-front-card maz-front-card-2"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#E4572E" opacity=".1"/><circle cx="172" cy="24" r="26" fill="#FFD500" opacity=".3"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><path d="M58 48h72v52a24 24 0 0 1-24 24H82a24 24 0 0 1-24-24z" fill="#E4572E"/><path d="M130 60h8a17 17 0 0 1 0 34h-10" fill="none" stroke="#E4572E" stroke-width="11"/><circle cx="94" cy="84" r="19" fill="#fff"/><path d="M94 72l3.8 7.6 8.4 1.2-6.1 5.9 1.5 8.3L94 91l-7.6 4 1.5-8.3-6.1-5.9 8.4-1.2z" fill="#FFD500"/></svg><small>مج مطبوع بصورتك</small></span>
-        <span class="maz-front-card maz-front-card-3"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#B8860B" opacity=".12"/><circle cx="172" cy="24" r="26" fill="#0F2A44" opacity=".14"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><path d="M100 18l44 13v42c0 30-19 47-44 57-25-10-44-27-44-57V31z" fill="#B8860B"/><path d="M100 28l34 10v35c0 24-15 38-34 46-19-8-34-22-34-46V38z" fill="#0F2A44"/><path d="M100 50l6.5 13 14.5 2-10.5 10 2.5 14.5L100 83l-13 6.5L89.5 75 79 65l14.5-2z" fill="#FFD500"/></svg><small>دروع تكريم</small></span>
-        <span class="maz-front-card maz-front-card-4"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#087F83" opacity=".1"/><circle cx="172" cy="24" r="26" fill="#FFD500" opacity=".3"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><rect x="62" y="22" width="76" height="106" rx="8" fill="#0174E9"/><rect x="62" y="22" width="16" height="106" rx="8" fill="rgba(0,0,0,.18)"/><rect x="88" y="42" width="38" height="26" rx="4" fill="#fff"/><path d="M88 84h38M88 96h38M88 108h24" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/><path d="M138 22v106" stroke="#FFD500" stroke-width="5"/></svg><small>كراسات وقرطاسية</small></span>
+      <a class="maz-ad" href="/maz-library" aria-label="مكتبة ماز — من الكراسة للدراع، كله عند ماز. ادخل المتجر">
+        <svg class="maz-ad-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs><linearGradient id="maz-ad-bg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B4F57"/><stop offset=".55" stop-color="#087F83"/><stop offset="1" stop-color="#0174E9"/></linearGradient></defs>
+          <rect width="1200" height="400" fill="url(#maz-ad-bg)"/>
+          <circle cx="1080" cy="40" r="150" fill="#FFD500" opacity=".16"/><circle cx="90" cy="370" r="130" fill="#F16B70" opacity=".18"/>
+          <ellipse cx="600" cy="205" rx="470" ry="150" fill="none" stroke="#FFD500" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" opacity=".65" transform="rotate(-6 600 205)"/>
+          <g transform="translate(185 6) scale(.92)"><path d="M150 128a42 32 0 0 1 84 0" fill="none" stroke="#0F2A44" stroke-width="15"/><rect x="112" y="124" width="160" height="168" rx="42" fill="#0174E9"/><rect x="112" y="124" width="160" height="58" rx="29" fill="rgba(0,0,0,.16)"/><rect x="148" y="208" width="88" height="60" rx="20" fill="#F16B70"/><circle cx="192" cy="158" r="16" fill="#fff"/></g>
+          <g transform="translate(95 -6) rotate(-7 360 230)"><rect x="306" y="128" width="108" height="196" rx="12" fill="#FFD500"/><rect x="306" y="128" width="24" height="196" rx="12" fill="rgba(0,0,0,.16)"/><rect x="348" y="162" width="50" height="36" rx="6" fill="#fff"/><path d="M348 226h50M348 248h50M348 270h34" stroke="rgba(51,42,0,.55)" stroke-width="6" stroke-linecap="round"/></g>
+          <g transform="translate(0 -42)"><path d="M470 208c-34 0-58 30-64 72-4 30 8 48 30 48 18 0 30-12 44-24h96c14 12 26 24 44 24 22 0 34-18 30-48-6-42-30-72-64-72z" fill="#142B3A"/><path d="M470 208c-34 0-58 30-64 72l-1 10c30-16 76-24 123-24s93 8 123 24l-1-10c-6-42-30-72-64-72z" fill="#12AFA5"/><path d="M462 244v44M440 266h44" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="578" cy="252" r="11" fill="#FFD500"/><circle cx="606" cy="278" r="11" fill="#F16B70"/><circle cx="550" cy="278" r="11" fill="#0174E9"/><circle cx="528" cy="300" r="8" fill="#fff" opacity=".8"/></g>
+          <g transform="translate(-52 -8)"><path d="M742 168h118v82a40 40 0 0 1-40 40h-38a40 40 0 0 1-40-40z" fill="#E4572E"/><path d="M860 186h14a30 30 0 0 1 0 60h-16" fill="none" stroke="#E4572E" stroke-width="18"/><path d="M776 128c0-14 14-14 14-28M816 128c0-14 14-14 14-28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".75"/><circle cx="801" cy="228" r="30" fill="#fff"/><path d="M801 210l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5-11.2-5.9-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#FFD500"/></g>
+          <g transform="translate(-138 2) scale(.94)"><path d="M1018 96l76 22v70c0 52-32 82-76 100-44-18-76-48-76-100V118z" fill="#B8860B"/><path d="M1018 114l58 17v57c0 41-25 65-58 80-33-15-58-39-58-80v-57z" fill="#0F2A44"/><path d="M1018 152l11 22 24 3.5-17.5 17 4.2 24-21.7-11.4-21.7 11.4 4.2-24-17.5-17 24-3.5z" fill="#FFD500"/></g>
+          <path d="M660 84l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#FFD500"/><circle cx="452" cy="96" r="9" fill="#F16B70"/><circle cx="930" cy="330" r="11" fill="#12AFA5"/>
+        </svg>
+        <span class="maz-ad-copy">
+          <span class="maz-ad-kicker">مكتبة ماز | MAZ LIBRARY</span>
+          <strong>من الكراسة للدراع… كله عند ماز</strong>
+          <small>أدواتك وطباعتك وألعابك توصلك لباب البيت — ههيا · أبو كبير · الزقازيق</small>
+        </span>
+      </a>
+      <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
+        <a href="/maz-library?cat=supplies">أدوات مدرسية</a>
+        <a href="/maz-library?cat=printing">طباعة وتجليد</a>
+        <a href="/maz-library?cat=selfprint">الطباعة الذاتية</a>
+        <a href="/maz-library?cat=games">ألعاب وإلكترونيات</a>
+        <a href="/maz-library?cat=custom">هدايا مخصصة</a>
+        <a href="/maz-library?cat=shields">دروع وأوشحة</a>
+        <a href="/maz-library?cat=uniform">زي وشنط</a>
+        <a href="/maz-library?cat=promo">هدايا دعائية</a>
       </div>
     </div>
   </section>
