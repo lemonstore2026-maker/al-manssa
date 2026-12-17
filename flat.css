@@ -154,7 +154,7 @@ label{color:var(--flat-text);font-weight:700}
 
 /* ---------- المنظومة: ثلاثة عوالم بتوزيع مختلف ---------- */
 .home-ecosystem{background:var(--flat-bg)}
-.ecosystem-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:1.1rem}
+.ecosystem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:1.1rem}
 .eco-card{background:#fff;border:1px solid var(--flat-line);border-radius:var(--flat-radius-lg);
   overflow:hidden;display:flex;flex-direction:column;box-shadow:none!important;
   transition:transform var(--flat-motion) var(--flat-ease),border-color var(--flat-motion)}
@@ -173,6 +173,9 @@ label{color:var(--flat-text);font-weight:700}
 .eco-maz{border-top:4px solid #0174E9} /* مكتبة ماز: هوية مدمجة مَدار × ماز */
 .eco-maz-art{background:linear-gradient(160deg,#0F2A44,#0B4F57);height:190px;display:grid;place-items:center}
 .eco-maz-art svg{width:78%;height:auto}
+.eco-siraj{border-top:4px solid #A63A50} /* سِراج: هوية عنابية مستقلة */
+.eco-siraj-art{background:linear-gradient(155deg,#C96A7E,#7A1E2B);height:190px;display:grid;place-items:center}
+.eco-siraj-art svg{width:82%;height:auto}
 @media (max-width:1180px){.ecosystem-grid{grid-template-columns:1fr 1fr}}
 
 /* ---------- الاشتراكات في الهوم بيج ---------- */
@@ -1349,6 +1352,14 @@ html[data-theme="dark"] .home-header .home-admin-link:hover{background:#1D3A4C!i
 .maz-front-cats a{flex:0 0 auto;color:#fff;text-decoration:none;font-weight:800;font-size:.85rem;
   background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:.34rem .85rem;transition:all .18s}
 .maz-front-cats a:hover{background:#FFD500;color:#332A00;border-color:#FFD500}
+/* رابط سِراج الثالث الأصغر تحت بانر الواجهة — من غير زحمة أيقونتي الدخول */
+.siraj-front-link{display:flex;align-items:center;justify-content:center;gap:.6rem;color:#FFF8EE;text-decoration:none;
+  font-weight:800;font-size:.98rem;background:linear-gradient(150deg,#A63A50,#7A1E2B);border:1px solid rgba(233,184,91,.55);
+  border-radius:999px;padding:.55rem 1.2rem;transition:transform .18s,box-shadow .18s}
+.siraj-front-link:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(122,30,43,.45)}
+.siraj-front-link strong{font-family:"Cairo";font-size:1.08rem;color:#E9B85B}
+.siraj-front-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(247,243,233,.14);flex:none}
+.siraj-front-ic svg{width:23px;height:23px}
 @media (max-width:640px){
   .maz-front-in{padding:.9rem .8rem 1.1rem;gap:.8rem}
   .maz-entry{gap:.7rem}

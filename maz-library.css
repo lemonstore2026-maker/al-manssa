@@ -48,8 +48,10 @@ html[data-theme="dark"] .mz-brand-words b{color:#fff}
 .mz-header-actions{display:flex;align-items:center;gap:.55rem;flex:none}
 .mz-head-link{color:var(--mz-text);text-decoration:none;font-weight:800;font-size:.92rem;padding:.5rem .55rem;border-radius:9px;white-space:nowrap}
 .mz-head-link:hover{background:rgba(1,116,233,.09)}
-.mz-head-link.mz-back{color:var(--mz-teal)}
-html[data-theme="dark"] .mz-head-link.mz-back{color:var(--mz-turq)}
+.mz-head-link.mz-back{color:#fff;background:var(--mz-teal);border:2px solid var(--mz-teal);border-radius:999px;padding:.55rem 1rem;font-size:.95rem;box-shadow:0 4px 14px rgba(7,94,99,.28)}
+.mz-head-link.mz-back:hover{background:var(--mz-navy);border-color:var(--mz-navy);color:#fff}
+html[data-theme="dark"] .mz-head-link.mz-back{color:#06222b;background:var(--mz-turq);border-color:var(--mz-turq)}
+html[data-theme="dark"] .mz-head-link.mz-back:hover{background:#fff;border-color:#fff;color:#06222b}
 .mz-cart-btn{position:relative;display:inline-flex;align-items:center;gap:.45rem;background:var(--mz-navy);color:#fff;border:0;
   border-radius:999px;padding:.55rem 1.05rem;font-weight:900;font-size:.95rem;min-height:44px}
 .mz-cart-btn:hover{background:var(--mz-blue-dark)}
@@ -316,6 +318,7 @@ html[data-theme="dark"] .mz-confirm h3{color:#3ECF9B}
   .mz-header-in{flex-wrap:wrap;gap:.6rem}
   .mz-search{order:3;flex-basis:100%;max-width:none}
   .mz-head-link{display:none}
+  .mz-head-link.mz-back{display:inline-flex;align-items:center}
   .mz-hero-in{grid-template-columns:1fr;padding-top:1.7rem}
   .mz-hero-art{max-width:430px;width:100%;margin-inline:auto}
   .mz-order-grid{grid-template-columns:1fr}
@@ -327,6 +330,8 @@ html[data-theme="dark"] .mz-confirm h3{color:#3ECF9B}
   .mz-topstrip-sep{display:none}
   .mz-brand-words b{font-size:1.05rem}
   .mz-mark{width:40px;height:40px}
+  .mz-head-link.mz-back{font-size:.82rem;padding:.5rem .7rem}
+  .mz-header-actions{gap:.4rem}
   .mz-cart-label{display:none}
   .mz-cart-btn{padding:.55rem .8rem}
   .mz-promos-in{grid-template-columns:1fr;padding-top:1rem}

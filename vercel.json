@@ -95,6 +95,10 @@
     {
       "source": "/maz-library",
       "destination": "/maz-library.html"
+    },
+    {
+      "source": "/siraj",
+      "destination": "/siraj.html"
     }
   ]
 }

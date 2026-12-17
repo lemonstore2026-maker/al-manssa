@@ -1,0 +1,95 @@
+/* سِراج | SIRAJ — قسم مستقل داخل مَدار (2026-12-17)
+   هوية سِراج الحالية: عنابي فاتح متدرج + ذهبي عتيق + عاجي دافئ.
+   Cairo عناوين، Tajawal متن، Amiri للاقتباسات. */
+:root{
+  --sj-burg:#7A1E2B;--sj-burg2:#A63A50;--sj-burg-soft:#C96A7E;
+  --sj-gold:#C5A15B;--sj-gold2:#E9B85B;--sj-ivory:#F7F3E9;--sj-sand:#E8DDC7;
+  --sj-ink:#2A1D20;--sj-muted:#6E575C;--sj-surface:#FFFDF8;--sj-line:#EBDCC8;
+  --sj-container:1180px;
+}
+html[data-theme="dark"]{
+  --sj-ivory:#1C1114;--sj-sand:#2A1A1E;--sj-ink:#F3E9DC;--sj-muted:#C4A9AE;
+  --sj-surface:#27171C;--sj-line:#44262E;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Tajawal",system-ui,sans-serif;background:var(--sj-ivory);color:var(--sj-ink);line-height:1.75}
+h1,h2,h3{font-family:"Cairo",sans-serif;line-height:1.35;margin:0}
+a{text-decoration:none}
+.theme-toggle{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--sj-line);
+  background:var(--sj-surface);color:var(--sj-burg);cursor:pointer;flex:none}
+html[data-theme="dark"] .theme-toggle{color:var(--sj-gold2)}
+.theme-toggle-float{position:fixed;bottom:1rem;inset-inline-end:1rem;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+
+/* الهيدر */
+.sj-header{position:sticky;top:0;z-index:60;background:var(--sj-surface);border-bottom:1px solid var(--sj-line);box-shadow:0 2px 14px rgba(122,30,43,.07)}
+.sj-header-in{max-width:var(--sj-container);margin-inline:auto;padding:.6rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.sj-brand{display:flex;align-items:center;gap:.6rem;color:var(--sj-ink)}
+.sj-mark{width:46px;height:46px;display:grid;place-items:center;background:linear-gradient(160deg,var(--sj-burg2),var(--sj-burg));border-radius:14px}
+.sj-mark svg{width:32px;height:32px}
+.sj-brand-words{display:flex;flex-direction:column;line-height:1.15}
+.sj-brand-words b{font-family:"Cairo";font-size:1.3rem;font-weight:900;color:var(--sj-burg)}
+html[data-theme="dark"] .sj-brand-words b{color:var(--sj-gold2)}
+.sj-brand-words small{font-size:.68rem;font-weight:800;letter-spacing:.22em;color:var(--sj-muted)}
+.sj-header-actions{display:flex;align-items:center;gap:.55rem}
+.sj-back{color:#fff;background:linear-gradient(160deg,var(--sj-burg2),var(--sj-burg));border:2px solid var(--sj-burg);
+  border-radius:999px;padding:.55rem 1rem;font-weight:800;font-size:.95rem;white-space:nowrap;box-shadow:0 4px 14px rgba(122,30,43,.3)}
+.sj-back:hover{background:var(--sj-gold);border-color:var(--sj-gold);color:#33230A}
+
+/* الهيرو */
+.sj-hero{background:linear-gradient(150deg,var(--sj-burg-soft) 0%,var(--sj-burg2) 42%,var(--sj-burg) 100%);color:#FFF8EE;overflow:hidden;position:relative}
+.sj-hero::after{content:"";position:absolute;inset:auto -120px -190px auto;width:460px;height:460px;border-radius:50%;
+  background:radial-gradient(circle,rgba(233,184,91,.4),transparent 65%)}
+.sj-hero-in{max-width:var(--sj-container);margin-inline:auto;padding:3rem 1rem 3.2rem;position:relative;z-index:1}
+.sj-kicker{display:inline-block;background:rgba(247,243,233,.16);border:1px solid rgba(247,243,233,.4);
+  border-radius:999px;padding:.3rem .95rem;font-weight:800;font-size:.85rem}
+.sj-hero h1{font-size:clamp(1.9rem,5vw,3.1rem);font-weight:900;margin:.9rem 0 .6rem;max-width:17ch}
+.sj-lead{font-size:clamp(1rem,2.4vw,1.18rem);max-width:62ch;margin:0;color:#FBEFE3}
+.sj-quote{font-family:"Amiri",serif;font-size:clamp(1.25rem,3.4vw,1.7rem);color:var(--sj-gold2);margin:1.2rem 0 0}
+.sj-cta{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1.6rem}
+.sj-btn{display:inline-flex;align-items:center;border-radius:999px;padding:.8rem 1.6rem;font-weight:900;font-family:"Cairo";font-size:1.02rem;transition:transform .18s}
+.sj-btn:hover{transform:translateY(-2px)}
+.sj-btn-main{background:linear-gradient(160deg,var(--sj-gold2),var(--sj-gold));color:#33230A;box-shadow:0 12px 28px rgba(0,0,0,.3)}
+.sj-btn-ghost{background:rgba(247,243,233,.12);border:2px solid rgba(247,243,233,.65);color:#FFF8EE}
+
+/* الأقسام */
+.sj-section{padding:2.6rem 0 3rem}
+.sj-wrap{max-width:var(--sj-container);margin-inline:auto;padding-inline:1rem}
+.sj-section h2{font-size:clamp(1.5rem,3.6vw,2.1rem);font-weight:900;color:var(--sj-burg)}
+html[data-theme="dark"] .sj-section h2{color:var(--sj-gold2)}
+.sj-sub{color:var(--sj-muted);margin:.4rem 0 1.6rem;font-weight:600}
+.sj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.sj-card{display:flex;flex-direction:column;gap:.45rem;background:var(--sj-surface);border:1px solid var(--sj-line);
+  border-top:4px solid var(--sj-burg2);border-radius:20px;padding:1.4rem;color:var(--sj-ink);transition:transform .18s,border-color .18s}
+.sj-card:hover{transform:translateY(-3px);border-color:var(--sj-gold)}
+.sj-ic{width:54px;height:54px;display:grid;place-items:center;border-radius:16px;color:var(--sj-burg);
+  background:linear-gradient(160deg,#F9E9EC,var(--sj-sand))}
+html[data-theme="dark"] .sj-ic{color:var(--sj-gold2);background:#3A2027}
+.sj-ic svg{width:28px;height:28px}
+.sj-card h3{font-size:1.22rem;font-weight:900}
+.sj-card p{margin:0;color:var(--sj-muted);flex:1}
+.sj-go{font-weight:900;color:var(--sj-burg);font-family:"Cairo"}
+html[data-theme="dark"] .sj-go{color:var(--sj-gold2)}
+.sj-card-enter{background:linear-gradient(155deg,var(--sj-burg2),var(--sj-burg));border-color:var(--sj-burg);color:#FFF8EE}
+.sj-card-enter p{color:#F3DCE0}.sj-card-enter .sj-go{color:var(--sj-gold2)}
+.sj-card-enter .sj-ic{background:rgba(247,243,233,.16);color:var(--sj-gold2)}
+
+/* الفوتر */
+.sj-footer{background:linear-gradient(160deg,#4A1220,var(--sj-burg));color:#F3DCE0}
+.sj-footer-in{max-width:var(--sj-container);margin-inline:auto;padding:2.2rem 1rem;display:grid;grid-template-columns:1.2fr 1fr;gap:1.6rem}
+.sj-footer-brand{font-family:"Cairo";font-size:1.3rem;color:#FFF8EE}
+.sj-footer p{margin:.4rem 0 0;color:#D9B7BC}
+.sj-footer nav{display:flex;flex-direction:column;gap:.45rem}
+.sj-footer nav a{color:#F3DCE0;font-weight:700}
+.sj-footer nav a:hover{color:var(--sj-gold2)}
+
+@media (max-width:900px){.sj-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){
+  .sj-grid{grid-template-columns:1fr}
+  .sj-footer-in{grid-template-columns:1fr}
+  .sj-back{font-size:.82rem;padding:.5rem .7rem}
+  .sj-brand-words b{font-size:1.12rem}
+  .sj-mark{width:40px;height:40px}
+  .sj-hero-in{padding:2.1rem 1rem 2.3rem}
+  .sj-btn{padding:.72rem 1.25rem;font-size:.95rem}
+}
+@media (prefers-reduced-motion:reduce){.sj-btn,.sj-card{transition:none}}

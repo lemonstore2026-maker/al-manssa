@@ -749,7 +749,7 @@ async function renderPublic(opts) {
       </button>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
         <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
-        <a href="#knowledge">المكتبة المعرفية</a><a href="/maz-library">مكتبة ماز</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">المكتبة المعرفية</a><a href="/maz-library">مكتبة ماز</a><a href="/siraj">سِراج</a><a href="/podcast">مَدار بودكاست</a>
         <a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}
@@ -802,6 +802,7 @@ async function renderPublic(opts) {
         <a href="/maz-library?cat=uniform">زي وشنط</a>
         <a href="/maz-library?cat=promo">هدايا دعائية</a>
       </div>
+      <a class="siraj-front-link" href="/siraj"><span class="siraj-front-ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 4v6" stroke="#E9B85B" stroke-width="4" stroke-linecap="round"/><path d="M22 12h20l-3 6H25z" fill="#E9B85B"/><path d="M24 18h16l4 10v18l-4 8H24l-4-8V28z" fill="#A63A50"/><path d="M27 24h10l2.4 6v13.6L37 50H27l-2.4-6.4V30z" fill="#F7F3E9"/><path d="M32 30c2.6 3.4 4 5.8 4 8.4a4 4 0 1 1-8 0c0-2.6 1.4-5 4-8.4z" fill="#E9B85B"/><path d="M24 54h16l-3 6H27z" fill="#E9B85B"/></svg></span><span><strong>سِراج</strong> — السنة والسيرة بأسلوب قصصي</span><span aria-hidden="true">←</span></a>
     </div>
   </section>
   <section class="home-hero" id="madar-home" aria-labelledby="home-hero-title">
@@ -899,8 +900,8 @@ async function renderPublic(opts) {
   <section class="section home-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
     <div class="section-head">
       <span class="section-kicker">تعليم . معرفة . إلهام</span>
-      <h2 id="ecosystem-title">منظومة مَدار في أربعة عوالم</h2>
-      <p>مَدار... المعرفة في كل شكل — تعلّم في المنصة، واقرأ في المكتبة المعرفية، واستمع في مَدار بودكاست، واطلب احتياجاتك من مكتبة ماز.</p>
+      <h2 id="ecosystem-title">منظومة مَدار في خمسة عوالم</h2>
+      <p>مَدار... المعرفة في كل شكل — تعلّم في المنصة، واقرأ في المكتبة المعرفية، واستمع في مَدار بودكاست، واطلب احتياجاتك من مكتبة ماز، وعِش السنة والسيرة قصصًا في سِراج.</p>
       <div class="gold-rule"></div>
     </div>
     <div class="ecosystem-grid">
@@ -937,6 +938,14 @@ async function renderPublic(opts) {
           <h3>مكتبة ماز</h3><span class="eco-en" dir="ltr">MAZ LIBRARY</span>
           <p>أدوات مدرسية وطباعة وهدايا ودروع وأوشحة وزي وشنط — كل احتياجات الطالب من مكان واحد. التغطية التجريبية: ههيا وأبو كبير والزقازيق.</p>
           <a class="btn eco-btn" href="/maz-library">ادخل مكتبة ماز واطلب ←</a>
+        </div>
+      </article>
+      <article class="eco-card eco-siraj">
+        <div class="eco-siraj-art" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none"><circle cx="160" cy="92" r="72" fill="rgba(233,184,91,.16)"/><path d="M160 18v14" stroke="#E9B85B" stroke-width="6" stroke-linecap="round"/><path d="M138 34h44l-7 13h-30z" fill="#E9B85B"/><path d="M143 47h34l9 22v52l-9 17h-34l-9-17V69z" fill="#A63A50"/><path d="M150 59h20l5 13v42l-5 13h-20l-5-13V72z" fill="#F7F3E9"/><path d="M160 72c5.5 7.2 8.5 12.3 8.5 17.8a8.5 8.5 0 1 1-17 0C151.5 84.3 154.5 79.2 160 72z" fill="#E9B85B"/><path d="M143 138h34l-7 13h-20z" fill="#E9B85B"/><path d="M74 52l3 7.5L84.5 62 77 65l-3 7.5L71 65l-7.5-3L71 59.5zM246 52l3 7.5 7.5 2.5-7.5 3-3 7.5-3-7.5-7.5-3 7.5-2.5z" fill="#E9B85B"/><circle cx="92" cy="132" r="4" fill="#F7F3E9" opacity=".8"/><circle cx="228" cy="132" r="4" fill="#F7F3E9" opacity=".8"/></svg></div>
+        <div class="eco-body">
+          <h3>سِراج</h3><span class="eco-en" dir="ltr">SIRAJ</span>
+          <p>منصة معلوماتية مستقلة تشرح السنة والسيرة بأسلوب قصصي للجميع — قصص صوتية وموسوعة صحابة وقصص أطفال، بمصادر معتمدة.</p>
+          <a class="btn eco-btn" href="/siraj">ادخل قسم سِراج ←</a>
         </div>
       </article>
     </div>
@@ -1272,7 +1281,7 @@ async function renderPublic(opts) {
         <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">مَدار المعرفة</a><a href="/maz-library">مكتبة ماز</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">مَدار المعرفة</a><a href="/maz-library">مكتبة ماز</a><a href="/siraj">سِراج</a><a href="/podcast">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
