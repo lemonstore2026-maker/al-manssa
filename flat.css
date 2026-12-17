@@ -910,6 +910,9 @@ html[data-theme="dark"] .home-benefits b{color:#F4FAFC}
 html[data-theme="dark"] .home-ecosystem,html[data-theme="dark"] #branches,
 html[data-theme="dark"] .home-features,html[data-theme="dark"] .app-shell,
 html[data-theme="dark"] .shell,html[data-theme="dark"] .auth-layout{background:#0E1E28!important}
+/* لوحة الدخول تبقى كحلية في الداكن: --flat-navy ينقلب فاتحًا هناك فيبهت الشعار الأبيض */
+html[data-theme="dark"] .auth-side{background:#142D3B!important}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar-knockout-white.svg?v=brand-20261217")}
 html[data-theme="dark"] .ps-home{background:#07565C!important}
 html[data-theme="dark"] .ps-badge{background:#1C3D4E;color:#7FD1CB;border-color:#35596F}
 html[data-theme="dark"] .ps-note,html[data-theme="dark"] .ps-home .ps-note{
