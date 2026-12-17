@@ -543,26 +543,96 @@ async function renderView() {
 const viewHead = (title, sub) => `<div class="view-head"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
 
 
-/* ---------- مكتبة ماز: طلبات محلية (قبل ربط قاعدة البيانات) ---------- */
+/* ---------- مكتبة ماز: طلبات محلية + مهمة توصيل ليمون دليفري (قبل ربط قاعدة البيانات) ---------- */
+function mazMethodLabel(o) {
+  if (o.deliveryMethod === 'lemon-delivery') return 'توصيل ليمون دليفري لباب البيت';
+  if (o.deliveryMethod === 'pickup') return 'استلام من نقطة / محل — يُتفق عليها عند التأكيد';
+  return 'طريقة الاستلام غير محددة (طلب قبل ربط ليمون دليفري)';
+}
+function mazDeliveryTask(o) {
+  const lines = ['مهمة توصيل — ليمون دليفري', 'طلب مكتبة ماز: ' + o.id, '',
+    'العميل: ' + o.name, 'رقم التواصل: ' + o.phone,
+    'المدينة: ' + o.city,
+    'العنوان: ' + (o.address || 'يُؤكد مع العميل عند تأكيد الطلب'), '', 'البنود:'];
+  (o.items || []).forEach((i, n) => {
+    lines.push((n + 1) + ') ' + i.name + ' × ' + i.qty + ' — ' + i.catName);
+    if (i.details) lines.push('   المواصفات: ' + i.details);
+  });
+  lines.push('',
+    'المبلغ المطلوب تحصيله عند الاستلام: يُحدد عند تأكيد الطلب',
+    'رسوم التوصيل: تُأكد مع الطلب',
+    'ملاحظات: ' + (o.details || 'لا يوجد'),
+    '',
+    'تنبيه: لا تتحرك قبل تأكيد الإدارة للطلب والسعر النهائي.');
+  return lines.join('\n');
+}
 function viewMazOrders(root) {
   let orders = [];
   try { orders = JSON.parse(localStorage.getItem('maz-orders')) || []; } catch (e) { orders = []; }
   const typeLabel = { ready: 'جاهز — دفع عند الاستلام', custom: 'مخصص — مقدم يحدد عند تأكيد الطلب', service: 'خدمة بالطلب' };
+  const saveOrders = () => { try { localStorage.setItem('maz-orders', JSON.stringify(orders)); } catch (e) {} };
   root.innerHTML = viewHead('طلبات مكتبة ماز',
-    'طلبات محفوظة محليًا على هذا الجهاز فقط — قاعدة بيانات الطلبات لم تُربط بعد، فطلبات العملاء تصل حاليًا برسالة واتساب يرسلها العميل بنفسه. فلوس المكتبة منفصلة عن اشتراكات المنصة ومصاريف المجموعات.') +
+    'طلبات محفوظة محليًا على هذا الجهاز فقط — قاعدة بيانات الطلبات لم تُربط بعد، فطلبات العملاء تصل حاليًا برسالة واتساب يرسلها العميل بنفسه. التوصيل بواسطة ليمون دليفري: مهمة الكابتن تُولد هنا وتُرسل يدويًا بعد تأكيد الطلب والسعر، وحالة التوصيل محلية على هذا الجهاز حتى ربط قاعدة البيانات. فلوس المكتبة منفصلة عن اشتراكات المنصة ومصاريف المجموعات.') +
     (orders.length
-      ? orders.slice().reverse().map((o) => `
+      ? orders.map((o, idx) => ({ o, idx })).reverse().map(({ o, idx }) => {
+          const isPickup = o.deliveryMethod === 'pickup';
+          const status = o.deliveryStatus || 'بانتظار التأكيد';
+          const statusOptions = isPickup
+            ? ['بانتظار التأكيد', 'جاهز للاستلام', 'اتسلم']
+            : ['بانتظار التأكيد', 'مع الكابتن', 'اتسلم'];
+          const task = mazDeliveryTask(o);
+          return `
         <article class="card maz-order-admin">
           <div class="maz-order-admin-head"><b>طلب ${esc(o.id)}</b>
             <span class="chip warn">${esc(o.status || 'بانتظار التأكيد')}</span>
+            <span class="chip lemon">${esc(mazMethodLabel(o))}</span>
             <span class="muted">${esc(o.name)} · ${esc(o.phone)} · ${esc(o.city)} · ${esc(o.dateLabel || '')}</span></div>
-          <ul>${(o.items || []).map((i) => `<li>${esc(i.name)} × ${esc(i.qty)} — ${esc(i.catName)} (${esc(typeLabel[i.type] || '')})</li>`).join('')}</ul>
+          ${o.address ? `<p class="muted">العنوان التفصيلي: ${esc(o.address)}</p>` : ''}
+          <ul>${(o.items || []).map((i) => `<li>${esc(i.name)} × ${esc(i.qty)} — ${esc(i.catName)} (${esc(typeLabel[i.type] || '')})${i.details ? `<br /><small>${esc(i.details)}</small>` : ''}</li>`).join('')}</ul>
           ${o.details ? `<p class="muted">تفاصيل: ${esc(o.details)}</p>` : ''}
           ${o.fileName ? `<p class="muted">ملف مرفق عند العميل: ${esc(o.fileName)}</p>` : ''}
-        </article>`).join('')
+          <div class="maz-lemon-admin">
+            <b>${isPickup ? 'الاستلام من نقطة / محل' : 'مهمة توصيل ليمون دليفري'}</b>
+            <p>${isPickup
+              ? 'هذا الطلب استلام، فلا توجد مهمة كابتن — نقطة الاستلام يُتفق عليها عند تأكيد الطلب.'
+              : 'المهمة جاهزة للنسخ أو الإرسال واتساب للكابتن يدويًا بعد تأكيد الطلب والسعر النهائي — لا إرسال تلقائي، والمبلغ المطلوب تحصيله ورسوم التوصيل يُحددان عند تأكيد الطلب.'}
+              <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener">تطبيق ليمون دليفري</a></p>
+            ${isPickup ? '' : `<div class="maz-lemon-task-text">${esc(task)}</div>`}
+            <div class="maz-lemon-actions">
+              ${isPickup ? '' : `
+              <button type="button" class="btn btn-lemon btn-sm" data-maz-copy-task="${idx}">مهمة توصيل ليمون دليفري — انسخ</button>
+              <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(task)}">واتساب للكابتن — اختر جهة الإرسال</a>`}
+              <label class="maz-delivery-status">حالة التوصيل (محلية):
+                <select data-maz-delivery-status="${idx}" aria-label="حالة توصيل الطلب ${esc(o.id)}">
+                  ${statusOptions.map((st) => `<option value="${esc(st)}"${st === status ? ' selected' : ''}>${esc(st)}</option>`).join('')}
+                </select>
+              </label>
+            </div>
+          </div>
+        </article>`;
+        }).join('')
       : emptyHTML('لا طلبات مكتبة ماز على هذا الجهاز بعد',
           'عندما يُجهَّز طلب من صفحة مكتبة ماز على هذا الجهاز سيظهر هنا. طلبات العملاء من أجهزتهم تصل برسالة واتساب حتى تُربط قاعدة البيانات.')) +
     '<p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/maz-library">فتح صفحة مكتبة ماز</a></p>';
+  root.querySelectorAll('[data-maz-copy-task]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const o = orders[+b.dataset.mazCopyTask];
+      if (!o) return;
+      const task = mazDeliveryTask(o);
+      const done = () => { b.textContent = 'اتنسخت المهمة — ابعتها للكابتن بعد التأكيد'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(task).then(done, () => { b.textContent = 'انسخ المهمة يدويًا من المربع اللي فوق'; });
+      } else b.textContent = 'انسخ المهمة يدويًا من المربع اللي فوق';
+    });
+  });
+  root.querySelectorAll('[data-maz-delivery-status]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      const o = orders[+sel.dataset.mazDeliveryStatus];
+      if (!o) return;
+      o.deliveryStatus = sel.value;
+      saveOrders();
+    });
+  });
 }
 
 /* ---------- الرئيسية: اختصارات سريعة ---------- */

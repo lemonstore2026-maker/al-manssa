@@ -647,3 +647,15 @@ body{background:var(--bg)}
 .maz-order-admin{margin-bottom:.9rem;padding:1.1rem 1.25rem}
 .maz-order-admin-head{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-bottom:.45rem}
 .maz-order-admin ul{margin:.3rem 0;padding-inline-start:1.2rem}
+.maz-order-admin .maz-lemon-admin{margin-top:.8rem;background:#153D32;color:#F7F5E9;border:1.5px solid #4D9B69;border-radius:12px;padding:.9rem 1rem}
+.maz-order-admin .maz-lemon-admin b{color:#C8F169}
+.maz-order-admin .maz-lemon-admin p{color:#E4EFE2;font-size:.9rem}
+.maz-order-admin .maz-lemon-admin a{color:#C8F169;font-weight:700}
+.maz-lemon-task-text{white-space:pre-wrap;background:rgba(247,245,233,.08);border:1px solid rgba(200,241,105,.4);
+  border-radius:10px;padding:.8rem .95rem;font-family:inherit;font-size:.9rem;margin:.7rem 0;color:#F7F5E9;overflow-wrap:anywhere}
+.maz-lemon-actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}
+.btn-lemon{background:#C8F169;color:#153D32;border-color:#C8F169}
+.btn-lemon:hover{background:#D8FA8C;color:#153D32}
+.maz-delivery-status{display:inline-flex;align-items:center;gap:.45rem;font-weight:700;font-size:.9rem}
+.maz-delivery-status select{font:inherit;font-weight:700;border:1.5px solid var(--line);border-radius:999px;padding:.35rem .75rem;background:#fff;color:var(--ink)}
+.chip.lemon{background:rgba(200,241,105,.45);color:#153D32}

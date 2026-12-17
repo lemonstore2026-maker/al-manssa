@@ -530,6 +530,9 @@
       return '<article class="mz-order-card"><div class="mz-order-card-head"><b>طلب ' + esc(o.id) + '</b>' +
         '<span class="mz-status">' + esc(o.status) + '</span>' +
         '<small>' + esc(o.city) + ' · ' + esc(o.dateLabel) + '</small></div>' +
+        '<p class="mz-order-delivery"><b>' + esc(methodLabel(o)) + '</b>' +
+        (o.address ? '<br />العنوان: ' + esc(o.address) : '') +
+        '<br />حالة التوصيل (محلية على جهازك): ' + esc(deliveryStatusLabel(o)) + '</p>' +
         '<ul>' + o.items.map(function (i) {
           return '<li>' + esc(i.name) + ' × ' + i.qty + ' — ' + esc(i.catName) +
             (i.details ? '<br /><small>' + esc(i.details) + '</small>' : '') + '</li>';
@@ -544,14 +547,58 @@
         (i.type === 'custom' ? ' (مخصص — مقدم يحدد عند تأكيد الطلب)' : i.type === 'ready' ? ' (جاهز — دفع عند الاستلام)' : ' (خدمة بالطلب)'));
       if (i.details) lines.push('   المواصفات: ' + i.details);
     });
-    lines.push('', 'مدينة الاستلام: ' + o.city, 'رقم التواصل: ' + o.phone);
+    lines.push('', 'مدينة الاستلام: ' + o.city, 'طريقة الاستلام: ' + methodLabel(o));
+    if (o.deliveryMethod === 'lemon-delivery') {
+      lines.push('العنوان التفصيلي: ' + (o.address || ''));
+      lines.push('التوصيل بواسطة ليمون دليفري — رسوم التوصيل تُأكد مع الطلب');
+    }
+    lines.push('رقم التواصل: ' + o.phone);
     if (o.details) lines.push('تفاصيل: ' + o.details);
     if (o.fileName) lines.push('ملف للطباعة/التصميم: ' + o.fileName + ' (هبعته مع الرسالة)');
     lines.push('', 'برجاء تأكيد السعر النهائي وموعد الاستلام قبل التنفيذ.');
     return lines.join('\n');
   }
+  /* ================= ليمون دليفري: مهمة توصيل للكابتن ================= */
+  var LEMON_DELIVERY_URL = 'https://lemonstore2026-maker.github.io/lemon-delivery/';
+  function methodLabel(o) {
+    if (o.deliveryMethod === 'lemon-delivery') return 'توصيل ليمون دليفري لباب البيت';
+    if (o.deliveryMethod === 'pickup') return 'استلام من نقطة / محل — يُتفق عليها عند التأكيد';
+    return 'طريقة الاستلام غير محددة (طلب قبل ربط ليمون دليفري)';
+  }
+  function deliveryStatusLabel(o) {
+    return o.deliveryStatus || 'بانتظار التأكيد';
+  }
+  function deliveryTaskMessage(o) {
+    var lines = ['مهمة توصيل — ليمون دليفري', 'طلب مكتبة ماز: ' + o.id, '',
+      'العميل: ' + o.name, 'رقم التواصل: ' + o.phone,
+      'المدينة: ' + o.city,
+      'العنوان: ' + (o.address || 'يُؤكد مع العميل عند تأكيد الطلب'), '', 'البنود:'];
+    o.items.forEach(function (i, n) {
+      lines.push((n + 1) + ') ' + i.name + ' × ' + i.qty + ' — ' + i.catName);
+      if (i.details) lines.push('   المواصفات: ' + i.details);
+    });
+    lines.push('',
+      'المبلغ المطلوب تحصيله عند الاستلام: يُحدد عند تأكيد الطلب',
+      'رسوم التوصيل: تُأكد مع الطلب',
+      'ملاحظات: ' + (o.details || 'لا يوجد'),
+      '',
+      'تنبيه: لا تتحرك قبل تأكيد الإدارة للطلب والسعر النهائي.');
+    return lines.join('\n');
+  }
   function initForm() {
     var fileInput = $('#mz-file');
+    function syncMethod() {
+      var m = document.querySelector('input[name="mz-method"]:checked');
+      var isDelivery = !m || m.value === 'lemon-delivery';
+      var addrField = $('#mz-address-field');
+      if (addrField) addrField.hidden = !isDelivery;
+      var addrInput = $('#mz-address');
+      if (addrInput) addrInput.required = isDelivery;
+    }
+    document.querySelectorAll('input[name="mz-method"]').forEach(function (r) {
+      r.addEventListener('change', syncMethod);
+    });
+    syncMethod();
     fileInput.addEventListener('change', function () {
       var f = fileInput.files && fileInput.files[0];
       $('#mz-file-note').textContent = f
@@ -564,6 +611,9 @@
       var name = $('#mz-name').value.trim();
       var phone = $('#mz-phone').value.replace(/[\s-]/g, '');
       var city = $('#mz-city').value;
+      var methodEl = document.querySelector('input[name="mz-method"]:checked');
+      var deliveryMethod = methodEl ? methodEl.value : 'lemon-delivery';
+      var address = ($('#mz-address') || {}).value ? $('#mz-address').value.trim() : '';
       var details = $('#mz-details').value.trim();
       var file = fileInput.files && fileInput.files[0];
       function fail(msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -572,12 +622,16 @@
       if (!name) return fail('اكتب الاسم عشان نعرف الطلب باسم مين.');
       if (!/^01[0-9]{9}$/.test(phone)) return fail('رقم التواصل لازم يكون رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 01.');
       if (!city) return fail('اختر مدينة الاستلام: ههيا أو أبو كبير أو الزقازيق.');
+      if (deliveryMethod === 'lemon-delivery' && !address) return fail('اكتب العنوان التفصيلي (شارع وعلامة مميزة) عشان كابتن ليمون دليفري يوصلك لباب البيت.');
 
       var now = new Date();
       var order = {
         id: 'MZ-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') +
           String(now.getDate()).padStart(2, '0') + '-' + String(now.getTime()).slice(-5),
         name: name, phone: phone, city: city, details: details,
+        deliveryMethod: deliveryMethod,
+        address: deliveryMethod === 'lemon-delivery' ? address : '',
+        deliveryStatus: 'بانتظار التأكيد',
         fileName: file ? file.name : '',
         items: cart.map(function (i) { return { id: i.id || '', cat: i.cat, catName: i.catName, sub: i.sub || '', name: i.name, type: i.type, qty: i.qty, details: i.details || '', art: i.art || '' }; }),
         status: 'بانتظار التأكيد',
@@ -602,12 +656,31 @@
         '<div class="mz-confirm-actions">' +
         '<a class="mz-btn mz-btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">افتح واتساب وابعت بنفسك</a>' +
         '<button type="button" class="mz-btn mz-btn-copy" id="mz-copy-btn">انسخ نص الطلب</button>' +
-        '<a class="mz-btn mz-btn-ghost-dark" href="#my-orders">شوف طلباتي</a></div>';
+        '<a class="mz-btn mz-btn-ghost-dark" href="#my-orders">شوف طلباتي</a></div>' +
+        (order.deliveryMethod === 'lemon-delivery'
+          ? '<div class="mz-lemon-task">' +
+            '<h4>مهمة توصيل ليمون دليفري</h4>' +
+            '<p>دي مهمة الكابتن جاهزة بالعنوان والبنود. <b>تُرسل يدويًا بعد تأكيد الإدارة للطلب والسعر النهائي</b> — لا إرسال تلقائي، والمبلغ المطلوب تحصيله ورسوم التوصيل يُحددان عند تأكيد الطلب. ' +
+            '<a href="' + LEMON_DELIVERY_URL + '" target="_blank" rel="noopener">تطبيق ليمون دليفري</a></p>' +
+            '<div class="mz-wa-text mz-lemon-text">' + esc(deliveryTaskMessage(order)) + '</div>' +
+            '<div class="mz-confirm-actions">' +
+            '<button type="button" class="mz-btn mz-btn-lemon" id="mz-copy-task-btn">انسخ مهمة التوصيل</button>' +
+            '<a class="mz-btn mz-btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(deliveryTaskMessage(order)) + '">واتساب للكابتن — اختر جهة الإرسال</a>' +
+            '</div></div>'
+          : '<p class="mz-pickup-note">اخترت الاستلام من نقطة / محل — نقطة الاستلام يُتفق عليها عند تأكيد الطلب، فلا توجد مهمة توصيل ليمون دليفري لهذا الطلب.</p>');
       $('#mz-copy-btn').addEventListener('click', function () {
         var done = function () { toast('اتنسخ نص الطلب — الصقه في واتساب وابعه بنفسك'); };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(msg).then(done, function () { toast('انسخ النص يدويًا من المربع اللي فوق'); });
         } else toast('انسخ النص يدويًا من المربع اللي فوق');
+      });
+      var taskBtn = $('#mz-copy-task-btn');
+      if (taskBtn) taskBtn.addEventListener('click', function () {
+        var taskMsg = deliveryTaskMessage(order);
+        var doneTask = function () { toast('اتنسخت مهمة توصيل ليمون دليفري — ابعتها للكابتن بعد تأكيد الإدارة'); };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(taskMsg).then(doneTask, function () { toast('انسخ مهمة التوصيل يدويًا من المربع اللي فوق'); });
+        } else toast('انسخ مهمة التوصيل يدويًا من المربع اللي فوق');
       });
       box.scrollIntoView({ behavior: 'smooth', block: 'start' });
       toast('طلبك اتجهز ومحفوظ على جهازك');

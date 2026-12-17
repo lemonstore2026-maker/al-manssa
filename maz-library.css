@@ -386,3 +386,49 @@ html[data-theme="dark"] .mz-confirm h3{color:#3ECF9B}
 }
 .mz-catnav{gap:.38rem}
 .mz-catnav button{padding:.42rem .72rem;font-size:.86rem}
+
+/* ---------- ليمون دليفري (هوية ليمون 2027: ليموني #C8F169 / أخضر غامق #153D32) ---------- */
+.mz-lemon-strip{max-width:var(--mz-container);margin-inline:auto;padding:1.3rem 1rem 0}
+.mz-lemon-in{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;background:#153D32;color:#F7F5E9;
+  border:1.5px solid #4D9B69;border-radius:var(--mz-radius-lg);padding:1rem 1.25rem;box-shadow:var(--mz-shadow)}
+.mz-lemon-mark{width:56px;height:56px;flex:none}
+.mz-lemon-mark-sm{width:42px;height:42px}
+.mz-lemon-copy{flex:1;min-width:220px;display:flex;flex-direction:column;gap:.15rem}
+.mz-lemon-copy b{font-size:1.12rem;font-weight:900;color:#C8F169}
+.mz-lemon-copy span{color:#E4EFE2;font-size:.94rem}
+.mz-lemon-link{flex:none;background:#C8F169;color:#153D32;font-weight:900;text-decoration:none;
+  border-radius:999px;padding:.6rem 1.25rem;min-height:46px;display:inline-flex;align-items:center}
+.mz-lemon-link:hover{background:#D8FA8C}
+.mz-method{border:0;margin:0 0 1rem;padding:0}
+.mz-method legend{font-weight:900;font-size:.94rem;margin-bottom:.5rem;padding:0}
+.mz-method-card{display:flex;align-items:center;gap:.8rem;border:1.5px solid var(--mz-line);background:var(--mz-bg);
+  border-radius:14px;padding:.75rem .95rem;margin-bottom:.6rem;cursor:pointer;min-height:56px}
+.mz-method-card input{width:20px;height:20px;flex:none;accent-color:#4D9B69}
+.mz-method-card span{display:flex;flex-direction:column;gap:.1rem;min-width:0}
+.mz-method-card b{font-size:.97rem}
+.mz-method-card small{color:var(--mz-muted);font-size:.83rem}
+.mz-method-card:has(input:checked){border-color:#4D9B69;background:rgba(200,241,105,.18)}
+html[data-theme="dark"] .mz-method-card:has(input:checked){background:rgba(200,241,105,.12)}
+.mz-method-lemon{border-color:rgba(77,155,105,.55)}
+#mz-address-field[hidden]{display:none}
+.mz-lemon-task{margin-top:1.3rem;background:#153D32;color:#F7F5E9;border:1.5px solid #4D9B69;
+  border-radius:var(--mz-radius);padding:1.1rem 1.25rem}
+.mz-lemon-task h4{margin:0 0 .45rem;font-size:1.08rem;font-weight:900;color:#C8F169}
+.mz-lemon-task p{margin:0;color:#E4EFE2;font-size:.93rem}
+.mz-lemon-task a{color:#C8F169;font-weight:900}
+.mz-lemon-text{background:rgba(247,245,233,.08);border-color:rgba(200,241,105,.4);color:#F7F5E9}
+.mz-btn-lemon{background:#C8F169;color:#153D32}
+.mz-btn-lemon:hover{background:#D8FA8C}
+.mz-pickup-note{background:rgba(255,213,0,.16);border:1px solid rgba(184,134,11,.4);border-radius:12px;
+  padding:.8rem 1rem;margin-top:1.1rem;font-size:.93rem}
+.mz-order-delivery{background:rgba(200,241,105,.16);border:1px solid rgba(77,155,105,.45);border-radius:12px;
+  padding:.65rem .95rem;margin:.7rem 0 0;font-size:.92rem}
+html[data-theme="dark"] .mz-order-delivery{background:rgba(200,241,105,.1)}
+.mz-footer-note a{color:#C8F169;font-weight:900}
+.mz-form-hint a{font-weight:900}
+@media (max-width:560px){
+  .mz-lemon-in{padding:.95rem 1rem}
+  .mz-lemon-mark{width:46px;height:46px}
+  .mz-lemon-link{width:100%;justify-content:center}
+  .mz-lemon-copy{min-width:0}
+}

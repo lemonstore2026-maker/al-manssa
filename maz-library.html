@@ -86,6 +86,19 @@
     </div>
   </section>
 
+
+  <!-- التوصيل بواسطة ليمون دليفري -->
+  <section class="mz-lemon-strip" aria-label="التوصيل بواسطة ليمون دليفري">
+    <div class="mz-lemon-in">
+      <svg class="mz-lemon-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#C8F169"/><circle cx="32" cy="32" r="21" fill="#F7F5E9"/><path d="M32 32 32 13M32 32 48 22M32 32 48 42M32 32 32 51M32 32 16 42M32 32 16 22" stroke="#4D9B69" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#F4C94E"/><path d="M40 6c4-3 9-3 13 0-2 4-6 6-11 5" fill="#4D9B69"/></svg>
+      <div class="mz-lemon-copy">
+        <b>التوصيل بواسطة ليمون دليفري</b>
+        <span>طلبك من مكتبة ماز يوصلك لباب البيت في ههيا وأبو كبير والزقازيق — رسوم التوصيل تُأكد مع الطلب قبل التنفيذ.</span>
+      </div>
+      <a class="mz-lemon-link" href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener">تطبيق ليمون دليفري ←</a>
+    </div>
+  </section>
+
   <!-- بطاقات عروض الأقسام -->
   <section class="mz-promos" aria-label="عروض وأقسام مميزة">
     <div class="mz-promos-in" id="mz-promos"></div>
@@ -298,6 +311,23 @@
           </select>
           <small>التغطية التجريبية حاليًا في المدن الثلاث دي.</small>
         </div>
+        <fieldset class="mz-field mz-method">
+          <legend>طريقة الاستلام <span class="mz-req">*</span></legend>
+          <label class="mz-method-card mz-method-lemon">
+            <input type="radio" name="mz-method" value="lemon-delivery" checked />
+            <svg class="mz-lemon-mark mz-lemon-mark-sm" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#C8F169"/><circle cx="32" cy="32" r="21" fill="#F7F5E9"/><path d="M32 32 32 13M32 32 48 22M32 32 48 42M32 32 32 51M32 32 16 42M32 32 16 22" stroke="#4D9B69" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#F4C94E"/><path d="M40 6c4-3 9-3 13 0-2 4-6 6-11 5" fill="#4D9B69"/></svg>
+            <span><b>توصيل ليمون دليفري لباب البيت</b><small>كابتن ليمون دليفري يوصّل طلبك — رسوم التوصيل تُأكد مع الطلب.</small></span>
+          </label>
+          <label class="mz-method-card">
+            <input type="radio" name="mz-method" value="pickup" />
+            <span><b>استلام من نقطة / محل</b><small>نقطة الاستلام يُتفق عليها عند تأكيد الطلب.</small></span>
+          </label>
+        </fieldset>
+        <div class="mz-field" id="mz-address-field">
+          <label for="mz-address">العنوان التفصيلي للتوصيل <span class="mz-req">*</span></label>
+          <input id="mz-address" name="address" type="text" autocomplete="street-address" placeholder="الشارع، رقم البيت/العمارة، علامة مميزة قريبة…" />
+          <small>العنوان ده بيروح لكابتن ليمون دليفري مع مهمة التوصيل بعد تأكيد الإدارة للطلب.</small>
+        </div>
         <div class="mz-field">
           <label for="mz-details">تفاصيل إضافية</label>
           <textarea id="mz-details" name="details" rows="3" placeholder="مقاسات، أسماء للطباعة، موعد الاستلام المطلوب، أي ملحوظة…"></textarea>
@@ -309,7 +339,7 @@
         </div>
         <p class="mz-form-error" id="mz-form-error" role="alert" hidden></p>
         <button type="submit" class="mz-btn mz-btn-primary mz-btn-block">تجهيز الطلب ورسالة الواتساب</button>
-        <p class="mz-form-hint">الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب.</p>
+        <p class="mz-form-hint">الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب. التوصيل بواسطة <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener">ليمون دليفري</a> ورسومه تُأكد مع الطلب.</p>
       </form>
     </div>
     <div class="mz-confirm" id="mz-confirm" hidden></div>
@@ -340,7 +370,7 @@
       <a href="/">منصة مَدار</a>
       <a href="/links">كل روابط مَدار</a>
     </nav>
-    <p class="mz-footer-note">التغطية التجريبية: ههيا · أبو كبير · الزقازيق — الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب.</p>
+    <p class="mz-footer-note">التغطية التجريبية: ههيا · أبو كبير · الزقازيق — الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب. التوصيل بواسطة <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener">ليمون دليفري</a>.</p>
   </div>
 </footer>
 
