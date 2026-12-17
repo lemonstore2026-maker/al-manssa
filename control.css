@@ -642,3 +642,8 @@ body{background:var(--bg)}
 .profile-btn .avatar{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45)}
 .profile-btn .who b{color:#fff}
 .profile-btn .who span{color:rgba(255,255,255,.82)}
+
+/* مكتبة ماز — طلبات محلية في الإدارة */
+.maz-order-admin{margin-bottom:.9rem;padding:1.1rem 1.25rem}
+.maz-order-admin-head{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-bottom:.45rem}
+.maz-order-admin ul{margin:.3rem 0;padding-inline-start:1.2rem}

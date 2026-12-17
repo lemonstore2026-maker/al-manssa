@@ -91,6 +91,10 @@
     {
       "source": "/library",
       "destination": "/index.html"
+    },
+    {
+      "source": "/maz-library",
+      "destination": "/maz-library.html"
     }
   ]
 }

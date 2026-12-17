@@ -57,7 +57,8 @@
     '.topbar',
     '.ps-topbar .ps-actions',
     '.pc-header-in',
-    '.podcast-header'
+    '.podcast-header',
+    '.mz-header-actions'
   ];
 
   function ensureToggle() {

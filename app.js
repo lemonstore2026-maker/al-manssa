@@ -749,7 +749,7 @@ async function renderPublic(opts) {
       </button>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
         <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
-        <a href="#knowledge">المكتبة المعرفية</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">المكتبة المعرفية</a><a href="/maz-library">مكتبة ماز</a><a href="/podcast">مَدار بودكاست</a>
         <a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}
@@ -759,7 +759,34 @@ async function renderPublic(opts) {
       </nav>
     </div>
   </header>
-  <section class="home-hero" aria-labelledby="home-hero-title">
+  <section class="maz-front" aria-labelledby="maz-front-title">
+    <div class="maz-front-in">
+      <div class="maz-front-copy">
+        <span class="maz-front-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> مكتبة ماز | MAZ LIBRARY — متجر الطالب داخل مَدار</span>
+        <h2 id="maz-front-title">أدواتك المدرسية وطباعتك وهداياك… <span>من متجر مَدار</span></h2>
+        <p>أدوات مدرسية وقرطاسية، طباعة وتجليد، هدايا مخصصة بالاسم والصورة، دروع وأوشحة، زي وشنط — تسوّق وضيف للسلة واطلب من مكانك. التغطية التجريبية: ههيا · أبو كبير · الزقازيق، والدفع عند الاستلام للجاهز.</p>
+        <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
+          <a href="/maz-library?cat=supplies">أدوات مدرسية وقرطاسية</a>
+          <a href="/maz-library?cat=printing">طباعة وتجليد</a>
+          <a href="/maz-library?cat=custom">هدايا مخصصة</a>
+          <a href="/maz-library?cat=promo">هدايا دعائية</a>
+          <a href="/maz-library?cat=shields">دروع وأوشحة</a>
+          <a href="/maz-library?cat=uniform">زي وشنط</a>
+        </div>
+        <div class="maz-front-choice">
+          <a class="maz-front-btn maz-front-btn-store" href="/maz-library">ادخل مكتبة ماز وتسوّق ←</a>
+          <a class="maz-front-btn maz-front-btn-platform" href="#madar-home">ادخل منصة مَدار التعليمية ↓</a>
+        </div>
+      </div>
+      <div class="maz-front-art" aria-hidden="true">
+        <span class="maz-front-card maz-front-card-1"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#0174E9" opacity=".1"/><circle cx="172" cy="24" r="26" fill="#F16B70" opacity=".22"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><path d="M76 40a24 18 0 0 1 48 0" fill="none" stroke="#0174E9" stroke-width="10"/><rect x="54" y="38" width="92" height="92" rx="26" fill="#0174E9"/><rect x="54" y="38" width="92" height="34" rx="17" fill="rgba(0,0,0,.14)"/><rect x="74" y="84" width="52" height="36" rx="13" fill="#F16B70"/><circle cx="100" cy="58" r="10" fill="#fff"/></svg><small>شنط مدرسية</small></span>
+        <span class="maz-front-card maz-front-card-2"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#E4572E" opacity=".1"/><circle cx="172" cy="24" r="26" fill="#FFD500" opacity=".3"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><path d="M58 48h72v52a24 24 0 0 1-24 24H82a24 24 0 0 1-24-24z" fill="#E4572E"/><path d="M130 60h8a17 17 0 0 1 0 34h-10" fill="none" stroke="#E4572E" stroke-width="11"/><circle cx="94" cy="84" r="19" fill="#fff"/><path d="M94 72l3.8 7.6 8.4 1.2-6.1 5.9 1.5 8.3L94 91l-7.6 4 1.5-8.3-6.1-5.9 8.4-1.2z" fill="#FFD500"/></svg><small>مج مطبوع بصورتك</small></span>
+        <span class="maz-front-card maz-front-card-3"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#B8860B" opacity=".12"/><circle cx="172" cy="24" r="26" fill="#0F2A44" opacity=".14"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><path d="M100 18l44 13v42c0 30-19 47-44 57-25-10-44-27-44-57V31z" fill="#B8860B"/><path d="M100 28l34 10v35c0 24-15 38-34 46-19-8-34-22-34-46V38z" fill="#0F2A44"/><path d="M100 50l6.5 13 14.5 2-10.5 10 2.5 14.5L100 83l-13 6.5L89.5 75 79 65l14.5-2z" fill="#FFD500"/></svg><small>دروع تكريم</small></span>
+        <span class="maz-front-card maz-front-card-4"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#087F83" opacity=".1"/><circle cx="172" cy="24" r="26" fill="#FFD500" opacity=".3"/><ellipse cx="100" cy="132" rx="52" ry="8" fill="rgba(15,42,68,.14)"/><rect x="62" y="22" width="76" height="106" rx="8" fill="#0174E9"/><rect x="62" y="22" width="16" height="106" rx="8" fill="rgba(0,0,0,.18)"/><rect x="88" y="42" width="38" height="26" rx="4" fill="#fff"/><path d="M88 84h38M88 96h38M88 108h24" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/><path d="M138 22v106" stroke="#FFD500" stroke-width="5"/></svg><small>كراسات وقرطاسية</small></span>
+      </div>
+    </div>
+  </section>
+  <section class="home-hero" id="madar-home" aria-labelledby="home-hero-title">
     <div class="hero-orbit" aria-hidden="true">
       <svg class="orbit-svg orbit-desktop" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" focusable="false">
         <defs>
@@ -854,8 +881,8 @@ async function renderPublic(opts) {
   <section class="section home-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
     <div class="section-head">
       <span class="section-kicker">تعليم . معرفة . إلهام</span>
-      <h2 id="ecosystem-title">منظومة مَدار في ثلاثة عوالم</h2>
-      <p>مَدار... المعرفة في كل شكل — تعلّم في المنصة، واقرأ في المكتبة المعرفية، واستمع في مَدار بودكاست.</p>
+      <h2 id="ecosystem-title">منظومة مَدار في أربعة عوالم</h2>
+      <p>مَدار... المعرفة في كل شكل — تعلّم في المنصة، واقرأ في المكتبة المعرفية، واستمع في مَدار بودكاست، واطلب احتياجاتك من مكتبة ماز.</p>
       <div class="gold-rule"></div>
     </div>
     <div class="ecosystem-grid">
@@ -884,6 +911,14 @@ async function renderPublic(opts) {
           <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
           <p>أفكار تستحق أن تُسمع — المعرفة لا تُقرأ فقط... بل تُسمع.</p>
           <a class="btn eco-btn" href="/podcast">اكتشف مَدار بودكاست ←</a>
+        </div>
+      </article>
+      <article class="eco-card eco-maz">
+        <div class="eco-maz-art" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none"><path d="M70 48c26-13 54-13 78 2v92c-24-15-52-15-78-2z" fill="#0174E9"/><path d="M250 48c-26-13-54-13-78 2v92c24-15 52-15 78-2z" fill="#087F83"/><path d="M172 50v92" stroke="#FFD500" stroke-width="6" stroke-linecap="round"/><path d="M92 74c14-5 28-5 40 1M92 96c14-5 28-5 40 1M228 74c-14-5-28-5-40 1M228 96c-14-5-28-5-40 1" stroke="#EAF4FF" stroke-width="5" stroke-linecap="round"/><path d="M262 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFD500"/><circle cx="52" cy="150" r="6" fill="#F16B70"/></svg></div>
+        <div class="eco-body">
+          <h3>مكتبة ماز</h3><span class="eco-en" dir="ltr">MAZ LIBRARY</span>
+          <p>أدوات مدرسية وطباعة وهدايا ودروع وأوشحة وزي وشنط — كل احتياجات الطالب من مكان واحد. التغطية التجريبية: ههيا وأبو كبير والزقازيق.</p>
+          <a class="btn eco-btn" href="/maz-library">ادخل مكتبة ماز واطلب ←</a>
         </div>
       </article>
     </div>
@@ -1219,7 +1254,7 @@ async function renderPublic(opts) {
         <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">مَدار المعرفة</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">مَدار المعرفة</a><a href="/maz-library">مكتبة ماز</a><a href="/podcast">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>

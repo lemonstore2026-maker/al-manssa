@@ -54,6 +54,7 @@ const ICON_PATHS = {
   refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.6M20 3.5v4h-4"/>',
   logout:'<path d="M14 4h-7a1.5 1.5 0 0 0-1.5 1.5v13A1.5 1.5 0 0 0 7 20h7"/><path d="m11 8.5 3.5 3.5L11 15.5M14.5 12H5"/>',
   collapse:'<path d="m14.5 6-6 6 6 6"/>',
+  maz:'<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/>',
   platform:'<circle cx="12" cy="12" r="8.5"/><ellipse cx="12" cy="12" rx="8.5" ry="3.6" transform="rotate(-24 12 12)"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
   settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.2 2.2M16.2 16.2l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2"/>',
   teacher:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.8-3.8 3.6-5.7 7-5.7s6.2 1.9 7 5.7"/>',
@@ -290,6 +291,9 @@ const NAV_GROUPS = [
     ['platform-subs', 'platform', 'اشتراكات المنصة', 'platform-subs'],
     ['library', 'book', 'مكتبة مَدار', 'library'],
   ]],
+  ['مكتبة ماز', [
+    ['maz-orders', 'maz', 'طلبات مكتبة ماز', 'maz-orders'],
+  ]],
   ['التقارير', [
     ['reports', 'reports', 'تقارير أولياء الأمور', 'reports'],
   ]],
@@ -305,7 +309,7 @@ const VIEW_TITLE = {
   home: 'لوحة المعلومات', requests: 'طلبات التسجيل', students: 'الطلاب والمجموعات',
   subjects: 'المواد الدراسية', teachers: 'المدرسون', attendance: 'الحضور والغياب',
   reports: 'تقارير أولياء الأمور', finance: 'الإدارة المالية', account: 'الحساب والصلاحيات',
-  'platform-subs': 'اشتراكات المنصة', library: 'مكتبة مَدار للمادة العلمية',
+  'platform-subs': 'اشتراكات المنصة', library: 'مكتبة مَدار للمادة العلمية', 'maz-orders': 'طلبات مكتبة ماز',
 };
 const activeNav = () => NAV_FLAT.find((n) => n.key === state.navKey) || NAV_FLAT[0];
 
@@ -528,6 +532,7 @@ async function renderView() {
         : window.MadarPlatformSubs.renderTeacher(root);
     }
     if (state.view === 'library') return window.MadarPlatformSubs.renderLibrary(root);
+    if (state.view === 'maz-orders') return viewMazOrders(root);
     return viewHome(root);
   } catch (err) {
     root.innerHTML = emptyHTML('تعذّر تحميل هذا القسم', 'تحقق من الاتصال ثم اضغط «تحديث».');
@@ -536,6 +541,29 @@ async function renderView() {
 }
 
 const viewHead = (title, sub) => `<div class="view-head"><h2>${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>`;
+
+
+/* ---------- مكتبة ماز: طلبات محلية (قبل ربط قاعدة البيانات) ---------- */
+function viewMazOrders(root) {
+  let orders = [];
+  try { orders = JSON.parse(localStorage.getItem('maz-orders')) || []; } catch (e) { orders = []; }
+  const typeLabel = { ready: 'جاهز — دفع عند الاستلام', custom: 'مخصص — مقدم يحدد عند تأكيد الطلب', service: 'خدمة بالطلب' };
+  root.innerHTML = viewHead('طلبات مكتبة ماز',
+    'طلبات محفوظة محليًا على هذا الجهاز فقط — قاعدة بيانات الطلبات لم تُربط بعد، فطلبات العملاء تصل حاليًا برسالة واتساب يرسلها العميل بنفسه. فلوس المكتبة منفصلة عن اشتراكات المنصة ومصاريف المجموعات.') +
+    (orders.length
+      ? orders.slice().reverse().map((o) => `
+        <article class="card maz-order-admin">
+          <div class="maz-order-admin-head"><b>طلب ${esc(o.id)}</b>
+            <span class="chip warn">${esc(o.status || 'بانتظار التأكيد')}</span>
+            <span class="muted">${esc(o.name)} · ${esc(o.phone)} · ${esc(o.city)} · ${esc(o.dateLabel || '')}</span></div>
+          <ul>${(o.items || []).map((i) => `<li>${esc(i.name)} × ${esc(i.qty)} — ${esc(i.catName)} (${esc(typeLabel[i.type] || '')})</li>`).join('')}</ul>
+          ${o.details ? `<p class="muted">تفاصيل: ${esc(o.details)}</p>` : ''}
+          ${o.fileName ? `<p class="muted">ملف مرفق عند العميل: ${esc(o.fileName)}</p>` : ''}
+        </article>`).join('')
+      : emptyHTML('لا طلبات مكتبة ماز على هذا الجهاز بعد',
+          'عندما يُجهَّز طلب من صفحة مكتبة ماز على هذا الجهاز سيظهر هنا. طلبات العملاء من أجهزتهم تصل برسالة واتساب حتى تُربط قاعدة البيانات.')) +
+    '<p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/maz-library">فتح صفحة مكتبة ماز</a></p>';
+}
 
 /* ---------- الرئيسية: اختصارات سريعة ---------- */
 function recentStudents(limit) {

@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<script src="theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0F2A44" />
+<title>مكتبة ماز | MAZ LIBRARY — متجر الأدوات المدرسية والطباعة والهدايا داخل مَدار</title>
+<meta name="description" content="مكتبة ماز — متجر داخل منصة مَدار: أدوات مدرسية وقرطاسية، طباعة وتصوير وتجليد، طباعة مخصصة وهدايا، هدايا دعائية، دروع وأوشحة وشهادات، زي وشنط. التغطية التجريبية: ههيا وأبو كبير والزقازيق. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب." />
+<link rel="canonical" href="https://al-manssa.vercel.app/maz-library" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="مكتبة ماز | MAZ LIBRARY" />
+<meta property="og:description" content="متجر الطالب داخل مَدار — أدوات مدرسية وطباعة وهدايا ودروع وزي وشنط في ههيا وأبو كبير والزقازيق" />
+<link rel="icon" href="assets/logo/madar-icon-official.svg?v=brand-20261217" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="maz-library.css" />
+</head>
+<body>
+<div class="mz-topstrip">
+  <span>التغطية التجريبية: <b>ههيا · أبو كبير · الزقازيق</b></span>
+  <span class="mz-topstrip-sep" aria-hidden="true"></span>
+  <span><b>الدفع عند الاستلام</b> للجاهز</span>
+  <span class="mz-topstrip-sep" aria-hidden="true"></span>
+  <span>المخصص <b>بمقدم يحدد عند تأكيد الطلب</b></span>
+</div>
+
+<header class="mz-header">
+  <div class="mz-header-in">
+    <a class="mz-brand" href="/maz-library" aria-label="مكتبة ماز — الرئيسية">
+      <span class="mz-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M8 14c7-3.4 14-3.4 20 .6v34c-6-4-13-4-20-.6z" fill="#0174E9"/>
+          <path d="M56 14c-7-3.4-14-3.4-20 .6v34c6-4 13-4 20-.6z" fill="#087F83"/>
+          <path d="M32 14.6v34" stroke="#FFD500" stroke-width="3" stroke-linecap="round"/>
+          <path d="M14 44c10 6 26 6 36 0" stroke="#E9B85B" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M50 6l1.7 4.3L56 12l-4.3 1.7L50 18l-1.7-4.3L44 12l4.3-1.7z" fill="#FFD500"/>
+        </svg>
+      </span>
+      <span class="mz-brand-words"><b>مكتبة ماز</b><small dir="ltr">MAZ LIBRARY</small></span>
+    </a>
+
+    <form class="mz-search" id="mz-search-form" role="search">
+      <label class="mz-sr" for="mz-search">ابحث في مكتبة ماز</label>
+      <input id="mz-search" type="search" placeholder="ابحث عن كراسة، شنطة، درع، مج مطبوع…" autocomplete="off" />
+      <button type="submit" aria-label="بحث">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <span>بحث</span>
+      </button>
+    </form>
+
+    <div class="mz-header-actions">
+      <a class="mz-head-link" href="#my-orders">طلباتي</a>
+      <a class="mz-head-link mz-back" href="/">عودة إلى مَدار</a>
+      <button type="button" class="mz-cart-btn" id="mz-cart-btn" aria-label="فتح سلة التسوق">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="10" cy="21" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>
+        <span class="mz-cart-label">السلة</span>
+        <span class="mz-cart-count" id="mz-cart-count" hidden>0</span>
+      </button>
+    </div>
+  </div>
+  <nav class="mz-catnav" id="mz-catnav" aria-label="أقسام المتجر الرئيسية"></nav>
+</header>
+
+<main>
+  <!-- بانر المتجر الرئيسي -->
+  <section class="mz-hero" aria-labelledby="mz-hero-title">
+    <div class="mz-hero-in">
+      <div class="mz-hero-copy">
+        <span class="mz-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> متجر مكتبة ماز داخل منظومة مَدار | MADAR</span>
+        <h1 id="mz-hero-title">كل اللي الطالب يحتاجه… <span class="mz-hl">من متجر واحد</span></h1>
+        <p class="mz-lead">أدوات مدرسية وقرطاسية، طباعة وهدايا مخصصة، دروع وأوشحة، زي وشنط — تسوّق وضيف للسلة واطلب من داخل مَدار بدل ما تنزل تدور بره.</p>
+        <div class="mz-hero-actions">
+          <a class="mz-btn mz-btn-primary" href="#shop">تسوّق الآن</a>
+          <a class="mz-btn mz-btn-ghost" href="#hot">الأكثر طلبًا</a>
+        </div>
+        <div class="mz-hero-badges">
+          <span>الدفع عند الاستلام للجاهز</span>
+          <span>المخصص بمقدم عند تأكيد الطلب</span>
+          <span>ههيا · أبو كبير · الزقازيق</span>
+        </div>
+      </div>
+      <div class="mz-hero-art" id="mz-hero-art" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- بطاقات عروض الأقسام -->
+  <section class="mz-promos" aria-label="عروض وأقسام مميزة">
+    <div class="mz-promos-in" id="mz-promos"></div>
+  </section>
+
+  <!-- الأكثر طلبًا -->
+  <section class="mz-section" id="hot" aria-labelledby="mz-hot-title">
+    <div class="mz-section-head mz-section-head-row">
+      <div>
+        <span class="mz-section-kicker">اختيارات الطلاب وأولياء الأمور</span>
+        <h2 id="mz-hot-title">الأكثر طلبًا في مكتبة ماز</h2>
+      </div>
+      <a class="mz-see-all" href="#shop">شوف كل المنتجات ←</a>
+    </div>
+    <div class="mz-hot-row" id="mz-hot-row"></div>
+  </section>
+
+  <!-- المتجر: فلاتر + منتجات -->
+  <section class="mz-section mz-shop" id="shop" aria-labelledby="mz-shop-title">
+    <div class="mz-section-head">
+      <span class="mz-section-kicker">كل البنود من أول يوم</span>
+      <h2 id="mz-shop-title">تسوّق حسب القسم</h2>
+      <p>أقسام رئيسية مرتبة وتحتها أقسام فرعية، زي ما بتلاقيها في المكتبات الكبيرة. الأسعار لسه بتتحدد، فمكان السعر هتلاقي «السعر عند تأكيد الطلب» — ويوصلك السعر النهائي للتأكيد قبل أي تنفيذ.</p>
+    </div>
+
+    <div class="mz-shop-layout">
+      <aside class="mz-filters" aria-label="فلاتر المتجر">
+        <div class="mz-filter-box">
+          <h3>الأقسام</h3>
+          <div id="mz-cat-tree"></div>
+        </div>
+        <div class="mz-filter-box">
+          <h3>نوع المنتج</h3>
+          <div class="mz-type-filters" id="mz-type-filters" role="group" aria-label="فلترة حسب النوع">
+            <button type="button" data-type="all" class="is-active">الكل</button>
+            <button type="button" data-type="ready">جاهز — دفع عند الاستلام</button>
+            <button type="button" data-type="custom">مخصص — بمقدم</button>
+            <button type="button" data-type="service">خدمات طباعة بالطلب</button>
+          </div>
+        </div>
+        <div class="mz-filter-box mz-filter-note">
+          <h3>ازاي الدفع؟</h3>
+          <p><b>الجاهز:</b> تدفع عند الاستلام.<br /><b>المخصص:</b> مقدم قبل التنفيذ يحدد عند تأكيد الطلب، ومعاينة واعتماد قبل التنفيذ.<br /><b>خدمات الطباعة:</b> السعر والدفع يؤكدان قبل التنفيذ.</p>
+        </div>
+      </aside>
+
+      <div class="mz-results">
+        <div class="mz-toolbar">
+          <p class="mz-results-count" id="mz-results-count" aria-live="polite"></p>
+          <label class="mz-sort">ترتيب:
+            <select id="mz-sort" aria-label="ترتيب المنتجات">
+              <option value="featured">الأكثر طلبًا أولًا</option>
+              <option value="name">الاسم أ–ي</option>
+              <option value="ready">الجاهز أولًا</option>
+              <option value="custom">المخصص أولًا</option>
+            </select>
+          </label>
+          <button type="button" class="mz-clear" id="mz-clear" hidden>مسح الفلاتر ✕</button>
+        </div>
+        <div class="mz-subchips" id="mz-subchips" hidden></div>
+        <div id="mz-sections"></div>
+        <div class="mz-no-results" id="mz-no-results" hidden>
+          <h3>مفيش منتجات مطابقة</h3>
+          <p>جرّب كلمة بحث تانية أو امسح الفلاتر وشوف كل أقسام المتجر.</p>
+          <button type="button" class="mz-btn mz-btn-primary" id="mz-no-results-clear">عرض كل المنتجات</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- مزايا المتجر -->
+  <section class="mz-trust" aria-label="مزايا التسوق من مكتبة ماز">
+    <div class="mz-trust-in">
+      <div><b>دفع عند الاستلام</b><span>للمنتجات الجاهزة في مدينتك</span></div>
+      <div><b>معاينة قبل التنفيذ</b><span>للمخصص: تصميم ومعاينة واعتماد منك</span></div>
+      <div><b>تغطية قريبة منك</b><span>ههيا وأبو كبير والزقازيق تجريبيًا</span></div>
+      <div><b>سعر يؤكد قبل التنفيذ</b><span>لا مفاجآت — السعر النهائي يوصلك أولًا</span></div>
+    </div>
+  </section>
+
+  <!-- إتمام الطلب -->
+  <section class="mz-section" id="checkout" aria-labelledby="mz-checkout-title">
+    <div class="mz-section-head">
+      <span class="mz-section-kicker">آخر خطوة</span>
+      <h2 id="mz-checkout-title">إتمام الطلب</h2>
+      <p>بياناتك تتكتب مرة واحدة مهما كان عدد البنود. بنجهز لك نص الطلب كامل وانت ترسله واتساب بنفسك — لا يُرسل أي شيء تلقائيًا ولا يُخصم أي مبلغ.</p>
+    </div>
+    <div class="mz-order-grid">
+      <div class="mz-cart-card">
+        <h3>ملخص طلبك <span class="mz-cart-total" id="mz-cart-total"></span></h3>
+        <div id="mz-cart-items"></div>
+        <div class="mz-cart-empty" id="mz-cart-empty">
+          <p>سلتك فاضية لسه.</p>
+          <a class="mz-btn mz-btn-ghost-dark mz-btn-sm" href="#shop">تسوّق وضيف أول منتج</a>
+        </div>
+        <div class="mz-pay-note" id="mz-pay-note" hidden></div>
+      </div>
+      <form class="mz-form" id="mz-form" novalidate>
+        <h3>بيانات الطلب</h3>
+        <div class="mz-field">
+          <label for="mz-name">الاسم <span class="mz-req">*</span></label>
+          <input id="mz-name" name="name" type="text" autocomplete="name" placeholder="اسمك أو اسم ولي الأمر" required />
+        </div>
+        <div class="mz-field">
+          <label for="mz-phone">رقم التواصل (واتساب) <span class="mz-req">*</span></label>
+          <input id="mz-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required />
+        </div>
+        <div class="mz-field">
+          <label for="mz-city">مدينة الاستلام <span class="mz-req">*</span></label>
+          <select id="mz-city" name="city" required>
+            <option value="">اختر المدينة</option>
+            <option value="ههيا">ههيا</option>
+            <option value="أبو كبير">أبو كبير</option>
+            <option value="الزقازيق">الزقازيق</option>
+          </select>
+          <small>التغطية التجريبية حاليًا في المدن الثلاث دي.</small>
+        </div>
+        <div class="mz-field">
+          <label for="mz-details">تفاصيل إضافية</label>
+          <textarea id="mz-details" name="details" rows="3" placeholder="مقاسات، أسماء للطباعة، موعد الاستلام المطلوب، أي ملحوظة…"></textarea>
+        </div>
+        <div class="mz-field">
+          <label for="mz-file">ملف للطباعة أو التصميم (اختياري)</label>
+          <input id="mz-file" name="file" type="file" />
+          <small id="mz-file-note">اختيار الملف هنا لتسجيل اسمه في الطلب فقط — هتبعته بنفسك مع رسالة الواتساب.</small>
+        </div>
+        <p class="mz-form-error" id="mz-form-error" role="alert" hidden></p>
+        <button type="submit" class="mz-btn mz-btn-primary mz-btn-block">تجهيز الطلب ورسالة الواتساب</button>
+        <p class="mz-form-hint">الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب.</p>
+      </form>
+    </div>
+    <div class="mz-confirm" id="mz-confirm" hidden></div>
+  </section>
+
+  <section class="mz-section" id="my-orders" aria-labelledby="mz-my-title">
+    <div class="mz-section-head">
+      <span class="mz-section-kicker">على جهازك</span>
+      <h2 id="mz-my-title">طلباتي</h2>
+      <p>طلباتك المحفوظة على هذا الجهاز بحالة «بانتظار التأكيد» حتى ترسلها واتساب ويتم تأكيدها معاك.</p>
+    </div>
+    <div id="mz-orders-list"></div>
+  </section>
+</main>
+
+<footer class="mz-footer">
+  <div class="mz-footer-in">
+    <div class="mz-footer-brand">
+      <img src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار | MADAR" />
+      <p>مكتبة ماز — متجر الخدمات داخل منظومة مَدار. تعليم يصنع مستقبلك.</p>
+    </div>
+    <nav aria-label="روابط مكتبة ماز">
+      <a href="#shop">تسوّق حسب القسم</a>
+      <a href="#hot">الأكثر طلبًا</a>
+      <a href="#checkout">إتمام الطلب</a>
+      <a href="#my-orders">طلباتي</a>
+      <a href="/">منصة مَدار</a>
+      <a href="/links">كل روابط مَدار</a>
+    </nav>
+    <p class="mz-footer-note">التغطية التجريبية: ههيا · أبو كبير · الزقازيق — الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب.</p>
+  </div>
+</footer>
+
+<!-- سلة منزلقة -->
+<div class="mz-overlay" id="mz-overlay" hidden></div>
+<aside class="mz-drawer" id="mz-drawer" aria-label="سلة التسوق" aria-hidden="true">
+  <div class="mz-drawer-head">
+    <h2>سلة التسوق <span id="mz-drawer-count"></span></h2>
+    <button type="button" class="mz-icon-btn" id="mz-drawer-close" aria-label="إغلاق السلة">✕</button>
+  </div>
+  <div class="mz-drawer-body" id="mz-drawer-items"></div>
+  <div class="mz-drawer-foot">
+    <p class="mz-drawer-note">السعر النهائي لكل منتج يتأكد معاك قبل التنفيذ. الجاهز دفع عند الاستلام، والمخصص بمقدم يحدد عند تأكيد الطلب.</p>
+    <button type="button" class="mz-btn mz-btn-primary mz-btn-block" id="mz-drawer-checkout">إتمام الطلب ←</button>
+    <button type="button" class="mz-btn mz-btn-ghost-dark mz-btn-block" id="mz-drawer-continue">أكمل التسوق</button>
+  </div>
+</aside>
+
+<!-- عرض سريع للمنتج -->
+<div class="mz-modal" id="mz-modal" hidden role="dialog" aria-modal="true" aria-labelledby="mz-modal-title">
+  <div class="mz-modal-card">
+    <button type="button" class="mz-icon-btn mz-modal-close" id="mz-modal-close" aria-label="إغلاق العرض السريع">✕</button>
+    <div id="mz-modal-body"></div>
+  </div>
+</div>
+
+<div class="mz-toast" id="mz-toast" role="status" aria-live="polite" hidden></div>
+<script src="maz-library.js"></script>
+</body>
+</html>
