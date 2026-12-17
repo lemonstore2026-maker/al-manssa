@@ -261,7 +261,8 @@ const SubjectIcon = (name) => {
     ? `<img class="subject-icon-img" src="assets/subjects/${id}.svg" width="64" height="64" alt="" aria-hidden="true" loading="lazy" decoding="async">`
     : icon(SUBJECT_ICON[name] || 'book', 'ico-subject');
 };
-const SubjectCard = (x) => `
+const SubjectCard = (x) => {
+  return `
     <button type="button" class="subject-btn subject-card" role="listitem" data-register-subject="${esc(x.name)}"
       title="سجّل في المادة: ${esc(x.name)}" aria-label="سجّل في مادة ${esc(x.name)}">
       <span class="subject-icon-wrap">${SubjectIcon(x.name)}</span>
@@ -269,6 +270,7 @@ const SubjectCard = (x) => `
       ${SUBJECT_DESC[x.name] ? `<span class="subject-card-desc">${esc(SUBJECT_DESC[x.name])}</span>` : ''}
       <span class="subject-card-arrow" aria-hidden="true">←</span>
     </button>`;
+};
 const NAV_ICON = {
   dashboard: 'home', requests: 'pending', branches: 'book',
   teachers: 'roles/teacher', students: 'roles/student', parents: 'roles/parent',
@@ -737,8 +739,10 @@ async function renderPublic(opts) {
     </nav>
     <div class="head-actions">
       <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
-      ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="btn btn-sm home-admin-link" href="/control">MADAR ADMIN</a>' : ''}
-      ${state.profile ? panelReturnBtn('btn-sm home-panel-btn') : '<a class="btn btn-outline btn-sm head-login" href="/login">تسجيل الدخول</a>'}
+      ${state.profile && ['admin','teacher'].includes(state.profile.role)
+        ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
+        : state.profile ? panelReturnBtn('btn-sm home-panel-btn')
+        : '<a class="btn btn-outline btn-sm head-login" href="/login">تسجيل الدخول</a>'}
       <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
@@ -749,6 +753,7 @@ async function renderPublic(opts) {
         <a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a><a href="#howto">طريقة الاستخدام</a>
         <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}
+        ${state.profile ? '' : '<a href="/login">تسجيل الدخول</a>'}
         <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
         ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
       </nav>
@@ -1384,17 +1389,18 @@ function renderSubjectButtons(subjects) {
     box.innerHTML = emptyState('لا توجد مواد متاحة بعد', 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.');
     return;
   }
-  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد مَدار">${subjects.map(SubjectCard).join('')}</div>`;
+  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد مَدار">${subjects.map((x) => SubjectCard(x)).join('')}</div>`;
   $$('[data-register-subject]').forEach((btn) => btn.addEventListener('click', () => {
     const item = subjects.find((x) => x.name === btn.dataset.registerSubject);
     $$('.subject-btn').forEach((b) => b.classList.toggle('selected', b === btn));
     if (item) {
-      const stages = Object.keys(item.byStage);
+      const stages = ACADEMIC_STAGES.map((st) => st.label)
+        .filter((label) => label in item.byStage);
       const current = $('#reg-stage').value;
-      /* مادة في المرحلتين: نبقي مرحلة ولي الأمر إن اختارها، وإلا الثانوية افتراضيًا
-         (وتغيير المرحلة بعدها يُبقي المادة مختارة). */
-      const stage = stages.includes(current) ? current
-        : (stages.includes('المرحلة الثانوية') ? 'المرحلة الثانوية' : stages[0]);
+      /* مادة مشتركة تظهر مرة واحدة: إن كان المستخدم اختار مرحلة
+         تُدرَّس فيها نبقي اختياره، وإلا أبكر مرحلة — وقابلة للتغيير
+         في الاستمارة قبل الإرسال، فلا مرحلة خاطئة مثبّتة. */
+      const stage = stages.includes(current) ? current : stages[0];
       if (stage) {
         $('#reg-stage').value = stage;
         syncRegAcademic(false);
@@ -1444,7 +1450,8 @@ function subjectStages(name) {
   const fromLocal = ACADEMIC_STAGES
     .filter((st) => st.subjects.some((n) => subjectDisplayName(n) === display))
     .map((st) => st.label);
-  return [...new Set([...fromDb, ...fromLocal])];
+  const found = new Set([...fromDb, ...fromLocal]);
+  return ACADEMIC_STAGES.map((st) => st.label).filter((label) => found.has(label));
 }
 function selectLockedSubjectOption() {
   const subjectSel = $('#reg-subject');
@@ -1485,8 +1492,9 @@ function lockRegistrationSubject(name, title) {
   const stageSel = $('#reg-stage');
   if (!stageSel) return;
   const stages = subjectStages(name);
-  const stage = stages.includes(stageSel.value) ? stageSel.value
-    : (stages.includes('المرحلة الثانوية') ? 'المرحلة الثانوية' : stages[0]);
+  /* اختيار المستخدم إن كانت المادة تُدرَّس في مرحلته، وإلا أبكر
+     مرحلة — والمرحلة قابلة للتغيير ما دامت المادة مشتركة. */
+  const stage = stages.includes(stageSel.value) ? stageSel.value : stages[0];
   lockedRegSubject = { name: subjectDisplayName(name), title: title || name, stages };
   if (stage) stageSel.value = stage;
   syncRegAcademic(false);

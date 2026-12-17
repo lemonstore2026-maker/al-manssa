@@ -1280,3 +1280,33 @@ table tbody tr:hover{background:rgba(8,127,131,.05)}
  .story-scene.is-active .s-item,.modal,.skeleton::after{animation:none}
  .s-item{opacity:1}
 }
+
+/* ---------- هيدر أخف: نصوص وأزرار أصغر بدرجة (طلب محمود 2026-12-17) ----------
+   «صغّر النصوص والأزرار شوية هتكون مناسبة»: خط روابط/أزرار أصغر
+   وحشوة أضيق فتظهر «الاشتراكات والأسعار» كاملة بلا قص، وزر إدارة
+   واحد بدل ازدواج MADAR ADMIN/لوحة الإدارة. */
+.home-header{gap:.7rem}
+.home-nav{gap:.1rem;flex:0 1 auto}
+.home-nav a{font-size:.84rem;padding:.42rem .42rem;white-space:nowrap}
+.home-header .head-actions{gap:.35rem;flex:0 0 auto}
+.home-header .head-actions .btn{font-size:.84rem;padding:.42rem .65rem;min-height:38px;white-space:nowrap}
+.home-header .brand-words b{font-size:1.05rem}
+.home-header .home-admin-link{background:#fff!important;color:var(--flat-navy)!important;
+  border:1px solid var(--flat-line-strong)!important;box-shadow:none;font-weight:800}
+.home-header .home-admin-link:hover{background:#EFF7F6!important;border-color:var(--flat-primary)!important}
+@media (max-width:1400px){
+  .home-nav a{font-size:.82rem;padding-inline:.36rem}
+  .home-header .head-actions .btn{font-size:.82rem;padding-inline:.55rem}
+  .home-header .home-admin-link{display:inline-flex}
+}
+@media (max-width:1180px){.home-nav{display:none}}
+@media (max-width:760px){.head-search-label{display:none}}
+@media (max-width:560px){
+  .home-header{flex-wrap:nowrap;gap:.4rem;padding-inline:.6rem!important}
+  .home-header .head-actions{gap:.3rem;flex-wrap:nowrap}
+  .home-header .head-actions .btn{font-size:.8rem;padding:.45rem .55rem;min-height:40px}
+  .home-header .head-login,.home-header .home-admin-link,.home-header .home-panel-btn{display:none}
+  .head-menu-label{display:none}
+}
+html[data-theme="dark"] .home-header .home-admin-link{background:#162E3D!important;color:#EAF3F6!important;border-color:#26465A!important}
+html[data-theme="dark"] .home-header .home-admin-link:hover{background:#1D3A4C!important}
