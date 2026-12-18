@@ -1841,3 +1841,55 @@ html[data-theme="dark"] .subject-empty span{color:#A9BEC8}
 }
 .subject-search input{background:transparent!important;box-shadow:none!important}
 html[data-theme="dark"] .subject-search input{background:transparent!important;color:#F4FAFC!important}
+
+/* ===== رحلة التعلم: مايلستونز تسلسلية مربوطة بخط تقدم (2026-12-18) ===== */
+.story{--story-progress:0}
+.story-progress{display:flex;align-items:center;gap:16px;max-width:640px;margin:26px auto 0}
+.story-progress-label{flex:none;font-weight:800;color:#075E63;font-size:14.5px}
+.story-progress-label b{color:#B07E1E;font-size:17px}
+.story-progress-track{flex:1;height:8px;border-radius:99px;background:#E2ECEA;overflow:hidden}
+.story-progress-fill{display:block;height:100%;width:calc(var(--story-progress)*100%);border-radius:99px;background:linear-gradient(90deg,#12AFA5,#087F83 60%,#E9B85B);transition:width .12s linear}
+.story-steps{position:relative}
+.story-rail{position:absolute;top:8vh;bottom:8vh;inset-inline-start:21px;width:4px;border-radius:99px;background:#E2ECEA;overflow:hidden}
+.story-rail-fill{display:block;width:100%;height:calc(var(--story-progress)*100%);border-radius:99px;background:linear-gradient(180deg,#12AFA5,#087F83 55%,#E9B85B);transition:height .12s linear}
+.story-step{position:relative;padding-inline-start:74px}
+.story-node{position:absolute;inset-inline-start:0;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;background:#fff;border:3px solid #CFE0E2;color:#8AA5AD;display:grid;place-items:center;font-weight:900;font-size:17px;z-index:1;transition:all .4s ease}
+.story-node svg{display:none}
+.story-step.is-done .story-node{background:#087F83;border-color:#087F83;color:#fff}
+.story-step.is-done .story-node b{display:none}
+.story-step.is-done .story-node svg{display:block}
+.story-step.is-active .story-node{background:#E9B85B;border-color:#E9B85B;color:#142D3B;transform:translateY(-50%) scale(1.22);box-shadow:0 0 0 8px rgba(233,184,91,.22),0 12px 26px rgba(233,184,91,.4)}
+.story-step.is-active .story-num{color:#087F83}
+.story-step.is-done{opacity:.85}
+.story-scene{transform:translateY(26px) scale(.98)}
+.story-scene.is-active{transform:none}
+html[data-theme="dark"] .story-progress-label{color:#5FD3C9}
+html[data-theme="dark"] .story-progress-track,html[data-theme="dark"] .story-rail{background:#24465A}
+html[data-theme="dark"] .story-node{background:#162E3D;border-color:#2C5568;color:#7FA3AD}
+html[data-theme="dark"] .story-step.is-done .story-node{background:#087F83;border-color:#087F83;color:#fff}
+html[data-theme="dark"] .story-step.is-active .story-node{background:#E9B85B;border-color:#E9B85B;color:#142D3B}
+@media (max-width:900px){
+ .story-progress{margin-top:18px;gap:10px}
+ .story-rail{top:6vh;bottom:6vh;inset-inline-start:17px}
+ .story-step{padding-inline-start:62px}
+ .story-node{width:38px;height:38px;font-size:15px;top:44px;transform:none}
+ .story-step.is-active .story-node{transform:scale(1.18)}
+ .story-panel{top:64px}
+}
+@media (prefers-reduced-motion:reduce){
+ .story-panel{position:static}
+ .story-step{min-height:0;opacity:1}
+ .story-scene{position:relative;inset:auto;opacity:1;transform:none;pointer-events:auto;border-top:1px solid #EDF3F4}
+ .story-rail-fill{height:100%}
+ .story-progress-fill{width:100%}
+ .story-node,.story-rail-fill,.story-progress-fill{transition:none}
+}
+@media (max-width:900px){
+ .story-step{min-height:64vh;padding-top:56px}
+ .story-node{top:58px}
+}
+@media (max-width:900px){
+ .story-step{justify-content:center;padding-top:24px}
+ .story-node{top:50%;transform:translateY(-50%)}
+ .story-step.is-active .story-node{transform:translateY(-50%) scale(1.18)}
+}

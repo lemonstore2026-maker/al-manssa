@@ -206,21 +206,52 @@
   }
 
 
-  /* --- Sticky storytelling --- */
-  var storyIO = null;
+  /* --- Sticky storytelling: مايلستونز مربوطة بخط تقدم يملى مع الاسكرول --- */
+  var storyBound = false;
   function setupStory() {
-    var steps = document.querySelectorAll('.story-step:not([data-story-obs])');
-    if (!steps.length) return;
+    var section = document.querySelector('.story');
+    var stepsWrap = document.querySelector('.story-steps');
+    var steps = Array.prototype.slice.call(document.querySelectorAll('.story-step'));
+    if (!section || !stepsWrap || !steps.length) return;
+    var arNums = ['١','٢','٣','٤','٥'];
     function activate(i) {
-      document.querySelectorAll('.story-step').forEach(function (el) { el.classList.toggle('is-active', el.dataset.scene === String(i)); });
-      document.querySelectorAll('.story-scene').forEach(function (el) { el.classList.toggle('is-active', el.dataset.scene === String(i)); });
-      document.querySelectorAll('.story-dots i').forEach(function (d, j) { d.classList.toggle('on', j === Number(i)); });
+      steps.forEach(function (el, j) {
+        el.classList.toggle('is-active', j === i);
+        el.classList.toggle('is-done', j < i);
+      });
+      document.querySelectorAll('.story-scene').forEach(function (el) { el.classList.toggle('is-active', Number(el.dataset.scene) === i); });
+      document.querySelectorAll('.story-dots i').forEach(function (d, j) { d.classList.toggle('on', j === i); });
+      var counter = section.querySelector('.story-counter');
+      if (counter) counter.textContent = arNums[i] || String(i + 1);
     }
-    if (reduced || !('IntersectionObserver' in window)) { steps.forEach(function(el){el.classList.add('is-active');}); return; }
-    if (!storyIO) storyIO = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) activate(en.target.dataset.scene); });
-    }, { rootMargin: window.innerWidth <= 900 ? '-60% 0px -12% 0px' : '-42% 0px -42% 0px' });
-    steps.forEach(function (el) { el.setAttribute('data-story-obs','1'); storyIO.observe(el); });
+    if (reduced) { steps.forEach(function (el) { el.classList.add('is-active'); }); section.style.setProperty('--story-progress', '1'); return; }
+    if (storyBound) return;
+    storyBound = true;
+    var ticking = false, lastActive = -1;
+    function update() {
+      ticking = false;
+      var wrap = document.querySelector('.story-steps');
+      var sec = document.querySelector('.story');
+      var list = Array.prototype.slice.call(document.querySelectorAll('.story-step'));
+      if (!wrap || !sec || !list.length) return;
+      var vh = window.innerHeight;
+      var point = vh * (window.innerWidth <= 900 ? 0.78 : 0.52);
+      var rect = wrap.getBoundingClientRect();
+      /* التقدم على امتداد الخط بين أول نقطة وآخر نقطة */
+      var first = list[0].getBoundingClientRect();
+      var last = list[list.length - 1].getBoundingClientRect();
+      var startY = first.top + first.height / 2;
+      var endY = last.top + last.height / 2;
+      var progress = Math.min(1, Math.max(0, (point - startY) / Math.max(1, endY - startY)));
+      sec.style.setProperty('--story-progress', progress.toFixed(4));
+      var active = Math.round(progress * (list.length - 1));
+      if (rect.top > point) active = 0;
+      if (active !== lastActive) { lastActive = active; activate(active); }
+    }
+    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
   }
 
   /* --- مسح DOM عند التغيّر فقط، بلا حلقات كتابة --- */
