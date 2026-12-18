@@ -100,6 +100,23 @@
     { id: 'p-sp-books', cat: 'selfprint', sub: 'كتب وملازم', name: 'طباعة ذاتية — كتب وملازم', desc: 'ملازم وكتب بوجهين وتجليد من اختيارك، بعدد نسخ تحدده بنفسك.', type: 'service', art: 'bookprint', c: ['#087F83', '#E9B85B'], selfprint: 'كتب وملازم', kw: 'طباعه ذاتيه ملازم كتب' }
   ];
 
+  /* بلاطات أقسام باستيل بأيقونات أصلية (أسلوب أزرار طلب محمود 2026-12-18) */
+  var CAT_STYLE = {
+    supplies:  { bg: '#EAF2F8', c: '#0174E9', icon: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m13.5 7.5 3 3"/>' },
+    printing:  { bg: '#E4F2F0', c: '#087F83', icon: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7z"/>' },
+    custom:    { bg: '#FDECEA', c: '#E4572E', icon: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>' },
+    promo:     { bg: '#F0EAF9', c: '#7C4DBE', icon: '<path d="m3 11 14-5v12L3 13z"/><path d="M7 13v5a2 2 0 0 0 4 0v-3.5M20 9a4 4 0 0 1 0 6"/>' },
+    shields:   { bg: '#FBF3DC', c: '#B8860B', icon: '<path d="M12 3l7 2.5V11c0 5-3 8-7 10-4-2-7-5-7-10V5.5z"/><path d="m12 8 1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 14l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/>' },
+    uniform:   { bg: '#E6F4EE', c: '#0E7C61', icon: '<path d="M8 4 3 8l3 3 2-1.5V20h8V9.5L18 11l3-3-5-4a4 4 0 0 1-8 0z"/>' },
+    games:     { bg: '#EDEAFC', c: '#5B2EE5', icon: '<path d="M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.2-.5-3-1.4H9C8.2 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5z"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.5" cy="14" r=".8"/>' },
+    selfprint: { bg: '#FCE8F1', c: '#C2185B', icon: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7zM9.5 17l2 2 3.5-3.5"/>' },
+    all:       { bg: '#EEF1F4', c: '#33475B', icon: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>' }
+  };
+  function catIcon(id) {
+    var st = CAT_STYLE[id] || CAT_STYLE.all;
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + st.icon + '</svg>';
+  }
+
   var TYPE_LABEL = {
     ready: 'جاهز — دفع عند الاستلام',
     custom: 'مخصص — بمقدم',
@@ -321,12 +338,13 @@
   }
   function renderNav() {
     $('#mz-catnav').innerHTML =
-      '<button type="button" data-navcat="all" class="' + (state.cat === 'all' ? 'is-active' : '') + '">كل الأقسام</button>' +
+      '<button type="button" data-navcat="all" style="--p:' + CAT_STYLE.all.bg + ';--c:' + CAT_STYLE.all.c + '" class="mz-cat-tile' + (state.cat === 'all' ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon('all') + '</span><span>كل الأقسام</span></button>' +
       CATS.map(function (c) {
         var short = { supplies: 'أدوات مدرسية', printing: 'طباعة وتجليد', custom: 'هدايا مخصصة',
           promo: 'هدايا دعائية', shields: 'دروع وأوشحة', uniform: 'زي وشنط',
           games: 'ألعاب وإلكترونيات', selfprint: 'الطباعة الذاتية' }[c.id] || c.name;
-        return '<button type="button" data-navcat="' + c.id + '" style="--cat:' + c.color + '" class="' + (state.cat === c.id ? 'is-active' : '') + '">' + esc(short) + '</button>';
+        var st = CAT_STYLE[c.id] || CAT_STYLE.all;
+        return '<button type="button" data-navcat="' + c.id + '" style="--cat:' + c.color + ';--p:' + st.bg + ';--c:' + st.c + '" class="mz-cat-tile' + (state.cat === c.id ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon(c.id) + '</span><span>' + esc(short) + '</span></button>';
       }).join('');
     document.querySelectorAll('[data-navcat]').forEach(function (b) {
       b.addEventListener('click', function () { selectCat(b.dataset.navcat, true); });
@@ -334,13 +352,13 @@
   }
   function renderTree() {
     $('#mz-cat-tree').innerHTML =
-      '<button type="button" class="mz-tree-all' + (state.cat === 'all' ? ' is-active' : '') + '" data-treecat="all">كل المنتجات <small>(' + PRODUCTS.length + ')</small></button>' +
+      '<button type="button" class="mz-tree-all mz-row' + (state.cat === 'all' ? ' is-active' : '') + '" data-treecat="all" style="--p:' + CAT_STYLE.all.bg + ';--c:' + CAT_STYLE.all.c + '"><span class="mz-row-ic">' + catIcon('all') + '</span><span class="mz-row-label">كل المنتجات <small>(' + PRODUCTS.length + ')</small></span><span class="mz-row-arrow" aria-hidden="true">‹</span></button>' +
       CATS.map(function (c) {
         var open = state.cat === c.id;
         var n = PRODUCTS.filter(function (p) { return p.cat === c.id; }).length;
         return '<div class="mz-tree-cat' + (open ? ' is-open' : '') + '">' +
-          '<button type="button" class="mz-tree-head" data-treecat="' + c.id + '" style="--cat:' + c.color + '" aria-expanded="' + open + '">' +
-          '<span class="mz-tree-dot"></span>' + esc(c.name) + ' <small>(' + n + ')</small><span class="mz-tree-arrow">' + (open ? '▾' : '◂') + '</span></button>' +
+          '<button type="button" class="mz-tree-head mz-row" data-treecat="' + c.id + '" style="--cat:' + c.color + ';--p:' + (CAT_STYLE[c.id] || CAT_STYLE.all).bg + ';--c:' + (CAT_STYLE[c.id] || CAT_STYLE.all).c + '" aria-expanded="' + open + '">' +
+          '<span class="mz-row-ic">' + catIcon(c.id) + '</span><span class="mz-row-label">' + esc(c.name) + ' <small>(' + n + ')</small></span><span class="mz-row-arrow" aria-hidden="true">' + (open ? '▾' : '‹') + '</span></button>' +
           (open ? '<div class="mz-tree-subs">' + c.subs.map(function (s) {
             var sn = PRODUCTS.filter(function (p) { return p.cat === c.id && p.sub === s; }).length;
             return '<button type="button" data-treesub="' + esc(s) + '" class="' + (state.sub === s ? 'is-active' : '') + '">' + esc(s) + ' <small>(' + sn + ')</small></button>';

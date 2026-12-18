@@ -193,6 +193,20 @@ const ICON_PATHS = {
   "statistics": "<path d=\"M4 20V10M10 20V4M16 20v-8M22 20H2\"/>",
   "programming": "<path d=\"m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14\"/>",
   "art": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"8.5\" cy=\"10\" r=\"1.3\"/><circle cx=\"15.5\" cy=\"9\" r=\"1.3\"/><circle cx=\"10\" cy=\"16\" r=\"1.3\"/>",
+  "cart": "<path d=\"M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6\"/><circle cx=\"10\" cy=\"21\" r=\"1.2\"/><circle cx=\"18\" cy=\"21\" r=\"1.2\"/>",
+  "mic": "<rect x=\"9\" y=\"2.5\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7\"/>",
+  "lantern": "<path d=\"M12 3v2M9 5h6l-1 3h-4zM9 8h6l1.5 4v6L15 21H9l-1.5-3v-6z\"/><path d=\"M12 11c1.2 1.6 1.8 2.7 1.8 4a1.8 1.8 0 1 1-3.6 0c0-1.3.6-2.4 1.8-4z\"/>",
+  "help": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9.5 9.5A2.5 2.5 0 1 1 12 12v1.5M12 17h.01\"/>",
+  "install": "<path d=\"M12 3v12M7 10l5 5 5-5M4 21h16\"/>",
+  "login": "<path d=\"M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4\"/><path d=\"M10 17l5-5-5-5M15 12H3\"/>",
+  "pencil": "<path d=\"M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z\"/><path d=\"m13.5 7.5 3 3\"/>",
+  "printer": "<path d=\"M7 8V3h10v5\"/><rect x=\"3\" y=\"8\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 13h10v8H7z\"/>",
+  "gift": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"4\"/><path d=\"M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z\"/>",
+  "megaphone": "<path d=\"m3 11 14-5v12L3 13z\"/><path d=\"M7 13v5a2 2 0 0 0 4 0v-3.5M20 9a4 4 0 0 1 0 6\"/>",
+  "shield": "<path d=\"M12 3l7 2.5V11c0 5-3 8-7 10-4-2-7-5-7-10V5.5z\"/><path d=\"m12 8 1.2 2.4 2.6.4-1.9 1.8.5 2.6L12 14l-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z\"/>",
+  "shirt": "<path d=\"M8 4 3 8l3 3 2-1.5V20h8V9.5L18 11l3-3-5-4a4 4 0 0 1-8 0z\"/>",
+  "gamepad": "<path d=\"M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.2-.5-3-1.4H9C8.2 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5z\"/><path d=\"M7 11v4M5 13h4\"/><circle cx=\"16\" cy=\"11.5\" r=\".8\"/><circle cx=\"18.5\" cy=\"14\" r=\".8\"/>",
+  "selfprint": "<path d=\"M7 8V3h10v5\"/><rect x=\"3\" y=\"8\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 13h10v8H7zM9.5 17l2 2 3.5-3.5\"/>",
   "german": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 8c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 11.5c4-1.5 8 1.5 12 0V15c-4 1.5-8-1.5-12 0z\"/>"
 };
 const icon = (name, cls) => !name ? ''
@@ -742,20 +756,28 @@ async function renderPublic(opts) {
       ${state.profile && ['admin','teacher'].includes(state.profile.role)
         ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
         : state.profile ? panelReturnBtn('btn-sm home-panel-btn')
-        : '<a class="btn btn-outline btn-sm head-login" href="/login">تسجيل الدخول</a>'}
+        : '<a class="btn btn-sm head-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a>'}
       <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
       </button>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
-        <a href="#top">الرئيسية</a><a href="#branches">المواد الدراسية</a>
-        <a href="#knowledge">المكتبة المعرفية</a><a href="/maz-library">مكتبة ماز</a><a href="/siraj">سِراج</a><a href="/podcast">مَدار بودكاست</a>
-        <a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a><a href="#howto">طريقة الاستخدام</a>
-        <a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل معنا</a>
-        ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}
-        ${state.profile ? '' : '<a href="/login">تسجيل الدخول</a>'}
-        <button type="button" class="head-menu-install" data-pwa-install>ثبّت تطبيق مَدار</button>
-        ${state.profile ? '<button type="button" data-public-logout>تسجيل الخروج</button>' : ''}
+        ${state.profile ? '' : '<a class="hm-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a><p class="hm-login-note">سجّل الدخول أو أنشئ حسابًا للوصول إلى حسابك</p>'}
+        <a class="hm-row" href="#top" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('home','ico-sm')}</span><span class="hm-label">الرئيسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#branches" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('book','ico-sm')}</span><span class="hm-label">المواد الدراسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">المكتبة المعرفية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/podcast" style="--p:#F0EAF9;--c:#7C4DBE"><span class="hm-ic">${icon('mic','ico-sm')}</span><span class="hm-label">مَدار بودكاست</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#register" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('profile','ico-sm')}</span><span class="hm-label">طلب تسجيل طالب</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/pricing" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('payments','ico-sm')}</span><span class="hm-label">الاشتراكات والأسعار</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#library" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('arabic','ico-sm')}</span><span class="hm-label">مكتبة المادة العلمية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#howto" style="--p:#EEF1F4;--c:#475569"><span class="hm-ic">${icon('help','ico-sm')}</span><span class="hm-label">طريقة الاستخدام</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#faq" style="--p:#FDECEA;--c:#C2410C"><span class="hm-ic">${icon('chat','ico-sm')}</span><span class="hm-label">الأسئلة الشائعة</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#contact" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('chat','ico-sm')}</span><span class="hm-label">تواصل معنا</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="hm-row" href="/control" style="--p:#EEF1F4;--c:#142B3A"><span class="hm-ic">' + icon('settings','ico-sm') + '</span><span class="hm-label">مَدار إدارة | MADAR ADMIN</span><span class="hm-arrow" aria-hidden="true">‹</span></a>' : ''}
+        <button type="button" class="hm-row head-menu-install" data-pwa-install style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('install','ico-sm')}</span><span class="hm-label">ثبّت تطبيق مَدار</span><span class="hm-arrow" aria-hidden="true">‹</span></button>
+        ${state.profile ? '<button type="button" class="hm-row" data-public-logout style="--p:#FDECEA;--c:#C0392B"><span class="hm-ic">' + icon('logout','ico-sm') + '</span><span class="hm-label">تسجيل الخروج</span><span class="hm-arrow" aria-hidden="true">‹</span></button>' : ''}
       </nav>
     </div>
   </header>
@@ -773,34 +795,33 @@ async function renderPublic(opts) {
           <small>متجر الطالب — توصيل لباب البيت</small>
         </a>
       </div>
-      <a class="maz-ad" href="/maz-library" aria-label="مكتبة ماز — من الكراسة للدراع، كله عند ماز. ادخل المتجر">
-        <svg class="maz-ad-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs><linearGradient id="maz-ad-bg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B4F57"/><stop offset=".55" stop-color="#087F83"/><stop offset="1" stop-color="#0174E9"/></linearGradient></defs>
-          <rect width="1200" height="400" fill="url(#maz-ad-bg)"/>
-          <circle cx="1080" cy="40" r="150" fill="#FFD500" opacity=".16"/><circle cx="90" cy="370" r="130" fill="#F16B70" opacity=".18"/>
-          <ellipse cx="600" cy="205" rx="470" ry="150" fill="none" stroke="#FFD500" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round" opacity=".65" transform="rotate(-6 600 205)"/>
-          <g transform="translate(185 6) scale(.92)"><path d="M150 128a42 32 0 0 1 84 0" fill="none" stroke="#0F2A44" stroke-width="15"/><rect x="112" y="124" width="160" height="168" rx="42" fill="#0174E9"/><rect x="112" y="124" width="160" height="58" rx="29" fill="rgba(0,0,0,.16)"/><rect x="148" y="208" width="88" height="60" rx="20" fill="#F16B70"/><circle cx="192" cy="158" r="16" fill="#fff"/></g>
-          <g transform="translate(95 -6) rotate(-7 360 230)"><rect x="306" y="128" width="108" height="196" rx="12" fill="#FFD500"/><rect x="306" y="128" width="24" height="196" rx="12" fill="rgba(0,0,0,.16)"/><rect x="348" y="162" width="50" height="36" rx="6" fill="#fff"/><path d="M348 226h50M348 248h50M348 270h34" stroke="rgba(51,42,0,.55)" stroke-width="6" stroke-linecap="round"/></g>
-          <g transform="translate(0 -42)"><path d="M470 208c-34 0-58 30-64 72-4 30 8 48 30 48 18 0 30-12 44-24h96c14 12 26 24 44 24 22 0 34-18 30-48-6-42-30-72-64-72z" fill="#142B3A"/><path d="M470 208c-34 0-58 30-64 72l-1 10c30-16 76-24 123-24s93 8 123 24l-1-10c-6-42-30-72-64-72z" fill="#12AFA5"/><path d="M462 244v44M440 266h44" stroke="#fff" stroke-width="13" stroke-linecap="round"/><circle cx="578" cy="252" r="11" fill="#FFD500"/><circle cx="606" cy="278" r="11" fill="#F16B70"/><circle cx="550" cy="278" r="11" fill="#0174E9"/><circle cx="528" cy="300" r="8" fill="#fff" opacity=".8"/></g>
-          <g transform="translate(-52 -8)"><path d="M742 168h118v82a40 40 0 0 1-40 40h-38a40 40 0 0 1-40-40z" fill="#E4572E"/><path d="M860 186h14a30 30 0 0 1 0 60h-16" fill="none" stroke="#E4572E" stroke-width="18"/><path d="M776 128c0-14 14-14 14-28M816 128c0-14 14-14 14-28" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".75"/><circle cx="801" cy="228" r="30" fill="#fff"/><path d="M801 210l5.6 11.4 12.6 1.8-9.1 8.9 2.1 12.5-11.2-5.9-11.2 5.9 2.1-12.5-9.1-8.9 12.6-1.8z" fill="#FFD500"/></g>
-          <g transform="translate(-138 2) scale(.94)"><path d="M1018 96l76 22v70c0 52-32 82-76 100-44-18-76-48-76-100V118z" fill="#B8860B"/><path d="M1018 114l58 17v57c0 41-25 65-58 80-33-15-58-39-58-80v-57z" fill="#0F2A44"/><path d="M1018 152l11 22 24 3.5-17.5 17 4.2 24-21.7-11.4-21.7 11.4 4.2-24-17.5-17 24-3.5z" fill="#FFD500"/></g>
-          <path d="M660 84l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#FFD500"/><circle cx="452" cy="96" r="9" fill="#F16B70"/><circle cx="930" cy="330" r="11" fill="#12AFA5"/>
-        </svg>
+      <a class="maz-ad" href="/maz-library" aria-label="مكتبة ماز — كل احتياجات الطالب توصلك لباب البيت. ادخل المتجر">
         <span class="maz-ad-copy">
           <span class="maz-ad-kicker">مكتبة ماز | MAZ LIBRARY</span>
-          <strong>من الكراسة للدراع… كله عند ماز</strong>
-          <small>أدواتك وطباعتك وألعابك توصلك لباب البيت — ههيا · أبو كبير · الزقازيق</small>
+          <strong>كل احتياجات الطالب… توصلك لباب البيت</strong>
+          <small>أدوات مدرسية وطباعة وألعاب وإلكترونيات — ههيا · أبو كبير · الزقازيق</small>
+          <span class="maz-ad-cta">تسوّق الآن ←</span>
         </span>
+        <svg class="maz-ad-art" viewBox="0 0 560 340" aria-hidden="true">
+          <circle cx="470" cy="60" r="95" fill="#FCE8F1"/><circle cx="80" cy="290" r="80" fill="#E4F2F0"/>
+          <circle cx="300" cy="170" r="128" fill="#FFF3C4" opacity=".65"/>
+          <ellipse cx="285" cy="178" rx="225" ry="118" fill="none" stroke="#12AFA5" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55" transform="rotate(-6 285 178)"/>
+          <g><path d="M128 118a34 26 0 0 1 68 0" fill="none" stroke="#0F2A44" stroke-width="12"/><rect x="98" y="114" width="128" height="140" rx="36" fill="#0174E9"/><rect x="98" y="114" width="128" height="46" rx="23" fill="rgba(255,255,255,.22)"/><rect x="128" y="184" width="68" height="48" rx="16" fill="#F16B70"/><circle cx="162" cy="140" r="13" fill="#fff"/></g>
+          <g transform="rotate(-7 268 190)"><rect x="226" y="102" width="86" height="158" rx="10" fill="#FFD500"/><rect x="226" y="102" width="19" height="158" rx="9" fill="rgba(0,0,0,.14)"/><rect x="258" y="130" width="40" height="29" rx="5" fill="#fff"/><path d="M258 180h40M258 198h40M258 216h27" stroke="rgba(51,42,0,.55)" stroke-width="5" stroke-linecap="round"/></g>
+          <g><path d="M352 196c-27 0-46 24-51 57-3 24 7 38 24 38 14 0 24-9 35-19h76c11 10 21 19 35 19 17 0 27-14 24-38-5-33-24-57-51-57z" fill="#142B3A"/><path d="M352 196c-27 0-46 24-51 57l-1 8c24-13 60-19 98-19s74 6 98 19l-1-8c-5-33-24-57-51-57z" fill="#12AFA5"/><path d="M346 224v35M328 242h35" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="438" cy="230" r="9" fill="#FFD500"/><circle cx="460" cy="251" r="9" fill="#F16B70"/><circle cx="416" cy="251" r="9" fill="#0174E9"/></g>
+          <g><path d="M452 92h84v58a29 29 0 0 1-29 29h-26a29 29 0 0 1-29-29z" fill="#E4572E"/><path d="M536 104h10a21 21 0 0 1 0 42h-11" fill="none" stroke="#E4572E" stroke-width="13"/><path d="M478 66c0-10 10-10 10-20M508 66c0-10 10-10 10-20" fill="none" stroke="#12AFA5" stroke-width="6" stroke-linecap="round" opacity=".8"/><circle cx="494" cy="134" r="21" fill="#fff"/><path d="M494 121l4 8.2 9 1.3-6.5 6.3 1.5 9-8-4.2-8 4.2 1.5-9-6.5-6.3 9-1.3z" fill="#FFD500"/></g>
+          <path d="M392 58l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#E9B85B"/><circle cx="238" cy="66" r="8" fill="#F16B70"/><circle cx="512" cy="268" r="9" fill="#12AFA5"/>
+        </svg>
       </a>
       <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
-        <a href="/maz-library?cat=supplies">أدوات مدرسية</a>
-        <a href="/maz-library?cat=printing">طباعة وتجليد</a>
-        <a href="/maz-library?cat=selfprint">الطباعة الذاتية</a>
-        <a href="/maz-library?cat=games">ألعاب وإلكترونيات</a>
-        <a href="/maz-library?cat=custom">هدايا مخصصة</a>
-        <a href="/maz-library?cat=shields">دروع وأوشحة</a>
-        <a href="/maz-library?cat=uniform">زي وشنط</a>
-        <a href="/maz-library?cat=promo">هدايا دعائية</a>
+        <a class="maz-cat-tile" style="--p:#EAF2F8;--c:#0174E9" href="/maz-library?cat=supplies"><span class="maz-cat-ic">${icon('pencil')}</span><span>أدوات مدرسية</span></a>
+        <a class="maz-cat-tile" style="--p:#E4F2F0;--c:#087F83" href="/maz-library?cat=printing"><span class="maz-cat-ic">${icon('printer')}</span><span>طباعة وتجليد</span></a>
+        <a class="maz-cat-tile" style="--p:#FCE8F1;--c:#C2185B" href="/maz-library?cat=selfprint"><span class="maz-cat-ic">${icon('selfprint')}</span><span>الطباعة الذاتية</span></a>
+        <a class="maz-cat-tile" style="--p:#EDEAFC;--c:#5B2EE5" href="/maz-library?cat=games"><span class="maz-cat-ic">${icon('gamepad')}</span><span>ألعاب وإلكترونيات</span></a>
+        <a class="maz-cat-tile" style="--p:#FDECEA;--c:#E4572E" href="/maz-library?cat=custom"><span class="maz-cat-ic">${icon('gift')}</span><span>هدايا مخصصة</span></a>
+        <a class="maz-cat-tile" style="--p:#FBF3DC;--c:#B8860B" href="/maz-library?cat=shields"><span class="maz-cat-ic">${icon('shield')}</span><span>دروع وأوشحة</span></a>
+        <a class="maz-cat-tile" style="--p:#E6F4EE;--c:#0E7C61" href="/maz-library?cat=uniform"><span class="maz-cat-ic">${icon('shirt')}</span><span>زي وشنط</span></a>
+        <a class="maz-cat-tile" style="--p:#F0EAF9;--c:#7C4DBE" href="/maz-library?cat=promo"><span class="maz-cat-ic">${icon('megaphone')}</span><span>هدايا دعائية</span></a>
       </div>
       <a class="siraj-front-link" href="/siraj"><span class="siraj-front-ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 4v6" stroke="#E9B85B" stroke-width="4" stroke-linecap="round"/><path d="M22 12h20l-3 6H25z" fill="#E9B85B"/><path d="M24 18h16l4 10v18l-4 8H24l-4-8V28z" fill="#A63A50"/><path d="M27 24h10l2.4 6v13.6L37 50H27l-2.4-6.4V30z" fill="#F7F3E9"/><path d="M32 30c2.6 3.4 4 5.8 4 8.4a4 4 0 1 1-8 0c0-2.6 1.4-5 4-8.4z" fill="#E9B85B"/><path d="M24 54h16l-3 6H27z" fill="#E9B85B"/></svg></span><span><strong>سِراج</strong> — السنة والسيرة بأسلوب قصصي</span><span aria-hidden="true">←</span></a>
     </div>
@@ -898,57 +919,118 @@ async function renderPublic(opts) {
     </ul>
   </section>
   <section class="section home-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
-    <div class="section-head">
+    <div class="eco-orbit-bg" aria-hidden="true">
+      <svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" focusable="false">
+        <ellipse cx="600" cy="250" rx="560" ry="205"/>
+        <ellipse cx="600" cy="250" rx="430" ry="150"/>
+        <ellipse cx="600" cy="250" rx="300" ry="102"/>
+        <circle cx="108" cy="180" r="4"/><circle cx="312" cy="92" r="3"/>
+        <circle cx="888" cy="92" r="3"/><circle cx="1092" cy="180" r="4"/>
+        <circle cx="600" cy="45" r="3"/>
+      </svg>
+    </div>
+    <div class="section-head eco-head">
       <span class="section-kicker">تعليم . معرفة . إلهام</span>
       <h2 id="ecosystem-title">منظومة مَدار في خمسة عوالم</h2>
-      <p>مَدار... المعرفة في كل شكل — تعلّم في المنصة، واقرأ في المكتبة المعرفية، واستمع في مَدار بودكاست، واطلب احتياجاتك من مكتبة ماز، وعِش السنة والسيرة قصصًا في سِراج.</p>
+      <p>خمسة عوالم تدور حول مَدار واحد: تتعلّم، وتقرأ، وتستمع، وتتسوّق، وتعيش السنة والسيرة قصصًا — وكل عالم يوصلك للباقي.</p>
       <div class="gold-rule"></div>
     </div>
+
+    <div class="eco-orbit-rail" aria-hidden="true">
+      <svg viewBox="0 0 1200 112" preserveAspectRatio="none" focusable="false">
+        <path class="eco-orbit-path" d="M130 78 C330 18 870 18 1070 78"/>
+        <path class="eco-orbit-drop" d="M130 78 V112 M364 55 V112 M600 45 V112 M836 55 V112 M1070 78 V112"/>
+      </svg>
+      <span class="eco-core"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><small>مَدار</small></span>
+      <span class="eco-rail-dot eco-dot-education"></span>
+      <span class="eco-rail-dot eco-dot-knowledge"></span>
+      <span class="eco-rail-dot eco-dot-podcast"></span>
+      <span class="eco-rail-dot eco-dot-maz"></span>
+      <span class="eco-rail-dot eco-dot-siraj"></span>
+    </div>
+
     <div class="ecosystem-grid">
       <article class="eco-card eco-education">
-        <img src="assets/hero-students.jpg" alt="طالب يتعلم داخل مَدار التعليمية" loading="lazy" />
+        <div class="eco-visual" aria-hidden="true">
+          <img class="eco-visual-photo" src="assets/hero-students.jpg" alt="" loading="lazy" />
+          <span class="eco-world-num">٠١</span>
+          <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('book','ico-eco')}</span>
+        </div>
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" />
+          <span class="eco-role">تعلّم وتابع</span>
           <h3>مَدار التعليمية</h3><span class="eco-en" dir="ltr">MADAR EDUCATION</span>
-          <p>منصة تعليمية متكاملة لجميع المراحل والمواد، بمتابعة وتقارير أولًا بأول.</p>
+          <p>مواد ومجموعات ومتابعة وتقارير ولي الأمر لكل المراحل في مكان واحد.</p>
           <a class="btn eco-btn" href="#branches">ابدأ التعلم الآن ←</a>
         </div>
       </article>
+
       <article class="eco-card eco-knowledge">
-        <img src="assets/knowledge-books.jpg" alt="كتب ومكتبة مَدار المعرفة" loading="lazy" />
+        <div class="eco-visual" aria-hidden="true">
+          <img class="eco-visual-photo" src="assets/knowledge-books.jpg" alt="" loading="lazy" />
+          <span class="eco-world-num">٠٢</span>
+          <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('philosophy','ico-eco')}</span>
+        </div>
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" />
+          <span class="eco-role">اقرأ واكتشف</span>
           <h3>مَدار المعرفة</h3><span class="eco-en" dir="ltr">MADAR KNOWLEDGE</span>
-          <p>مقالات ومدونات وموارد معرفية تثري رحلتك التعليمية.</p>
-          <a class="btn eco-btn" href="#knowledge">اكتشف المزيد ←</a>
+          <p>مقالات وموارد معرفية منظمة تثري رحلة الطالب وتوسّع مداركه.</p>
+          <a class="btn eco-btn" href="#knowledge">اكتشف المعرفة ←</a>
         </div>
       </article>
+
       <article class="eco-card eco-podcast">
-        <img src="assets/podcast-mic.jpg" alt="ميكروفون وسماعات مَدار بودكاست" loading="lazy" />
+        <div class="eco-visual" aria-hidden="true">
+          <img class="eco-visual-photo" src="assets/podcast-mic.jpg" alt="" loading="lazy" />
+          <span class="eco-world-num">٠٣</span>
+          <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('mic','ico-eco')}</span>
+        </div>
         <div class="eco-body">
-          <img class="eco-logo" src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
+          <span class="eco-role">استمع في أي وقت</span>
           <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
-          <p>أفكار تستحق أن تُسمع — المعرفة لا تُقرأ فقط... بل تُسمع.</p>
-          <a class="btn eco-btn" href="/podcast">اكتشف مَدار بودكاست ←</a>
+          <p>برامج صوتية في المعرفة والتربية والتاريخ، تستمع إليها في أي وقت.</p>
+          <a class="btn eco-btn" href="/podcast">استمع للبودكاست ←</a>
         </div>
       </article>
+
       <article class="eco-card eco-maz">
-        <div class="eco-maz-art" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none"><path d="M70 48c26-13 54-13 78 2v92c-24-15-52-15-78-2z" fill="#0174E9"/><path d="M250 48c-26-13-54-13-78 2v92c24-15 52-15 78-2z" fill="#087F83"/><path d="M172 50v92" stroke="#FFD500" stroke-width="6" stroke-linecap="round"/><path d="M92 74c14-5 28-5 40 1M92 96c14-5 28-5 40 1M228 74c-14-5-28-5-40 1M228 96c-14-5-28-5-40 1" stroke="#EAF4FF" stroke-width="5" stroke-linecap="round"/><path d="M262 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFD500"/><circle cx="52" cy="150" r="6" fill="#F16B70"/></svg></div>
+        <div class="eco-visual eco-visual-maz" aria-hidden="true">
+          <svg class="eco-visual-art" viewBox="0 0 320 190" fill="none"><path d="M70 48c26-13 54-13 78 2v92c-24-15-52-15-78-2z" fill="#0174E9"/><path d="M250 48c-26-13-54-13-78 2v92c24-15 52-15 78-2z" fill="#087F83"/><path d="M172 50v92" stroke="#FFD500" stroke-width="6" stroke-linecap="round"/><path d="M92 74c14-5 28-5 40 1M92 96c14-5 28-5 40 1M228 74c-14-5-28-5-40 1M228 96c-14-5-28-5-40 1" stroke="#EAF4FF" stroke-width="5" stroke-linecap="round"/><path d="M262 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFD500"/><circle cx="52" cy="150" r="6" fill="#F16B70"/></svg>
+          <span class="eco-world-num">٠٤</span>
+          <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('cart','ico-eco')}</span>
+        </div>
         <div class="eco-body">
+          <span class="eco-role">تسوّق واطلب</span>
           <h3>مكتبة ماز</h3><span class="eco-en" dir="ltr">MAZ LIBRARY</span>
-          <p>أدوات مدرسية وطباعة وهدايا ودروع وأوشحة وزي وشنط — كل احتياجات الطالب من مكان واحد. التغطية التجريبية: ههيا وأبو كبير والزقازيق.</p>
-          <a class="btn eco-btn" href="/maz-library">ادخل مكتبة ماز واطلب ←</a>
+          <p>أدوات وطباعة وهدايا وشنط، توصلك لباب البيت في ههيا وأبو كبير والزقازيق.</p>
+          <a class="btn eco-btn" href="/maz-library">تسوّق من مكتبة ماز ←</a>
         </div>
       </article>
+
       <article class="eco-card eco-siraj">
-        <div class="eco-siraj-art" aria-hidden="true"><svg viewBox="0 0 320 190" fill="none"><circle cx="160" cy="92" r="72" fill="rgba(233,184,91,.16)"/><path d="M160 18v14" stroke="#E9B85B" stroke-width="6" stroke-linecap="round"/><path d="M138 34h44l-7 13h-30z" fill="#E9B85B"/><path d="M143 47h34l9 22v52l-9 17h-34l-9-17V69z" fill="#A63A50"/><path d="M150 59h20l5 13v42l-5 13h-20l-5-13V72z" fill="#F7F3E9"/><path d="M160 72c5.5 7.2 8.5 12.3 8.5 17.8a8.5 8.5 0 1 1-17 0C151.5 84.3 154.5 79.2 160 72z" fill="#E9B85B"/><path d="M143 138h34l-7 13h-20z" fill="#E9B85B"/><path d="M74 52l3 7.5L84.5 62 77 65l-3 7.5L71 65l-7.5-3L71 59.5zM246 52l3 7.5 7.5 2.5-7.5 3-3 7.5-3-7.5-7.5-3 7.5-2.5z" fill="#E9B85B"/><circle cx="92" cy="132" r="4" fill="#F7F3E9" opacity=".8"/><circle cx="228" cy="132" r="4" fill="#F7F3E9" opacity=".8"/></svg></div>
+        <div class="eco-visual eco-visual-siraj" aria-hidden="true">
+          <svg class="eco-visual-art" viewBox="0 0 320 190" fill="none"><circle cx="160" cy="92" r="72" fill="rgba(233,184,91,.16)"/><path d="M160 18v14" stroke="#E9B85B" stroke-width="6" stroke-linecap="round"/><path d="M138 34h44l-7 13h-30z" fill="#E9B85B"/><path d="M143 47h34l9 22v52l-9 17h-34l-9-17V69z" fill="#A63A50"/><path d="M150 59h20l5 13v42l-5 13h-20l-5-13V72z" fill="#F7F3E9"/><path d="M160 72c5.5 7.2 8.5 12.3 8.5 17.8a8.5 8.5 0 1 1-17 0C151.5 84.3 154.5 79.2 160 72z" fill="#E9B85B"/><path d="M143 138h34l-7 13h-20z" fill="#E9B85B"/><path d="M74 52l3 7.5L84.5 62 77 65l-3 7.5L71 65l-7.5-3L71 59.5zM246 52l3 7.5 7.5 2.5-7.5 3-3 7.5-3-7.5-7.5-3 7.5-2.5z" fill="#E9B85B"/><circle cx="92" cy="132" r="4" fill="#F7F3E9" opacity=".8"/><circle cx="228" cy="132" r="4" fill="#F7F3E9" opacity=".8"/></svg>
+          <span class="eco-world-num">٠٥</span>
+          <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('lantern','ico-eco')}</span>
+        </div>
         <div class="eco-body">
+          <span class="eco-role">قصص ومصادر معتمدة</span>
           <h3>سِراج</h3><span class="eco-en" dir="ltr">SIRAJ</span>
-          <p>منصة معلوماتية مستقلة تشرح السنة والسيرة بأسلوب قصصي للجميع — قصص صوتية وموسوعة صحابة وقصص أطفال، بمصادر معتمدة.</p>
+          <p>سنة وسيرة بأسلوب قصصي، مع قصص صوتية وصحابة وأطفال بمصادر معتمدة.</p>
           <a class="btn eco-btn" href="/siraj">ادخل قسم سِراج ←</a>
         </div>
       </article>
     </div>
+
+    <nav class="eco-links" aria-label="روابط عوالم مَدار — كله يوصل لكله">
+      <strong>كله يوصل لكله</strong>
+      <span class="eco-links-line" aria-hidden="true"></span>
+      <a href="#branches" style="--eco:#12AFA5"><i aria-hidden="true"></i>التعليمية</a>
+      <a href="#knowledge" style="--eco:#D9A441"><i aria-hidden="true"></i>المعرفة</a>
+      <a href="/podcast" style="--eco:#7C5CFC"><i aria-hidden="true"></i>بودكاست</a>
+      <a href="/maz-library" style="--eco:#E3B505"><i aria-hidden="true"></i>مكتبة ماز</a>
+      <a href="/siraj" style="--eco:#A63A50"><i aria-hidden="true"></i>سِراج</a>
+      <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener" style="--eco:#65A30D"><i aria-hidden="true"></i>ليمون دليفري</a>
+    </nav>
   </section>
   <section class="ps-home" id="subscriptions" aria-labelledby="subscriptions-title">
     <div id="home-subs"></div>

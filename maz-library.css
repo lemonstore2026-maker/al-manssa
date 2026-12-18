@@ -437,3 +437,45 @@ html[data-theme="dark"] .mz-order-delivery{background:rgba(200,241,105,.1)}
   .mz-lemon-link{width:100%;justify-content:center}
   .mz-lemon-copy{min-width:0}
 }
+
+/* ---------- بلاطات أقسام باستيل وصفوف قائمة بيضاء (طلب محمود 2026-12-18) ---------- */
+.mz-catnav{padding:.7rem 1rem .8rem;gap:.65rem}
+.mz-catnav button.mz-cat-tile{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+  min-width:108px;min-height:96px;background:var(--p);color:#24313D;border:1.5px solid rgba(20,45,59,.05);
+  border-radius:18px;padding:.85rem .5rem .75rem;font-weight:800;font-size:.86rem;line-height:1.45;text-align:center;white-space:normal}
+.mz-catnav button.mz-cat-tile:hover{border-color:var(--c);color:#0F2A44;box-shadow:0 10px 24px rgba(20,45,59,.12);transform:translateY(-2px)}
+.mz-catnav button.mz-cat-tile.is-active{background:var(--p);border:2.5px solid var(--c);color:#0F2A44;
+  box-shadow:0 10px 24px rgba(20,45,59,.14)}
+.mz-cat-ic{display:grid;place-items:center;color:var(--c)}
+.mz-cat-ic svg{width:32px;height:32px}
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile{background:#162E3D;color:#EAF3F6;border-color:#26465A}
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile:hover,
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile.is-active{background:#1D3A4C;color:#fff;border-color:var(--c)}
+/* صفوف الأقسام الجانبية: بيضاء مدوّرة، أيقونة في دائرة باستيل، سهم على الشمال */
+.mz-filter-box{background:#F2F4F7}
+html[data-theme="dark"] .mz-filter-box{background:var(--mz-surface)}
+#mz-cat-tree{display:flex;flex-direction:column;gap:.55rem}
+.mz-tree-all.mz-row,.mz-tree-head.mz-row{display:flex;align-items:center;gap:.75rem;width:100%;text-align:start;
+  background:#fff;border:1px solid rgba(20,45,59,.04);border-radius:14px;padding:.65rem .85rem;
+  font-weight:800;font-size:.93rem;color:#24313D;box-shadow:0 2px 8px rgba(20,45,59,.04)}
+.mz-tree-all.mz-row:hover,.mz-tree-head.mz-row:hover{background:#fff;border-color:var(--c,#087F83);
+  box-shadow:0 8px 20px rgba(20,45,59,.10)}
+.mz-tree-all.mz-row.is-active,.mz-tree-cat.is-open .mz-tree-head.mz-row{background:#fff;border:2px solid var(--c,#087F83);color:#0F2A44}
+.mz-row-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--p,#EEF1F4);color:var(--c,#475569);flex:none}
+.mz-row-ic svg{width:22px;height:22px}
+.mz-row-label{flex:1;min-width:0;line-height:1.45}
+.mz-row-arrow{color:#9AA7B2;font-size:1.35rem;font-weight:400;line-height:1;flex:none}
+.mz-tree-subs{border-inline-start:0;padding-inline-start:.4rem;gap:.45rem;margin:.45rem 0 .2rem}
+.mz-tree-subs button{background:#fff;border:1px solid rgba(20,45,59,.04);border-radius:12px;padding:.55rem .85rem;
+  box-shadow:0 2px 8px rgba(20,45,59,.04);color:#24313D}
+.mz-tree-subs button:hover{background:#fff;border-color:var(--mz-teal)}
+.mz-tree-subs button.is-active{background:#FFF3C4;color:#4A3A00;border-color:#E9B85B}
+html[data-theme="dark"] .mz-tree-all.mz-row,html[data-theme="dark"] .mz-tree-head.mz-row,
+html[data-theme="dark"] .mz-tree-subs button{background:#162E3D;color:#EAF3F6;border-color:#23405A}
+html[data-theme="dark"] .mz-tree-all.mz-row.is-active,
+html[data-theme="dark"] .mz-tree-cat.is-open .mz-tree-head.mz-row{background:#1D3A4C;color:#fff}
+html[data-theme="dark"] .mz-tree-subs button.is-active{background:#3A3416;color:#FFE9A3}
+@media (max-width:560px){
+  .mz-catnav button.mz-cat-tile{min-width:92px;min-height:88px;font-size:.8rem;padding:.75rem .4rem .65rem}
+  .mz-cat-ic svg{width:28px;height:28px}
+}
