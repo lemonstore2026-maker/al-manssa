@@ -850,14 +850,14 @@ async function renderPublic(opts) {
           <small>المنصة التعليمية</small>
         </a>
         <a class="maz-entry-card maz-entry-store" href="/maz-library">
-          <span class="maz-entry-ic maz-entry-ic-store"><svg class="entry-cart" viewBox="0 0 120 120" aria-hidden="true"><g class="cart-body"><g class="cart-items"><rect x="48" y="26" width="26" height="34" rx="3" fill="#12AFA5" transform="rotate(-8 61 43)"/><path d="M54 34h15M54 42h15" stroke="#fff" stroke-width="3" stroke-linecap="round" transform="rotate(-8 61 43)"/><path d="M84 24l6 22-8 2-4-20z" fill="#E9B85B"/><path d="M84 24l3-7 3 8z" fill="#332A00"/></g><path d="M12 22h14l8 56a10 10 0 0 0 10 8h46a10 10 0 0 0 10-8l7-40H32" fill="none" stroke="#332A00" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 54h60" stroke="#332A00" stroke-width="7" stroke-linecap="round"/></g><g class="cart-wheel cart-wheel-a"><circle cx="48" cy="102" r="8" fill="#332A00"/><path d="M48 96v12M42 102h12" stroke="#FFE14D" stroke-width="2.5"/></g><g class="cart-wheel cart-wheel-b"><circle cx="90" cy="102" r="8" fill="#332A00"/><path d="M90 96v12M84 102h12" stroke="#FFE14D" stroke-width="2.5"/></g><path class="cart-sparkle" d="M98 8l2.4 6.6L107 17l-6.6 2.4L98 26l-2.4-6.6L89 17l6.6-2.4z" fill="#E9B85B"/></svg></span>
+          <span class="maz-entry-ic maz-entry-ic-store"><img class="maz-entry-logo" src="assets/logo/maz-small-color.svg?v=maz-brand-20261218" alt="" /></span>
           <strong>تسوّق من مكتبة ماز</strong>
           <small>متجر الطالب — توصيل لباب البيت</small>
         </a>
       </div>
       <a class="maz-ad" href="/maz-library" aria-label="مكتبة ماز — كل احتياجات الطالب توصلك لباب البيت. ادخل المتجر">
         <span class="maz-ad-copy">
-          <span class="maz-ad-kicker">مكتبة ماز | MAZ LIBRARY</span>
+          <span class="maz-ad-kicker"><img class="maz-ad-logo" src="assets/logo/maz-horizontal-color.svg?v=maz-brand-20261218" alt="مكتبة ماز | MAZ" /></span>
           <strong>كل احتياجات الطالب… توصلك لباب البيت</strong>
           <small>أدوات مدرسية وطباعة وألعاب وإلكترونيات — ههيا · أبو كبير · الزقازيق</small>
           <span class="maz-ad-cta">تسوّق الآن ←</span>

@@ -1942,3 +1942,17 @@ html[data-theme="dark"] .maz-entry-ic-platform{background:#10303A}
 .reg-stage-check:has(input:checked){border-color:#087f83;background:#e2f5f2;color:#075e63}
 html[data-theme="dark"] .reg-stage-check{background:#12262b;border-color:#24444b;color:#e8f4f2}
 html[data-theme="dark"] .reg-stage-check:has(input:checked){background:#0b3a3f;border-color:#12afa5;color:#c9f2ec}
+
+/* هوية مكتبة ماز الرسمية في واجهة الدخول (دليل V1.0 — 2026-12-18) */
+.maz-entry-logo{width:104px;height:104px;display:block}
+.maz-ad-logo{height:44px;width:auto;display:block}
+.maz-entry-store{background:linear-gradient(160deg,#FFF6DE,#FDEFC4);color:#142B4A;border-color:#F6C945}
+.maz-entry-store small{color:#4A5A73}
+html[data-theme="dark"] .maz-entry-store{background:linear-gradient(160deg,#142B4A,#0D1D33);color:#F4F6F8;border-color:#274268}
+html[data-theme="dark"] .maz-entry-store small{color:#B9C6D8}
+.maz-ad-kicker{color:#246BFD}
+.maz-ad-cta{background:#142B4A}
+.maz-ad:hover .maz-ad-cta{background:#246BFD}
+html[data-theme="dark"] .maz-ad-cta{background:#F6C945;color:#142B4A}
+html[data-theme="dark"] .maz-ad:hover .maz-ad-cta{background:#FFD35C;color:#142B4A}
+@media (max-width:640px){.maz-entry-logo{width:84px;height:84px}.maz-ad-logo{height:36px}}

@@ -566,3 +566,40 @@ html[data-theme="dark"] .mz-mega-head.mz-row{background:#162E3D;color:#EAF3F6;bo
   .mz-catnav button.mz-cat-tile{min-height:86px;font-size:.8rem;border-radius:16px}
   .mz-cat-ic svg{width:28px;height:28px}
 }
+
+/* ---------- هوية مكتبة ماز الرسمية (دليل الهوية V1.0 — ملف محمود 2026-12-18) ----------
+   كحلي عميق #142B4A · أزرق حيوي #246BFD · أصفر دافئ #F6C945 · أبيض رمادي #F4F6F8 · Cairo */
+:root{
+  --mz-navy:#142B4A; --mz-navy2:#142B4A; --mz-blue:#246BFD; --mz-blue-dark:#1B56D6;
+  --mz-teal:#246BFD; --mz-turq:#246BFD; --mz-yellow:#F6C945; --mz-gold:#F6C945; --mz-coral:#246BFD;
+  --mz-bg:#F4F6F8; --mz-text:#142B4A; --mz-muted:#4A5A73; --mz-line:#DCE3EC;
+  --mz-shadow:0 8px 26px rgba(20,43,74,.10);
+}
+html[data-theme="dark"]{
+  --mz-bg:#0D1D33; --mz-surface:#142B4A; --mz-text:#F4F6F8; --mz-muted:#B9C6D8; --mz-line:#274268;
+}
+.mz-logo-img{height:52px;width:auto;display:block}
+.mz-logo-dark{display:none}
+html[data-theme="dark"] .mz-logo-light{display:none}
+html[data-theme="dark"] .mz-logo-dark{display:block}
+.mz-footer-logo{height:54px;width:auto;display:block}
+@media (max-width:640px){.mz-logo-img{height:42px}}
+.mz-topstrip{background:#142B4A;color:#E8EEF6}
+.mz-topstrip b{color:#F6C945}
+.mz-hero{background:linear-gradient(155deg,#142B4A 0%,#142B4A 55%,#246BFD 140%)}
+.mz-search button{background:#F6C945;color:#142B4A}
+.mz-search button:hover{background:#FFD35C}
+.mz-btn-primary{background:#F6C945;color:#142B4A}
+.mz-btn-primary:hover{background:#FFD35C}
+.mz-cart-btn{background:#142B4A}
+.mz-cart-btn:hover{background:#246BFD}
+.mz-cart-count{background:#F6C945;color:#142B4A}
+.mz-badge-ready{background:#246BFD}
+.mz-badge-custom{background:#F6C945;color:#142B4A}
+.mz-badge-service{background:#142B4A}
+.mz-badge-hot{background:#246BFD}
+.mz-head-link.mz-back{background:#246BFD;border-color:#246BFD;box-shadow:0 4px 14px rgba(36,107,253,.30)}
+.mz-head-link.mz-back:hover{background:#142B4A;border-color:#142B4A}
+html[data-theme="dark"] .mz-head-link.mz-back{background:#F6C945;border-color:#F6C945;color:#142B4A}
+html[data-theme="dark"] .mz-head-link.mz-back:hover{background:#fff;border-color:#fff;color:#142B4A}
+.mz-mega-btn{background:#F6C945!important;color:#142B4A!important;border-color:#F6C945!important}

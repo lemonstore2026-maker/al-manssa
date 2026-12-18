@@ -1,5 +1,5 @@
 /* مَدار — Service Worker آمن: شبكة أولًا حتى لا تُحبس نسخة قديمة أبدًا */
-const VERSION = 'al-manssa-v55';
+const VERSION = 'al-manssa-v56';
 const STATIC_CACHE = VERSION + '-static';
 const PAGE_CACHE = VERSION + '-pages';
 const OFFLINE_URL = '/offline.html';
