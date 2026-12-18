@@ -479,3 +479,69 @@ html[data-theme="dark"] .mz-tree-subs button.is-active{background:#3A3416;color:
   .mz-catnav button.mz-cat-tile{min-width:92px;min-height:88px;font-size:.8rem;padding:.75rem .4rem .65rem}
   .mz-cat-ic svg{width:28px;height:28px}
 }
+
+/* قائمة «تسوق بالأقسام» — صفوف بيضاء بأيقونات باستيل */
+.mz-header{position:relative}
+.mz-mega-btn{display:inline-flex;align-items:center;gap:.45rem;background:var(--mz-yellow);color:#332A00;border:0;
+  border-radius:999px;padding:.55rem 1.05rem;font-weight:900;font-size:.95rem;min-height:44px;white-space:nowrap}
+.mz-mega-btn:hover{background:#FFE14D}
+.mz-mega{position:absolute;inset-inline:0;top:100%;z-index:60;background:rgba(15,42,68,.45);
+  padding:.8rem 1rem 1.2rem}
+.mz-mega[hidden]{display:none}
+.mz-mega-in{max-width:var(--mz-container);margin-inline:auto;background:#F7FAFC;border-radius:22px;
+  padding:1rem;box-shadow:0 24px 60px rgba(15,42,68,.3);max-height:min(72vh,640px);overflow-y:auto}
+.mz-mega-title{font-weight:900;color:var(--mz-navy);margin:.1rem .3rem .8rem;font-size:1.05rem}
+.mz-mega-list{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.mz-mega-head{width:100%}
+.mz-mega-head .mz-row-label small{color:var(--mz-muted);font-weight:700}
+.mz-mega-subs{display:flex;flex-wrap:wrap;gap:.45rem;padding:.55rem .4rem .2rem}
+.mz-mega-subs[hidden]{display:none}
+.mz-mega-subs button{background:#fff;border:1.5px solid var(--mz-line);border-radius:999px;
+  padding:.42rem .9rem;font-weight:800;font-size:.88rem;color:var(--mz-text)}
+.mz-mega-subs button:hover{border-color:var(--mz-teal);color:var(--mz-teal)}
+.mz-mega-subs small{opacity:.7}
+html[data-theme="dark"] .mz-mega-in{background:#0E1E28}
+html[data-theme="dark"] .mz-mega-title{color:#EAF3F6}
+html[data-theme="dark"] .mz-mega-subs button{background:#162E3D;color:#EAF3F6;border-color:#23405A}
+@media (max-width:760px){
+  .mz-mega-list{grid-template-columns:1fr}
+  .mz-mega{padding:.6rem .6rem 1rem}
+  .mz-mega-btn span{display:none}
+  .mz-mega-btn{padding:.55rem .8rem}
+}
+.mz-mega-head.mz-row{display:flex;align-items:center;gap:.75rem;text-align:start;background:#fff;
+  border:1px solid rgba(20,45,59,.04);border-radius:14px;padding:.65rem .85rem;
+  font-weight:800;font-size:.95rem;color:#24313D;box-shadow:0 2px 8px rgba(20,45,59,.04);cursor:pointer}
+.mz-mega-head.mz-row:hover{border-color:var(--c,#087F83);box-shadow:0 8px 20px rgba(20,45,59,.10)}
+html[data-theme="dark"] .mz-mega-head.mz-row{background:#162E3D;color:#EAF3F6;border-color:#23405A}
+
+/* سبوت ليمون دليفري جنب السلة + أيقونة الوضع جنب الشعار */
+.mz-theme-host{display:inline-flex;flex:none}
+.mz-lemon-spot{display:inline-flex;align-items:center;gap:.45rem;background:#153D32;color:#C8F169;
+  border-radius:999px;padding:.42rem 1rem .42rem .55rem;font-weight:900;font-size:.95rem;min-height:44px;
+  text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(21,61,50,.3)}
+.mz-lemon-spot:hover{background:#1D5242;color:#E4FFB0}
+.mz-lemon-mark-spot{width:30px;height:30px;flex:none}
+@media (max-width:760px){
+  .mz-lemon-spot{padding:.38rem .8rem .38rem .45rem;font-size:.85rem;gap:.35rem}
+  .mz-lemon-mark-spot{width:26px;height:26px}
+}
+@media (max-width:560px){
+  .mz-header-in{padding-inline:.7rem}
+  .mz-header-actions{gap:.4rem}
+  .mz-head-link.mz-back{font-size:.78rem;padding:.45rem .6rem}
+  .mz-lemon-spot{font-size:.8rem;padding:.34rem .65rem .34rem .4rem}
+  .mz-cart-btn{padding:.5rem .7rem}
+  .mz-mega-btn{padding:.5rem .65rem}
+}
+
+/* ---------- صور منتجات حقيقية فوق رسم SVG الاحتياطي ---------- */
+.mz-visual{position:relative;display:block;overflow:hidden;border-radius:13px;line-height:0}
+.mz-visual>svg{width:100%;height:auto;display:block}
+.mz-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mz-card-art .mz-visual{border-radius:0}
+.mz-card-badges{z-index:2}
+.mz-modal-art .mz-visual{border-radius:16px}
+.mz-promo-art .mz-visual{border-radius:11px}
+.mz-cart-thumb .mz-visual{border-radius:10px}
+.mz-related-item .mz-visual{border-radius:10px}

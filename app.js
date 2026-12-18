@@ -275,16 +275,76 @@ const SubjectIcon = (name) => {
     ? `<img class="subject-icon-img" src="assets/subjects/${id}.svg" width="64" height="64" alt="" aria-hidden="true" loading="lazy" decoding="async">`
     : icon(SUBJECT_ICON[name] || 'book', 'ico-subject');
 };
-const SubjectCard = (x) => {
+/* تصنيفات «اكتشف عالمك الدراسي» — كل مادة في تصنيف واحد، والعدّادات
+   تُحسب من المواد المعروضة فعليًا لا أرقام ثابتة. */
+const SUBJECT_CATEGORIES = [
+  { id: 'languages', label: 'اللغات', tint: '#E2F5F2', accent: '#008B8B',
+    subjects: ['اللغة العربية', 'اللغة الإنجليزية', 'اللغة الفرنسية', 'اللغة الألمانية', 'اللغة الإيطالية', 'اللغة الإسبانية'] },
+  { id: 'science', label: 'العلوم', tint: '#E6F4EA', accent: '#1E7D4F',
+    subjects: ['العلوم', 'العلوم المتكاملة', 'الفيزياء', 'الكيمياء', 'الأحياء', 'الجيولوجيا وعلوم البيئة'] },
+  { id: 'math-tech', label: 'الرياضيات والتكنولوجيا', tint: '#E8EEFB', accent: '#2F5FB3',
+    subjects: ['الرياضيات', 'الإحصاء', 'الحاسب الآلي', 'تكنولوجيا المعلومات والاتصالات', 'البرمجة والذكاء الاصطناعي'] },
+  { id: 'humanities', label: 'العلوم الإنسانية', tint: '#FBF0DC', accent: '#9A6B14',
+    subjects: ['الدراسات الاجتماعية', 'التاريخ', 'الجغرافيا', 'الفلسفة والمنطق', 'علم النفس والاجتماع'] },
+  { id: 'values-skills', label: 'التربية والمهارات', tint: '#FCE8F1', accent: '#B03A6B',
+    subjects: ['التربية الدينية', 'التربية الوطنية', 'التربية الفنية', 'التربية البدنية والصحية', 'التربية الموسيقية', 'المهارات المهنية', 'القيم واحترام الآخر'] },
+  { id: 'extra', label: 'المواد الإضافية', tint: '#EEF1F4', accent: '#4A6076',
+    subjects: ['أنشطة التوكاتسو'] },
+];
+const subjectCategoryOf = (name) =>
+  SUBJECT_CATEGORIES.find((c) => c.subjects.includes(name)) ||
+  { id: 'extra', label: 'المواد الإضافية', tint: '#EEF1F4', accent: '#4A6076' };
+const heartSVG = (filled) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.6 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 6-8.5 10.9-8.5 10.9z"/></svg>`;
+const SubjectCard = (x, opts) => {
+  const cat = subjectCategoryOf(x.name);
+  const fav = subjectFavs().includes(x.name);
   return `
-    <button type="button" class="subject-btn subject-card" role="listitem" data-register-subject="${esc(x.name)}"
-      title="سجّل في المادة: ${esc(x.name)}" aria-label="سجّل في مادة ${esc(x.name)}">
-      <span class="subject-icon-wrap">${SubjectIcon(x.name)}</span>
-      <span class="subject-card-name">${esc(x.name)}</span>
-      ${SUBJECT_DESC[x.name] ? `<span class="subject-card-desc">${esc(SUBJECT_DESC[x.name])}</span>` : ''}
-      <span class="subject-card-arrow" aria-hidden="true">←</span>
-    </button>`;
+    <div class="subject-card-wrap${opts && opts.compact ? ' is-compact' : ''}" role="listitem"
+      style="--subj-tint:${cat.tint};--subj-accent:${cat.accent}">
+      <button type="button" class="subject-btn subject-card" data-register-subject="${esc(x.name)}"
+        title="افتح مادة: ${esc(x.name)}" aria-label="افتح مادة ${esc(x.name)} — ${esc(cat.label)}">
+        <span class="subject-icon-wrap">${SubjectIcon(x.name)}</span>
+        <span class="subject-card-name">${esc(x.name)}</span>
+        ${SUBJECT_DESC[x.name] ? `<span class="subject-card-desc">${esc(SUBJECT_DESC[x.name])}</span>` : ''}
+        ${opts && opts.badge ? `<span class="subject-card-badge">${esc(opts.badge)}</span>` : ''}
+        <span class="subject-card-arrow" aria-hidden="true">←</span>
+      </button>
+      <button type="button" class="subject-fav${fav ? ' is-fav' : ''}" data-subject-fav="${esc(x.name)}"
+        aria-pressed="${fav}" aria-label="${fav ? 'إزالة' : 'إضافة'} ${esc(x.name)} ${fav ? 'من' : 'إلى'} المفضلة"
+        title="${fav ? 'إزالة من المفضلة' : 'أضف إلى المفضلة'}">${heartSVG(fav)}</button>
+    </div>`;
 };
+/* مفضلة/أخيرة/أكثر استخدامًا: بيانات محلية حقيقية من جهاز المستخدم فقط،
+   ولا تظهر أقسامها إلا عند وجود بيانات فعلية. */
+const lsJSON = (key, fallback) => {
+  try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; }
+  catch (e) { return fallback; }
+};
+const lsSave = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} };
+const subjectFavs = () => { const v = lsJSON('madar-subject-favs', []); return Array.isArray(v) ? v : []; };
+const subjectRecent = () => { const v = lsJSON('madar-subject-recent', []); return Array.isArray(v) ? v : []; };
+const subjectVisits = () => { const v = lsJSON('madar-subject-visits', {}); return v && typeof v === 'object' ? v : {}; };
+function recordSubjectVisit(name) {
+  if (!name) return;
+  const recent = subjectRecent().filter((r) => r && r.name !== name);
+  recent.unshift({ name, at: Date.now() });
+  lsSave('madar-subject-recent', recent.slice(0, 12));
+  const visits = subjectVisits();
+  visits[name] = (visits[name] || 0) + 1;
+  lsSave('madar-subject-visits', visits);
+}
+/* تسجيل الزيارة عند فتح أي مادة — على window في مرحلة الالتقاط حتى
+   يسبق معالج صفحة المادة الذي يوقف انتشار الحدث. */
+if (!window.__madarSubjectVisitBound) {
+  window.__madarSubjectVisitBound = true;
+  window.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('[data-register-subject]');
+    if (btn) {
+      recordSubjectVisit(btn.dataset.registerSubject);
+      setTimeout(() => { if (typeof renderSubjectShelves === 'function') renderSubjectShelves(); }, 60);
+    }
+  }, true);
+}
 const NAV_ICON = {
   dashboard: 'home', requests: 'pending', branches: 'book',
   teachers: 'roles/teacher', students: 'roles/student', parents: 'roles/parent',
@@ -805,16 +865,38 @@ async function renderPublic(opts) {
         <picture class="maz-ad-photo" aria-hidden="true"><source media="(max-width:640px)" srcset="assets/maz-banner-mobile.webp"><img src="assets/maz-banner.webp" alt="" loading="eager" decoding="async"></picture>
       </a>
       <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
-        <a class="maz-cat-tile" style="--p:#EAF2F8;--c:#0174E9" href="/maz-library?cat=supplies"><span class="maz-cat-ic">${icon('pencil')}</span><span>أدوات مدرسية</span></a>
+        <a class="maz-cat-tile" style="--p:#EAF2F8;--c:#0174E9" href="/maz-library?cat=school"><span class="maz-cat-ic">${icon('pencil')}</span><span>مدرسية وتعليمية</span></a>
+        <a class="maz-cat-tile" style="--p:#EDEAFC;--c:#5B2EE5" href="/maz-library?cat=electronics"><span class="maz-cat-ic">${icon('gamepad')}</span><span>إلكترونيات وألعاب</span></a>
+        <a class="maz-cat-tile" style="--p:#FDECEA;--c:#E4572E" href="/maz-library?cat=arts"><span class="maz-cat-ic">${icon('art')}</span><span>مستلزمات الفنون</span></a>
+        <a class="maz-cat-tile" style="--p:#FFF1E6;--c:#C2410C" href="/maz-library?cat=gifts"><span class="maz-cat-ic">${icon('gift')}</span><span>هدايا</span></a>
+        <a class="maz-cat-tile" style="--p:#FEF3C7;--c:#B45309" href="/maz-library?cat=kids"><span class="maz-cat-ic">${icon('present')}</span><span>مستلزمات الأطفال</span></a>
+        <a class="maz-cat-tile" style="--p:#E4F2F0;--c:#087F83" href="/maz-library?cat=paper"><span class="maz-cat-ic">${icon('book')}</span><span>ورقيات وكشاكيل</span></a>
         <a class="maz-cat-tile" style="--p:#E4F2F0;--c:#087F83" href="/maz-library?cat=printing"><span class="maz-cat-ic">${icon('printer')}</span><span>طباعة وتجليد</span></a>
         <a class="maz-cat-tile" style="--p:#FCE8F1;--c:#C2185B" href="/maz-library?cat=selfprint"><span class="maz-cat-ic">${icon('selfprint')}</span><span>الطباعة الذاتية</span></a>
-        <a class="maz-cat-tile" style="--p:#EDEAFC;--c:#5B2EE5" href="/maz-library?cat=games"><span class="maz-cat-ic">${icon('gamepad')}</span><span>ألعاب وإلكترونيات</span></a>
-        <a class="maz-cat-tile" style="--p:#FDECEA;--c:#E4572E" href="/maz-library?cat=custom"><span class="maz-cat-ic">${icon('gift')}</span><span>هدايا مخصصة</span></a>
-        <a class="maz-cat-tile" style="--p:#FBF3DC;--c:#B8860B" href="/maz-library?cat=shields"><span class="maz-cat-ic">${icon('shield')}</span><span>دروع وأوشحة</span></a>
-        <a class="maz-cat-tile" style="--p:#E6F4EE;--c:#0E7C61" href="/maz-library?cat=uniform"><span class="maz-cat-ic">${icon('shirt')}</span><span>زي وشنط</span></a>
-        <a class="maz-cat-tile" style="--p:#F0EAF9;--c:#7C4DBE" href="/maz-library?cat=promo"><span class="maz-cat-ic">${icon('megaphone')}</span><span>هدايا دعائية</span></a>
+        <a class="maz-cat-tile maz-cat-tile-all" style="--p:#EEF1F4;--c:#33475B" href="/maz-library#shop"><span class="maz-cat-ic">${icon('cart')}</span><span>كل الأقسام</span></a>
       </div>
-      <a class="siraj-front-link" href="/siraj"><span class="siraj-front-ic" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none"><path d="M32 4v6" stroke="#E9B85B" stroke-width="4" stroke-linecap="round"/><path d="M22 12h20l-3 6H25z" fill="#E9B85B"/><path d="M24 18h16l4 10v18l-4 8H24l-4-8V28z" fill="#A63A50"/><path d="M27 24h10l2.4 6v13.6L37 50H27l-2.4-6.4V30z" fill="#F7F3E9"/><path d="M32 30c2.6 3.4 4 5.8 4 8.4a4 4 0 1 1-8 0c0-2.6 1.4-5 4-8.4z" fill="#E9B85B"/><path d="M24 54h16l-3 6H27z" fill="#E9B85B"/></svg></span><span><strong>سِراج</strong> — السنة والسيرة بأسلوب قصصي</span><span aria-hidden="true">←</span></a>
+      <a class="siraj-spot" href="/siraj" aria-label="سِراج — السنة والسيرة بأسلوب قصصي. ادخل قسم سِراج">
+        <span class="siraj-spot-art" aria-hidden="true">
+          <svg viewBox="0 0 220 170" fill="none">
+            <circle cx="110" cy="86" r="62" fill="rgba(233,184,91,.16)"/>
+            <circle cx="110" cy="86" r="46" fill="rgba(247,243,233,.1)"/>
+            <path d="M110 8v12" stroke="#E9B85B" stroke-width="5" stroke-linecap="round"/>
+            <path d="M88 22h44l-7 13H95z" fill="#E9B85B"/>
+            <path d="M92 35h36l9 22v42l-9 17H92l-9-17V57z" fill="#A63A50"/>
+            <path d="M99 47h22l5.5 13v33L121 106H99l-5.5-13V60z" fill="#F7F3E9"/>
+            <path d="M110 60c6 7.6 9 13 9 18.8a9 9 0 1 1-18 0c0-5.8 3-11.2 9-18.8z" fill="#E9B85B"/>
+            <path d="M92 116h36l-7 13H99z" fill="#E9B85B"/>
+            <path d="M40 44l2.6 6.4L49 53l-6.4 2.6L40 62l-2.6-6.4L31 53l6.4-2.6zM182 34l2.2 5.4 5.4 2.2-5.4 2.2L182 49.2l-2.2-5.4-5.4-2.2 5.4-2.2zM172 116l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#E9B85B"/>
+            <path d="M34 140c26-10 52-10 76 0 24-10 50-10 76 0" stroke="rgba(233,184,91,.55)" stroke-width="4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="siraj-spot-copy">
+          <span class="siraj-spot-kicker">منظومة مَدار · عالم مستقل</span>
+          <strong>سِراج | SIRAJ</strong>
+          <small>السنة والسيرة بأسلوب قصصي — قصص صوتية وموسوعة صحابة ومصادر معتمدة</small>
+          <span class="siraj-spot-cta">ادخل قسم سِراج ←</span>
+        </span>
+      </a>
     </div>
   </section>
   <section class="home-hero" id="madar-home" aria-labelledby="home-hero-title">
@@ -1103,7 +1185,7 @@ async function renderPublic(opts) {
   <section class="section" id="branches">
     <div class="section-head">
       <span class="section-kicker" dir="ltr">MADAR EDUCATION</span><h2>اكتشف عالمك الدراسي</h2>
-      <p>كل ما تحتاجه للتعلم في مكان واحد — اختر المادة وسجّل فيها مباشرة.</p>
+      <p>كل ما تحتاجه للتعلم في مكان واحد — ابحث عن مادتك أو صفِّ حسب التصنيف، وافتحها وسجّل فيها مباشرة.</p>
       <div class="gold-rule"></div>
     </div>
     <div id="branches-box">${subjectSkeletonHTML()}</div>
@@ -1517,26 +1599,58 @@ function publicSubjects() {
     return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || a.name.localeCompare(b.name, 'ar');
   });
 }
-function renderSubjectButtons(subjects) {
-  const box = $('#branches-box');
-  if (!box) return;
-  if (!subjects.length) {
-    box.innerHTML = emptyState('لا توجد مواد متاحة بعد', 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.');
-    return;
-  }
-  box.innerHTML = `<div class="subject-row" role="list" aria-label="مواد مَدار">${subjects.map((x) => SubjectCard(x)).join('')}</div>`;
-  $$('[data-register-subject]').forEach((btn) => btn.addEventListener('click', () => {
-    const item = subjects.find((x) => x.name === btn.dataset.registerSubject);
-    $$('.subject-btn').forEach((b) => b.classList.toggle('selected', b === btn));
+const normalizeArabic = (t) => String(t || '')
+  .replace(/[\u064B-\u0652\u0640]/g, '')
+  .replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي')
+  .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+  .toLowerCase().trim();
+const subjectExplorer = { all: [], q: '', cat: 'all' };
+function subjectMatches(x) {
+  const { q, cat } = subjectExplorer;
+  if (cat !== 'all' && subjectCategoryOf(x.name).id !== cat) return false;
+  if (!q) return true;
+  const hay = normalizeArabic(x.name + ' ' + (SUBJECT_DESC[x.name] || ''));
+  return normalizeArabic(q).split(/\s+/).every((w) => hay.includes(w));
+}
+function subjectShelfHTML(title, items, badgeOf) {
+  if (!items.length) return '';
+  return `<div class="subject-shelf">
+    <h3 class="subject-shelf-title">${esc(title)}</h3>
+    <div class="subject-shelf-row" role="list" aria-label="${esc(title)}">
+      ${items.map((x) => SubjectCard(x, { compact: true, badge: badgeOf ? badgeOf(x) : '' })).join('')}
+    </div>
+  </div>`;
+}
+function renderSubjectShelves() {
+  const host = $('#subject-shelves');
+  if (!host) return;
+  const byName = new Map(subjectExplorer.all.map((x) => [x.name, x]));
+  const pick = (names) => names.map((n) => byName.get(n)).filter(Boolean);
+  const visits = subjectVisits();
+  const most = Object.entries(visits)
+    .filter(([n, c]) => byName.has(n) && c > 0)
+    .sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const browsing = !subjectExplorer.q && subjectExplorer.cat === 'all';
+  host.innerHTML = !browsing ? '' :
+    subjectShelfHTML('المفضلة', pick(subjectFavs())) +
+    subjectShelfHTML('زرتها مؤخرًا', pick(subjectRecent().map((r) => r && r.name).slice(0, 6))) +
+    subjectShelfHTML('الأكثر استخدامًا', pick(most.map(([n]) => n)),
+      (x) => 'زُرتها ' + visits[x.name] + (visits[x.name] === 1 ? ' مرة' : ' مرات'));
+  bindSubjectCards(host);
+}
+function bindSubjectCards(scope) {
+  $$('[data-register-subject]', scope).forEach((btn) => btn.addEventListener('click', () => {
+    const item = subjectExplorer.all.find((x) => x.name === btn.dataset.registerSubject);
+    $$('.subject-btn').forEach((b) => b.classList.toggle('selected', b.dataset.registerSubject === btn.dataset.registerSubject));
     if (item) {
       const stages = ACADEMIC_STAGES.map((st) => st.label)
         .filter((label) => label in item.byStage);
-      const current = $('#reg-stage').value;
+      const current = $('#reg-stage') && $('#reg-stage').value;
       /* مادة مشتركة تظهر مرة واحدة: إن كان المستخدم اختار مرحلة
          تُدرَّس فيها نبقي اختياره، وإلا أبكر مرحلة — وقابلة للتغيير
          في الاستمارة قبل الإرسال، فلا مرحلة خاطئة مثبّتة. */
       const stage = stages.includes(current) ? current : stages[0];
-      if (stage) {
+      if (stage && $('#reg-stage')) {
         $('#reg-stage').value = stage;
         syncRegAcademic(false);
         const wantedId = item.byStage[stage];
@@ -1547,9 +1661,100 @@ function renderSubjectButtons(subjects) {
         if (match) sel.value = match.value;
       }
     }
-    document.getElementById('register').scrollIntoView({ behavior: 'smooth' });
-    $('#registration-form').elements.student_name.focus({ preventScroll: true });
+    const reg = document.getElementById('register');
+    if (reg) reg.scrollIntoView({ behavior: 'smooth' });
+    const form = $('#registration-form');
+    if (form) form.elements.student_name.focus({ preventScroll: true });
   }));
+  $$('[data-subject-fav]', scope).forEach((btn) => btn.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const name = btn.dataset.subjectFav;
+    let favs = subjectFavs();
+    favs = favs.includes(name) ? favs.filter((n) => n !== name) : [name, ...favs];
+    lsSave('madar-subject-favs', favs);
+    $$('[data-subject-fav]').forEach((b) => {
+      const on = favs.includes(b.dataset.subjectFav);
+      b.classList.toggle('is-fav', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.innerHTML = heartSVG(on);
+    });
+    renderSubjectShelves();
+  }));
+}
+function renderSubjectGrid() {
+  const grid = $('#subject-grid'), count = $('#subject-count'), clear = $('#subject-clear');
+  if (!grid) return;
+  const shown = subjectExplorer.all.filter(subjectMatches);
+  if (count) count.textContent = shown.length === subjectExplorer.all.length
+    ? subjectExplorer.all.length + ' مادة متاحة'
+    : 'عرض ' + shown.length + ' من ' + subjectExplorer.all.length + ' مادة';
+  if (clear) clear.hidden = !subjectExplorer.q && subjectExplorer.cat === 'all';
+  grid.innerHTML = shown.length
+    ? `<div class="subject-row" role="list" aria-label="مواد مَدار">${shown.map((x) => SubjectCard(x)).join('')}</div>`
+    : `<div class="subject-empty" role="status">
+        <b>لا توجد مواد مطابقة</b>
+        <span>جرّب كلمة بحث أخرى أو ألغِ التصفية لعرض كل المواد.</span>
+        <button type="button" class="btn" id="subject-empty-clear">إلغاء التصفية وعرض الكل</button>
+      </div>`;
+  bindSubjectCards(grid);
+  const emptyClear = $('#subject-empty-clear');
+  if (emptyClear) emptyClear.addEventListener('click', clearSubjectFilters);
+  renderSubjectShelves();
+}
+function clearSubjectFilters() {
+  subjectExplorer.q = ''; subjectExplorer.cat = 'all';
+  const input = $('#subject-search');
+  if (input) input.value = '';
+  $$('.subject-chip').forEach((c) => {
+    const on = c.dataset.subjectCat === 'all';
+    c.classList.toggle('is-active', on);
+    c.setAttribute('aria-pressed', String(on));
+  });
+  renderSubjectGrid();
+}
+function renderSubjectButtons(subjects) {
+  const box = $('#branches-box');
+  if (!box) return;
+  subjectExplorer.all = subjects;
+  if (!subjects.length) {
+    box.innerHTML = emptyState('لا توجد مواد متاحة بعد', 'ستظهر المواد هنا فور إضافتها من لوحة التحكم.');
+    return;
+  }
+  const catCount = (id) => subjects.filter((x) => subjectCategoryOf(x.name).id === id).length;
+  box.innerHTML = `
+    <div class="subject-toolbar">
+      <label class="subject-search">
+        <span class="subject-search-ic" aria-hidden="true">${icon('search', 'ico-sm')}</span>
+        <input id="subject-search" type="search" autocomplete="off" enterkeyhint="search"
+          placeholder="ابحث عن مادة… مثال: رياضيات، فرنسية، فيزياء"
+          aria-label="ابحث عن مادة بالاسم" value="${esc(subjectExplorer.q)}">
+      </label>
+      <span class="subject-count" id="subject-count" role="status"></span>
+      <button type="button" class="subject-clear" id="subject-clear" hidden>إلغاء التصفية ✕</button>
+    </div>
+    <div class="subject-chips" role="group" aria-label="تصفية المواد حسب التصنيف">
+      <button type="button" class="subject-chip${subjectExplorer.cat === 'all' ? ' is-active' : ''}"
+        data-subject-cat="all" aria-pressed="${subjectExplorer.cat === 'all'}">كل المواد <b>${subjects.length}</b></button>
+      ${SUBJECT_CATEGORIES.map((c) => `
+      <button type="button" class="subject-chip${subjectExplorer.cat === c.id ? ' is-active' : ''}"
+        data-subject-cat="${c.id}" aria-pressed="${subjectExplorer.cat === c.id}"
+        style="--subj-tint:${c.tint};--subj-accent:${c.accent}">${esc(c.label)} <b>${catCount(c.id)}</b></button>`).join('')}
+    </div>
+    <div id="subject-shelves"></div>
+    <div id="subject-grid"></div>`;
+  const input = $('#subject-search');
+  input.addEventListener('input', () => { subjectExplorer.q = input.value; renderSubjectGrid(); });
+  $$('.subject-chip', box).forEach((chip) => chip.addEventListener('click', () => {
+    subjectExplorer.cat = chip.dataset.subjectCat;
+    $$('.subject-chip', box).forEach((c) => {
+      const on = c === chip;
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    renderSubjectGrid();
+  }));
+  $('#subject-clear').addEventListener('click', clearSubjectFilters);
+  renderSubjectGrid();
 }
 
 /* خيارات المادة لمرحلة: من قاعدة البيانات إن توفرت، وإلا من

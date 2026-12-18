@@ -5,8 +5,8 @@
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0F2A44" />
-<title>مكتبة ماز | MAZ LIBRARY — متجر الأدوات المدرسية والطباعة والألعاب والإلكترونيات داخل مَدار</title>
-<meta name="description" content="مكتبة ماز — متجر داخل منصة مَدار: أدوات مدرسية وقرطاسية، طباعة وتصوير وتجليد، طباعة مخصصة وهدايا، هدايا دعائية، دروع وأوشحة وشهادات، زي وشنط، ألعاب وإلكترونيات وبلايستيشن ولابتوب وإكسسوارات موبايل، وطباعة ذاتية تحددها بنفسك وتوصلك. التغطية التجريبية: ههيا وأبو كبير والزقازيق. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب." />
+<title>مكتبة ماز | MAZ LIBRARY — متجر المستلزمات المدرسية والفنون والهدايا والإلكترونيات داخل مَدار</title>
+<meta name="description" content="مكتبة ماز — متجر داخل منصة مَدار: مستلزمات مدرسية وتعليمية، إلكترونيات وألعاب، حرف وهوايات، لوازم مكتب، أدوات هندسية، مستلزمات فنون، هدايا ودروع، مستلزمات أطفال، منتجات ورقية وكشاكيل، سبورات، زي وشنط، طباعة وتجليد، وطباعة ذاتية تحددها بنفسك وتوصلك. التغطية التجريبية: ههيا وأبو كبير والزقازيق. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب." />
 <link rel="canonical" href="https://al-manssa.vercel.app/maz-library" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="مكتبة ماز | MAZ LIBRARY" />
@@ -40,10 +40,11 @@
       </span>
       <span class="mz-brand-words"><b>مكتبة ماز</b><small dir="ltr">MAZ LIBRARY</small></span>
     </a>
+    <span class="mz-theme-host" aria-label="الوضع الفاتح والداكن"></span>
 
     <form class="mz-search" id="mz-search-form" role="search">
       <label class="mz-sr" for="mz-search">ابحث في مكتبة ماز</label>
-      <input id="mz-search" type="search" placeholder="ابحث عن كراسة، شنطة، بلايستيشن، لابتوب، طباعة ذاتية…" autocomplete="off" />
+      <input id="mz-search" type="search" placeholder="ابحث عن كراسة، ألوان، سبورة، بلايستيشن، هدايا، طباعة ذاتية…" autocomplete="off" />
       <button type="submit" aria-label="بحث">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <span>بحث</span>
@@ -51,13 +52,27 @@
     </form>
 
     <div class="mz-header-actions">
+      <button type="button" class="mz-mega-btn" id="mz-mega-btn" aria-expanded="false" aria-controls="mz-mega">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>تسوق بالأقسام</span>
+      </button>
       <a class="mz-head-link mz-back" href="/" aria-label="الرجوع لمنصة مَدار الرئيسية">← الرجوع لمنصة مَدار</a>
       <a class="mz-head-link" href="#my-orders">طلباتي</a>
+      <a class="mz-lemon-spot" href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener" aria-label="ليمون دليفري — تطبيق التوصيل">
+        <svg class="mz-lemon-mark mz-lemon-mark-spot" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#C8F169"/><circle cx="32" cy="32" r="21" fill="#F7F5E9"/><path d="M32 32 32 13M32 32 48 22M32 32 48 42M32 32 32 51M32 32 16 42M32 32 16 22" stroke="#4D9B69" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#F4C94E"/><path d="M40 6c4-3 9-3 13 0-2 4-6 6-11 5" fill="#4D9B69"/></svg>
+        <span>ليمون دليفري</span>
+      </a>
       <button type="button" class="mz-cart-btn" id="mz-cart-btn" aria-label="فتح سلة التسوق">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="10" cy="21" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>
         <span class="mz-cart-label">السلة</span>
         <span class="mz-cart-count" id="mz-cart-count" hidden>0</span>
       </button>
+    </div>
+  </div>
+  <div class="mz-mega" id="mz-mega" hidden aria-label="قائمة التسوق بالأقسام">
+    <div class="mz-mega-in">
+      <p class="mz-mega-title">تسوق بالأقسام — اختر قسمًا ثم فرعًا</p>
+      <div class="mz-mega-list" id="mz-mega-list"></div>
     </div>
   </div>
   <nav class="mz-catnav" id="mz-catnav" aria-label="أقسام المتجر الرئيسية"></nav>
@@ -70,7 +85,7 @@
       <div class="mz-hero-copy">
         <span class="mz-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> متجر مكتبة ماز داخل منظومة مَدار | MADAR</span>
         <h1 id="mz-hero-title">كل اللي الطالب يحتاجه… <span class="mz-hl">من متجر واحد</span></h1>
-        <p class="mz-lead">أدوات مدرسية وقرطاسية، طباعة وهدايا مخصصة، دروع وأوشحة، زي وشنط، ألعاب وإلكترونيات وبلايستيشن ولابتوب — وطباعة ذاتية تحددها بنفسك وتوصلك. تسوّق وضيف للسلة واطلب من داخل مَدار بدل ما تنزل تدور بره.</p>
+        <p class="mz-lead">مستلزمات مدرسية وتعليمية، فنون وحرف، هدايا ودروع، مستلزمات أطفال، سبورات وكشاكيل، إلكترونيات وألعاب وبلايستيشن ولابتوب — وطباعة ذاتية تحددها بنفسك وتوصلك. تسوّق وضيف للسلة واطلب من داخل مَدار بدل ما تنزل تدور بره.</p>
         <div class="mz-hero-actions">
           <a class="mz-btn mz-btn-primary" href="#shop">تسوّق الآن</a>
           <a class="mz-btn mz-btn-ghost" href="#hot">الأكثر طلبًا</a>

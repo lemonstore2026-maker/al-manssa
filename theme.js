@@ -58,6 +58,7 @@
     '.ps-topbar .ps-actions',
     '.pc-header-in',
     '.podcast-header',
+    '.mz-theme-host',
     '.mz-header-actions'
   ];
 
