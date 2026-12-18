@@ -1893,3 +1893,43 @@ html[data-theme="dark"] .story-step.is-active .story-node{background:#E9B85B;bor
  .story-node{top:50%;transform:translateY(-50%)}
  .story-step.is-active .story-node{transform:translateY(-50%) scale(1.18)}
 }
+
+/* Entry cards premium icon animation (2026-12-18) */
+.maz-entry-ic{width:124px;height:124px;position:relative;transition:transform .45s cubic-bezier(.2,.8,.25,1),box-shadow .45s}
+.maz-entry-ic svg{width:98px;height:98px;overflow:visible}
+.maz-entry-ic-platform{box-shadow:0 0 0 0 rgba(18,175,165,.0),0 14px 30px rgba(7,94,99,.14)}
+.maz-entry-ic-store{box-shadow:0 14px 30px rgba(180,140,0,.16)}
+.maz-entry-card:focus-visible{outline:3px solid #12AFA5;outline-offset:3px}
+.maz-entry-store:focus-visible{outline-color:#B48C00}
+.maz-entry-card:hover .maz-entry-ic,.maz-entry-card:focus-visible .maz-entry-ic{transform:translateY(-6px) scale(1.06)}
+.maz-entry-platform:hover .maz-entry-ic-platform,.maz-entry-platform:focus-visible .maz-entry-ic-platform{box-shadow:0 0 34px rgba(18,175,165,.45),0 18px 34px rgba(7,94,99,.2)}
+.maz-entry-store:hover .maz-entry-ic-store,.maz-entry-store:focus-visible .maz-entry-ic-store{box-shadow:0 0 34px rgba(233,184,91,.55),0 18px 34px rgba(180,140,0,.22)}
+.entry-book{animation:bookFloat 4.6s ease-in-out infinite;filter:drop-shadow(0 8px 14px rgba(7,94,99,.25))}
+.book-page{transform-box:fill-box}
+.book-page-l{transform-origin:100% 50%;animation:pageL 4.6s ease-in-out infinite}
+.book-page-r{transform-origin:0% 50%;animation:pageR 4.6s ease-in-out infinite}
+.book-light{transform-box:fill-box;transform-origin:center;animation:bookLight 4.6s ease-in-out infinite}
+.book-star{transform-box:fill-box;transform-origin:center;animation:bookStar 4.6s ease-in-out infinite}
+@keyframes bookFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes pageL{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.82)}}
+@keyframes pageR{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.82)}}
+@keyframes bookLight{0%,100%{opacity:.12;transform:scale(.7)}50%{opacity:.5;transform:scale(1.25)}}
+@keyframes bookStar{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-6px) rotate(24deg)}}
+.maz-entry-platform:hover .entry-book,.maz-entry-platform:focus-visible .entry-book{animation-duration:2.2s}
+.entry-cart{filter:drop-shadow(0 8px 14px rgba(120,90,0,.25))}
+.cart-body{animation:cartMove 4.2s ease-in-out infinite}
+.cart-wheel{transform-box:fill-box;transform-origin:center;animation:wheelSpin 4.2s ease-in-out infinite}
+.cart-items{transform-box:fill-box;transform-origin:50% 100%;animation:cartItems 4.2s ease-in-out infinite}
+.cart-sparkle{transform-box:fill-box;transform-origin:center;animation:cartSparkle 4.2s ease-in-out infinite}
+@keyframes cartMove{0%,100%{transform:translateX(0)}30%{transform:translateX(5px)}65%{transform:translateX(-4px)}}
+@keyframes wheelSpin{0%,100%{transform:rotate(0deg)}30%{transform:rotate(70deg)}65%{transform:rotate(-50deg)}}
+@keyframes cartItems{0%,18%{opacity:0;transform:translateY(10px)}38%,78%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(8px)}}
+@keyframes cartSparkle{0%,55%{opacity:0;transform:scale(.4) rotate(0deg)}70%{opacity:1;transform:scale(1.15) rotate(35deg)}88%,100%{opacity:0;transform:scale(.5) rotate(60deg)}}
+.maz-entry-store:hover .cart-body,.maz-entry-store:focus-visible .cart-body{animation-duration:2s}
+html[data-theme="dark"] .maz-entry-ic-platform{background:#10303A}
+@media (max-width:640px){.maz-entry-ic{width:98px;height:98px}.maz-entry-ic svg{width:76px;height:76px}}
+@media (prefers-reduced-motion:reduce){.entry-book,.book-page-l,.book-page-r,.book-light,.book-star,.cart-body,.cart-wheel,.cart-items,.cart-sparkle{animation:none!important}.cart-items{opacity:1}.maz-entry-ic{transition:none}}
+
+/* بلاطات واجهة الدخول: شبكة محتواة دايمًا من غير قص */
+.maz-front-cats{grid-template-columns:repeat(9,minmax(0,1fr))}
+@media (max-width:900px){.maz-front-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}

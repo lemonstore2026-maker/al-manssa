@@ -545,3 +545,24 @@ html[data-theme="dark"] .mz-mega-head.mz-row{background:#162E3D;color:#EAF3F6;bo
 .mz-promo-art .mz-visual{border-radius:11px}
 .mz-cart-thumb .mz-visual{border-radius:10px}
 .mz-related-item .mz-visual{border-radius:10px}
+
+/* ---------- بلاطات الأقسام محتواة بالصفحة: لا قص ولا تمرير (طلب محمود 2026-12-18) ---------- */
+.mz-catnav{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:.4rem;overflow:visible;
+  padding:.65rem 1rem .75rem}
+.mz-catnav button.mz-cat-tile{min-width:0;min-height:78px;gap:.3rem;border-radius:15px;
+  padding:.55rem .15rem .5rem;font-size:clamp(.62rem,.82vw,.76rem);line-height:1.35}
+.mz-catnav button.mz-cat-tile>span:last-child{max-width:100%;overflow-wrap:break-word}
+.mz-cat-ic svg{width:clamp(20px,1.9vw,26px);height:clamp(20px,1.9vw,26px)}
+@media (max-width:1100px){
+  .mz-catnav{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .mz-catnav button.mz-cat-tile{font-size:.76rem;min-height:82px;padding:.6rem .25rem .55rem}
+  .mz-cat-ic svg{width:26px;height:26px}
+}
+@media (max-width:700px){
+  .mz-catnav{grid-template-columns:repeat(5,minmax(0,1fr));gap:.45rem;padding-inline:.7rem}
+}
+@media (max-width:480px){
+  .mz-catnav{grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+  .mz-catnav button.mz-cat-tile{min-height:86px;font-size:.8rem;border-radius:16px}
+  .mz-cat-ic svg{width:28px;height:28px}
+}
