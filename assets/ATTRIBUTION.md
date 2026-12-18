@@ -110,3 +110,12 @@ converted to WebP ~600px wide. Source page per file:
 - `products/easel.webp` — حامل لوحات وعرض (p-easel) — https://images.pexels.com/photos/1639625/pexels-photo-1639625.jpeg?auto=compress&cs=tinysrgb&dpr=2&w=500
 - `products/whiteboard-markers.webp` — أقلام سبورة وممحاة ومغناطيس (p-boardmarkers) — https://theartofeducation.edu/page/104/?s=One
 - `products/flyers.webp` — فلاير وبروشور دعائي (p-flyer) — https://www.pexels.com/search/vijay/
+
+## هوية مكتبة ماز الرسمية (2026-12-18)
+ملفات الشعار من حزمة الهوية التي أرسلها محمود (files_0_z5ni.zip — دليل الهوية البصرية MAZ V1.0 + MAZ_Brand_Package)، ثُبّتت كما هي دون إعادة رسم:
+- assets/logo/maz-horizontal-color.svg ← 01_الشعارات_Logos/horizontal/MAZ-horizontal-color.svg
+- assets/logo/maz-horizontal-white.svg ← horizontal/MAZ-horizontal-white-mono.svg
+- assets/logo/maz-mark-color.svg ← mark/MAZ-mark-color.svg
+- assets/logo/maz-small-color.svg ← small/MAZ-small-color.svg
+- assets/logo/maz-stacked-color.svg ← stacked/MAZ-stacked-color.svg
+الألوان: كحلي عميق #142B4A، أزرق حيوي #246BFD، أصفر دافئ #F6C945، أبيض رمادي #F4F6F8. الخط: Cairo (عربي) + Montserrat (إنجليزي/أرقام).
