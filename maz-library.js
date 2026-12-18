@@ -418,6 +418,11 @@
   }
 
   /* ================= بطاقة منتج ================= */
+  function priceLabel(p) {
+    return (p.price != null && p.price !== '')
+      ? Number(p.price).toLocaleString('ar-EG') + ' ج.م'
+      : 'يحدد بعد تأكيد تفاصيل الطلب';
+  }
   function badge(p) {
     var b = '<span class="mz-badge mz-badge-' + p.type + '">' + TYPE_LABEL[p.type] + '</span>';
     if (p.hot) b += '<span class="mz-badge mz-badge-hot">مختارات ماز</span>';
@@ -434,7 +439,7 @@
       '<small class="mz-card-code" dir="ltr">' + p.code + '</small>' +
       '<h3><button type="button" class="mz-card-name" data-quick="' + p.id + '">' + esc(p.name) + '</button></h3>' +
       '<p>' + esc(p.desc) + '</p>' +
-      '<div class="mz-price"><span class="mz-price-label">السعر</span><b>يحدد بعد تأكيد تفاصيل الطلب</b></div>' +
+      '<div class="mz-price"><span class="mz-price-label">السعر</span><b>' + esc(priceLabel(p)) + '</b></div>' +
       '<div class="mz-card-foot">' +
       (p.selfprint
         ? '<button type="button" class="mz-add-btn" data-configure="' + esc(p.selfprint) + '">هيئ طباعتك بنفسك ←</button>'
@@ -477,6 +482,7 @@
   function filtered() {
     var q = norm(state.q);
     var list = PRODUCTS.filter(function (p) {
+      if (p.hidden) return false;
       if (state.cat !== 'all' && p.cat !== state.cat) return false;
       if (state.sub !== 'all' && p.sub !== state.sub) return false;
       if (state.type !== 'all' && p.type !== state.type) return false;
@@ -837,7 +843,7 @@
       '<small class="mz-card-code" dir="ltr">' + p.code + '</small>' +
       '<h2 id="mz-modal-title">' + esc(p.name) + '</h2><p>' + esc(p.desc) + '</p>' +
       '<p class="mz-modal-type">' + TYPE_LONG[p.type] + '.</p>' +
-      '<div class="mz-price mz-price-lg"><span class="mz-price-label">السعر</span><b>يحدد بعد تأكيد تفاصيل الطلب</b><small>يوصلك السعر النهائي للتأكيد قبل أي تنفيذ — لا سعر وهمي</small></div>' +
+      '<div class="mz-price mz-price-lg"><span class="mz-price-label">السعر</span><b>' + esc(priceLabel(p)) + '</b><small>' + (p.price != null ? 'السعر النهائي والتوصيل يتأكدان معاك قبل أي تنفيذ' : 'يوصلك السعر النهائي للتأكيد قبل أي تنفيذ — لا سعر وهمي') + '</small></div>' +
       (p.variants.length ? '<div class="mz-field"><label for="mz-variant">اختر البند التفصيلي (' + p.variants.length + ' بند)</label>' +
         '<select id="mz-variant"><option value="">— اختر الخامة / المقاس / اللون —</option>' + variantOpts + '</select>' +
         '<small id="mz-variant-note"></small></div>' : '') +
@@ -872,7 +878,7 @@
     var varSel = $('#mz-variant');
     if (varSel) varSel.addEventListener('change', function () {
       var v = p.variants.filter(function (x) { return x.code === varSel.value; })[0];
-      $('#mz-variant-note').textContent = v ? ('كود البند: ' + v.code + (v.unit ? ' · الوحدة: ' + v.unit : '') + (v.note ? ' · ' + v.note : '')) : '';
+      $('#mz-variant-note').textContent = v ? ('كود البند: ' + v.code + (v.unit ? ' · الوحدة: ' + v.unit : '') + (v.price != null ? ' · السعر: ' + Number(v.price).toLocaleString('ar-EG') + ' ج.م' : '') + (v.stock != null ? (v.stock > 0 ? ' · متاح' : ' · غير متاح حاليًا') : '') + (v.note ? ' · ' + v.note : '')) : '';
     });
     function collectDetails() {
       var parts = [];
@@ -1052,6 +1058,107 @@
       'تنبيه: لا تتحرك قبل تأكيد الإدارة للطلب والسعر النهائي.');
     return lines.join('\n');
   }
+
+  /* ================= قاعدة البيانات (Supabase) مع fallback محلي صادق =================
+     لو جداول مكتبة ماز لسه ما اتشغلتش، الكتالوج المحلي والطلب المحلي
+     والواتساب اليدوي يفضلوا شغالين زي ما هما من غير ما الطلب يضيع. */
+  var mazDb = null, mazDbReady = false;
+  try {
+    var cfg = window.AL_MANSSA_CONFIG || {};
+    if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.MadarAuth) mazDb = window.MadarAuth.createClient();
+  } catch (e) { mazDb = null; }
+  function hydrateCatalog() {
+    if (!mazDb) return;
+    mazDb.from('maz_products')
+      .select('id,code,category_id,subcategory,name_ar,description_ar,product_type,price_egp,is_featured')
+      .eq('is_published', true)
+      .then(function (res) {
+        if (res.error || !res.data || !res.data.length) return; /* fallback: المحلي كما هو */
+        var seen = {};
+        res.data.forEach(function (row) {
+          seen[row.id] = true;
+          var p = prodById(row.id);
+          if (!p) {
+            if (!catById(row.category_id)) return;
+            p = { id: row.id, cat: row.category_id, sub: row.subcategory || '', name: row.name_ar,
+              desc: row.description_ar || '', type: row.product_type, art: 'notebook',
+              c: ['#142B4A', '#F6C945'], variants: [] };
+            PRODUCTS.push(p);
+          }
+          p.code = row.code || p.code;
+          p.name = row.name_ar || p.name;
+          p.desc = row.description_ar || p.desc;
+          p.sub = row.subcategory || p.sub;
+          p.type = row.product_type || p.type;
+          p.price = row.price_egp;
+          p.hot = !!row.is_featured || p.hot;
+          p.hidden = false;
+        });
+        PRODUCTS.forEach(function (p) { if (!seen[p.id]) p.hidden = true; });
+        mazDbReady = true;
+        return mazDb.from('maz_product_variants')
+          .select('product_id,code,name_ar,unit_ar,note_ar,price_egp,stock_qty,sort_order')
+          .order('sort_order');
+      })
+      .then(function (res) {
+        if (!res || res.error || !res.data) return;
+        var byCode = {};
+        PRODUCTS.forEach(function (p) { p.variants.forEach(function (v) { byCode[v.code] = v; }); });
+        res.data.forEach(function (row) {
+          var v = byCode[row.code];
+          if (v) { v.price = row.price_egp; v.stock = row.stock_qty; return; }
+          var p = prodById(row.product_id);
+          if (p) p.variants.push({ code: row.code, name: row.name_ar, unit: row.unit_ar || '',
+            note: row.note_ar || '', price: row.price_egp, stock: row.stock_qty });
+        });
+      })
+      .then(function () { if (mazDbReady) { renderShop(); renderHot(); renderFavorites(); } })
+      .catch(function () { /* fallback صامت: الكتالوج المحلي */ });
+  }
+  function variantCodeOf(item) {
+    var m = /\[([A-Z0-9-]+-V\d+)\]/.exec(item.details || '');
+    return m ? m[1] : null;
+  }
+  /* تسجيل الطلب في قاعدة البيانات كـ«جديد» بلا إجمالي/دفع مؤكد.
+     يرجع Promise<boolean> — الفشل لا يضيّع الطلب (محلي + واتساب). */
+  function submitOrderToDb(order) {
+    if (!mazDb) return Promise.resolve(false);
+    var row = {
+      id: order.id, customer_name: order.name, phone_whatsapp: order.phone,
+      city: order.city, delivery_method: order.deliveryMethod,
+      address_text: order.address || null, status: 'new',
+      payment_method: order.items.some(function (i) { return i.type === 'custom'; }) ? 'deposit' : 'cod',
+      payment_confirmed: false,
+      notes: [order.details, order.fileName ? 'ملف عند العميل: ' + order.fileName + ' (يُرسل واتساب)' : '']
+        .filter(Boolean).join(' · ') || null
+    };
+    return mazDb.from('maz_orders').insert(row).then(function (res) {
+      if (res.error) return false;
+      var items = order.items.map(function (i) {
+        var p = i.id && prodById(i.id) ? i.id : null;
+        return { order_id: order.id, product_id: p, product_code: i.code || null,
+          variant_code: variantCodeOf(i), name_snapshot: i.name,
+          item_type: i.type, qty: i.qty, unit_price_egp: null,
+          details: { cat: i.cat, catName: i.catName, sub: i.sub || '', text: i.details || '' } };
+      });
+      return mazDb.from('maz_order_items').insert(items).then(function (r2) {
+        if (r2.error) return false;
+        var extra = [];
+        order.items.forEach(function (i) {
+          if (i.cat === 'printing' || i.cat === 'selfprint')
+            extra.push(mazDb.from('maz_print_requests').insert(
+              { order_id: order.id, status: 'new', specs: { name: i.name, code: i.code || null, qty: i.qty, text: i.details || '' } }));
+          if (i.type === 'custom')
+            extra.push(mazDb.from('maz_custom_requests').insert(
+              { order_id: order.id, product_id: (i.id && prodById(i.id)) ? i.id : null,
+                approved_by_customer: false,
+                customization: { name: i.name, code: i.code || null, qty: i.qty, text: i.details || '' } }));
+        });
+        return Promise.all(extra).then(function () { return true; }, function () { return true; });
+      });
+    }).catch(function () { return false; });
+  }
+
   function initForm() {
     var fileInput = $('#mz-file');
     function syncMethod() {
@@ -1108,6 +1215,15 @@
       orders.push(order); save('maz-orders', orders);
       cart = []; save('maz-cart', cart);
       renderCart(); renderOrders();
+      submitOrderToDb(order).then(function (saved) {
+        order.dbSaved = saved;
+        order.status = saved ? 'جديد — وصل للإدارة' : 'بانتظار التأكيد';
+        save('maz-orders', orders); renderOrders();
+        var note = document.getElementById('mz-db-note');
+        if (note) note.innerHTML = saved
+          ? 'طلبك <b>اتسجل في إدارة مكتبة ماز</b> برقمه وحالته «جديد»، ولسه ابعت رسالة الواتساب الجاهزة عشان التأكيد يمشي أسرع.'
+          : 'طلبك محفوظ على جهازك بحالة <b>«بانتظار التأكيد»</b>، ولسه ما وصلش للإدارة — ابعت الرسالة الجاهزة دي واتساب بنفسك عشان يبدأ التأكيد.';
+      });
 
       var msg = orderMessage(order);
       var hasCustom = order.items.some(function (i) { return i.type === 'custom'; });
@@ -1115,7 +1231,7 @@
       box.hidden = false;
       box.innerHTML =
         '<h3>طلبك اتجهز يا ' + esc(name.split(' ')[0]) + ' — رقم ' + esc(order.id) + '</h3>' +
-        '<p>طلبك محفوظ على جهازك بحالة <b>«بانتظار التأكيد»</b>، ولسه ما وصلش للإدارة. ' +
+        '<p id="mz-db-note">طلبك اتجهز ومحفوظ على جهازك، وبيتسجل في الإدارة دلوقتي… ' +
         'ابعت الرسالة الجاهزة دي واتساب بنفسك عشان يبدأ التأكيد' +
         (hasCustom ? '، والمقدم للبنود المخصصة هيتحدد معاك عند تأكيد الطلب' : '') +
         '. السعر النهائي يتأكد معاك قبل أي تنفيذ، ولا يُرسل أي شيء تلقائيًا.</p>' +
@@ -1371,6 +1487,7 @@
     renderShop();
     renderCart();
     renderOrders();
+    hydrateCatalog();
     initForm();
     initSelfPrint();
     initMega();

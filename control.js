@@ -293,6 +293,7 @@ const NAV_GROUPS = [
   ]],
   ['مكتبة ماز', [
     ['maz-orders', 'maz', 'طلبات مكتبة ماز', 'maz-orders'],
+    ['maz-products', 'maz', 'منتجات مكتبة ماز', 'maz-products'],
   ]],
   ['التقارير', [
     ['reports', 'reports', 'تقارير أولياء الأمور', 'reports'],
@@ -309,7 +310,7 @@ const VIEW_TITLE = {
   home: 'لوحة المعلومات', requests: 'طلبات التسجيل', students: 'الطلاب والمجموعات',
   subjects: 'المواد الدراسية', teachers: 'المدرسون', attendance: 'الحضور والغياب',
   reports: 'تقارير أولياء الأمور', finance: 'الإدارة المالية', account: 'الحساب والصلاحيات',
-  'platform-subs': 'اشتراكات المنصة', library: 'مكتبة مَدار للمادة العلمية', 'maz-orders': 'طلبات مكتبة ماز',
+  'platform-subs': 'اشتراكات المنصة', library: 'مكتبة مَدار للمادة العلمية', 'maz-orders': 'طلبات مكتبة ماز', 'maz-products': 'منتجات مكتبة ماز',
 };
 const activeNav = () => NAV_FLAT.find((n) => n.key === state.navKey) || NAV_FLAT[0];
 
@@ -532,7 +533,8 @@ async function renderView() {
         : window.MadarPlatformSubs.renderTeacher(root);
     }
     if (state.view === 'library') return window.MadarPlatformSubs.renderLibrary(root);
-    if (state.view === 'maz-orders') return viewMazOrders(root);
+    if (state.view === 'maz-orders') return await viewMazOrders(root);
+    if (state.view === 'maz-products') return await viewMazProducts(root);
     return viewHome(root);
   } catch (err) {
     root.innerHTML = emptyHTML('تعذّر تحميل هذا القسم', 'تحقق من الاتصال ثم اضغط «تحديث».');
@@ -566,13 +568,13 @@ function mazDeliveryTask(o) {
     'تنبيه: لا تتحرك قبل تأكيد الإدارة للطلب والسعر النهائي.');
   return lines.join('\n');
 }
-function viewMazOrders(root) {
+function viewMazOrdersLocal(root, banner) {
   let orders = [];
   try { orders = JSON.parse(localStorage.getItem('maz-orders')) || []; } catch (e) { orders = []; }
   const typeLabel = { ready: 'جاهز — دفع عند الاستلام', custom: 'مخصص — مقدم يحدد عند تأكيد الطلب', service: 'خدمة بالطلب' };
   const saveOrders = () => { try { localStorage.setItem('maz-orders', JSON.stringify(orders)); } catch (e) {} };
   root.innerHTML = viewHead('طلبات مكتبة ماز',
-    'طلبات محفوظة محليًا على هذا الجهاز فقط — قاعدة بيانات الطلبات لم تُربط بعد، فطلبات العملاء تصل حاليًا برسالة واتساب يرسلها العميل بنفسه. التوصيل بواسطة ليمون دليفري: مهمة الكابتن تُولد هنا وتُرسل يدويًا بعد تأكيد الطلب والسعر، وحالة التوصيل محلية على هذا الجهاز حتى ربط قاعدة البيانات. فلوس المكتبة منفصلة عن اشتراكات المنصة ومصاريف المجموعات.') +
+    (banner || 'طلبات محفوظة محليًا على هذا الجهاز فقط — قاعدة بيانات الطلبات لم تُربط بعد، فطلبات العملاء تصل حاليًا برسالة واتساب يرسلها العميل بنفسه.') + ' التوصيل بواسطة ليمون دليفري: مهمة الكابتن تُولد هنا وتُرسل يدويًا بعد تأكيد الطلب والسعر، وحالة التوصيل محلية على هذا الجهاز حتى ربط قاعدة البيانات. فلوس المكتبة منفصلة عن اشتراكات المنصة ومصاريف المجموعات.') +
     (orders.length
       ? orders.map((o, idx) => ({ o, idx })).reverse().map(({ o, idx }) => {
           const isPickup = o.deliveryMethod === 'pickup';
@@ -633,6 +635,162 @@ function viewMazOrders(root) {
       saveOrders();
     });
   });
+}
+
+
+/* ---------- مكتبة ماز: إدارة قاعدة البيانات (مدير فقط) ---------- */
+const MAZ_STATUS = { new: 'جديد', reviewing: 'قيد المراجعة', awaiting_customer: 'بانتظار تأكيد العميل',
+  approved: 'معتمد', in_production: 'قيد التنفيذ', ready: 'جاهز للاستلام', delivered: 'تم التسليم', cancelled: 'ملغي' };
+const mazDbMissing = (root, what) => {
+  root.innerHTML = viewHead(what, '') + emptyHTML('قاعدة بيانات مكتبة ماز لسه ما اتشغلتش',
+    'شغّل ملف supabase/maz-library-install.sql مرة واحدة في محرر SQL بتاع Supabase مَدار، وبعدها حدّث الصفحة دي وهتلاقي الكتالوج والطلبات هنا. لحد وقتها المتجر شغال بالكتالوج المحلي والطلبات بتوصلك واتساب يدوي.') +
+    '<p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/maz-library">فتح صفحة مكتبة ماز</a></p>';
+};
+async function viewMazOrders(root) {
+  if (!isAdmin()) { root.innerHTML = viewHead('طلبات مكتبة ماز', '') + emptyHTML('للمدير فقط', 'إدارة مكتبة ماز متاحة لحساب مدير مَدار بس.'); return; }
+  if (!sb) return viewMazOrdersLocal(root);
+  const { data: orders, error } = await sb.from('maz_orders').select('*').order('created_at', { ascending: false }).limit(200);
+  if (error) return viewMazOrdersLocal(root,
+    'جداول مكتبة ماز لسه ما اتشغلتش على Supabase (ملف supabase/maz-library-install.sql جاهز للصق مرة واحدة) — المعروض تحت طلبات هذا الجهاز المحلية، وطلبات العملاء تصل واتساب يدوي لحد التشغيل.');
+  const ids = orders.map((o) => o.id);
+  let items = [];
+  if (ids.length) {
+    const r = await sb.from('maz_order_items').select('*').in('order_id', ids);
+    if (!r.error) items = r.data || [];
+  }
+  const byOrder = {};
+  items.forEach((i) => { (byOrder[i.order_id] = byOrder[i.order_id] || []).push(i); });
+  const count = (s) => orders.filter((o) => o.status === s).length;
+  const typeLabel = { ready: 'جاهز — دفع عند الاستلام', custom: 'مخصص — بمقدم', service: 'خدمة بالطلب' };
+  root.innerHTML = viewHead('طلبات مكتبة ماز',
+    'طلبات واردة من قاعدة البيانات — غيّر الحالة من هنا، والسعر النهائي والمقدم يتأكدان مع العميل واتساب قبل التنفيذ. فلوس المكتبة منفصلة عن اشتراكات المنصة ومصاريف المجموعات.') +
+    `<div class="stats">
+      <div class="stat"><b>${orders.length}</b><span>إجمالي الطلبات</span></div>
+      <div class="stat${count('new') ? ' alert' : ''}"><b>${count('new')}</b><span>جديد</span></div>
+      <div class="stat"><b>${count('in_production') + count('approved')}</b><span>معتمد / قيد التنفيذ</span></div>
+      <div class="stat"><b>${count('ready')}</b><span>جاهز للاستلام</span></div>
+      <div class="stat"><b>${count('delivered')}</b><span>تم التسليم</span></div>
+    </div>` +
+    (orders.length ? orders.map((o) => {
+      const localShape = { id: o.id, name: o.customer_name, phone: o.phone_whatsapp, city: o.city,
+        address: o.address_text || '', details: o.notes || '', deliveryMethod: o.delivery_method,
+        items: (byOrder[o.id] || []).map((i) => ({ name: i.name_snapshot, qty: i.qty,
+          catName: (i.details && i.details.catName) || '', details: (i.details && i.details.text) || '' })) };
+      const task = mazDeliveryTask(localShape);
+      return `<article class="card maz-order-admin">
+        <div class="maz-order-admin-head"><b>طلب ${esc(o.id)}</b>
+          <span class="chip ${o.status === 'new' ? 'warn' : o.status === 'delivered' ? 'green' : ''}">${esc(MAZ_STATUS[o.status] || o.status)}</span>
+          <span class="chip lemon">${esc(mazMethodLabel(localShape))}</span>
+          <span class="muted">${esc(o.customer_name)} · ${esc(o.phone_whatsapp)} · ${esc(o.city)} · ${esc(fmtDate(o.created_at))}</span></div>
+        ${o.address_text ? `<p class="muted">العنوان التفصيلي: ${esc(o.address_text)}</p>` : ''}
+        <ul>${(byOrder[o.id] || []).map((i) => `<li>${esc(i.name_snapshot)}${i.product_code ? ` <span dir="ltr">[${esc(i.variant_code || i.product_code)}]</span>` : ''} × ${esc(i.qty)} (${esc(typeLabel[i.item_type] || '')})${i.details && i.details.text ? `<br /><small>${esc(i.details.text)}</small>` : ''}</li>`).join('') || '<li>لا بنود مسجلة</li>'}</ul>
+        ${o.notes ? `<p class="muted">ملاحظات: ${esc(o.notes)}</p>` : ''}
+        <div class="maz-lemon-actions">
+          <label>حالة الطلب:
+            <select data-maz-status="${esc(o.id)}" aria-label="حالة طلب ${esc(o.id)}">
+              ${Object.entries(MAZ_STATUS).map(([v, l]) => `<option value="${v}"${v === o.status ? ' selected' : ''}>${l}</option>`).join('')}
+            </select></label>
+          <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${waLink(o.phone_whatsapp, 'السلام عليكم، بخصوص طلبك من مكتبة ماز رقم ' + o.id)}">واتساب للعميل</a>
+          ${o.delivery_method === 'pickup' ? '' : `<button type="button" class="btn btn-lemon btn-sm" data-maz-db-task="${esc(o.id)}">مهمة توصيل ليمون دليفري — انسخ</button>`}
+        </div>
+        ${o.delivery_method === 'pickup' ? '' : `<div class="maz-lemon-task-text" hidden id="task-${esc(o.id)}">${esc(task)}</div>`}
+      </article>`;
+    }).join('')
+      : emptyHTML('لا طلبات واردة بعد', 'أول طلب يتعمل من صفحة مكتبة ماز هيظهر هنا بحالة «جديد».')) +
+    '<p style="margin-top:1rem"><a class="btn btn-outline btn-sm" href="/maz-library">فتح صفحة مكتبة ماز</a></p>';
+  root.querySelectorAll('[data-maz-status]').forEach((sel) => {
+    sel.addEventListener('change', async () => {
+      const { error: e2 } = await sb.from('maz_orders')
+        .update({ status: sel.value, updated_at: new Date().toISOString() }).eq('id', sel.dataset.mazStatus);
+      if (e2) { toastErr('تعذّر تغيير الحالة', e2); return; }
+      toastOk('اتحدثت حالة الطلب');
+      viewMazOrders(root);
+    });
+  });
+  root.querySelectorAll('[data-maz-db-task]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const el = document.getElementById('task-' + b.dataset.mazDbTask);
+      if (el) { el.hidden = false; }
+      const done = () => { b.textContent = 'اتنسخت المهمة — ابعتها للكابتن بعد التأكيد'; };
+      if (navigator.clipboard && el) navigator.clipboard.writeText(el.textContent).then(done, () => {});
+    });
+  });
+}
+async function viewMazProducts(root) {
+  if (!isAdmin()) { root.innerHTML = viewHead('منتجات مكتبة ماز', '') + emptyHTML('للمدير فقط', 'إدارة مكتبة ماز متاحة لحساب مدير مَدار بس.'); return; }
+  if (!sb) return mazDbMissing(root, 'منتجات مكتبة ماز');
+  const [{ data: products, error }, { data: variants }] = await Promise.all([
+    sb.from('maz_products').select('*').order('code'),
+    sb.from('maz_product_variants').select('*').order('sort_order'),
+  ]);
+  if (error) return mazDbMissing(root, 'منتجات مكتبة ماز');
+  const byProduct = {};
+  (variants || []).forEach((v) => { (byProduct[v.product_id] = byProduct[v.product_id] || []).push(v); });
+  const priced = products.filter((p) => p.price_egp != null).length;
+  const stocked = (variants || []).filter((v) => v.stock_qty != null).length;
+  root.innerHTML = viewHead('منتجات مكتبة ماز',
+    'السعر والمخزون الفاضيين يفضلوا «يحدد بعد تأكيد تفاصيل الطلب» في المتجر لحد ما تدخلهم هنا. إلغاء «منشور» يخفي المنتج من المتجر.') +
+    `<div class="stats">
+      <div class="stat"><b>${products.length}</b><span>منتج</span></div>
+      <div class="stat"><b>${(variants || []).length}</b><span>بند تفصيلي</span></div>
+      <div class="stat"><b>${priced}</b><span>منتج بسعر مدخل</span></div>
+      <div class="stat"><b>${stocked}</b><span>بند بمخزون مدخل</span></div>
+    </div>
+    <div class="field"><label for="maz-prod-search">ابحث بالاسم أو الكود</label>
+    <input id="maz-prod-search" type="search" placeholder="مثال: كراسات أو MAZ-PAP" /></div>
+    <div id="maz-prod-list"></div>`;
+  const list = $('#maz-prod-list', root);
+  const renderList = (q) => {
+    const needle = String(q || '').trim().toLowerCase();
+    const shown = products.filter((p) => !needle ||
+      p.name_ar.toLowerCase().includes(needle) || p.code.toLowerCase().includes(needle));
+    list.innerHTML = shown.map((p) => `
+      <article class="card maz-order-admin" data-prod="${esc(p.id)}">
+        <div class="maz-order-admin-head"><b>${esc(p.name_ar)}</b>
+          <span class="chip" dir="ltr">${esc(p.code)}</span>
+          <span class="muted">${esc(p.subcategory || '')} · ${(byProduct[p.id] || []).length} بند</span></div>
+        <div class="maz-lemon-actions">
+          <label>سعر المنتج (ج.م) <input type="number" min="0" step="0.01" data-p-price value="${p.price_egp == null ? '' : esc(p.price_egp)}" placeholder="عند التأكيد" /></label>
+          <label><input type="checkbox" data-p-published${p.is_published ? ' checked' : ''} /> منشور في المتجر</label>
+          <label><input type="checkbox" data-p-featured${p.is_featured ? ' checked' : ''} /> مختارات ماز</label>
+          <button type="button" class="btn btn-outline btn-sm" data-p-save>حفظ المنتج</button>
+        </div>
+        <details><summary>البنود التفصيلية — سعر ومخزون كل بند</summary>
+        ${(byProduct[p.id] || []).map((v) => `
+          <div class="maz-lemon-actions" data-variant="${esc(v.id)}">
+            <span dir="ltr">${esc(v.code)}</span><span>${esc(v.name_ar)}${v.unit_ar ? ' · ' + esc(v.unit_ar) : ''}</span>
+            <label>السعر <input type="number" min="0" step="0.01" data-v-price value="${v.price_egp == null ? '' : esc(v.price_egp)}" placeholder="عند التأكيد" /></label>
+            <label>المخزون <input type="number" min="0" step="1" data-v-stock value="${v.stock_qty == null ? '' : esc(v.stock_qty)}" placeholder="غير مدخل" /></label>
+            <button type="button" class="btn btn-outline btn-sm" data-v-save>حفظ البند</button>
+          </div>`).join('')}
+        </details>
+      </article>`).join('') || emptyHTML('لا منتجات مطابقة', 'جرّب اسم أو كود تاني.');
+    list.querySelectorAll('[data-p-save]').forEach((b) => b.addEventListener('click', async () => {
+      const card = b.closest('[data-prod]');
+      const price = card.querySelector('[data-p-price]').value;
+      const { error: e2 } = await sb.from('maz_products').update({
+        price_egp: price === '' ? null : Number(price),
+        is_published: card.querySelector('[data-p-published]').checked,
+        is_featured: card.querySelector('[data-p-featured]').checked,
+        updated_at: new Date().toISOString(),
+      }).eq('id', card.dataset.prod);
+      if (e2) return toastErr('تعذّر حفظ المنتج', e2);
+      toastOk('اتحفظ المنتج');
+    }));
+    list.querySelectorAll('[data-v-save]').forEach((b) => b.addEventListener('click', async () => {
+      const row = b.closest('[data-variant]');
+      const price = row.querySelector('[data-v-price]').value;
+      const stock = row.querySelector('[data-v-stock]').value;
+      const { error: e2 } = await sb.from('maz_product_variants').update({
+        price_egp: price === '' ? null : Number(price),
+        stock_qty: stock === '' ? null : parseInt(stock, 10),
+      }).eq('id', row.dataset.variant);
+      if (e2) return toastErr('تعذّر حفظ البند', e2);
+      toastOk('اتحفظ البند');
+    }));
+  };
+  renderList('');
+  $('#maz-prod-search', root).addEventListener('input', (e) => renderList(e.target.value));
 }
 
 /* ---------- الرئيسية: اختصارات سريعة ---------- */
