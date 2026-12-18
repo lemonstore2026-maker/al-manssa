@@ -8,3 +8,7 @@
   original generated illustration in the same futuristic space/orbit style
   and MADAR palette (navy, turquoise, gold). No watermark, no hotlink,
   no third-party stock image is embedded.
+
+- File: `maz-banner.webp` (+ `maz-banner-mobile.webp`)
+- Photo supplied by Mahmoud on 2026-12-18 for the MAZ Library banner
+  («كل احتياجات الطالب… توصلك لباب البيت»); compressed/resized for web only.
