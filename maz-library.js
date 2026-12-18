@@ -323,11 +323,12 @@
   }
 
   /* صورة حقيقية فوق رسم SVG الاحتياطي — لو فشل تحميل الصورة يظهر الرسم */
-  function visual(p) {
+  function visual(p, eager) {
     var img = PRODUCT_IMG[p.id];
     return '<span class="mz-visual">' + art(p.art, p.c[0], p.c[1]) +
       (img ? '<img class="mz-photo" src="/assets/products/' + img + '" alt="' + esc(p.name) +
-        '" loading="lazy" decoding="async" onerror="this.remove()" />' : '') + '</span>';
+        '" loading="' + (eager ? 'eager' : 'lazy') + '" decoding="async"' +
+        (eager ? ' fetchpriority="high"' : '') + ' onerror="this.remove()" />' : '') + '</span>';
   }
 
   /* ================= أدوات وحالة ================= */
@@ -352,7 +353,63 @@
 
   var cart = load('maz-cart', []);     /* [{id,cat,catName,sub,name,type,qty}] متوافقة مع الإدارة */
   var orders = load('maz-orders', []);
-  var state = { q: '', cat: 'all', sub: 'all', type: 'all', sort: 'featured' };
+  var state = { q: '', cat: 'all', sub: 'all', type: 'all', sort: 'featured', store: 'all' };
+  /* أكواد فريدة: MAZ-<قسم>-<رقم> ولكل متغير لاحقة V */
+  var CAT_CODE = { school:'SCH', electronics:'ELC', crafts:'CRF', office:'OFF', officeelec:'OFE',
+    engineering:'ENG', arts:'ART', gifts:'GFT', kids:'KID', paper:'PAP', boards:'BRD',
+    uniform:'UNI', printing:'PRN', selfprint:'SLF' };
+  var catSeq = {};
+  PRODUCTS.forEach(function (p) {
+    catSeq[p.cat] = (catSeq[p.cat] || 0) + 1;
+    p.code = 'MAZ-' + CAT_CODE[p.cat] + '-' + String(catSeq[p.cat]).padStart(3, '0');
+    p.variants = ((window.MAZ_VARIANTS || {})[p.id] || []).map(function (v, i) {
+      return { code: p.code + '-V' + String(i + 1).padStart(2, '0'), name: v[0], unit: v[1] || '', note: v[2] || '' };
+    });
+  });
+  /* الواجهات التجارية الأربع — كل منتج في واجهة واحدة أساسية */
+  var STOREFRONTS = [
+    { id:'store', name:'MAZ STORE', ar:'متجر المنتجات والمستلزمات', color:'#246BFD',
+      desc:'مستلزمات مدرسية ومكتبية وإلكترونيات وألعاب وهندسي وفنون وكشاكيل وزي وشنط وأطفال وسبورات.',
+      cats:['school','electronics','crafts','office','officeelec','engineering','arts','kids','paper','boards','uniform'] },
+    { id:'print', name:'MAZ PRINT', ar:'مركز الطباعة والخدمات', color:'#142B4A',
+      desc:'طباعة وتصوير وتجليد وتغليف وبوسترات وبنرات وكروت ومنشورات وتصميم طباعي وطباعة ذاتية.',
+      cats:['printing','selfprint'] },
+    { id:'gifts', name:'MAZ GIFTS', ar:'الهدايا والتخصيص', color:'#B8860B',
+      desc:'مجّات وتيشيرتات وميداليات ودروع وكؤوس وشهادات وهدايا دعائية وتغليف.',
+      cats:['gifts'] },
+    { id:'education', name:'MAZ EDUCATION', ar:'التجهيزات التعليمية', color:'#0E7C61',
+      desc:'تجهيز قوائم مدارس وباقات طلاب ومدرسين ووسائل تعليمية وأدوات هندسية ومستلزمات أنشطة.',
+      cats:[], edu:true }
+  ];
+  function storeOf(p) {
+    for (var i = 0; i < STOREFRONTS.length; i++)
+      if (STOREFRONTS[i].cats.indexOf(p.cat) !== -1) return STOREFRONTS[i].id;
+    return 'store';
+  }
+  var favorites = load('maz-favorites', []);
+  function isFav(id) { return favorites.indexOf(id) !== -1; }
+  function toggleFav(id) {
+    var i = favorites.indexOf(id);
+    if (i === -1) { favorites.push(id); toast('اتضافت للمفضلة'); }
+    else { favorites.splice(i, 1); toast('اتشالت من المفضلة'); }
+    save('maz-favorites', favorites);
+    renderFavorites(); syncFavButtons();
+  }
+  function syncFavButtons() {
+    document.querySelectorAll('[data-fav]').forEach(function (b) {
+      var on = isFav(b.dataset.fav);
+      b.classList.toggle('is-fav', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.setAttribute('aria-label', (on ? 'إزالة من المفضلة: ' : 'إضافة للمفضلة: ') + (prodById(b.dataset.fav) || {}).name);
+    });
+    var c = $('#mz-fav-count');
+    if (c) { c.hidden = !favorites.length; c.textContent = favorites.length; }
+  }
+  function favBtn(p) {
+    return '<button type="button" class="mz-fav-btn' + (isFav(p.id) ? ' is-fav' : '') + '" data-fav="' + p.id +
+      '" aria-pressed="' + isFav(p.id) + '" aria-label="إضافة للمفضلة: ' + esc(p.name) + '">' +
+      '<svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.7-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.3 3.6 3.7 6.7C19.5 16.3 12 21 12 21z" transform="scale(.92) translate(1 0)"/></svg></button>';
+  }
   var cardQty = {};
   var toastTimer = null;
   function toast(msg) {
@@ -363,7 +420,7 @@
   /* ================= بطاقة منتج ================= */
   function badge(p) {
     var b = '<span class="mz-badge mz-badge-' + p.type + '">' + TYPE_LABEL[p.type] + '</span>';
-    if (p.hot) b += '<span class="mz-badge mz-badge-hot">الأكثر طلبًا</span>';
+    if (p.hot) b += '<span class="mz-badge mz-badge-hot">مختارات ماز</span>';
     if (p.isNew) b += '<span class="mz-badge mz-badge-new">وصل حديثًا</span>';
     return b;
   }
@@ -371,12 +428,13 @@
     var qty = cardQty[p.id] || 1;
     return '<article class="mz-card" data-card="' + p.id + '">' +
       '<button type="button" class="mz-card-art" data-quick="' + p.id + '" aria-label="عرض سريع: ' + esc(p.name) + '">' +
-      visual(p) + '<span class="mz-card-badges">' + badge(p) + '</span></button>' +
+      visual(p) + '<span class="mz-card-badges">' + badge(p) + '</span></button>' + favBtn(p) +
       '<div class="mz-card-body">' +
       '<small class="mz-card-cat">' + esc(catById(p.cat).name) + ' · ' + esc(p.sub) + '</small>' +
+      '<small class="mz-card-code" dir="ltr">' + p.code + '</small>' +
       '<h3><button type="button" class="mz-card-name" data-quick="' + p.id + '">' + esc(p.name) + '</button></h3>' +
       '<p>' + esc(p.desc) + '</p>' +
-      '<div class="mz-price"><span class="mz-price-label">السعر</span><b>عند تأكيد الطلب</b></div>' +
+      '<div class="mz-price"><span class="mz-price-label">السعر</span><b>يحدد بعد تأكيد تفاصيل الطلب</b></div>' +
       '<div class="mz-card-foot">' +
       (p.selfprint
         ? '<button type="button" class="mz-add-btn" data-configure="' + esc(p.selfprint) + '">هيئ طباعتك بنفسك ←</button>'
@@ -386,6 +444,9 @@
       'أضف للسلة</button>') + '</div></div></article>';
   }
   function bindCards(root) {
+    root.querySelectorAll('[data-fav]').forEach(function (b) {
+      b.addEventListener('click', function () { toggleFav(b.dataset.fav); });
+    });
     root.querySelectorAll('[data-add]').forEach(function (b) {
       b.addEventListener('click', function () {
         addToCart(b.dataset.add, cardQty[b.dataset.add] || 1);
@@ -419,8 +480,9 @@
       if (state.cat !== 'all' && p.cat !== state.cat) return false;
       if (state.sub !== 'all' && p.sub !== state.sub) return false;
       if (state.type !== 'all' && p.type !== state.type) return false;
+      if (state.store !== 'all' && storeOf(p) !== state.store) return false;
       if (q) {
-        var hay = norm(p.name + ' ' + p.desc + ' ' + p.sub + ' ' + catById(p.cat).name + ' ' + (p.kw || ''));
+        var hay = norm(p.name + ' ' + p.desc + ' ' + p.sub + ' ' + catById(p.cat).name + ' ' + (p.kw || '') + ' ' + p.code + ' ' + p.variants.map(function (v) { return v.code + ' ' + v.name; }).join(' '));
         if (!q.split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; })) return false;
       }
       return true;
@@ -428,6 +490,7 @@
     var rank = { ready: 0, service: 1, custom: 2 };
     list.sort(function (a, b) {
       if (state.sort === 'name') return a.name.localeCompare(b.name, 'ar');
+      if (state.sort === 'newest') return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0) || PRODUCTS.indexOf(b) - PRODUCTS.indexOf(a);
       if (state.sort === 'ready') return rank[a.type] - rank[b.type];
       if (state.sort === 'custom') return rank[b.type] - rank[a.type];
       return (b.hot ? 1 : 0) - (a.hot ? 1 : 0) || (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
@@ -435,7 +498,7 @@
     return list;
   }
   function isFiltering() {
-    return state.q || state.cat !== 'all' || state.sub !== 'all' || state.type !== 'all';
+    return state.q || state.cat !== 'all' || state.sub !== 'all' || state.type !== 'all' || state.store !== 'all';
   }
   function renderShop() {
     var list = filtered();
@@ -520,8 +583,14 @@
     renderShop();
     if (scroll) document.getElementById(id === 'selfprint' ? 'self-print' : 'shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+  function selectCatSub(id, sub) {
+    state.cat = id; state.sub = sub || 'all'; state.store = 'all'; state.q = '';
+    var si = $('#mz-search'); if (si) si.value = '';
+    renderStorefronts(); renderShop();
+    document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
   function clearFilters() {
-    state.q = ''; state.cat = 'all'; state.sub = 'all'; state.type = 'all';
+    state.q = ''; state.cat = 'all'; state.sub = 'all'; state.type = 'all'; state.store = 'all'; renderStorefronts();
     $('#mz-search').value = '';
     document.querySelectorAll('#mz-type-filters button').forEach(function (b) {
       b.classList.toggle('is-active', b.dataset.type === 'all');
@@ -549,17 +618,207 @@
     document.querySelectorAll('[data-promo]').forEach(function (b) {
       b.addEventListener('click', function () { selectCat(b.dataset.promo, true); });
     });
-    var heroPicks = ['p-backpack', 'p-mug', 'p-shield', 'p-notebooks'].map(prodById);
-    $('#mz-hero-art').innerHTML = heroPicks.map(function (p, i) {
-      return '<span class="mz-hero-card mz-hero-card-' + (i + 1) + '">' + visual(p) +
-        '<small>' + esc(p.name) + '</small></span>';
+    var heroPicks = [
+      { id: 'p-backpack', label: 'حقائب مدرسية متنوعة', main: true },
+      { id: 'p-notebooks', label: 'كراسات وكشاكيل وأدوات كتابة وألوان' },
+      { id: 'p-geometry', label: 'أدوات هندسية وآلات حاسبة ومستلزمات تعليمية' },
+      { id: 'p-pencilcase', label: 'مقلمة مدرسية ومستلزمات طالب متكاملة' }
+    ];
+    $('#mz-hero-art').innerHTML = heroPicks.map(function (h, i) {
+      var p = prodById(h.id);
+      return '<button type="button" class="mz-hero-card' + (h.main ? ' mz-hero-main' : ' mz-hero-support') +
+        '" data-hero-product="' + p.id + '" aria-label="عرض ' + esc(h.label) + '">' +
+        visual(p, h.main) + '<small>' + esc(h.label) + '</small></button>';
     }).join('');
+    document.querySelectorAll('[data-hero-product]').forEach(function (b) {
+      b.addEventListener('click', function () { openQuick(b.dataset.heroProduct); });
+    });
+    document.querySelectorAll('[data-hero-cat]').forEach(function (b) {
+      b.addEventListener('click', function () { selectCatSub(b.dataset.heroCat, 'all'); });
+    });
+    renderNeeds();
+    renderServices();
+  }
+  function renderNeeds() {
+    var box = $('#mz-needs-grid'); if (!box) return;
+    var needs = [
+      { title: 'الكراسات والكشاكيل', cat: 'paper', sub: 'كشاكيل وكراسات', product: 'p-notebooks' },
+      { title: 'أدوات الكتابة والرسم', cat: 'school', sub: 'أقلام ولوازم كتابة', product: 'p-pens' },
+      { title: 'الحقائب المدرسية', cat: 'uniform', sub: 'شنط مدرسية', product: 'p-backpack' },
+      { title: 'الأدوات الهندسية', cat: 'engineering', sub: 'all', product: 'p-geometry' },
+      { title: 'مستلزمات الفنون', cat: 'arts', sub: 'all', product: 'p-acrylicpaint' },
+      { title: 'الإلكترونيات التعليمية', cat: 'officeelec', sub: 'آلات حاسبة', product: 'p-calc' }
+    ];
+    box.innerHTML = needs.map(function (n) {
+      var p = prodById(n.product);
+      var count = PRODUCTS.filter(function (x) { return x.cat === n.cat && (n.sub === 'all' || x.sub === n.sub); }).length;
+      return '<button type="button" class="mz-need-card" data-need-cat="' + n.cat + '" data-need-sub="' + esc(n.sub) + '">' +
+        '<span class="mz-need-art">' + visual(p) + '</span>' +
+        '<b>' + esc(n.title) + '</b><small>' + count + ' منتج في الكتالوج</small>' +
+        '<span class="mz-need-cta">تصفح الآن ←</span></button>';
+    }).join('');
+    box.querySelectorAll('[data-need-cat]').forEach(function (b) {
+      b.addEventListener('click', function () { selectCatSub(b.dataset.needCat, b.dataset.needSub); });
+    });
+  }
+  function renderServices() {
+    var box = $('#mz-services-grid'); if (!box) return;
+    var services = [
+      { title: 'الطباعة والتصوير', product: 'p-copy', action: 'print-copy',
+        steps: 'اختر نوع الطباعة والمقاس والنسخ، ثم أضف الطلب للسلة.', price: 'السعر بعد تأكيد الصفحات والمواصفات.' },
+      { title: 'الطباعة والتجليد', product: 'p-binding', action: 'binding',
+        steps: 'اختر التجليد المناسب لمذكراتك أو بحثك من صفحة الخدمة.', price: 'السعر بعد تأكيد نوع التجليد والكمية.' },
+      { title: 'الطباعة الذاتية', product: 'p-sp-docs', action: 'self-print',
+        steps: 'هيئ طباعتك بنفسك: مقاس وألوان وورق وتجليد ونسخ.', price: 'السعر النهائي عند تأكيد الطلب.' },
+      { title: 'طباعة المجات والهدايا', product: 'p-mug', action: 'gifts',
+        steps: 'اختر الهدية واكتب الاسم أو العبارة، ومعاينة قبل التنفيذ.', price: 'مقدم يحدد عند تأكيد الطلب.' },
+      { title: 'دروع وشهادات التكريم', product: 'p-shield', action: 'shields',
+        steps: 'اختر الدرع أو الشهادة وبيانات التكريم، ومعاينة قبل التنفيذ.', price: 'السعر والمقدم عند تأكيد التفاصيل.' },
+      { title: 'المنتجات المخصصة حسب الطلب', product: 'p-tshirt', action: 'custom',
+        steps: 'حدد اللون والمقاس والتصميم، وملف التصميم يرسل واتساب عند التأكيد.', price: 'لا تنفيذ قبل اعتماد المعاينة والسعر.' }
+    ];
+    box.innerHTML = services.map(function (sv) {
+      var p = prodById(sv.product);
+      return '<article class="mz-service-offer">' +
+        '<span class="mz-service-offer-art">' + visual(p) + '</span>' +
+        '<h3>' + esc(sv.title) + '</h3><p>' + esc(sv.steps) + '</p>' +
+        '<small>' + esc(sv.price) + '</small>' +
+        '<button type="button" class="mz-btn mz-btn-ghost-dark mz-btn-sm" data-service-action="' + sv.action + '">ابدأ الطلب ←</button></article>';
+    }).join('');
+    box.querySelectorAll('[data-service-action]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.dataset.serviceAction;
+        if (a === 'print-copy') openSelfPrint('تصوير مستندات');
+        else if (a === 'self-print') openSelfPrint('مستندات ومذكرات');
+        else if (a === 'binding') openQuick('p-binding');
+        else if (a === 'shields') selectCatSub('gifts', 'دروع وكؤوس');
+        else document.getElementById('gifts-custom').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
   }
   function renderHot() {
-    var hot = PRODUCTS.filter(function (p) { return p.hot; });
+    /* الأكثر طلبًا من طلبات محلية حقيقية فقط؛ بدون بيانات: مختارات ماز بوسم صادق */
+    var counts = {};
+    orders.forEach(function (o) { o.items.forEach(function (i) { if (i.id) counts[i.id] = (counts[i.id] || 0) + i.qty; }); });
+    var ranked = PRODUCTS.filter(function (p) { return counts[p.id]; })
+      .sort(function (a, b) { return counts[b.id] - counts[a.id]; }).slice(0, 12);
     var row = $('#mz-hot-row');
-    row.innerHTML = hot.map(productCard).join('');
+    var heroHot = $('#mz-hero-hot');
+    if (ranked.length >= 3) {
+      $('#mz-hot-title').textContent = 'الأكثر طلبًا في مكتبة ماز';
+      $('#mz-hot-kicker').textContent = 'حسب طلباتك على هذا الجهاز';
+      if (heroHot) heroHot.textContent = 'الأكثر طلبًا';
+      row.innerHTML = ranked.map(productCard).join('');
+    } else {
+      $('#mz-hot-title').textContent = 'منتجات مميزة';
+      $('#mz-hot-kicker').textContent = 'مختارات مكتبة ماز للطالب';
+      if (heroHot) heroHot.textContent = 'منتجات مميزة';
+      row.innerHTML = PRODUCTS.filter(function (p) { return p.hot; }).map(productCard).join('');
+    }
     bindCards(row);
+    var newRow = $('#mz-new-row');
+    if (newRow) { newRow.innerHTML = PRODUCTS.filter(function (p) { return p.isNew; }).map(productCard).join(''); bindCards(newRow); }
+    var giftsRow = $('#mz-gifts-row');
+    if (giftsRow) { giftsRow.innerHTML = PRODUCTS.filter(function (p) { return p.cat === 'gifts' && p.type === 'custom'; }).slice(0, 10).map(productCard).join(''); bindCards(giftsRow); }
+  }
+  function renderFavorites() {
+    var box = $('#mz-favorites'); if (!box) return;
+    var favs = favorites.map(prodById).filter(Boolean);
+    box.innerHTML = favs.length
+      ? '<div class="mz-hot-row">' + favs.map(productCard).join('') + '</div>'
+      : '<div class="mz-orders-empty"><p><b>لسه ما ضفتش حاجة للمفضلة.</b></p><p>دوس قلب أي منتج وهيتحفظ هنا على جهازك.</p><a class="mz-btn mz-btn-ghost-dark mz-btn-sm" href="#shop">تسوّق المنتجات</a></div>';
+    bindCards(box);
+  }
+  function renderStorefronts() {
+    var box = $('#mz-storefronts'); if (!box) return;
+    box.innerHTML = STOREFRONTS.map(function (sf) {
+      var items = sf.edu ? [] : PRODUCTS.filter(function (p) { return storeOf(p) === sf.id; });
+      var cover = items.filter(function (p) { return p.hot; })[0] || items[0] ||
+        PRODUCTS.filter(function (p) { return p.id === 'p-schoolkit'; })[0];
+      return '<article class="mz-storefront' + (state.store === sf.id ? ' is-active' : '') + '" style="--sf:' + sf.color + '">' +
+        '<span class="mz-sf-art">' + visual(cover) + '</span>' +
+        '<h3 dir="ltr">' + sf.name + '</h3><b>' + esc(sf.ar) + '</b><p>' + esc(sf.desc) + '</p>' +
+        '<small>' + (sf.edu ? 'قوائم مدارس وباقات بالطلب' : items.length + ' منتجًا في ' + sf.cats.length + ' قسم') + '</small>' +
+        '<button type="button" class="mz-btn mz-btn-primary mz-btn-sm" data-storefront="' + sf.id + '">' +
+        (sf.edu ? 'جهّز قائمتك ←' : 'ادخل الواجهة ←') + '</button></article>';
+    }).join('');
+    box.querySelectorAll('[data-storefront]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (b.dataset.storefront === 'education') {
+          document.getElementById('education').scrollIntoView({ behavior: 'smooth' }); return;
+        }
+        state.store = state.store === b.dataset.storefront ? 'all' : b.dataset.storefront;
+        state.cat = 'all'; state.sub = 'all';
+        renderStorefronts(); renderShop();
+        document.getElementById('shop').scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+    var cats = $('#mz-cats-grid');
+    if (cats) {
+      cats.innerHTML = CATS.map(function (c) {
+        var items = PRODUCTS.filter(function (p) { return p.cat === c.id; });
+        var cover = items.filter(function (p) { return p.hot; })[0] || items[0];
+        var st = CAT_STYLE[c.id] || CAT_STYLE.all;
+        return '<button type="button" class="mz-cat-card" data-catcard="' + c.id + '" style="--p:' + st.bg + ';--c:' + st.c + '">' +
+          '<span class="mz-cat-card-art">' + visual(cover) + '</span>' +
+          '<span class="mz-cat-card-ic">' + catIcon(c.id) + '</span>' +
+          '<b>' + esc(c.name) + '</b><small>' + esc(c.desc) + '</small>' +
+          '<span class="mz-cat-card-n">' + items.length + ' منتج · ' + items.reduce(function (a, p) { return a + p.variants.length; }, 0) + ' بند تفصيلي</span></button>';
+      }).join('');
+      cats.querySelectorAll('[data-catcard]').forEach(function (b) { b.addEventListener('click', function () { selectCat(b.dataset.catcard, true); }); });
+    }
+    var offers = $('#mz-offers');
+    if (offers) offers.innerHTML = [
+      ['باقة العودة إلى المدارس','كراسات وأقلام وألوان وشنطة حسب المرحلة — تُجهز بالطلب'],
+      ['باقات كميات للمدارس','طلبات كميات بعرض سعر خاص بعد مراجعة القائمة'],
+      ['باقات التكريم','دروع وشهادات وأوشحة وميداليات بمعاينة قبل التنفيذ']
+    ].map(function (o) {
+      return '<article class="mz-offer"><h3>' + o[0] + '</h3><p>' + o[1] + '</p>' +
+        '<button type="button" class="mz-btn mz-btn-ghost-dark mz-btn-sm" data-offer="' + esc(o[0]) + '">اطلب الباقة</button></article>';
+    }).join('') ;
+    if (offers) offers.querySelectorAll('[data-offer]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        cart.push({ id:'offer-' + Date.now(), cat:'gifts', catName:'عروض ماز', sub:'باقات موسمية بالطلب',
+          name:b.dataset.offer, type:'custom', qty:1, art:'giftbox',
+          details:'باقة موسمية بالطلب — المحتويات والسعر يُؤكدان قبل التنفيذ، لا خصم معلن حاليًا' });
+        save('maz-cart', cart); renderCart(); toast('اتضافت «' + b.dataset.offer + '» لسلتك'); openDrawer();
+      });
+    });
+    var printBox = $('#mz-print-services');
+    if (printBox) {
+      var svcs = PRODUCTS.filter(function (p) { return p.cat === 'printing' || p.cat === 'selfprint'; });
+      printBox.innerHTML = svcs.map(function (p) {
+        return '<button type="button" class="mz-service-card" data-service="' + p.id + '">' +
+          '<span class="mz-service-art">' + visual(p) + '</span><b>' + esc(p.name) + '</b>' +
+          '<small dir="ltr">' + p.code + '</small><span>' + esc(p.desc) + '</span></button>';
+      }).join('');
+      printBox.querySelectorAll('[data-service]').forEach(function (b) {
+        b.addEventListener('click', function () { openQuick(b.dataset.service); });
+      });
+    }
+    var bundles = $('#mz-bundles');
+    if (bundles) {
+      var list = [
+        ['باقة المرحلة الابتدائية','كراسات وأقلام وألوان ومقلمة وشنطة حسب الصف'],
+        ['باقة المرحلة الإعدادية','كشاكيل وأدوات هندسة وأقلام وملفات حسب الصف'],
+        ['باقة المرحلة الثانوية','كشاكيل وآلة حاسبة وملفات وأدوات حسب الشعبة'],
+        ['باقة الأدوات الهندسية','علبة هندسة ومساطر وبرجل ولوحة رسم'],
+        ['باقة الفنون والأنشطة','ألوان وفرش وكانفس وصلصال وأدوات أشغال'],
+        ['باقة تجهيز المدرس','أقلام سبورة ودفاتر تحضير وملفات ووسائل تعليمية']
+      ];
+      bundles.innerHTML = list.map(function (b) {
+        return '<article class="mz-bundle"><h4>' + b[0] + '</h4><p>' + b[1] + '</p>' +
+          '<button type="button" class="mz-btn mz-btn-ghost-dark mz-btn-sm" data-bundle="' + esc(b[0]) + '">اطلب الباقة</button></article>';
+      }).join('');
+      bundles.querySelectorAll('[data-bundle]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          cart.push({ id:'bundle-' + Date.now(), cat:'school', catName:'MAZ EDUCATION', sub:'باقات تعليمية',
+            name:b.dataset.bundle, type:'custom', qty:1, art:'notebook',
+            details:'محتويات الباقة قابلة للتعديل وتُؤكد مع السعر قبل التنفيذ' });
+          save('maz-cart', cart); renderCart(); toast('اتضافت «' + b.dataset.bundle + '» لسلتك'); openDrawer();
+        });
+      });
+    }
   }
 
   /* ================= عرض سريع ================= */
@@ -567,32 +826,80 @@
   function openQuick(id) {
     var p = prodById(id); if (!p) return;
     modalId = id; modalQty = cardQty[id] || 1;
-    var related = PRODUCTS.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).slice(0, 3);
+    var related = PRODUCTS.filter(function (x) { return x.cat === p.cat && x.id !== p.id; }).slice(0, 4);
+    var variantOpts = p.variants.map(function (v) {
+      return '<option value="' + v.code + '">' + esc(v.name) + (v.unit ? ' — ' + esc(v.unit) : '') + ' (' + v.code + ')</option>';
+    }).join('');
     $('#mz-modal-body').innerHTML =
       '<div class="mz-modal-grid"><div class="mz-modal-art">' + visual(p) +
-      '<span class="mz-card-badges">' + badge(p) + '</span></div>' +
+      '<span class="mz-card-badges">' + badge(p) + '</span>' + favBtn(p) + '</div>' +
       '<div class="mz-modal-copy"><small class="mz-card-cat">' + esc(catById(p.cat).name) + ' · ' + esc(p.sub) + '</small>' +
+      '<small class="mz-card-code" dir="ltr">' + p.code + '</small>' +
       '<h2 id="mz-modal-title">' + esc(p.name) + '</h2><p>' + esc(p.desc) + '</p>' +
       '<p class="mz-modal-type">' + TYPE_LONG[p.type] + '.</p>' +
-      (p.file ? '<p class="mz-modal-type">هتحتاج تبعت ملف التصميم أو الطباعة مع رسالة الواتساب عند تأكيد الطلب.</p>' : '') +
-      '<div class="mz-price mz-price-lg"><span class="mz-price-label">السعر</span><b>عند تأكيد الطلب</b><small>يوصلك السعر النهائي للتأكيد قبل أي تنفيذ</small></div>' +
+      '<div class="mz-price mz-price-lg"><span class="mz-price-label">السعر</span><b>يحدد بعد تأكيد تفاصيل الطلب</b><small>يوصلك السعر النهائي للتأكيد قبل أي تنفيذ — لا سعر وهمي</small></div>' +
+      (p.variants.length ? '<div class="mz-field"><label for="mz-variant">اختر البند التفصيلي (' + p.variants.length + ' بند)</label>' +
+        '<select id="mz-variant"><option value="">— اختر الخامة / المقاس / اللون —</option>' + variantOpts + '</select>' +
+        '<small id="mz-variant-note"></small></div>' : '') +
+      (p.type === 'custom' ?
+        '<fieldset class="mz-customize"><legend>تخصيص المنتج</legend>' +
+        '<div class="mz-field"><label for="mz-cust-name">الاسم المكتوب</label><input id="mz-cust-name" type="text" placeholder="مثال: أحمد محمد" /></div>' +
+        '<div class="mz-field"><label for="mz-cust-phrase">العبارة</label><input id="mz-cust-phrase" type="text" placeholder="عبارة أو إهداء (اختياري)" /></div>' +
+        '<div class="mz-cust-row"><div class="mz-field"><label for="mz-cust-color">اللون</label><input id="mz-cust-color" type="text" placeholder="اللون المطلوب" /></div>' +
+        '<div class="mz-field"><label for="mz-cust-size">المقاس</label><input id="mz-cust-size" type="text" placeholder="المقاس إن وجد" /></div></div>' +
+        '<div class="mz-field"><label for="mz-cust-file">صورة أو شعار أو ملف تصميم (اختياري)</label><input id="mz-cust-file" type="file" accept="image/*,.pdf" />' +
+        '<small>اسم الملف يتسجل في الطلب، والملف نفسه تبعته واتساب عند التأكيد — الرفع للخادم مرحلة قاعدة البيانات. معاينة واعتماد قبل التنفيذ.</small></div>' +
+        '<div class="mz-field"><label for="mz-cust-notes">ملاحظات التخصيص</label><textarea id="mz-cust-notes" rows="2"></textarea></div>' +
+        '<ol class="mz-flow mz-flow-sm"><li>تحديد التخصيص</li><li>إرسال الطلب</li><li>مراجعة الإدارة وتحديد السعر</li><li>موافقتك والمقدم</li><li>التنفيذ والتسليم</li></ol></fieldset>' : '') +
+      (p.file && p.type !== 'custom' ? '<p class="mz-modal-type">هتحتاج تبعت ملف التصميم أو الطباعة واتساب عند تأكيد الطلب.</p>' : '') +
+      '<div class="mz-specs"><h3>المواصفات والشحن</h3><ul>' +
+      '<li>الكود: <span dir="ltr">' + p.code + '</span> · القسم: ' + esc(catById(p.cat).name) + ' · الفرع: ' + esc(p.sub) + '</li>' +
+      '<li>النوع: ' + TYPE_LABEL[p.type] + ' · البنود التفصيلية المتاحة: ' + p.variants.length + '</li>' +
+      '<li>التوصيل بواسطة ليمون دليفري في ههيا وأبو كبير والزقازيق، أو استلام يُتفق عليه — الرسوم تُأكد مع الطلب.</li></ul></div>' +
       '<div class="mz-modal-foot"><span class="mz-qty mz-qty-lg"><button type="button" id="mz-modal-dec" aria-label="تقليل الكمية">−</button><b id="mz-modal-qty">' + modalQty + '</b><button type="button" id="mz-modal-inc" aria-label="زيادة الكمية">+</button></span>' +
       (p.selfprint
         ? '<button type="button" class="mz-add-btn mz-add-btn-lg" id="mz-modal-configure">هيئ طباعتك بنفسك ←</button></div>'
-        : '<button type="button" class="mz-add-btn mz-add-btn-lg" id="mz-modal-add">أضف للسلة</button></div>') +
+        : '<button type="button" class="mz-add-btn mz-add-btn-lg" id="mz-modal-add">أضف للسلة</button>' +
+          '<button type="button" class="mz-btn mz-btn-ghost-dark" id="mz-modal-buy">شراء مباشر</button></div>') +
       '<p class="mz-modal-note">التغطية التجريبية: ههيا · أبو كبير · الزقازيق</p></div></div>' +
-      (related.length ? '<div class="mz-related"><h3>من نفس القسم</h3><div class="mz-related-row">' +
+      (related.length ? '<div class="mz-related"><h3>منتجات مشابهة من نفس القسم</h3><div class="mz-related-row">' +
         related.map(function (r) {
-          return '<button type="button" class="mz-related-item" data-related="' + r.id + '">' + visual(r) + '<small>' + esc(r.name) + '</small></button>';
+          return '<button type="button" class="mz-related-item" data-related="' + r.id + '">' + visual(r) + '<small>' + esc(r.name) + '</small><small dir="ltr">' + r.code + '</small></button>';
         }).join('') + '</div></div>' : '');
     $('#mz-modal').hidden = false;
     document.body.classList.add('mz-lock');
+    bindCards($('#mz-modal-body'));
+    var varSel = $('#mz-variant');
+    if (varSel) varSel.addEventListener('change', function () {
+      var v = p.variants.filter(function (x) { return x.code === varSel.value; })[0];
+      $('#mz-variant-note').textContent = v ? ('كود البند: ' + v.code + (v.unit ? ' · الوحدة: ' + v.unit : '') + (v.note ? ' · ' + v.note : '')) : '';
+    });
+    function collectDetails() {
+      var parts = [];
+      if (varSel && varSel.value) {
+        var v = p.variants.filter(function (x) { return x.code === varSel.value; })[0];
+        if (v) parts.push('البند: ' + v.name + ' [' + v.code + ']' + (v.unit ? ' · الوحدة: ' + v.unit : ''));
+      }
+      var g = function (id) { var el = $(id); return el ? el.value.trim() : ''; };
+      if (g('#mz-cust-name')) parts.push('الاسم المكتوب: ' + g('#mz-cust-name'));
+      if (g('#mz-cust-phrase')) parts.push('العبارة: ' + g('#mz-cust-phrase'));
+      if (g('#mz-cust-color')) parts.push('اللون: ' + g('#mz-cust-color'));
+      if (g('#mz-cust-size')) parts.push('المقاس: ' + g('#mz-cust-size'));
+      var f = $('#mz-cust-file');
+      if (f && f.files && f.files[0]) parts.push('ملف التصميم: ' + f.files[0].name + ' (يُرسل واتساب عند التأكيد)');
+      if (g('#mz-cust-notes')) parts.push('ملاحظات: ' + g('#mz-cust-notes'));
+      return parts.join(' · ');
+    }
     $('#mz-modal-inc').addEventListener('click', function () { modalQty = Math.min(99, modalQty + 1); $('#mz-modal-qty').textContent = modalQty; });
     $('#mz-modal-dec').addEventListener('click', function () { modalQty = Math.max(1, modalQty - 1); $('#mz-modal-qty').textContent = modalQty; });
     if (p.selfprint) {
       $('#mz-modal-configure').addEventListener('click', function () { closeQuick(); openSelfPrint(p.selfprint); });
     } else {
-      $('#mz-modal-add').addEventListener('click', function () { addToCart(modalId, modalQty); closeQuick(); openDrawer(); });
+      $('#mz-modal-add').addEventListener('click', function () { addToCart(modalId, modalQty, collectDetails()); closeQuick(); openDrawer(); });
+      $('#mz-modal-buy').addEventListener('click', function () {
+        addToCart(modalId, modalQty, collectDetails()); closeQuick();
+        document.getElementById('checkout').scrollIntoView({ behavior: 'smooth' });
+      });
     }
     document.querySelectorAll('[data-related]').forEach(function (b) {
       b.addEventListener('click', function () { openQuick(b.dataset.related); });
@@ -602,11 +909,12 @@
   function closeQuick() { $('#mz-modal').hidden = true; document.body.classList.remove('mz-lock'); }
 
   /* ================= السلة ================= */
-  function addToCart(id, qty) {
+  function addToCart(id, qty, details) {
     var p = prodById(id); if (!p) return;
-    var found = cart.filter(function (i) { return i.id === id || (!i.id && i.name === p.name); })[0];
-    if (found) { found.id = id; found.qty += qty; }
-    else cart.push({ id: id, cat: p.cat, catName: catById(p.cat).name, sub: p.sub, name: p.name, type: p.type, qty: qty });
+    details = details || '';
+    var found = cart.filter(function (i) { return i.id === id && (i.details || '') === details; })[0];
+    if (found) { found.qty += qty; }
+    else cart.push({ id: id, code: p.code, cat: p.cat, catName: catById(p.cat).name, sub: p.sub, name: p.name, type: p.type, qty: qty, details: details });
     save('maz-cart', cart);
     renderCart();
     toast('اتضاف «' + p.name + '» × ' + qty + ' لسلتك');
@@ -620,7 +928,7 @@
       (thumb ? '<span class="mz-cart-thumb">' + thumb + '</span>' : '') +
       '<div class="mz-cart-item-main"><b>' + esc(i.name) + '</b>' +
       '<small>' + esc(i.catName) + (i.sub ? ' · ' + esc(i.sub) : '') + '</small>' +
-      '<small class="mz-cart-type">' + TYPE_LABEL[i.type] + ' · السعر عند تأكيد الطلب</small>' +
+      '<small class="mz-cart-type">' + TYPE_LABEL[i.type] + ' · السعر يحدد بعد تأكيد تفاصيل الطلب' + (i.code ? ' · <span dir="ltr">' + esc(i.code) + '</span>' : '') + '</small>' +
       (i.details ? '<small class="mz-cart-specs">' + esc(i.details) + '</small>' : '') + '</div>' +
       '<div class="mz-qty"><button type="button" data-cdec="' + idx + '" aria-label="تقليل الكمية">−</button><b>' + i.qty + '</b><button type="button" data-cinc="' + idx + '" aria-label="زيادة الكمية">+</button></div>' +
       '<button type="button" class="mz-remove" data-cremove="' + idx + '" aria-label="حذف ' + esc(i.name) + ' من السلة">حذف</button></div>';
@@ -702,7 +1010,7 @@
   function orderMessage(o) {
     var lines = ['السلام عليكم، أنا ' + o.name + ' — طلب جديد من مكتبة ماز داخل مَدار (' + o.id + ')', ''];
     o.items.forEach(function (i, n) {
-      lines.push((n + 1) + ') ' + i.name + ' × ' + i.qty + ' — ' + i.catName +
+      lines.push((n + 1) + ') ' + i.name + (i.code ? ' [' + i.code + ']' : '') + ' × ' + i.qty + ' — ' + i.catName +
         (i.type === 'custom' ? ' (مخصص — مقدم يحدد عند تأكيد الطلب)' : i.type === 'ready' ? ' (جاهز — دفع عند الاستلام)' : ' (خدمة بالطلب)'));
       if (i.details) lines.push('   المواصفات: ' + i.details);
     });
@@ -792,7 +1100,7 @@
         address: deliveryMethod === 'lemon-delivery' ? address : '',
         deliveryStatus: 'بانتظار التأكيد',
         fileName: file ? file.name : '',
-        items: cart.map(function (i) { return { id: i.id || '', cat: i.cat, catName: i.catName, sub: i.sub || '', name: i.name, type: i.type, qty: i.qty, details: i.details || '', art: i.art || '' }; }),
+        items: cart.map(function (i) { return { id: i.id || '', code: i.code || '', cat: i.cat, catName: i.catName, sub: i.sub || '', name: i.name, type: i.type, qty: i.qty, details: i.details || '', art: i.art || '' }; }),
         status: 'بانتظار التأكيد',
         dateLabel: now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }),
         createdAt: now.toISOString()
@@ -859,7 +1167,7 @@
     var file = fileEl && fileEl.files && fileEl.files[0];
     return {
       type: spVal('sp-type'), size: spVal('sp-size'), color: spVal('sp-color'),
-      sides: spVal('sp-sides'), paper: spVal('sp-paper'), binding: spVal('sp-binding'),
+      sides: spVal('sp-sides'), paper: spVal('sp-paper'), binding: spVal('sp-binding'), finish: spVal('sp-finish'),
       pages: pages, copies: copies,
       city: ($('#sp-city') || {}).value || '',
       notes: (($('#sp-notes') || {}).value || '').trim(),
@@ -870,7 +1178,7 @@
     var parts = [
       'النوع: ' + sp.type, 'المقاس: ' + sp.size, sp.color, sp.sides,
       'عدد الصفحات: ' + (sp.pages || '—'), 'عدد النسخ: ' + (sp.copies || '—'),
-      'الورق: ' + sp.paper, 'التجليد: ' + sp.binding,
+      'الورق: ' + sp.paper, 'التجليد: ' + sp.binding, 'التغليف: ' + (sp.finish || 'بدون تغليف'),
       'مدينة التوصيل: ' + (sp.city || 'لسه ما اخترتش')
     ];
     if (sp.fileName) parts.push('الملف: ' + sp.fileName + ' (يُرسل واتساب عند التأكيد)');
@@ -889,6 +1197,7 @@
       '<div class="mz-sp-sum-row"><span>الصفحات × النسخ</span><b>' + (sp.pages || '—') + ' صفحة × ' + (sp.copies || '—') + ' نسخة</b></div>' +
       '<div class="mz-sp-sum-row"><span>نوع الورق</span><b>' + esc(sp.paper) + '</b></div>' +
       '<div class="mz-sp-sum-row"><span>التجليد</span><b>' + esc(sp.binding) + '</b></div>' +
+      '<div class="mz-sp-sum-row"><span>التغليف والتشطيب</span><b>' + esc(sp.finish || 'بدون تغليف') + '</b></div>' +
       '<div class="mz-sp-sum-row"><span>مدينة التوصيل</span><b>' + esc(sp.city || 'لسه ما اخترتش') + '</b></div>' +
       (sp.fileName ? '<div class="mz-sp-sum-row"><span>الملف</span><b>' + esc(sp.fileName) + '</b></div>' : '') +
       (sp.notes ? '<div class="mz-sp-sum-row"><span>ملاحظاتك</span><b>' + esc(sp.notes) + '</b></div>' : '') +
@@ -920,7 +1229,7 @@
       if (!sp.city) return fail('اختر مدينة التوصيل: ههيا أو أبو كبير أو الزقازيق.');
       cart.push({
         id: 'self-print-' + Date.now(), cat: 'selfprint', catName: 'الطباعة الذاتية',
-        sub: sp.type, name: 'طباعة ذاتية — ' + sp.type + ' ' + sp.size + ' ' + sp.color,
+        sub: sp.type, name: 'MAZ PRINT — ' + sp.type + ' ' + sp.size + ' ' + sp.color,
         type: 'service', qty: 1, art: 'printer', details: spSummaryText(sp)
       });
       save('maz-cart', cart);
@@ -995,7 +1304,68 @@
   }
 
   /* ================= بدء وروابط عميقة ================= */
+  function initEducation() {
+    var form = $('#mz-edu-form'); if (!form) return;
+    var eduFile = $('#edu-file'), eduPreview = $('#edu-preview'), eduPreviewUrl = '';
+    if (eduFile && eduPreview) eduFile.addEventListener('change', function () {
+      var f = eduFile.files && eduFile.files[0];
+      if (eduPreviewUrl) { URL.revokeObjectURL(eduPreviewUrl); eduPreviewUrl = ''; }
+      if (!f) { eduPreview.hidden = true; eduPreview.innerHTML = ''; return; }
+      if (/^image\//.test(f.type)) {
+        eduPreviewUrl = URL.createObjectURL(f);
+        eduPreview.innerHTML = '<img src="' + eduPreviewUrl + '" alt="معاينة صورة قائمة المدرسة" />' +
+          '<small>' + esc(f.name) + ' — معاينة محلية، والملف يرسل واتساب عند التأكيد</small>';
+      } else {
+        eduPreview.innerHTML = '<small>الملف المختار: ' + esc(f.name) + ' — يرسل واتساب عند التأكيد</small>';
+      }
+      eduPreview.hidden = false;
+    });
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var stage = $('#edu-stage').value, grade = $('#edu-grade').value.trim();
+      var list = $('#edu-list').value.trim();
+      var fileEl = $('#edu-file'), file = fileEl && fileEl.files && fileEl.files[0];
+      var err = $('#edu-error');
+      function fail(m) { err.textContent = m; err.hidden = false; }
+      err.hidden = true;
+      if (!stage) return fail('اختر المرحلة الدراسية.');
+      if (!grade) return fail('اكتب الصف الدراسي.');
+      if (!list && !file) return fail('اكتب بنود القائمة أو اختر صورة/ملف القائمة.');
+      var alt = (document.querySelector('input[name="edu-alt"]:checked') || {}).value || '';
+      var del = (document.querySelector('input[name="edu-delivery"]:checked') || {}).value || '';
+      var details = 'المرحلة: ' + stage + ' · الصف: ' + grade +
+        (list ? ' · القائمة: ' + list.replace(/\n+/g, '، ') : '') +
+        (file ? ' · ملف القائمة: ' + file.name + ' (يُرسل واتساب عند التأكيد)' : '') +
+        ' · البدائل: ' + alt + ' · الاستلام: ' + del;
+      cart.push({ id:'edu-list-' + Date.now(), cat:'school', catName:'MAZ EDUCATION', sub:'تجهيز قائمة مدرسة',
+        name:'طلب تجهيز قائمة مدرسة — ' + grade, type:'custom', qty:1, art:'notebook', details:details });
+      save('maz-cart', cart); renderCart();
+      toast('اتضاف طلب تجهيز القائمة لسلتك');
+      openDrawer();
+    });
+  }
+  function renderSuggest(q) {
+    var box = $('#mz-suggest'); if (!box) return;
+    q = norm(q);
+    if (!q || q.length < 2) { box.hidden = true; box.innerHTML = ''; return; }
+    var hits = PRODUCTS.filter(function (p) {
+      return norm(p.name + ' ' + p.code + ' ' + catById(p.cat).name + ' ' + (p.kw || '')).indexOf(q) !== -1;
+    }).slice(0, 6);
+    if (!hits.length) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = hits.map(function (p) {
+      return '<button type="button" role="option" data-suggest="' + p.id + '"><b>' + esc(p.name) + '</b>' +
+        '<small>' + esc(catById(p.cat).name) + ' · <span dir="ltr">' + p.code + '</span></small></button>';
+    }).join('');
+    box.querySelectorAll('[data-suggest]').forEach(function (b) {
+      b.addEventListener('click', function () { box.hidden = true; openQuick(b.dataset.suggest); });
+    });
+  }
   function init() {
+    renderStorefronts();
+    renderFavorites();
+    syncFavButtons();
+    initEducation();
     renderPromos();
     renderHot();
     renderShop();
@@ -1005,15 +1375,26 @@
     initSelfPrint();
     initMega();
 
+    var searchToggle = $('#mz-search-toggle');
+    if (searchToggle) searchToggle.addEventListener('click', function () {
+      var form = $('#mz-search-form');
+      form.hidden = !form.hidden;
+      searchToggle.setAttribute('aria-expanded', String(!form.hidden));
+      searchToggle.setAttribute('aria-label', form.hidden ? 'فتح البحث' : 'إغلاق البحث');
+      if (!form.hidden) $('#mz-search').focus();
+      else $('#mz-suggest').hidden = true;
+    });
     var searchTimer = null;
     $('#mz-search').addEventListener('input', function (e) {
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { state.q = e.target.value.trim(); if (state.q) { state.cat = 'all'; state.sub = 'all'; } renderShop(); }, 160);
+      renderSuggest(e.target.value);
+      searchTimer = setTimeout(function () { state.q = e.target.value.trim(); if (state.q) { state.cat = 'all'; state.sub = 'all'; state.store = 'all'; renderStorefronts(); } renderShop(); }, 160);
     });
     $('#mz-search-form').addEventListener('submit', function (e) {
       e.preventDefault();
       state.q = $('#mz-search').value.trim();
-      if (state.q) { state.cat = 'all'; state.sub = 'all'; }
+      $('#mz-suggest').hidden = true;
+      if (state.q) { state.cat = 'all'; state.sub = 'all'; state.store = 'all'; renderStorefronts(); }
       renderShop();
       document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -1052,8 +1433,10 @@
     var subParam = params.get('sub');
     if (subParam && state.cat !== 'all' && catById(state.cat).subs.indexOf(subParam) !== -1) state.sub = subParam;
     var qParam = params.get('q');
-    if (qParam) { state.q = qParam; $('#mz-search').value = qParam; }
+    if (qParam) { state.q = qParam; $('#mz-search').value = qParam; $('#mz-search-form').hidden = false; }
     if (catParam || qParam) renderShop();
+    var storeParam = params.get('store');
+    if (storeParam && STOREFRONTS.some(function (x) { return x.id === storeParam && !x.edu; })) { state.store = storeParam; renderStorefronts(); renderShop(); }
     var quickParam = params.get('quick');
     if (quickParam && prodById(quickParam)) openQuick(quickParam);
     if (params.get('cart') === '1') openDrawer();

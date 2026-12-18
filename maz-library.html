@@ -5,11 +5,13 @@
 <script src="theme.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#142B4A" />
-<title>مكتبة ماز | MAZ LIBRARY — متجر المستلزمات المدرسية والفنون والهدايا والإلكترونيات داخل مَدار</title>
-<meta name="description" content="مكتبة ماز — متجر داخل منصة مَدار: مستلزمات مدرسية وتعليمية، إلكترونيات وألعاب، حرف وهوايات، لوازم مكتب، أدوات هندسية، مستلزمات فنون، هدايا ودروع، مستلزمات أطفال، منتجات ورقية وكشاكيل، سبورات، زي وشنط، طباعة وتجليد، وطباعة ذاتية تحددها بنفسك وتوصلك. التغطية التجريبية: ههيا وأبو كبير والزقازيق. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب." />
+<title>مكتبة ماز | MAZ LIBRARY — كل اللي الطالب يحتاجه... من متجر واحد</title>
+<meta name="description" content="مكتبة ماز داخل منظومة مَدار — كل اللي الطالب يحتاجه من متجر واحد: مستلزمات مدرسية وتعليمية وكراسات وأدوات هندسية وحقائب وألعاب وهدايا مخصصة وخدمات طباعة. التغطية التجريبية: ههيا وأبو كبير والزقازيق." />
 <link rel="canonical" href="https://al-manssa.vercel.app/maz-library" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="مكتبة ماز | MAZ LIBRARY" />
+<meta property="og:title" content="مكتبة ماز | MAZ LIBRARY — كل اللي الطالب يحتاجه... من متجر واحد" />
+<meta property="og:image" content="https://al-manssa.vercel.app/assets/products/school-supplies-kit.webp" />
+<meta name="twitter:card" content="summary_large_image" />
 <meta property="og:description" content="متجر الطالب داخل مَدار — أدوات مدرسية وطباعة وهدايا ودروع وزي وشنط في ههيا وأبو كبير والزقازيق" />
 <link rel="icon" href="assets/logo/maz-small-color.svg?v=maz-brand-20261218" type="image/svg+xml" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -33,29 +35,33 @@
     </a>
     <span class="mz-theme-host" aria-label="الوضع الفاتح والداكن"></span>
 
-    <form class="mz-search" id="mz-search-form" role="search">
+    <button type="button" class="mz-icon-action" id="mz-search-toggle" aria-expanded="false" aria-controls="mz-search-form" aria-label="فتح البحث">
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+    </button>
+    <form class="mz-search" id="mz-search-form" role="search" hidden>
       <label class="mz-sr" for="mz-search">ابحث في مكتبة ماز</label>
-      <input id="mz-search" type="search" placeholder="ابحث عن كراسة، ألوان، سبورة، بلايستيشن، هدايا، طباعة ذاتية…" autocomplete="off" />
+      <input id="mz-search" type="search" placeholder="ابحث بالاسم أو الكود (MAZ-…) أو القسم…" autocomplete="off" aria-label="بحث بالاسم أو الكود أو القسم" />
       <button type="submit" aria-label="بحث">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
         <span>بحث</span>
       </button>
     </form>
+    <div class="mz-suggest" id="mz-suggest" hidden role="listbox" aria-label="اقتراحات البحث"></div>
 
     <div class="mz-header-actions">
-      <button type="button" class="mz-mega-btn" id="mz-mega-btn" aria-expanded="false" aria-controls="mz-mega">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-        <span>تسوق بالأقسام</span>
-      </button>
-      <a class="mz-head-link mz-back" href="/" aria-label="الرجوع لمنصة مَدار الرئيسية">← الرجوع لمنصة مَدار</a>
-      <a class="mz-head-link" href="#my-orders">طلباتي</a>
+      <a class="mz-head-link mz-back" href="/" aria-label="الرجوع لمنصة مَدار الرئيسية">← مَدار</a>
+      <a class="mz-icon-action" href="#favorites" aria-label="المفضلة" title="المفضلة">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/></svg>
+        <span class="mz-fav-count" id="mz-fav-count" hidden>0</span></a>
+      <a class="mz-icon-action" href="#my-orders" aria-label="متابعة الطلب وطلباتي" title="متابعة الطلب">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg></a>
       <a class="mz-lemon-spot" href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener" aria-label="ليمون دليفري — تطبيق التوصيل">
         <svg class="mz-lemon-mark mz-lemon-mark-spot" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#C8F169"/><circle cx="32" cy="32" r="21" fill="#F7F5E9"/><path d="M32 32 32 13M32 32 48 22M32 32 48 42M32 32 32 51M32 32 16 42M32 32 16 22" stroke="#4D9B69" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="32" r="4" fill="#F4C94E"/><path d="M40 6c4-3 9-3 13 0-2 4-6 6-11 5" fill="#4D9B69"/></svg>
-        <span>ليمون دليفري</span>
+        
       </a>
       <button type="button" class="mz-cart-btn" id="mz-cart-btn" aria-label="فتح سلة التسوق">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.6 1.6 0 0 0 1.6 1.3h8.9a1.6 1.6 0 0 0 1.6-1.3L21 8H6"/><circle cx="10" cy="21" r="1.2"/><circle cx="18" cy="21" r="1.2"/></svg>
-        <span class="mz-cart-label">السلة</span>
+        
         <span class="mz-cart-count" id="mz-cart-count" hidden>0</span>
       </button>
     </div>
@@ -66,32 +72,48 @@
       <div class="mz-mega-list" id="mz-mega-list"></div>
     </div>
   </div>
-  <nav class="mz-catnav" id="mz-catnav" aria-label="أقسام المتجر الرئيسية"></nav>
+  <nav class="mz-mainnav" aria-label="قائمة مكتبة ماز الرئيسية">
+    <a href="#top">الرئيسية</a><a href="#shop">المتجر</a><a href="#categories">الأقسام</a>
+    <a href="#services">الطباعة والخدمات</a><a href="#gifts-custom">الهدايا</a>
+    <a href="#education">تجهيزات المدارس</a><a href="#offers">العروض</a><a href="#contact">تواصل معنا</a>
+  </nav>
+  <div class="mz-catnav-wrap">
+    <nav class="mz-catnav" id="mz-catnav" aria-label="أقسام المتجر الرئيسية"></nav>
+    <span class="mz-catnav-hint" aria-hidden="true">مرّر لعرض كل الأقسام ←</span>
+  </div>
 </header>
 
-<main>
+<main id="top">
   <!-- بانر المتجر الرئيسي -->
   <section class="mz-hero" aria-labelledby="mz-hero-title">
     <div class="mz-hero-in">
       <div class="mz-hero-copy">
-        <span class="mz-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> متجر مكتبة ماز داخل منظومة مَدار | MADAR</span>
-        <h1 id="mz-hero-title">كل اللي الطالب يحتاجه… <span class="mz-hl">من متجر واحد</span></h1>
-        <p class="mz-lead">مستلزمات مدرسية وتعليمية، فنون وحرف، هدايا ودروع، مستلزمات أطفال، سبورات وكشاكيل، إلكترونيات وألعاب وبلايستيشن ولابتوب — وطباعة ذاتية تحددها بنفسك وتوصلك. تسوّق وضيف للسلة واطلب من داخل مَدار بدل ما تنزل تدور بره.</p>
+        <span class="mz-kicker"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /> متجر مكتبة ماز داخل منظومة مدار | MADAR</span>
+        <h1 id="mz-hero-title">كل اللي الطالب يحتاجه...<br /><span class="mz-hl">من متجر واحد</span></h1>
+        <p class="mz-lead">من المستلزمات المدرسية والتعليمية، والكراسات والأدوات الهندسية، إلى الحقائب والألعاب والهدايا المخصصة وخدمات الطباعة. اكتشف احتياجاتك، اختر منتجاتك، وأكمل طلبك بسهولة من مكان واحد.</p>
         <div class="mz-hero-actions">
-          <a class="mz-btn mz-btn-primary" href="#shop">تسوّق الآن</a>
-          <a class="mz-btn mz-btn-ghost" href="#hot">الأكثر طلبًا</a>
-          <a class="mz-btn mz-btn-ghost" href="#self-print">الطباعة الذاتية</a>
+          <button type="button" class="mz-btn mz-btn-primary" data-hero-cat="school">تسوّق المستلزمات المدرسية</button>
+          <a class="mz-btn mz-btn-ghost" href="#hot" id="mz-hero-hot">منتجات مميزة</a>
+          <a class="mz-btn mz-btn-ghost" href="#education">جهّز قائمة مدرستك</a>
         </div>
         <div class="mz-hero-badges">
-          <span>الدفع عند الاستلام للجاهز</span>
-          <span>المخصص بمقدم عند تأكيد الطلب</span>
-          <span>ههيا · أبو كبير · الزقازيق</span>
+          <span>الدفع عند الاستلام للمنتجات الجاهزة</span>
+          <span>المنتجات المخصصة بمقدم عند تأكيد الطلب</span>
+          <span>التغطية التجريبية: ههيا – أبو كبير – الزقازيق</span>
         </div>
       </div>
       <div class="mz-hero-art" id="mz-hero-art" aria-hidden="true"></div>
     </div>
   </section>
 
+
+  <!-- اختار احتياجاتك -->
+  <section class="mz-section mz-needs" id="needs" aria-labelledby="mz-needs-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">اختار احتياجاتك</span>
+    <h2 id="mz-needs-title">كل احتياجاتك المدرسية في مكان واحد</h2>
+    <p>اختصارات سريعة لأهم احتياجات الطالب، وكل بطاقة تفتح منتجاتها الحقيقية في المتجر.</p></div>
+    <div class="mz-needs-grid" id="mz-needs-grid"></div>
+  </section>
 
   <!-- التوصيل بواسطة ليمون دليفري -->
   <section class="mz-lemon-strip" aria-label="التوصيل بواسطة ليمون دليفري">
@@ -105,6 +127,29 @@
     </div>
   </section>
 
+
+  <!-- الواجهات التجارية الأربع -->
+  <section class="mz-section" id="storefronts" aria-labelledby="mz-sf-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">أربع واجهات… سلة واحدة</span>
+    <h2 id="mz-sf-title">واجهات مكتبة ماز</h2>
+    <p>متجر ومركز طباعة وهدايا مخصصة وتجهيزات تعليمية — كلها في منصة واحدة وبسلة موحدة، والسعر يحدد بعد تأكيد تفاصيل الطلب.</p></div>
+    <div class="mz-storefronts" id="mz-storefronts"></div>
+  </section>
+
+  <!-- الأقسام الرئيسية -->
+  <section class="mz-section" id="categories" aria-labelledby="mz-cats-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">14 قسمًا رئيسيًا</span>
+    <h2 id="mz-cats-title">الأقسام الرئيسية</h2></div>
+    <div class="mz-cats-grid" id="mz-cats-grid"></div>
+  </section>
+
+  <!-- المفضلة -->
+  <section class="mz-section" id="favorites" aria-labelledby="mz-fav-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">محفوظة على جهازك</span>
+    <h2 id="mz-fav-title">المفضلة</h2></div>
+    <div id="mz-favorites"></div>
+  </section>
+
   <!-- بطاقات عروض الأقسام -->
   <section class="mz-promos" aria-label="عروض وأقسام مميزة">
     <div class="mz-promos-in" id="mz-promos"></div>
@@ -114,12 +159,29 @@
   <section class="mz-section" id="hot" aria-labelledby="mz-hot-title">
     <div class="mz-section-head mz-section-head-row">
       <div>
-        <span class="mz-section-kicker">اختيارات الطلاب وأولياء الأمور</span>
-        <h2 id="mz-hot-title">الأكثر طلبًا في مكتبة ماز</h2>
+        <span class="mz-section-kicker" id="mz-hot-kicker">مختارات مكتبة ماز للطالب</span>
+        <h2 id="mz-hot-title">منتجات مميزة</h2>
       </div>
       <a class="mz-see-all" href="#shop">شوف كل المنتجات ←</a>
     </div>
     <div class="mz-hot-row" id="mz-hot-row"></div>
+  </section>
+
+
+  <!-- وصل حديثًا -->
+  <section class="mz-section" id="new-arrivals" aria-labelledby="mz-new-title">
+    <div class="mz-section-head mz-section-head-row"><div>
+      <span class="mz-section-kicker">أحدث إضافات الكتالوج</span><h2 id="mz-new-title">وصل حديثًا</h2></div>
+      <a class="mz-see-all" href="#shop">شوف كل المنتجات ←</a></div>
+    <div class="mz-hot-row" id="mz-new-row"></div>
+  </section>
+
+  <!-- عروض ماز -->
+  <section class="mz-section" id="offers" aria-labelledby="mz-offers-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">مواسم وباقات</span>
+    <h2 id="mz-offers-title">عروض ماز</h2>
+    <p>لا توجد عروض سعرية معلنة حاليًا — الباقات الموسمية وباقات الكميات تُجهز بالطلب ويُؤكد سعرها معاك قبل التنفيذ، من غير خصومات وهمية.</p></div>
+    <div class="mz-offers" id="mz-offers"></div>
   </section>
 
   <!-- المتجر: فلاتر + منتجات -->
@@ -156,7 +218,7 @@
           <p class="mz-results-count" id="mz-results-count" aria-live="polite"></p>
           <label class="mz-sort">ترتيب:
             <select id="mz-sort" aria-label="ترتيب المنتجات">
-              <option value="featured">الأكثر طلبًا أولًا</option>
+              <option value="featured">مختارات ماز أولًا</option><option value="newest">الأحدث أولًا</option>
               <option value="name">الاسم أ–ي</option>
               <option value="ready">الجاهز أولًا</option>
               <option value="custom">المخصص أولًا</option>
@@ -186,6 +248,64 @@
   </section>
 
 
+
+  <!-- خدمات الطباعة MAZ PRINT -->
+  <section class="mz-section" id="services" aria-labelledby="mz-services-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">MAZ PRINT · MAZ GIFTS</span>
+    <h2 id="mz-services-title">مش مجرد مكتبة... خدماتك كمان عندنا</h2>
+    <p>طباعة وتصوير وتجليد وطباعة ذاتية وهدايا مخصصة ودروع وشهادات — اختر الخدمة واملأ نموذجها، والسعر يحدد بعد تأكيد تفاصيل الطلب قبل أي تنفيذ.</p></div>
+    <div class="mz-services-grid" id="mz-services-grid"></div>
+    <h3 class="mz-services-sub" id="print-services">خدمات الطباعة من الكتالوج</h3>
+    <div class="mz-service-grid" id="mz-print-services"></div>
+  </section>
+
+  <!-- الهدايا المخصصة MAZ GIFTS -->
+  <section class="mz-section" id="gifts-custom" aria-labelledby="mz-gifts-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">MAZ GIFTS</span>
+    <h2 id="mz-gifts-title">هدايا مخصصة بالاسم والصورة</h2>
+    <p>مجّات وتيشيرتات وميداليات ودروع وكؤوس وشهادات وهدايا دعائية — اختر المنتج واكتب الاسم أو العبارة واللون والمقاس، ومعاينة واعتماد قبل التنفيذ. ملف التصميم يُرسل واتساب عند التأكيد.</p></div>
+    <div class="mz-hot-row" id="mz-gifts-row"></div>
+    <ol class="mz-flow"><li>اختيار المنتج</li><li>تحديد التخصيص</li><li>إرسال الطلب</li><li>مراجعة الإدارة وتحديد السعر</li><li>موافقتك ودفع المقدم إن وجد</li><li>التنفيذ والتسليم</li></ol>
+  </section>
+
+  <!-- تجهيزات تعليمية MAZ EDUCATION -->
+  <section class="mz-section" id="education" aria-labelledby="mz-edu-title">
+    <div class="mz-section-head"><span class="mz-section-kicker">MAZ EDUCATION</span>
+    <h2 id="mz-edu-title">قائمة المدرسة طويلة؟ خلّي تجهيزها علينا.</h2>
+    <p>ارفع صورة قائمة المستلزمات المدرسية، وساعدنا في تجهيز احتياجاتك ومراجعة المنتجات المتاحة.</p>
+    <ol class="mz-flow"><li>اختر المرحلة والصف</li><li>ارفع صورة القائمة أو اكتبها</li><li>نراجع المتاح والبدائل</li><li>نجهز قائمة بالمنتجات والسعر للتأكيد</li><li>توافق وتتحول لطلب في السلة</li></ol></div>
+    <div class="mz-edu-grid">
+      <form class="mz-form mz-edu-form" id="mz-edu-form" novalidate>
+        <h3>طلب تجهيز قائمة مدرسة</h3>
+        <div class="mz-field"><label for="edu-stage">المرحلة الدراسية <span class="mz-req">*</span></label>
+          <select id="edu-stage"><option value="">اختر المرحلة</option><option>المرحلة الابتدائية</option><option>المرحلة الإعدادية</option><option>المرحلة الثانوية</option><option>حضانة / رياض أطفال</option></select></div>
+        <div class="mz-field"><label for="edu-grade">الصف الدراسي <span class="mz-req">*</span></label>
+          <input id="edu-grade" type="text" placeholder="مثال: الصف الرابع الابتدائي" /></div>
+        <div class="mz-field"><label for="edu-list">اكتب بنود القائمة أو الصقها</label>
+          <textarea id="edu-list" rows="4" placeholder="كراسات، أقلام، ألوان… بند في كل سطر"></textarea></div>
+        <div class="mz-field"><label for="edu-file">صورة أو ملف قائمة المدرسة (اختياري)</label>
+          <input id="edu-file" type="file" accept="image/*,.pdf" />
+          <small>هتشوف معاينة محلية للصورة هنا، واسم الملف يتسجل في الطلب. الملف نفسه تبعته واتساب عند التأكيد — رفع الملفات للخادم مرحلة قاعدة البيانات.</small>
+          <div class="mz-edu-preview" id="edu-preview" hidden></div></div>
+        <fieldset class="mz-field mz-method"><legend>عند عدم توفر بند</legend>
+          <label class="mz-method-card"><input type="radio" name="edu-alt" value="اقترحوا بديلًا واعرضوه عليّ" checked /><span><b>اقترحوا بديلًا</b><small>ونعرضه عليك قبل التنفيذ</small></span></label>
+          <label class="mz-method-card"><input type="radio" name="edu-alt" value="لا بدائل — المتاح فقط" /><span><b>لا بدائل</b><small>جهزوا المتاح فقط</small></span></label>
+        </fieldset>
+        <fieldset class="mz-field mz-method"><legend>الاستلام</legend>
+          <label class="mz-method-card"><input type="radio" name="edu-delivery" value="توصيل ليمون دليفري لباب البيت" checked /><span><b>توصيل ليمون دليفري</b><small>ههيا · أبو كبير · الزقازيق — الرسوم تُأكد مع الطلب</small></span></label>
+          <label class="mz-method-card"><input type="radio" name="edu-delivery" value="استلام من نقطة / محل يُتفق عليها" /><span><b>استلام</b><small>نقطة الاستلام يُتفق عليها عند التأكيد</small></span></label>
+        </fieldset>
+        <p class="mz-form-error" id="edu-error" role="alert" hidden></p>
+        <button type="submit" class="mz-btn mz-btn-primary mz-btn-block">أضف طلب القائمة للسلة</button>
+      </form>
+      <div>
+        <h3 class="mz-edu-sub">باقات جاهزة للطلب</h3>
+        <div class="mz-bundles" id="mz-bundles"></div>
+        <p class="mz-form-hint">طلبات كميات المدارس والمؤسسات لها عروض أسعار خاصة تُجهز بعد مراجعة القائمة والكميات.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- الطباعة الذاتية: مهيئ طلب -->
   <section class="mz-section mz-selfprint" id="self-print" aria-labelledby="mz-sp-title">
     <div class="mz-section-head">
@@ -202,6 +322,13 @@
             <label><input type="radio" name="sp-type" value="صور" /><span>صور</span></label>
             <label><input type="radio" name="sp-type" value="ملصقات" /><span>ملصقات</span></label>
             <label><input type="radio" name="sp-type" value="كتب وملازم" /><span>كتب وملازم</span></label>
+            <label><input type="radio" name="sp-type" value="تصوير مستندات" /><span>تصوير مستندات</span></label>
+            <label><input type="radio" name="sp-type" value="أبحاث ومشاريع" /><span>أبحاث ومشاريع</span></label>
+            <label><input type="radio" name="sp-type" value="بوستر" /><span>بوستر</span></label>
+            <label><input type="radio" name="sp-type" value="بنر" /><span>بنر</span></label>
+            <label><input type="radio" name="sp-type" value="كروت شخصية" /><span>كروت شخصية</span></label>
+            <label><input type="radio" name="sp-type" value="منشورات وفلاير" /><span>منشورات وفلاير</span></label>
+            <label><input type="radio" name="sp-type" value="تصميم طباعي" /><span>تصميم طباعي</span></label>
           </div>
         </fieldset>
         <fieldset class="mz-sp-group">
@@ -210,6 +337,7 @@
             <label><input type="radio" name="sp-size" value="A4" checked /><span>A4</span></label>
             <label><input type="radio" name="sp-size" value="A5" /><span>A5</span></label>
             <label><input type="radio" name="sp-size" value="A3" /><span>A3</span></label>
+            <label><input type="radio" name="sp-size" value="مقاس كبير / حسب الطلب" /><span>مقاس كبير</span></label>
           </div>
         </fieldset>
         <fieldset class="mz-sp-group">
@@ -251,9 +379,17 @@
             <label><input type="radio" name="sp-binding" value="تجليد حراري" /><span>حراري</span></label>
           </div>
         </fieldset>
+        <fieldset class="mz-sp-group">
+          <legend>التغليف والتشطيب</legend>
+          <div class="mz-sp-chips">
+            <label><input type="radio" name="sp-finish" value="بدون تغليف" checked /><span>بدون تغليف</span></label>
+            <label><input type="radio" name="sp-finish" value="تغليف حراري" /><span>تغليف حراري</span></label>
+            <label><input type="radio" name="sp-finish" value="تغليف مطفي/لامع" /><span>مطفي/لامع</span></label>
+          </div>
+        </fieldset>
         <div class="mz-field">
-          <label for="sp-file">ملف الطباعة (اختياري دلوقتي)</label>
-          <input id="sp-file" type="file" />
+          <label for="sp-file">ملف الطباعة PDF أو صورة (اختياري دلوقتي)</label>
+          <input id="sp-file" type="file" accept=".pdf,image/*,.doc,.docx" />
           <small>اختيار الملف هنا بيسجل اسمه في طلبك بس — الملف نفسه هتبعته واتساب عند تأكيد الطلب، لأن رفع الملفات للخادم لسه مش مربوط.</small>
         </div>
         <div class="mz-field">
@@ -379,6 +515,12 @@
       <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener">ليمون دليفري</a>
       <a href="/links">كل روابط مَدار</a>
     </nav>
+    <div class="mz-footer-policies" id="contact">
+      <details><summary>سياسة الخصوصية</summary><p>بيانات طلبك (الاسم ورقم التواصل والعنوان) تُستخدم لتجهيز طلبك وتوصيله فقط، ولا تُباع أو تُشارك لأغراض تسويقية. الطلبات الحالية محفوظة على جهازك وتصل الإدارة فقط عندما ترسلها واتساب بنفسك. هذه صياغة عامة قابلة للتعديل من الإدارة.</p></details>
+      <details><summary>شروط الاستخدام</summary><p>الأسعار غير المعلنة يحددها تأكيد الطلب قبل التنفيذ، ولا يُعتبر طلب المخصص أو خدمة الطباعة مؤكدًا بسعر نهائي قبل اعتماد تفاصيله. الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند التأكيد.</p></details>
+      <details><summary>سياسة الاستبدال والاسترجاع</summary><p>المنتج الجاهز بحالته الأصلية يمكن طلب استبداله أو استرجاعه بالتواصل مع الإدارة عند الاستلام أو بعده مباشرة. المنتجات المخصصة والمطبوعة بالطلب لا تُستبدل إلا لعيب تنفيذ أو اختلاف عن المعاينة المعتمدة. صياغة عامة قابلة للتعديل من الإدارة.</p></details>
+      <p>تواصل معنا: عبر رسالة واتساب التي تجهزها صفحة إتمام الطلب، أو من داخل <a href="/">منصة مَدار</a>. التغطية التجريبية: ههيا · أبو كبير · الزقازيق.</p>
+    </div>
     <p class="mz-footer-note">التغطية التجريبية: ههيا · أبو كبير · الزقازيق — الدفع عند الاستلام للجاهز، والمخصص بمقدم يحدد عند تأكيد الطلب. التوصيل بواسطة <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener">ليمون دليفري</a>.</p>
   </div>
 </footer>
@@ -407,6 +549,7 @@
 </div>
 
 <div class="mz-toast" id="mz-toast" role="status" aria-live="polite" hidden></div>
+<script src="maz-library-data.js"></script>
 <script src="maz-library.js"></script>
 </body>
 </html>
