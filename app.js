@@ -802,16 +802,7 @@ async function renderPublic(opts) {
           <small>أدوات مدرسية وطباعة وألعاب وإلكترونيات — ههيا · أبو كبير · الزقازيق</small>
           <span class="maz-ad-cta">تسوّق الآن ←</span>
         </span>
-        <svg class="maz-ad-art" viewBox="0 0 560 340" aria-hidden="true">
-          <circle cx="470" cy="60" r="95" fill="#FCE8F1"/><circle cx="80" cy="290" r="80" fill="#E4F2F0"/>
-          <circle cx="300" cy="170" r="128" fill="#FFF3C4" opacity=".65"/>
-          <ellipse cx="285" cy="178" rx="225" ry="118" fill="none" stroke="#12AFA5" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55" transform="rotate(-6 285 178)"/>
-          <g><path d="M128 118a34 26 0 0 1 68 0" fill="none" stroke="#0F2A44" stroke-width="12"/><rect x="98" y="114" width="128" height="140" rx="36" fill="#0174E9"/><rect x="98" y="114" width="128" height="46" rx="23" fill="rgba(255,255,255,.22)"/><rect x="128" y="184" width="68" height="48" rx="16" fill="#F16B70"/><circle cx="162" cy="140" r="13" fill="#fff"/></g>
-          <g transform="rotate(-7 268 190)"><rect x="226" y="102" width="86" height="158" rx="10" fill="#FFD500"/><rect x="226" y="102" width="19" height="158" rx="9" fill="rgba(0,0,0,.14)"/><rect x="258" y="130" width="40" height="29" rx="5" fill="#fff"/><path d="M258 180h40M258 198h40M258 216h27" stroke="rgba(51,42,0,.55)" stroke-width="5" stroke-linecap="round"/></g>
-          <g><path d="M352 196c-27 0-46 24-51 57-3 24 7 38 24 38 14 0 24-9 35-19h76c11 10 21 19 35 19 17 0 27-14 24-38-5-33-24-57-51-57z" fill="#142B3A"/><path d="M352 196c-27 0-46 24-51 57l-1 8c24-13 60-19 98-19s74 6 98 19l-1-8c-5-33-24-57-51-57z" fill="#12AFA5"/><path d="M346 224v35M328 242h35" stroke="#fff" stroke-width="10" stroke-linecap="round"/><circle cx="438" cy="230" r="9" fill="#FFD500"/><circle cx="460" cy="251" r="9" fill="#F16B70"/><circle cx="416" cy="251" r="9" fill="#0174E9"/></g>
-          <g><path d="M452 92h84v58a29 29 0 0 1-29 29h-26a29 29 0 0 1-29-29z" fill="#E4572E"/><path d="M536 104h10a21 21 0 0 1 0 42h-11" fill="none" stroke="#E4572E" stroke-width="13"/><path d="M478 66c0-10 10-10 10-20M508 66c0-10 10-10 10-20" fill="none" stroke="#12AFA5" stroke-width="6" stroke-linecap="round" opacity=".8"/><circle cx="494" cy="134" r="21" fill="#fff"/><path d="M494 121l4 8.2 9 1.3-6.5 6.3 1.5 9-8-4.2-8 4.2 1.5-9-6.5-6.3 9-1.3z" fill="#FFD500"/></g>
-          <path d="M392 58l5 12 12 5-12 5-5 12-5-12-12-5 12-5z" fill="#E9B85B"/><circle cx="238" cy="66" r="8" fill="#F16B70"/><circle cx="512" cy="268" r="9" fill="#12AFA5"/>
-        </svg>
+        <picture class="maz-ad-photo" aria-hidden="true"><source media="(max-width:640px)" srcset="assets/maz-banner-mobile.webp"><img src="assets/maz-banner.webp" alt="" loading="eager" decoding="async"></picture>
       </a>
       <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
         <a class="maz-cat-tile" style="--p:#EAF2F8;--c:#0174E9" href="/maz-library?cat=supplies"><span class="maz-cat-ic">${icon('pencil')}</span><span>أدوات مدرسية</span></a>

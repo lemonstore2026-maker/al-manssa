@@ -1599,3 +1599,29 @@ html[data-theme="dark"] .eco-links-line{border-color:#2C5568}
 @media (prefers-reduced-motion:reduce){
   .eco-card,.eco-visual-photo,.eco-links a{transition:none}
 }
+
+/* بانر مكتبة ماز بصورة محمود الواقعية (2026-12-18): صورة كاملة وتدرج من جهة النص */
+.maz-ad{position:relative;display:flex;align-items:center;min-height:330px;padding:2rem 2.2rem;overflow:hidden;
+  border-radius:26px;background:#FFF7D6;isolation:isolate}
+.maz-ad-photo{position:absolute;inset:0;z-index:-2}
+.maz-ad-photo img{width:100%;height:100%;object-fit:cover;object-position:28% 50%;display:block;
+  transform:scale(1.02);transition:transform .8s ease}
+.maz-ad:hover .maz-ad-photo img{transform:scale(1.06)}
+.maz-ad::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(to left,rgba(255,253,246,.97) 0%,rgba(255,250,230,.93) 34%,rgba(255,250,230,.55) 52%,rgba(255,250,230,0) 72%)}
+.maz-ad-copy{position:relative;flex:0 1 52%;max-width:560px;align-items:flex-start;text-align:start}
+.maz-ad-copy strong{font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.25}
+.maz-ad-copy small{font-size:1.02rem}
+html[data-theme="dark"] .maz-ad{background:#142B3A}
+html[data-theme="dark"] .maz-ad::after{background:linear-gradient(to left,rgba(10,24,34,.97) 0%,rgba(10,24,34,.92) 36%,rgba(10,24,34,.5) 55%,rgba(10,24,34,0) 75%)}
+@media (max-width:640px){
+  .maz-ad{flex-direction:row;align-items:flex-end;min-height:430px;padding:1.2rem 1.1rem 1.35rem}
+  .maz-ad-photo img{object-position:32% 18%}
+  .maz-ad::after{background:linear-gradient(to top,rgba(255,253,246,.98) 0%,rgba(255,250,230,.94) 38%,rgba(255,250,230,.35) 58%,rgba(255,250,230,0) 78%)}
+  .maz-ad-copy{flex:1;max-width:none;align-items:center;text-align:center;order:0}
+  .maz-ad-copy strong{font-size:1.85rem}
+  html[data-theme="dark"] .maz-ad::after{background:linear-gradient(to top,rgba(10,24,34,.98) 0%,rgba(10,24,34,.93) 40%,rgba(10,24,34,.35) 60%,rgba(10,24,34,0) 80%)}
+}
+@media (prefers-reduced-motion:reduce){.maz-ad-photo img{transition:none}}
+html[data-theme="dark"] .maz-ad-cta{background:#E9B85B;color:#332A00}
+html[data-theme="dark"] .maz-ad:hover .maz-ad-cta{background:#FFD500;color:#332A00}
