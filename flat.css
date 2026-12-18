@@ -1933,3 +1933,12 @@ html[data-theme="dark"] .maz-entry-ic-platform{background:#10303A}
 /* بلاطات واجهة الدخول: شبكة محتواة دايمًا من غير قص */
 .maz-front-cats{grid-template-columns:repeat(9,minmax(0,1fr))}
 @media (max-width:900px){.maz-front-cats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* طلب التسجيل العام: نوع الطالب/المعلم/ولي الأمر */
+#registration-form [hidden]{display:none!important}
+.reg-stage-checks{display:flex;flex-wrap:wrap;gap:.6rem}
+.reg-stage-check{display:inline-flex;align-items:center;gap:.45rem;padding:.55rem .9rem;border:1.5px solid var(--border,#d8e6e2);border-radius:999px;font-weight:700;cursor:pointer;background:var(--surface,#fff)}
+.reg-stage-check input{width:18px;height:18px;accent-color:#087f83}
+.reg-stage-check:has(input:checked){border-color:#087f83;background:#e2f5f2;color:#075e63}
+html[data-theme="dark"] .reg-stage-check{background:#12262b;border-color:#24444b;color:#e8f4f2}
+html[data-theme="dark"] .reg-stage-check:has(input:checked){background:#0b3a3f;border-color:#12afa5;color:#c9f2ec}

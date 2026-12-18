@@ -863,6 +863,15 @@ function viewAccount(root) {
   $('#account-logout').addEventListener('click', logout);
 }
 
+
+/* نوع طلب التسجيل: عمود request_type إن وُجد، وإلا من أول الملاحظات */
+const REG_TYPE_LABEL = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر' };
+function regTypeOf(r) {
+  if (r && REG_TYPE_LABEL[r.request_type]) return r.request_type;
+  const m = /^\[طلب تسجيل: (طالب|معلم|ولي أمر)\]/.exec((r && r.note) || '');
+  if (m) return { 'طالب': 'student', 'معلم': 'teacher', 'ولي أمر': 'parent' }[m[1]];
+  return 'student';
+}
 /* ---------- طلبات التسجيل ---------- */
 function viewRequests(root) {
   const list = state.requests;
@@ -873,22 +882,25 @@ function viewRequests(root) {
       const st = r.status || 'new';
       const cls = st === 'accepted' ? 'green' : st === 'rejected' ? 'danger' : 'warn';
       const open = st !== 'accepted' && st !== 'rejected';
+      const rtype = regTypeOf(r);
       return `<div class="item-card"><div class="item-main">
-        <div class="item-title">${esc(r.student_name)} <span class="chip ${cls}">${esc(REQUEST_STATUS[st] || st)}</span></div>
+        <div class="item-title">${esc(r.student_name)} <span class="chip">${esc(REG_TYPE_LABEL[rtype])}</span> <span class="chip ${cls}">${esc(REQUEST_STATUS[st] || st)}</span></div>
         <div class="item-meta">
           <span>${esc(r.subject_name || subjectName(r.subject_id))}</span>
           ${r.stage_label ? `<span>${esc(r.stage_label)}</span>` : ''}
           ${r.grade_label ? `<span>${esc(r.grade_label)}</span>` : ''}
-          <span>ولي الأمر: ${esc(r.parent_name || '—')}</span>
+          ${r.parent_name ? `<span>ولي الأمر: ${esc(r.parent_name)}</span>` : ''}
           <span dir="ltr">${esc(r.phone || '')}</span>
           ${r.note ? `<span>${esc(r.note)}</span>` : ''}
         </div></div>
         <div class="item-actions">
-          ${open ? `<button type="button" class="btn btn-coral btn-sm" data-accept="${esc(r.id)}">قبول وتسجيل طالب</button>
+          ${open ? `${rtype !== 'teacher' ? `<button type="button" class="btn btn-coral btn-sm" data-accept="${esc(r.id)}">قبول وتسجيل طالب</button>` : ''}
           <button type="button" class="btn btn-outline btn-sm" data-contacted="${esc(r.id)}">تم التواصل</button>
           <button type="button" class="btn btn-ghost btn-sm" data-reject="${esc(r.id)}" style="color:var(--danger)">رفض</button>` : ''}
           <a class="btn btn-wa btn-sm" target="_blank" rel="noopener"
-             href="${esc(waLink(r.phone, `السلام عليكم، معكم إدارة «مَدار» بخصوص طلب تسجيل الطالب ${r.student_name} في ${r.subject_name || ''}.`))}">واتساب ولي الأمر</a>
+             href="${esc(waLink(r.phone, rtype === 'teacher'
+               ? `السلام عليكم، معكم إدارة «مَدار» بخصوص طلب انضمامك كمعلم (${r.subject_name || ''}).`
+               : `السلام عليكم، معكم إدارة «مَدار» بخصوص طلب تسجيل الطالب ${r.student_name} في ${r.subject_name || ''}.`))}">تواصل واتساب</a>
         </div></div>`;
     }).join('')}</div>`
     : emptyHTML('لا توجد طلبات تسجيل', 'طلبات التسجيل الجديدة ستظهر هنا فور وصولها.')}`;

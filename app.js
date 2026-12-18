@@ -817,7 +817,7 @@ async function renderPublic(opts) {
         ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
         : state.profile ? panelReturnBtn('btn-sm home-panel-btn')
         : '<a class="btn btn-sm head-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a>'}
-      <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل طالب</a>
+      <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل</a>
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
       </button>
@@ -829,7 +829,7 @@ async function renderPublic(opts) {
         <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/podcast" style="--p:#F0EAF9;--c:#7C4DBE"><span class="hm-ic">${icon('mic','ico-sm')}</span><span class="hm-label">مَدار بودكاست</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#register" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('profile','ico-sm')}</span><span class="hm-label">طلب تسجيل طالب</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#register" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('profile','ico-sm')}</span><span class="hm-label">طلب تسجيل</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/pricing" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('payments','ico-sm')}</span><span class="hm-label">الاشتراكات والأسعار</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="#library" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('arabic','ico-sm')}</span><span class="hm-label">مكتبة المادة العلمية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="#howto" style="--p:#EEF1F4;--c:#475569"><span class="hm-ic">${icon('help','ico-sm')}</span><span class="hm-label">طريقة الاستخدام</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
@@ -1212,16 +1212,24 @@ async function renderPublic(opts) {
   <section class="section" style="padding-top:0">
     <div class="two-col">
       <div class="card" id="register">
-        <h2>${icon('roles/student', 'ico-head')}طلب تسجيل طالب جديد</h2>
-        <p class="muted">املأ البيانات وسيتواصل معك فريق مَدار لتأكيد التسجيل وتحديد المجموعة المناسبة.</p>
-        <form id="registration-form">
-          <div class="field"><label>اسم الطالب <span class="req">*</span></label>
+        <h2>${icon('roles/student', 'ico-head')}طلب تسجيل جديد</h2>
+        <p class="muted">طلب تسجيل عام في مَدار — اختر نوعك أولًا، وسيتواصل معك فريق مَدار لتأكيد التسجيل والخطوة التالية.</p>
+        <form id="registration-form" data-reg-type="student">
+          <div class="field"><label>أنا: <span class="req">*</span></label>
+            <select name="request_type" id="reg-type" required>
+              <option value="student" selected>طالب</option>
+              <option value="teacher">معلم</option>
+              <option value="parent">ولي أمر</option>
+            </select></div>
+          <div class="field" data-reg-field="student-name"><label>اسم الطالب <span class="req">*</span></label>
             <input name="student_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
-          <div class="field"><label>اسم ولي الأمر <span class="req">*</span></label>
+          <div class="field" data-reg-field="parent-name"><label>اسم ولي الأمر <span class="req">*</span></label>
             <input name="parent_name" required autocomplete="off" placeholder="الاسم بالكامل"></div>
+          <div class="field" data-reg-field="teacher-name" hidden><label>اسم المعلم <span class="req">*</span></label>
+            <input name="teacher_name" autocomplete="off" placeholder="الاسم بالكامل"></div>
           <div class="field"><label>رقم الهاتف (واتساب) <span class="req">*</span></label>
             <input name="phone" type="tel" required autocomplete="off" placeholder="01xxxxxxxxx"></div>
-          <div class="form-row">
+          <div class="form-row" data-reg-field="academic">
             <div class="field"><label>المرحلة <span class="req">*</span></label>
               <select name="stage_label" id="reg-stage" required>
                 <option value="">— اختر المرحلة —</option>
@@ -1232,7 +1240,7 @@ async function renderPublic(opts) {
                 <option value="">— اختر المرحلة أولًا —</option>
               </select></div>
           </div>
-          <div class="field" id="reg-subject-field"><label>المادة المطلوبة <span class="req">*</span></label>
+          <div class="field" id="reg-subject-field" data-reg-field="academic"><label>المادة المطلوبة <span class="req">*</span></label>
             <select name="subject_choice" id="reg-subject" required disabled>
               <option value="">— اختر المرحلة أولًا —</option>
             </select>
@@ -1240,11 +1248,23 @@ async function renderPublic(opts) {
               <span id="reg-subject-locked-text"></span>
               <button type="button" id="reg-subject-change" class="btn btn-ghost btn-sm">تغيير المادة</button>
             </div></div>
+          <div class="field" data-reg-field="teacher-subjects" hidden><label>المادة / المواد التي تدرّسها <span class="req">*</span></label>
+            <input name="teacher_subjects" autocomplete="off" placeholder="مثال: رياضيات، فيزياء"></div>
+          <div class="field" data-reg-field="teacher-stages" hidden><label>المراحل التي تعمل معها <span class="req">*</span></label>
+            <div class="reg-stage-checks">
+              ${ACADEMIC_STAGES.map((x) => `<label class="reg-stage-check"><input type="checkbox" name="teacher_stages" value="${esc(x.label)}"> ${esc(x.label.replace('المرحلة ', ''))}</label>`).join('')}
+            </div></div>
+          <div class="form-row" data-reg-field="teacher-extra" hidden>
+            <div class="field"><label>سنوات الخبرة</label>
+              <input name="teacher_experience" type="number" min="0" max="60" inputmode="numeric" placeholder="اختياري"></div>
+            <div class="field"><label>رابط أعمال / سيرة ذاتية</label>
+              <input name="teacher_portfolio" type="url" dir="ltr" placeholder="اختياري — https://…"></div>
+          </div>
           <div class="field"><label>ملاحظات</label>
             <textarea name="note" placeholder="أي معلومة تساعدنا في خدمتك أفضل (اختياري)"></textarea></div>
           <label class="consent-check" style="display:flex;gap:10px;align-items:flex-start;line-height:1.8;font-weight:600">
             <input type="checkbox" name="parent_consent" required style="margin-top:6px;width:20px;height:20px;flex:0 0 auto">
-            <span>أنا ولي الأمر، أو أرسل الطلب بموافقته، وأوافق على استخدام بيانات الطالب وولي الأمر ورقم الواتساب للتواصل بشأن التسجيل والمجموعة والمتابعة فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.</span>
+            <span id="reg-consent-text">أنا ولي الأمر، أو أرسل الطلب بموافقته، وأوافق على استخدام بيانات الطالب وولي الأمر ورقم الواتساب للتواصل بشأن التسجيل والمجموعة والمتابعة فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.</span>
           </label>
           <button type="submit" class="btn btn-gold btn-block btn-lg" ${CONFIGURED ? '' : 'disabled'}>إرسال طلب التسجيل</button>
         </form>
@@ -1304,7 +1324,7 @@ async function renderPublic(opts) {
       <div class="gold-rule"></div>
     </div>
     <div class="features-grid">
-      <article>${icon('profile','ico-feature')}<h3>تسجيل الطلاب</h3><p>طلب تسجيل واضح يصل للإدارة ولمعلم المادة.</p><a href="#register">اطلب التسجيل ←</a></article>
+      <article>${icon('profile','ico-feature')}<h3>طلب التسجيل العام</h3><p>طلب واحد للطالب والمعلم وولي الأمر يصل للإدارة مباشرة.</p><a href="#register">اطلب التسجيل ←</a></article>
       <article>${icon('groups','ico-feature')}<h3>المجموعات والمواعيد</h3><p>مجموعات منظمة بمواعيد معلنة على بطاقة كل مجموعة.</p><a href="#branches">استكشف المواد ←</a></article>
       <article>${icon('attendance','ico-feature')}<h3>الحضور والغياب</h3><p>تسجيل حضور وغياب ومتابعة فورية داخل مَدار.</p><a href="#howto">كيف تعمل المتابعة؟ ←</a></article>
       <article>${icon('payments','ico-feature')}<h3>اشتراكات المنصة</h3><p>باقات للمعلمين وباقات مكتبة للطلاب وأولياء الأمور.</p><a href="/pricing">الأسعار والباقات ←</a></article>
@@ -1322,7 +1342,7 @@ async function renderPublic(opts) {
       <article class="howto-card">
         <h3>الطالب</h3>
         <ol>
-          <li>من «مواد مَدار» اضغط المادة التي تريدها، أو املأ «طلب تسجيل طالب جديد» مباشرة.</li>
+          <li>من «مواد مَدار» اضغط المادة التي تريدها، أو املأ «طلب تسجيل جديد» مباشرة.</li>
           <li>اختر المرحلة (ابتدائية/إعدادية/ثانوية) ثم الصف ثم المادة، واكتب اسمك واسم ولي الأمر ورقم واتساب.</li>
           <li>أرسل الطلب — سيصل لإدارة مَدار ولمعلم المادة، وسيتواصل معك فريق مَدار لتأكيد التسجيل والمجموعة.</li>
           <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «طالب» بنفس بياناتك، وبعد ربط الإدارة لحسابك ستفتح لوحتك: مجموعاتك ومواعيدها وحضورك واشتراكاتك والدروس والامتحانات.</li>
@@ -1333,7 +1353,7 @@ async function renderPublic(opts) {
       <article class="howto-card">
         <h3>ولي الأمر</h3>
         <ol>
-          <li>سجّل ابنك من «طلب تسجيل طالب جديد» واكتب رقم واتساب صحيحًا للتواصل.</li>
+          <li>سجّل ابنك من «طلب تسجيل جديد» واكتب رقم واتساب صحيحًا للتواصل.</li>
           <li>أنشئ حسابًا من «إنشاء حساب جديد» واختر «ولي أمر» واكتب اسم ابنك لتسهيل الربط.</li>
           <li>بعد اعتماد الإدارة وربط حسابك بابنك، تابع من لوحتك: مجموعاته ومواعيدها وحضوره وغيابه واشتراكاته.</li>
           <li>تقارير الحضور والغياب تصل داخل مَدار، ورسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</li>
@@ -1372,7 +1392,7 @@ async function renderPublic(opts) {
     </div>
     <div class="faq-list">
       <details><summary>كيف أسجّل ابني في مادة؟</summary>
-        <p>من «مواد مَدار» اضغط المادة، أو املأ «طلب تسجيل طالب جديد»: اسم الطالب وولي الأمر ورقم واتساب، ثم المرحلة والصف والمادة، واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة مَدار ولمعلم المادة، وسيتواصل معك فريق مَدار لتأكيد التسجيل وتحديد المجموعة المناسبة.</p></details>
+        <p>من «مواد مَدار» اضغط المادة، أو املأ «طلب تسجيل جديد» واختر نوعك (طالب/معلم/ولي أمر) ثم بياناتك، واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة مَدار، وسيتواصل معك فريق مَدار لتأكيد التسجيل والخطوة التالية.</p></details>
       <details><summary>ما الفرق بين طلب التسجيل وإنشاء الحساب؟</summary>
         <p>طلب التسجيل هو طلب التحاق الطالب بمادة، وتصل نتيجته بالتواصل معك. إنشاء الحساب هو حساب دخولك لمَدار (طالب/معلم جديد/ولي أمر) لمتابعة اللوحة بعد اعتماد الإدارة وربط حسابك ببياناتك.</p></details>
       <details><summary>أنشأت حسابًا ولم تفتح لوحتي، لماذا؟</summary>
@@ -1409,7 +1429,7 @@ async function renderPublic(opts) {
       <h3>لماذا نستخدمه؟</h3>
       <p>للتواصل بشأن طلب التسجيل وتحديد المجموعة، ثم لمتابعة الحضور والغياب والاشتراكات وإرسال تقارير ولي الأمر داخل مَدار. رسائل الواتساب يرسلها المعلم أو الإدارة بأنفسهم.</p>
       <h3>موافقة ولي الأمر</h3>
-      <p>إرسال طلب تسجيل طالب يتطلب تأكيد أن المرسل هو ولي الأمر أو يرسل بموافقته. إن وصلنا طلب دون موافقة ولي الأمر، يمكنه التواصل مع إدارة مَدار لطلب حذف الطلب وبياناته.</p>
+      <p>إرسال طلب تسجيل طالب أو ولي أمر يتطلب تأكيد أن المرسل هو ولي الأمر أو يرسل بموافقته، وطلب المعلم يتطلب موافقته على التواصل بشأن انضمامه. إن وصلنا طلب دون موافقة ولي الأمر، يمكنه التواصل مع إدارة مَدار لطلب حذف الطلب وبياناته.</p>
       <h3>من يرى البيانات؟</h3>
       <p>إدارة مَدار ترى طلبات التسجيل كلها، ومعلم المادة يرى طلبات مادته فقط. الطالب وولي الأمر يريان بياناتهما المرتبطة بحسابيهما فقط بعد اعتماد الإدارة وربط الحساب. الحماية على الخادم بصلاحيات حسب الدور، لا بمجرد إخفاء الأزرار في الصفحة.</p>
       <h3>الحذف والتصحيح</h3>
@@ -1434,7 +1454,7 @@ async function renderPublic(opts) {
         <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
       </div>
       <nav aria-label="روابط تعليمية"><h3>التعليم</h3>
-        <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل طالب</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
+        <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
         <a href="#knowledge">مَدار المعرفة</a><a href="/maz-library">مكتبة ماز</a><a href="/siraj">سِراج</a><a href="/podcast">مَدار بودكاست</a>
@@ -1543,6 +1563,7 @@ async function renderPublic(opts) {
   }));
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#registration-form').addEventListener('submit', submitRegistration);
+  setupRegType();
   setupRegAcademic();
 
   if (!CONFIGURED) {
@@ -1870,6 +1891,47 @@ function syncRegAcademic(keepSubject) {
   }
   if (lockedRegSubject) selectLockedSubjectOption();
 }
+
+/* طلب التسجيل العام: طالب / معلم / ولي أمر — الحقول تتكيف حسب النوع */
+const REG_TYPE_LABEL = { student: 'طالب', teacher: 'معلم', parent: 'ولي أمر' };
+function syncRegType() {
+  const form = $('#registration-form'), typeSel = $('#reg-type');
+  if (!form || !typeSel) return;
+  const type = typeSel.value || 'student';
+  form.dataset.regType = type;
+  const teacher = type === 'teacher';
+  const show = (name, on) => $$(`[data-reg-field="${name}"]`, form).forEach((el) => {
+    el.hidden = !on;
+    $$('input, select, textarea', el).forEach((c) => {
+      if (c.name === 'teacher_experience' || c.name === 'teacher_portfolio' || c.name === 'teacher_stages') return;
+      c.required = on;
+      if (c.id !== 'reg-grade' && c.id !== 'reg-subject') c.disabled = !on;
+    });
+  });
+  show('student-name', !teacher);
+  show('parent-name', !teacher);
+  show('academic', !teacher);
+  show('teacher-name', teacher);
+  show('teacher-subjects', teacher);
+  show('teacher-stages', teacher);
+  show('teacher-extra', teacher);
+  /* ولي الأمر يبدأ باسمه ثم اسم الطالب */
+  const sn = $('[data-reg-field="student-name"]', form);
+  const pn = $('[data-reg-field="parent-name"]', form);
+  if (sn && pn) {
+    if (type === 'parent') pn.after(sn); else sn.after(pn);
+  }
+  const consent = $('#reg-consent-text');
+  if (consent) consent.innerHTML = teacher
+    ? 'أوافق على استخدام بياناتي ورقم الواتساب للتواصل بشأن طلب انضمامي كمعلم في مَدار فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.'
+    : 'أنا ولي الأمر، أو أرسل الطلب بموافقته، وأوافق على استخدام بيانات الطالب وولي الأمر ورقم الواتساب للتواصل بشأن التسجيل والمجموعة والمتابعة فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.';
+}
+function setupRegType() {
+  const typeSel = $('#reg-type');
+  if (!typeSel) return;
+  typeSel.addEventListener('change', syncRegType);
+  syncRegType();
+}
 function setupRegAcademic() {
   const stageSel = $('#reg-stage');
   if (!stageSel) return;
@@ -1991,36 +2053,77 @@ async function submitRegistration(e) {
   e.preventDefault();
   if (!sb) return;
   const f = e.target;
-  const subjectSel = f.elements.subject_choice;
-  const subjectOpt = subjectSel.options[subjectSel.selectedIndex];
-  const isLocalSubject = String(subjectSel.value).startsWith('local|');
-  const payload = {
-    student_name: f.elements.student_name.value.trim(),
-    parent_name: f.elements.parent_name.value.trim(),
-    phone: f.elements.phone.value.trim(),
-    stage_label: f.elements.stage_label.value || null,
-    grade_label: f.elements.grade_label.value || null,
-    subject_id: isLocalSubject ? null : (subjectSel.value || null),
-    subject_name: (subjectOpt && subjectOpt.dataset.subjectName) || null,
-    branch_id: (subjectOpt && subjectOpt.dataset.branchId) || null,
-    note: f.elements.note.value.trim() || null,
-    status: 'new',
-  };
-  if (!f.elements.parent_consent || !f.elements.parent_consent.checked) {
-    toastErr('لإرسال الطلب يلزم تأكيد موافقة ولي الأمر على استخدام البيانات للتواصل بشأن التسجيل.');
-    return;
+  const type = (f.elements.request_type && f.elements.request_type.value) || 'student';
+  const teacher = type === 'teacher';
+  const noteText = f.elements.note.value.trim();
+  let payload;
+  if (teacher) {
+    const stages = $$('input[name="teacher_stages"]:checked', f).map((c) => c.value);
+    const exp = f.elements.teacher_experience.value.trim();
+    const portfolio = f.elements.teacher_portfolio.value.trim();
+    const extra = [
+      exp ? 'سنوات الخبرة: ' + exp : '',
+      portfolio ? 'رابط الأعمال: ' + portfolio : '',
+      noteText,
+    ].filter(Boolean).join(' — ');
+    payload = {
+      /* اسم المعلم في student_name (عمود إلزامي) والنوع في أول الملاحظات */
+      student_name: f.elements.teacher_name.value.trim(),
+      parent_name: null,
+      phone: f.elements.phone.value.trim(),
+      stage_label: stages.join('، ') || null,
+      grade_label: null,
+      subject_id: null,
+      subject_name: f.elements.teacher_subjects.value.trim() || null,
+      branch_id: null,
+      note: '[طلب تسجيل: معلم]' + (extra ? ' ' + extra : ''),
+      status: 'new',
+    };
+    if (!payload.student_name || !payload.phone || !payload.subject_name || !stages.length) {
+      toastErr('من فضلك أكمل البيانات: اسم المعلم والهاتف والمادة والمراحل التي تعمل معها.');
+      return;
+    }
+  } else {
+    const subjectSel = f.elements.subject_choice;
+    const subjectOpt = subjectSel.options[subjectSel.selectedIndex];
+    const isLocalSubject = String(subjectSel.value).startsWith('local|');
+    payload = {
+      student_name: f.elements.student_name.value.trim(),
+      parent_name: f.elements.parent_name.value.trim(),
+      phone: f.elements.phone.value.trim(),
+      stage_label: f.elements.stage_label.value || null,
+      grade_label: f.elements.grade_label.value || null,
+      subject_id: isLocalSubject ? null : (subjectSel.value || null),
+      subject_name: (subjectOpt && subjectOpt.dataset.subjectName) || null,
+      branch_id: (subjectOpt && subjectOpt.dataset.branchId) || null,
+      note: '[طلب تسجيل: ' + REG_TYPE_LABEL[type] + ']' + (noteText ? ' ' + noteText : ''),
+      status: 'new',
+    };
+    if (!payload.student_name || !payload.parent_name || !payload.phone ||
+        !payload.stage_label || !payload.grade_label || !payload.subject_name) {
+      toastErr('من فضلك أكمل البيانات: الطالب وولي الأمر والهاتف والمرحلة والصف والمادة.');
+      return;
+    }
   }
-  if (!payload.student_name || !payload.parent_name || !payload.phone ||
-      !payload.stage_label || !payload.grade_label || !payload.subject_name) {
-    toastErr('من فضلك أكمل البيانات: الطالب وولي الأمر والهاتف والمرحلة والصف والمادة.');
+  if (!f.elements.parent_consent || !f.elements.parent_consent.checked) {
+    toastErr(teacher
+      ? 'لإرسال الطلب يلزم تأكيد الموافقة على استخدام البيانات للتواصل بشأن طلب الانضمام.'
+      : 'لإرسال الطلب يلزم تأكيد موافقة ولي الأمر على استخدام البيانات للتواصل بشأن التسجيل.');
     return;
   }
   const btn = f.querySelector('button[type="submit"]');
   btn.disabled = true; btn.textContent = 'جارٍ الإرسال…';
   try {
-    const { error } = await sb.from('registration_requests').insert(payload);
+    /* عمود request_type لو أُضيف لاحقًا (supabase/registration-request-type.sql)؛
+       بدونه يُحفظ النوع في أول الملاحظات ويُعاد الإرسال من غير العمود */
+    let { error } = await sb.from('registration_requests')
+      .insert({ ...payload, request_type: type });
+    if (error && /request_type/.test(error.message || '')) {
+      ({ error } = await sb.from('registration_requests').insert(payload));
+    }
     if (error) throw error;
     f.reset();
+    syncRegType();
     lockedRegSubject = null;
     syncRegAcademic(false);
     renderLockedSubject();
@@ -2851,7 +2954,7 @@ function globalSearchItems() {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     add('أقسام مَدار', 'book', 'مواد مَدار', 'كل المواد الدراسية', 'مواد فروع اقسام', scrollTo('branches'));
-    add('أقسام مَدار', 'roles/student', 'طلب تسجيل طالب', 'تسجيل طالب جديد في مادة', 'تسجيل طالب التحاق', scrollTo('register'));
+    add('أقسام مَدار', 'roles/student', 'طلب تسجيل', 'طلب تسجيل عام: طالب أو معلم أو ولي أمر', 'تسجيل طالب معلم ولي أمر التحاق', scrollTo('register'));
     add('أقسام مَدار', 'profile', 'إنشاء حساب جديد', 'طالب أو معلم جديد أو ولي أمر', 'حساب تسجيل دخول', () => {
       state.publicTab = 'signup'; renderPublic();
       setTimeout(scrollTo('auth'), 60);
