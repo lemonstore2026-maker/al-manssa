@@ -1956,3 +1956,39 @@ html[data-theme="dark"] .maz-entry-store small{color:#B9C6D8}
 html[data-theme="dark"] .maz-ad-cta{background:#F6C945;color:#142B4A}
 html[data-theme="dark"] .maz-ad:hover .maz-ad-cta{background:#FFD35C;color:#142B4A}
 @media (max-width:640px){.maz-entry-logo{width:84px;height:84px}.maz-ad-logo{height:36px}}
+
+/* درج قائمة المزيد على الموبايل: يمين الشاشة RTL، جوه الحدود بالكامل */
+.head-menu-backdrop{display:none}
+.hm-drawer-head{display:none}
+body.head-menu-lock{overflow:hidden}
+@media (max-width:1180px){
+  .head-menu-backdrop{display:block;position:fixed;inset:0;background:rgba(10,25,35,.55);
+    backdrop-filter:blur(2px);z-index:80}
+  .head-menu-backdrop[hidden]{display:none}
+  .home-header .head-menu{position:fixed;top:0;right:0;left:auto;inset-inline-start:0;inset-inline-end:auto;
+    width:min(84vw,320px);min-width:0;max-width:320px;height:100dvh;max-height:100dvh;
+    display:flex;flex-direction:column;align-items:stretch;gap:.55rem;overflow-y:auto;
+    overscroll-behavior:contain;border-radius:0 0 0 22px;padding:1rem .9rem 1.4rem;z-index:90;
+    opacity:1;pointer-events:none;transform:translateX(105%);visibility:hidden;
+    transition:transform .28s var(--flat-ease,ease),visibility 0s linear .28s}
+  .home-header .head-menu.open{transform:none;visibility:visible;pointer-events:auto;
+    transition:transform .28s var(--flat-ease,ease)}
+  .hm-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:.15rem .2rem .65rem;border-bottom:1px solid var(--flat-line)}
+  .hm-drawer-head strong{font-size:1.05rem;font-weight:900;color:var(--flat-navy)}
+  .hm-close{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--flat-line-strong);
+    background:#fff;color:var(--flat-navy);font-size:1rem;font-weight:900;cursor:pointer}
+  .head-menu .hm-label{white-space:normal;overflow-wrap:break-word}
+  /* قائمة الحساب في اللوحة: ما تطلعش بره الشاشة */
+  .app-shell--staff .adm-profile-menu{width:min(250px,calc(100vw - 1.5rem))}
+}
+html[data-theme="dark"] .hm-drawer-head strong{color:#F4FAFC}
+html[data-theme="dark"] .hm-close{background:#162E3D;color:#EAF3F6;border-color:#26465A}
+@media (prefers-reduced-motion:reduce){.home-header .head-menu{transition:none}}
+@media (max-width:1180px){
+  .head-menu-backdrop{z-index:980}
+  .home-header .head-menu{z-index:990}
+  .hm-drawer-head strong{white-space:nowrap}
+  .head-menu button.hm-close{width:40px!important;min-height:40px;padding:0;flex:none}
+}
+@media (max-width:1180px){body.head-menu-lock .home-header{z-index:985}}

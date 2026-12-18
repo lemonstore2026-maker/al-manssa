@@ -821,7 +821,9 @@ async function renderPublic(opts) {
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
       </button>
+      <div class="head-menu-backdrop" id="head-menu-backdrop" hidden></div>
       <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
+        <div class="hm-drawer-head"><strong>قائمة مَدار</strong><button type="button" class="hm-close" id="head-menu-close" aria-label="إغلاق القائمة">✕</button></div>
         ${state.profile ? '' : '<a class="hm-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a><p class="hm-login-note">سجّل الدخول أو أنشئ حسابًا للوصول إلى حسابك</p>'}
         <a class="hm-row" href="#top" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('home','ico-sm')}</span><span class="hm-label">الرئيسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="#branches" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('book','ico-sm')}</span><span class="hm-label">المواد الدراسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
@@ -1485,9 +1487,12 @@ async function renderPublic(opts) {
      قائمة واحدة حتى يبقى الهيدر صفًا واحدًا بلا التفاف. */
   const headMenuToggle = $('#head-menu-toggle');
   const headMenu = $('#head-menu');
+  const headMenuBackdrop = $('#head-menu-backdrop');
   const setHeadMenu = (open) => {
     if (!headMenuToggle || !headMenu) return;
     headMenu.classList.toggle('open', open);
+    if (headMenuBackdrop) headMenuBackdrop.hidden = !open;
+    document.body.classList.toggle('head-menu-lock', open && window.innerWidth <= 1180);
     headMenuToggle.setAttribute('aria-expanded', String(open));
     headMenuToggle.setAttribute('aria-label', open ? 'إغلاق قائمة مَدار' : 'فتح قائمة مَدار');
   };
@@ -1496,6 +1501,7 @@ async function renderPublic(opts) {
       e.stopPropagation();
       setHeadMenu(!headMenu.classList.contains('open'));
     });
+    if (headMenuBackdrop) headMenuBackdrop.addEventListener('click', () => setHeadMenu(false));
     headMenu.addEventListener('click', (e) => {
       if (e.target.closest('a, button')) setHeadMenu(false);
     });
