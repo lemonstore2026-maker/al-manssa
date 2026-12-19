@@ -1179,7 +1179,7 @@ async function renderPublic(opts) {
         <div class="eco-body">
           <span class="eco-role">ذكاء عملي لشغلك</span>
           <h3>AI BOX مصر</h3><span class="eco-en" dir="ltr">AI BOX EGYPT</span>
-          <p>مساعد ذكاء اصطناعي وقوالب وبرومبتات لـ20 مهنة، بخطط عضوية تبدأ بمجاني.</p>
+          <p>مساعد وقوالب لـ20 مهنة و36 أداة مجانية بدون تسجيل — خطط تبدأ بمجاني.</p>
           <a class="btn eco-btn" href="/ai-box">ادخل قسم AI BOX ←</a>
         </div>
       </article>
