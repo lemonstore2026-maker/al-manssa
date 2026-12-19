@@ -207,12 +207,16 @@ const ICON_PATHS = {
   "shirt": "<path d=\"M8 4 3 8l3 3 2-1.5V20h8V9.5L18 11l3-3-5-4a4 4 0 0 1-8 0z\"/>",
   "gamepad": "<path d=\"M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.2-.5-3-1.4H9C8.2 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5z\"/><path d=\"M7 11v4M5 13h4\"/><circle cx=\"16\" cy=\"11.5\" r=\".8\"/><circle cx=\"18.5\" cy=\"14\" r=\".8\"/>",
   "selfprint": "<path d=\"M7 8V3h10v5\"/><rect x=\"3\" y=\"8\" width=\"18\" height=\"8\" rx=\"2\"/><path d=\"M7 13h10v8H7zM9.5 17l2 2 3.5-3.5\"/>",
+  "aibox": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M9 3v18M15 3v18M3 9h18M3 15h18\"/><path d=\"M6 6h.01M12 12h.01M18 18h.01\" stroke-width=\"2.6\"/>",
   "german": "<path d=\"M4 21V3\"/><path d=\"M6 4.5c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 8c4-1.5 8 1.5 12 0v3.5c-4 1.5-8-1.5-12 0z\"/><path d=\"M6 11.5c4-1.5 8 1.5 12 0V15c-4 1.5-8-1.5-12 0z\"/>"
 };
 const icon = (name, cls) => !name ? ''
   : ICON_PATHS[name]
   ? `<svg class="ico ${cls || ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`
   : `<img class="ico ${cls || ''}" src="assets/${name}.svg" alt="" aria-hidden="true" loading="lazy">`;
+/* أيقونة AI BOX في الشريط العلوي لكل أقسام مَدار — علامة المشربية 3×3 */
+const ABX_MARK = `<svg viewBox="0 0 56 56" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H56V56H0Z M4 4H16V16H4Z M22 4H34V16H22Z M40 4H52V16H40Z M4 22H16V34H4Z M22 22H34V34H22Z M40 22H52V34H40Z M4 40H16V52H4Z M22 40H34V52H22Z M40 40H52V52H40Z"/><rect x="4" y="4" width="12" height="12"/><rect x="22" y="22" width="12" height="12"/><rect x="40" y="40" width="12" height="12"/></svg>`;
+const ABX_HEAD = `<a class="abx-head" href="/ai-box" aria-label="AI BOX مصر — قسم الذكاء الاصطناعي داخل مَدار" title="AI BOX مصر">${ABX_MARK}<span class="abx-head-label" dir="ltr">AI BOX</span></a>`;
 const SUBJECT_ICON = {
   'اللغة العربية': 'arabic', 'اللغة الإنجليزية': 'english',
   'اللغة الفرنسية': 'french', 'اللغة الألمانية': 'german',
@@ -702,6 +706,7 @@ function renderPodcastPage() {
         <a href="#podcast-episodes">أحدث الحلقات</a>
         <a href="#podcast-categories">التصنيفات</a>
       </nav>
+      ${ABX_HEAD}
       <a class="btn podcast-back" href="#top" data-podcast-back>العودة إلى مَدار</a>
     </header>
     <main>
@@ -812,6 +817,7 @@ async function renderPublic(opts) {
       <a href="/pricing">الاشتراكات والأسعار</a>
     </nav>
     <div class="head-actions">
+      ${ABX_HEAD}
       <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
       ${state.profile && ['admin','teacher'].includes(state.profile.role)
         ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
@@ -830,6 +836,7 @@ async function renderPublic(opts) {
         <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">المكتبة المعرفية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/ai-box" style="--p:#FBF3D9;--c:#5B3B2A"><span class="hm-ic">${icon('aibox','ico-sm')}</span><span class="hm-label">AI BOX مصر</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/podcast" style="--p:#F0EAF9;--c:#7C4DBE"><span class="hm-ic">${icon('mic','ico-sm')}</span><span class="hm-label">مَدار بودكاست</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="#register" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('profile','ico-sm')}</span><span class="hm-label">طلب تسجيل</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/pricing" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('payments','ico-sm')}</span><span class="hm-label">الاشتراكات والأسعار</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
@@ -1006,15 +1013,15 @@ async function renderPublic(opts) {
     </div>
     <div class="section-head eco-head">
       <span class="section-kicker">تعليم . معرفة . إلهام</span>
-      <h2 id="ecosystem-title">منظومة مَدار في خمسة عوالم</h2>
-      <p>خمسة عوالم تدور حول مَدار واحد: تتعلّم، وتقرأ، وتستمع، وتتسوّق، وتعيش السنة والسيرة قصصًا — وكل عالم يوصلك للباقي.</p>
+      <h2 id="ecosystem-title">منظومة مَدار في ستة عوالم</h2>
+      <p>ستة عوالم تدور حول مَدار واحد: تتعلّم، وتقرأ، وتستمع، وتتسوّق، وتعيش السنة والسيرة قصصًا، وتستعين بالذكاء الاصطناعي — وكل عالم يوصلك للباقي.</p>
       <div class="gold-rule"></div>
     </div>
 
     <div class="eco-orbit-rail" aria-hidden="true">
       <svg viewBox="0 0 1200 112" preserveAspectRatio="none" focusable="false">
         <path class="eco-orbit-path" d="M130 78 C330 18 870 18 1070 78"/>
-        <path class="eco-orbit-drop" d="M130 78 V112 M364 55 V112 M600 45 V112 M836 55 V112 M1070 78 V112"/>
+        <path class="eco-orbit-drop" d="M100 82 V112 M300 56 V112 M500 44 V112 M700 44 V112 M900 56 V112 M1100 82 V112"/>
       </svg>
       <span class="eco-core"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><small>مَدار</small></span>
       <span class="eco-rail-dot eco-dot-education"></span>
@@ -1022,6 +1029,7 @@ async function renderPublic(opts) {
       <span class="eco-rail-dot eco-dot-podcast"></span>
       <span class="eco-rail-dot eco-dot-maz"></span>
       <span class="eco-rail-dot eco-dot-siraj"></span>
+      <span class="eco-rail-dot eco-dot-aibox"></span>
     </div>
 
     <div class="ecosystem-grid">
@@ -1094,6 +1102,20 @@ async function renderPublic(opts) {
           <a class="btn eco-btn" href="/siraj">ادخل قسم سِراج ←</a>
         </div>
       </article>
+
+      <article class="eco-card eco-aibox">
+        <div class="eco-visual eco-visual-aibox" aria-hidden="true">
+          <svg class="eco-visual-art" viewBox="0 0 320 190" fill="none"><g stroke="#5B3B2A" stroke-width="7"><path d="M112 27v136M160 27v136M208 27v136M88 51h144M88 95h144M88 139h144"/></g><rect x="88" y="27" width="144" height="136" fill="none" stroke="#F2D98B" stroke-width="7"/><rect x="119" y="58" width="34" height="30" fill="#F2D98B"/><rect x="167" y="102" width="34" height="30" fill="#F2D98B"/><circle cx="64" cy="48" r="4" fill="#F2D98B"/><circle cx="258" cy="140" r="4" fill="#F2D98B"/><path d="M252 34l2.6 6.4L261 43l-6.4 2.6L252 52l-2.6-6.4L243 43l6.4-2.6z" fill="#F2D98B"/></svg>
+          <span class="eco-world-num">٠٦</span>
+          <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('aibox','ico-eco')}</span>
+        </div>
+        <div class="eco-body">
+          <span class="eco-role">ذكاء عملي لشغلك</span>
+          <h3>AI BOX مصر</h3><span class="eco-en" dir="ltr">AI BOX EGYPT</span>
+          <p>مساعد ذكاء اصطناعي وقوالب وبرومبتات لـ20 مهنة، بخطط عضوية تبدأ بمجاني.</p>
+          <a class="btn eco-btn" href="/ai-box">ادخل قسم AI BOX ←</a>
+        </div>
+      </article>
     </div>
 
     <nav class="eco-links" aria-label="روابط عوالم مَدار — كله يوصل لكله">
@@ -1104,6 +1126,7 @@ async function renderPublic(opts) {
       <a href="/podcast" style="--eco:#7C5CFC"><i aria-hidden="true"></i>بودكاست</a>
       <a href="/maz-library" style="--eco:#E3B505"><i aria-hidden="true"></i>مكتبة ماز</a>
       <a href="/siraj" style="--eco:#A63A50"><i aria-hidden="true"></i>سِراج</a>
+      <a href="/ai-box" style="--eco:#B8860B"><i aria-hidden="true"></i>AI BOX مصر</a>
       <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener" style="--eco:#65A30D"><i aria-hidden="true"></i>ليمون دليفري</a>
     </nav>
   </section>
@@ -1461,7 +1484,7 @@ async function renderPublic(opts) {
         <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">مَدار المعرفة</a><a href="/maz-library">مكتبة ماز</a><a href="/siraj">سِراج</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">مَدار المعرفة</a><a href="/maz-library">مكتبة ماز</a><a href="/siraj">سِراج</a><a href="/ai-box">AI BOX مصر</a><a href="/podcast">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
@@ -2713,6 +2736,7 @@ function renderStaffShell(p, nav, pendingRequests) {
             <b aria-current="page">${esc(title)}</b>
           </nav>
         </div>
+        ${ABX_HEAD}
         <button type="button" class="adm-search" data-global-search aria-haspopup="dialog" aria-label="بحث شامل في مَدار">
           ${icon('search', 'ico-sm')}<span>ابحث عن طالب أو معلم أو مجموعة…</span><kbd>Ctrl K</kbd>
         </button>
@@ -2790,6 +2814,7 @@ function renderShell() {
           <div class="who"><b>${esc(p.full_name || state.user.email || '')}</b>
             <span>${esc(ROLE_LABEL[p.role] || p.role)}</span></div>
           <span class="role-badge">${esc(ROLE_LABEL[p.role] || p.role)}</span>
+          ${ABX_HEAD}
           <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog">بحث</button>
           <button type="button" class="btn btn-sm btn-pwa-install" data-pwa-install>ثبّت تطبيق مَدار</button>
           ${['admin', 'teacher'].includes(p.role)

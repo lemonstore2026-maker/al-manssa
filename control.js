@@ -379,6 +379,7 @@ function renderShell() {
       <div class="gs-results" id="gs-results" role="listbox" hidden></div>
     </div>
     <div class="top-actions">
+      <a class="abx-head" href="/ai-box" aria-label="AI BOX مصر — قسم الذكاء الاصطناعي داخل مَدار" title="AI BOX مصر"><svg viewBox="0 0 56 56" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H56V56H0Z M4 4H16V16H4Z M22 4H34V16H22Z M40 4H52V16H40Z M4 22H16V34H4Z M22 22H34V34H22Z M40 22H52V34H40Z M4 40H16V52H4Z M22 40H34V52H22Z M40 40H52V52H40Z"/><rect x="4" y="4" width="12" height="12"/><rect x="22" y="22" width="12" height="12"/><rect x="40" y="40" width="12" height="12"/></svg><span class="abx-head-label" dir="ltr">AI BOX</span></a>
       <a class="btn btn-outline btn-sm" href="/" title="العودة إلى منصة مَدار دون تسجيل خروج">${icon('platform', 17)} العودة إلى المنصة</a>
       <button type="button" class="icon-btn" id="refresh-btn" aria-label="تحديث البيانات" title="تحديث البيانات">${icon('refresh', 20)}</button>
       <button type="button" class="icon-btn" id="notif-btn" aria-label="الإشعارات${notifCount ? `، ${notifCount} جديد` : ''}" title="الإشعارات">${icon('bell', 20)}

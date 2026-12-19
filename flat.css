@@ -1463,7 +1463,7 @@ html[data-theme="dark"] .head-menu .hm-login-note{color:#A9BCC6}
 }
 @media (prefers-reduced-motion:reduce){.maz-front-cats a.maz-cat-tile{transition:none}}
 
-/* ---------- منظومة مَدار: خمسة عوالم في مدار واحد (طلب محمود 2026-12-18) ----------
+/* ---------- منظومة مَدار: ستة عوالم في مدار واحد (خمسة 2026-12-18 + AI BOX 2026-12-19) ----------
    كواكب حول نواة مَدار، خط مداري يربط البطاقات، نصوص وأزرار بموازاة واحدة. */
 .home-ecosystem{position:relative;isolation:isolate;background:transparent;overflow:hidden}
 .eco-orbit-bg{position:absolute;inset:-1rem 0 auto;height:620px;z-index:-1;overflow:hidden;pointer-events:none;
@@ -1488,13 +1488,14 @@ html[data-theme="dark"] .head-menu .hm-login-note{color:#A9BCC6}
 .eco-core small{font-size:.72rem;font-weight:900;color:#07565C;line-height:1}
 .eco-rail-dot{position:absolute;top:70px;width:15px;height:15px;border-radius:50%;background:var(--eco);
   border:3px solid #fff;box-shadow:0 0 0 2px var(--eco),0 6px 14px rgba(20,45,59,.18);transform:translateX(50%)}
-.eco-dot-education{--eco:#12AFA5;inset-inline-start:10.8%;top:70px}
-.eco-dot-knowledge{--eco:#D9A441;inset-inline-start:30.3%;top:47px}
-.eco-dot-podcast{--eco:#7C5CFC;inset-inline-start:50%;top:38px}
-.eco-dot-maz{--eco:#E3B505;inset-inline-start:69.7%;top:47px}
-.eco-dot-siraj{--eco:#A63A50;inset-inline-start:89.2%;top:70px}
+.eco-dot-education{--eco:#12AFA5;inset-inline-start:8.3%;top:74px}
+.eco-dot-knowledge{--eco:#D9A441;inset-inline-start:25%;top:50px}
+.eco-dot-podcast{--eco:#7C5CFC;inset-inline-start:41.7%;top:40px}
+.eco-dot-maz{--eco:#E3B505;inset-inline-start:58.3%;top:40px}
+.eco-dot-siraj{--eco:#A63A50;inset-inline-start:75%;top:50px}
+.eco-dot-aibox{--eco:#B8860B;inset-inline-start:91.7%;top:74px}
 
-.ecosystem-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1rem;align-items:stretch;position:relative}
+.ecosystem-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:stretch;position:relative}
 .eco-card{--eco:#087F83;--eco-soft:#E7F4F2;--eco-deep:#07565C;height:100%;min-height:548px;
   background:#fff;border:1px solid var(--flat-line);border-top:0;border-radius:22px;overflow:hidden;
   display:flex;flex-direction:column;box-shadow:0 10px 28px rgba(20,45,59,.06)}
@@ -1504,6 +1505,7 @@ html[data-theme="dark"] .head-menu .hm-login-note{color:#A9BCC6}
 .eco-podcast{--eco:#7C5CFC;--eco-soft:#EFEAFF;--eco-deep:#4C2FA3}
 .eco-maz{--eco:#E3B505;--eco-soft:#FFF6CF;--eco-deep:#7A5B00}
 .eco-siraj{--eco:#A63A50;--eco-soft:#F9E8EC;--eco-deep:#7A1E2B}
+.eco-aibox{--eco:#B8860B;--eco-soft:#FBF3D9;--eco-deep:#5B3B2A}
 .eco-visual{position:relative;flex:0 0 178px;height:178px;overflow:hidden;background:var(--eco-soft);isolation:isolate}
 .eco-visual::before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;
   border:1.6px dashed color-mix(in srgb,var(--eco) 55%,transparent);left:50%;top:50%;
@@ -1515,6 +1517,7 @@ html[data-theme="dark"] .head-menu .hm-login-note{color:#A9BCC6}
 .eco-visual-photo{transition:transform 600ms var(--flat-ease)}
 .eco-visual-maz{background:linear-gradient(155deg,#123B57,#0B5B60)}
 .eco-visual-siraj{background:linear-gradient(155deg,#C96A7E,#7A1E2B)}
+.eco-visual-aibox{background:linear-gradient(155deg,#1D3A52,#12283A)}
 .eco-visual-art{position:absolute;inset:0;width:100%;height:100%;padding:.4rem .7rem}
 .eco-world-num{position:absolute;z-index:4;top:.8rem;inset-inline-start:.8rem;min-width:38px;height:38px;padding-inline:.45rem;
   display:grid;place-items:center;border-radius:999px;background:rgba(255,255,255,.94);color:var(--eco-deep);
@@ -1549,10 +1552,8 @@ html[data-theme="dark"] .head-menu .hm-login-note{color:#A9BCC6}
 .eco-links a:hover{transform:translateY(-2px);border-color:var(--eco);background:#fff}
 
 @media (max-width:1180px) and (min-width:761px){
-  .ecosystem-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
-  .eco-card{grid-column:span 2;min-height:532px}
-  .eco-card:nth-child(4),.eco-card:nth-child(5){grid-column:span 3}
-  .eco-education{grid-column:span 2}
+  .ecosystem-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .eco-card{grid-column:auto;min-height:532px}
   .eco-body p{min-height:calc(1.75em * 3)}
   .eco-orbit-rail{display:none}
 }
@@ -1562,9 +1563,9 @@ html[data-theme="dark"] .head-menu .hm-login-note{color:#A9BCC6}
   .eco-core{width:66px;height:66px}
   .eco-core img{width:37px;height:30px}
   .eco-rail-dot{width:12px;height:12px}
-  .eco-dot-education,.eco-dot-siraj{top:58px}
-  .eco-dot-knowledge,.eco-dot-maz{top:40px}
-  .eco-dot-podcast{top:32px}
+  .eco-dot-education,.eco-dot-aibox{top:58px}
+  .eco-dot-knowledge,.eco-dot-siraj{top:40px}
+  .eco-dot-podcast,.eco-dot-maz{top:32px}
   .ecosystem-grid{grid-template-columns:1fr;gap:.9rem}
   .eco-card{grid-column:auto;min-height:452px}
   .eco-visual{flex-basis:158px;height:158px}

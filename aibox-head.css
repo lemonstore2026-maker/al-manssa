@@ -1,0 +1,42 @@
+/* مَدار — أيقونة AI BOX في الشريط العلوي لكل الأقسام (2026-12-19)
+   علامة المشربية 3×3 بفتحات قطرية مضيئة، بهوية AI BOX:
+   حبر النيل #12283A، خشب #5B3B2A، ضوء الظهيرة #F2D98B.
+   ديسكتوب: أيقونة + اسم. موبايل: أيقونة بس بحجم لمس مناسب. */
+.abx-head{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  min-height:42px;padding:.32rem .72rem;border-radius:999px;flex:none;
+  background:#FBF3D9;border:1.5px solid rgba(184,134,11,.55);color:#5B3B2A;
+  text-decoration:none;font-weight:900;font-size:.86rem;line-height:1;white-space:nowrap;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,transform .15s ease}
+.abx-head svg{width:20px;height:20px;flex:none;display:block}
+.abx-head svg rect{fill:#E9B85B}
+.abx-head:hover{background:#F7E7B8;border-color:#B8860B;color:#4A2E1F;transform:translateY(-1px)}
+.abx-head:focus-visible{outline:3px solid rgba(184,134,11,.5);outline-offset:2px}
+.abx-head[aria-current="page"]{background:#12283A;border-color:#12283A;color:#F2D98B}
+.abx-head[aria-current="page"] svg rect{fill:#F2D98B}
+html[data-theme="dark"] .abx-head{background:rgba(242,217,139,.14);
+  border-color:rgba(242,217,139,.55);color:#F2D98B}
+html[data-theme="dark"] .abx-head:hover{background:rgba(242,217,139,.24);
+  border-color:#F2D98B;color:#F7E7B8}
+html[data-theme="dark"] .abx-head[aria-current="page"]{background:#F2D98B;
+  border-color:#F2D98B;color:#12283A}
+html[data-theme="dark"] .abx-head[aria-current="page"] svg rect{fill:#12283A}
+/* مكتبة ماز: نفس روح الهيدر الهادي — دايرة أيقونة بس، من غير زحمة */
+.abx-head-mz{background:#FBF3D9;border-color:rgba(184,134,11,.5);color:#5B3B2A}
+.abx-head-mz svg{width:22px;height:22px;display:block}
+.abx-head-mz svg rect{fill:#E9B85B}
+.abx-head-mz:hover{background:#F7E7B8;border-color:#B8860B;color:#4A2E1F}
+.abx-head-mz:focus-visible{outline:3px solid rgba(184,134,11,.5);outline-offset:2px}
+html[data-theme="dark"] .abx-head-mz{background:rgba(242,217,139,.14);
+  border-color:rgba(242,217,139,.5);color:#F2D98B}
+html[data-theme="dark"] .abx-head-mz:hover{background:rgba(242,217,139,.24);color:#F7E7B8}
+/* صفحة الروابط: شريط علوي فوق البطاقة */
+.abx-links-top{width:100%;display:flex;justify-content:flex-start;margin-bottom:16px}
+/* الدخول/التسجيل: ثابتة أعلى الصفحة بعيد عن البطاقة */
+.abx-head-fixed{position:fixed;top:.9rem;inset-inline-end:.9rem;z-index:60;
+  box-shadow:0 6px 18px rgba(18,40,58,.16)}
+@media (max-width:900px){.auth-main{padding-top:4.9rem}}
+@media (max-width:760px){
+  .abx-head{padding:.32rem .48rem}
+  .abx-head-label{display:none}
+}
+@media (prefers-reduced-motion:reduce){.abx-head{transition:none}}

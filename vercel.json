@@ -99,6 +99,10 @@
     {
       "source": "/siraj",
       "destination": "/siraj.html"
+    },
+    {
+      "source": "/ai-box",
+      "destination": "/ai-box.html"
     }
   ]
 }
