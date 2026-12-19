@@ -1086,49 +1086,111 @@ async function renderPublic(opts) {
       <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener" style="--eco:#65A30D"><i aria-hidden="true"></i>ليمون دليفري</a>
     </nav>
   </section>
-  <section class="section hv3-why" id="why" aria-labelledby="why-title">
-    <div class="section-head">
-      <span class="section-kicker">لماذا مدار؟</span>
-      <h2 id="why-title">لماذا تختار مدار؟</h2>
-      <p>لأن رحلتك التعليمية تستحق منظومة واحدة تجمع كل ما تحتاجه، بلا تشتت.</p>
+  <section class="section hv3-why why-v2" id="why" aria-labelledby="why-title">
+    <div class="section-head why-head">
+      <span class="section-kicker why-kicker" dir="ltr">MADAR CONNECTED EXPERIENCE</span>
+      <h2 id="why-title">رحلتك التعليمية... <span class="why-title-hl">تجربة متكاملة</span></h2>
+      <p>أربع ركائز تصنع تجربة مدار، وتجمع لك كل ما تحتاجه في مكان واحد.</p>
       <div class="gold-rule"></div>
     </div>
-    <div class="hv3-why-grid">
-      <article>${icon('home','ico-feature')}<h3>منظومة متكاملة</h3><p>تعليم ومعرفة وبودكاست ومتجر وذكاء اصطناعي وسِراج — كلها في مكان واحد وبنفس الهوية.</p></article>
-      <article>${icon('present','ico-feature')}<h3>تجربة سهلة</h3><p>واجهة عربية واضحة على الهاتف والكمبيوتر، تصل فيها لما تريد في خطوات قليلة.</p></article>
-      <article>${icon('book','ico-feature')}<h3>محتوى متنوع</h3><p>مواد دراسية لثلاث مراحل، ومكتبة معرفية، ومحتوى صوتي وقصصي بمصادر معتمدة.</p></article>
-      <article>${icon('groups','ico-feature')}<h3>خدمات مترابطة</h3><p>كل عالم يوصلك للباقي: من المادة إلى المتجر إلى الأدوات، بحساب ومتابعة واحدة.</p></article>
+    <div class="why-track">
+      <span class="why-line" aria-hidden="true"><i class="why-line-glow"></i></span>
+      <span class="why-core" aria-hidden="true"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /></span>
+      <ol class="why-stops">
+        <li class="why-stop" tabindex="0" data-reveal style="--reveal-i:0">
+          <span class="why-num" dir="ltr">01</span>
+          <span class="why-node">${icon('physics','ico-why')}</span>
+          <h3>منظومة متكاملة</h3>
+          <p>تعلم ومعرفة وبودكاست ومتجر وذكاء اصطناعي وخدمات متنوعة في مكان واحد.</p>
+        </li>
+        <li class="why-stop" tabindex="0" data-reveal style="--reveal-i:1">
+          <span class="why-num" dir="ltr">02</span>
+          <span class="why-node">${icon('present','ico-why')}</span>
+          <h3>تجربة سهلة</h3>
+          <p>واجهة عربية واضحة على الهاتف والكمبيوتر، تصل من خلالها إلى ما تريد بخطوات قليلة.</p>
+        </li>
+        <li class="why-stop" tabindex="0" data-reveal style="--reveal-i:2">
+          <span class="why-num" dir="ltr">03</span>
+          <span class="why-node">${icon('book','ico-why')}</span>
+          <h3>محتوى متنوع</h3>
+          <p>مواد دراسية ومقالات معرفية ومحتوى صوتي وقصصي بمصادر معتمدة.</p>
+        </li>
+        <li class="why-stop" tabindex="0" data-reveal style="--reveal-i:3">
+          <span class="why-num" dir="ltr">04</span>
+          <span class="why-node">${icon('groups','ico-why')}</span>
+          <h3>خدمات مترابطة</h3>
+          <p>كل عالم يوصلك إلى باقي الخدمات، من المادة إلى المتجر إلى الأدوات، بحسب احتياجك.</p>
+        </li>
+      </ol>
     </div>
   </section>
-  <section class="section hv3-new" id="new" aria-labelledby="new-title">
-    <div class="section-head">
-      <span class="section-kicker">جديد المنظومة</span>
+  <section class="section hv3-new discover-v2" id="new" aria-labelledby="new-title">
+    <div class="section-head discover-head">
+      <span class="section-kicker" dir="ltr">MADAR DISCOVER</span>
       <h2 id="new-title">اكتشف الجديد في مدار</h2>
-      <p>أحدث ما هو متاح فعليًا داخل المنظومة الآن — بلا محتوى تجريبي.</p>
+      <p>أحدث ما هو متاح فعليًا داخل المنظومة الآن — محتوى وخدمات تضيف إلى تجربتك التعليمية.</p>
       <div class="gold-rule"></div>
     </div>
-    <div class="hv3-new-grid">
-      <article class="hv3-new-card hv3-new-wide">
-        <span class="hv3-new-tag">مواد متاحة الآن</span>
-        <h3>30 مادة دراسية لثلاث مراحل</h3>
-        <p>من اللغة العربية والرياضيات إلى البرمجة والذكاء الاصطناعي والفيزياء — ابحث عن مادتك وصفِّ حسب التصنيف وسجّل مباشرة.</p>
-        <div class="hv3-subject-chips">
-          <a href="#branches">البرمجة والذكاء الاصطناعي</a><a href="#branches">الفيزياء</a><a href="#branches">اللغة الفرنسية — الجنرال</a><a href="#branches">الرياضيات</a><a href="#branches">العلوم المتكاملة</a><a href="#branches">التاريخ</a>
+    <div class="discover-filters" role="group" aria-label="تصنيفات الجديد في مدار">
+      <button type="button" class="discover-filter active" data-discover-filter="all" aria-pressed="true">الكل</button>
+      <button type="button" class="discover-filter" data-discover-filter="subjects" aria-pressed="false">المواد</button>
+      <button type="button" class="discover-filter" data-discover-filter="tools" aria-pressed="false">الأدوات الذكية</button>
+      <button type="button" class="discover-filter" data-discover-filter="knowledge" aria-pressed="false">المعرفة</button>
+      <button type="button" class="discover-filter" data-discover-filter="podcast" aria-pressed="false">البودكاست</button>
+    </div>
+    <div class="discover-grid" id="discover-grid">
+      <article class="discover-card discover-main" data-discover-cat="subjects" data-reveal style="--reveal-i:0">
+        <div class="discover-card-top">
+          <span class="d-status is-live"><i aria-hidden="true"></i>متاح الآن</span>
+          <span class="discover-eyebrow" dir="ltr">MADAR LEARNING</span>
         </div>
-        <a class="btn hv3-btn-teal" href="#branches">استكشف كل المواد ←</a>
+        <h3>${publicSubjects().length} مادة دراسية لثلاث مراحل</h3>
+        <p>من اللغة العربية والرياضيات إلى البرمجة والذكاء الاصطناعي والفيزياء — ابحث عن مادتك، صفِّ حسب التصنيف، وسجّل مباشرة في مجموعتك.</p>
+        <div class="discover-tags">
+          ${SUBJECT_CATEGORIES.map((c) => `<a class="discover-tag" href="#branches">${c.label} <b>${publicSubjects().filter((x) => subjectCategoryOf(x.name).id === c.id).length}</b></a>`).join('')}
+        </div>
+        <div class="discover-stages">
+          ${ACADEMIC_STAGES.map((st) => `<span class="discover-stage"><b>${st.label}</b><small>${st.subjects.length} مادة</small></span>`).join('')}
+        </div>
+        <div class="discover-main-foot">
+          <a class="btn discover-btn-gold" href="#branches">استكشف كل المواد ←</a>
+          <span class="discover-orbit" aria-hidden="true">
+            <span class="discover-orbit-ring"></span>
+            <span class="discover-orbit-core">${icon('book','ico-discover')}</span>
+            <span class="discover-orbit-sat sat-a">${icon('physics','ico-discover-sm')}</span>
+            <span class="discover-orbit-sat sat-b">${icon('math','ico-discover-sm')}</span>
+            <span class="discover-orbit-sat sat-c">${icon('programming','ico-discover-sm')}</span>
+          </span>
+        </div>
       </article>
-      <article class="hv3-new-card">
-        <span class="hv3-new-tag">AI BOX مصر</span>
+      <article class="discover-card discover-tools" data-discover-cat="tools" data-reveal style="--reveal-i:1">
+        <div class="discover-card-top">
+          <span class="d-status is-new">جديد</span>
+          <span class="discover-aibox-badge" dir="ltr">${ABX_MARK} AI BOX</span>
+        </div>
         <h3>100 أداة مجانية</h3>
-        <p>أدوات عملية تشتغل جوه متصفحك بدون تسجيل، وملفاتك لا تغادر جهازك.</p>
-        <a class="btn hv3-btn-teal" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب الأدوات الآن ←</a>
+        <p>أدوات عملية للنصوص والتصميم والأعمال تشتغل جوه متصفحك بدون تسجيل، وملفاتك لا تغادر جهازك.</p>
+        <a class="btn discover-btn-wood" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب الأدوات الآن ←</a>
       </article>
-      <article class="hv3-new-card">
-        <span class="hv3-new-tag">قيد الإعداد</span>
-        <h3>مقالات وحلقات قادمة</h3>
-        <p>المكتبة المعرفية ومَدار بودكاست يُحضَّران بعناية — لا مقالات أو حلقات منشورة بعد، وستظهر هنا فور نشرها.</p>
-        <a class="btn btn-outline home-btn-outline" href="#knowledge">المكتبة المعرفية</a>
-        <a class="btn btn-outline home-btn-outline" href="/podcast">مَدار بودكاست</a>
+      <article class="discover-card discover-knowledge" data-discover-cat="knowledge" data-reveal style="--reveal-i:2">
+        <figure class="discover-knowledge-visual">
+          <img src="assets/knowledge-gateway.webp" alt="بوابة إلى عالم المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية" loading="lazy" decoding="async" />
+          <span class="d-status is-soon">قريبًا</span>
+        </figure>
+        <div class="discover-knowledge-copy">
+          <h3>المعرفة تستعد للانطلاق</h3>
+          <p>مقالات وأفكار وموضوعات معرفية تُحضَّر بعناية — لا مقالات منشورة بعد، وستظهر هنا فور إطلاقها.</p>
+          <a class="btn btn-outline discover-btn-outline" href="#knowledge">تعرّف على المكتبة ←</a>
+        </div>
+      </article>
+      <article class="discover-card discover-podcast" data-discover-cat="podcast" data-reveal style="--reveal-i:3">
+        <span class="discover-podcast-ic" aria-hidden="true">${icon('mic','ico-discover')}</span>
+        <div class="discover-podcast-copy">
+          <h3>مَدار بودكاست</h3>
+          <p>محتوى صوتي معرفي وتعليمي قيد الإعداد — لا حلقات منشورة بعد.</p>
+        </div>
+        <span class="d-status is-prep">قيد الإعداد</span>
+        <a class="btn discover-btn-podcast" href="/podcast">تعرّف على البودكاست ←</a>
       </article>
     </div>
   </section>
@@ -1547,6 +1609,22 @@ async function renderPublic(opts) {
   </footer>`;
 
   renderAuthBox();
+  /* فلتر «اكتشف الجديد»: يفلتر البطاقات فعليًا حسب التصنيف */
+  $$('[data-discover-filter]').forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.discoverFilter;
+    $$('[data-discover-filter]').forEach((x) => {
+      const on = x === b;
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-pressed', String(on));
+    });
+    const grid = $('#discover-grid');
+    if (grid) grid.classList.toggle('is-filtered', f !== 'all');
+    $$('[data-discover-cat]').forEach((card) => {
+      const show = f === 'all' || card.dataset.discoverCat === f;
+      card.hidden = !show;
+      if (show) { card.classList.remove('discover-pop'); void card.offsetWidth; card.classList.add('discover-pop'); }
+    });
+  }));
   if (window.MadarPlatformSubs) window.MadarPlatformSubs.mountHomeSubs($('#home-subs'));
   bindGlobalSearchButtons();
   const homeHeader = $('#home-header');
