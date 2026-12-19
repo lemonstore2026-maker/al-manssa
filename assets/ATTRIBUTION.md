@@ -119,3 +119,6 @@ converted to WebP ~600px wide. Source page per file:
 - assets/logo/maz-small-color.svg ← small/MAZ-small-color.svg
 - assets/logo/maz-stacked-color.svg ← stacked/MAZ-stacked-color.svg
 الألوان: كحلي عميق #142B4A، أزرق حيوي #246BFD، أصفر دافئ #F6C945، أبيض رمادي #F4F6F8. الخط: Cairo (عربي) + Montserrat (إنجليزي/أرقام).
+
+## صورة هيرو المكتبة المعرفية (2026-12-19)
+- `knowledge-gateway.webp` — «بوابة إلى عالم المعرفة»: كتاب مفتوح تنبثق منه الكرة الأرضية وعناصر العلوم والتاريخ والتقنية — صورة مقدّمة من محمود 2026-12-19 (الأصل upload-523bf08e.png بمقاس 1448×1086)، حُوّلت إلى WebP محسّنة 1200×900 دون إعادة إنشاء أو قص.
