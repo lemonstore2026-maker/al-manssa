@@ -745,51 +745,11 @@ const knowledgeArticleCards = () => {
   }).join('')}</div>`;
 };
 const KNOWLEDGE_VISUAL = `
-        <svg class="knowledge-visual-svg" viewBox="0 0 640 500" role="img" aria-label="كتاب مفتوح تحيط به بطاقات مقالات وعناصر رقمية">
-          <defs>
-            <linearGradient id="knowledge-page" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF6F3"/>
-            </linearGradient>
-            <linearGradient id="knowledge-cover" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#0B7B80"/><stop offset="1" stop-color="#123B4A"/>
-            </linearGradient>
-            <radialGradient id="knowledge-glow" cx=".5" cy=".45" r=".55">
-              <stop offset="0" stop-color="#F2C15D" stop-opacity=".42"/>
-              <stop offset=".55" stop-color="#12AFA5" stop-opacity=".16"/>
-              <stop offset="1" stop-color="#12AFA5" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <circle cx="320" cy="250" r="228" fill="url(#knowledge-glow)"/>
-          <ellipse class="knowledge-orbit-line" cx="320" cy="255" rx="255" ry="118"/>
-          <ellipse class="knowledge-orbit-line knowledge-orbit-line-soft" cx="320" cy="255" rx="205" ry="178"/>
-          <g class="knowledge-float-card knowledge-float-card-a">
-            <rect x="54" y="92" width="150" height="104" rx="18"/>
-            <circle cx="92" cy="126" r="17"/><path d="M84 126h16M92 118v16"/>
-            <path d="M122 119h52M122 139h38M82 166h94M82 181h66"/>
-          </g>
-          <g class="knowledge-float-card knowledge-float-card-b">
-            <rect x="438" y="76" width="148" height="104" rx="18"/>
-            <path d="M468 116h38l12-18 18 34 12-16h18"/>
-            <path d="M468 154h88M468 169h58"/>
-          </g>
-          <g class="knowledge-float-card knowledge-float-card-c">
-            <rect x="462" y="326" width="132" height="92" rx="18"/>
-            <circle cx="497" cy="359" r="15"/><path d="M490 359l5 5 10-11"/>
-            <path d="M525 351h42M525 369h30M490 394h76"/>
-          </g>
-          <g class="knowledge-open-book">
-            <path class="knowledge-book-cover" d="M320 164c-48-34-112-42-176-24v238c64-18 128-10 176 24 48-34 112-42 176-24V140c-64-18-128-10-176 24Z"/>
-            <path class="knowledge-book-page" d="M320 181c-43-30-98-38-154-23v201c56-15 111-7 154 23 43-30 98-38 154-23V158c-56-15-111-7-154 23Z"/>
-            <path class="knowledge-book-spine" d="M320 181v201"/>
-            <path class="knowledge-book-lines" d="M202 205c30-6 58-3 84 8M202 237c30-6 58-3 84 8M202 269c30-6 58-3 84 8M202 301c24-5 46-3 68 6M354 213c26-11 54-14 84-8M354 245c26-11 54-14 84-8M354 277c26-11 54-14 84-8M370 307c22-9 44-11 68-6"/>
-            <path class="knowledge-bookmark" d="M430 151v82l-18-15-18 15v-82z"/>
-          </g>
-          <g class="knowledge-sparkles">
-            <path d="M320 58l7 22 22 7-22 7-7 22-7-22-22-7 22-7z"/>
-            <circle cx="112" cy="286" r="5"/><circle cx="540" cy="238" r="5"/>
-            <circle cx="404" cy="426" r="4"/><circle cx="218" cy="438" r="4"/>
-          </g>
-        </svg>`;
+        <figure class="knowledge-gateway">
+          <img class="knowledge-gateway-img" src="assets/knowledge-gateway.webp" width="1200" height="900"
+               alt="بوابة إلى عالم المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية وعناصر العلوم والتاريخ والتقنية"
+               loading="lazy" decoding="async" />
+        </figure>`;
 
 
 /* ===== مَدار بودكاست — منتج صوتي مستقل داخل منظومة مَدار =====

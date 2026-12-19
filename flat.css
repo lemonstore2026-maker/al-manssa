@@ -2358,3 +2358,44 @@ html[data-theme="dark"] .home-podcast{background:
   linear-gradient(135deg,#160B31 0%,#2E1065 46%,#5B21B6 78%,#7C3AED 100%)}
 html[data-theme="dark"] .home-podcast .podcast-stage{background:linear-gradient(160deg,rgba(255,255,255,.10),rgba(46,16,101,.42));
   border-color:rgba(196,181,253,.30)}
+
+/* ===== هيرو المكتبة المعرفية: صورة «بوابة إلى عالم المعرفة» (2026-12-19) ===== */
+.knowledge-v2 .knowledge-visual{position:relative;isolation:isolate;overflow:visible;
+  border:none;background:none;box-shadow:none;
+  animation:knowledgeGatewayIn .9s var(--flat-ease,ease) both}
+.knowledge-v2 .knowledge-visual::before{content:"";position:absolute;inset:-6% -4%;z-index:-1;
+  border-radius:40px;pointer-events:none;
+  background:
+    radial-gradient(58% 52% at 50% 46%,rgba(233,184,91,.30),transparent 72%),
+    radial-gradient(72% 64% at 50% 50%,rgba(18,175,165,.20),transparent 76%);
+  filter:blur(18px)}
+.knowledge-v2 .knowledge-gateway{margin:0;border-radius:26px;overflow:hidden;
+  border:1px solid rgba(7,94,99,.16);
+  box-shadow:0 22px 48px rgba(20,45,59,.16),0 6px 16px rgba(7,94,99,.10);
+  transition:transform var(--flat-motion,.35s) var(--flat-ease,ease),box-shadow var(--flat-motion,.35s)}
+.knowledge-v2 .knowledge-gateway:hover{transform:translateY(-4px);
+  box-shadow:0 30px 58px rgba(20,45,59,.20),0 8px 20px rgba(7,94,99,.12)}
+.knowledge-v2 .knowledge-gateway-img{display:block;width:100%;height:auto;aspect-ratio:4/3;
+  object-fit:contain;background:#0E3A3F}
+@keyframes knowledgeGatewayIn{from{opacity:0;transform:translateY(22px) scale(.985)}
+  to{opacity:1;transform:translateY(0) scale(1)}}
+@media (min-width:641px) and (max-width:980px){
+  .knowledge-v2 .knowledge-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:1.6rem}
+  .knowledge-v2 .knowledge-copy h2{font-size:2rem;max-width:14ch}
+  .knowledge-v2 .knowledge-copy>p{font-size:.98rem;line-height:1.85}
+  .knowledge-v2 .knowledge-actions .btn{min-height:48px;padding-inline:1.05rem}
+  .knowledge-v2 .knowledge-visual{max-width:none}
+}
+@media (max-width:640px){
+  .knowledge-v2 .knowledge-visual{max-width:100%}
+  .knowledge-v2 .knowledge-gateway{border-radius:20px}
+}
+html[data-theme="dark"] .knowledge-v2 .knowledge-visual{background:none;border:none}
+html[data-theme="dark"] .knowledge-v2 .knowledge-gateway{border-color:#2A5A63;
+  box-shadow:0 22px 48px rgba(0,0,0,.42),0 6px 16px rgba(18,175,165,.12)}
+@media (prefers-reduced-motion:reduce){
+  .knowledge-v2 .knowledge-visual{animation:none!important}
+  .knowledge-v2 .knowledge-gateway{transition:none!important}
+  .knowledge-v2 .knowledge-gateway:hover{transform:none}
+}
