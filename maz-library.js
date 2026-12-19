@@ -545,6 +545,7 @@
     });
   }
   var tilesPlayed = false, tilesObserved = false;
+  var offersPlayed = false, offersObserved = false;
   function renderNav() {
     var nav = $('#mz-catnav');
     if (tilesPlayed) nav.classList.remove('tiles-in');
@@ -794,14 +795,54 @@
       cats.querySelectorAll('[data-catcard]').forEach(function (b) { b.addEventListener('click', function () { selectCat(b.dataset.catcard, true); }); });
     }
     var offers = $('#mz-offers');
-    if (offers) offers.innerHTML = [
-      ['باقة العودة إلى المدارس','كراسات وأقلام وألوان وشنطة حسب المرحلة — تُجهز بالطلب'],
-      ['باقات كميات للمدارس','طلبات كميات بعرض سعر خاص بعد مراجعة القائمة'],
-      ['باقات التكريم','دروع وشهادات وأوشحة وميداليات بمعاينة قبل التنفيذ']
-    ].map(function (o) {
-      return '<article class="mz-offer"><h3>' + o[0] + '</h3><p>' + o[1] + '</p>' +
-        '<button type="button" class="mz-btn mz-btn-ghost-dark mz-btn-sm" data-offer="' + esc(o[0]) + '">اطلب الباقة</button></article>';
-    }).join('') ;
+    if (offers) {
+      /* عروض ماز v2: بطاقات غنية بصور حقيقية من أصول المنتجات — صدق كامل، لا خصومات ولا أسعار معلنة */
+      var OFFER_CARDS = [
+        { name: 'باقة العودة إلى المدارس', badge: 'تُجهز بالطلب', img: 'school-supplies-kit.webp',
+          alt: 'مستلزمات مدرسية ملونة: كراسات وأقلام وألوان',
+          desc: 'كراسات وأقلام وألوان وشنطة حسب المرحلة — تُجهز بالطلب على قد احتياجك.',
+          points: ['محتويات حسب المرحلة والصف', 'تقدر تعدّل القائمة قبل التأكيد', 'السعر يُؤكد معاك قبل التنفيذ'],
+          c: '#087F83', c2: '#12AFA5', pastel: '#DFF4F1', btnText: '#fff',
+          icon: '<path d="M6 21v-9a6 6 0 0 1 12 0v9"/><path d="M6 21h12M9 21v-5a3 3 0 0 1 6 0v5"/><path d="M10 6.5a2 2 0 0 1 4 0"/>' },
+        { name: 'باقات كميات للمدارس', badge: 'عرض سعر خاص', img: 'notebooks.webp',
+          alt: 'كومة كراسات ملونة بكميات',
+          desc: 'طلبات كميات للمدارس والجهات بعرض سعر خاص بعد مراجعة القائمة.',
+          points: ['عرض سعر خاص بعد مراجعة القائمة', 'للمدارس والحضانات والجهات', 'الكميات والسعر يُؤكدان قبل التنفيذ'],
+          c: '#1B56D6', c2: '#246BFD', pastel: '#E1EBFE', btnText: '#fff',
+          icon: '<path d="M3 8l9-4 9 4v8l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v8"/>' },
+        { name: 'باقات التكريم', badge: 'معاينة قبل التنفيذ', img: 'award-shield.webp',
+          alt: 'دروع تكريم زجاجية على قواعد خشبية',
+          desc: 'دروع وشهادات وأوشحة وميداليات لمناسبات التكريم والتخرج.',
+          points: ['معاينة واعتماد قبل التنفيذ', 'أسماء وشعارات حسب الطلب', 'السعر يُؤكد معاك قبل التنفيذ'],
+          c: '#9A6B00', c2: '#E9B85B', pastel: '#FBF0D3', btnText: '#332A00',
+          icon: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2.2 1.8 4 4 4M17 6h3a1 1 0 0 1 1 1c0 2.2-1.8 4-4 4"/>' }
+      ];
+      offers.innerHTML = OFFER_CARDS.map(function (o, idx) {
+        return '<article class="mz-offer" style="--i:' + idx + ';--oc:' + o.c + ';--oc2:' + o.c2 +
+          ';--op:' + o.pastel + ';--obt:' + o.btnText + '">' +
+          '<div class="mz-offer-media"><img src="/assets/products/' + o.img + '" alt="' + esc(o.alt) +
+          '" loading="lazy" decoding="async" onerror="this.remove()" />' +
+          '<span class="mz-offer-badge">' + esc(o.badge) + '</span>' +
+          '<span class="mz-offer-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + o.icon + '</svg></span></div>' +
+          '<div class="mz-offer-body"><h3>' + esc(o.name) + '</h3><p>' + esc(o.desc) + '</p>' +
+          '<ul class="mz-offer-points">' + o.points.map(function (pt) { return '<li>' + esc(pt) + '</li>'; }).join('') + '</ul>' +
+          '<button type="button" class="mz-btn mz-offer-btn" data-offer="' + esc(o.name) + '">اطلب الباقة</button></div></article>';
+      }).join('');
+      /* دخول متدرج مرة واحدة عند أول ظهور */
+      if (!offersPlayed && !offersObserved) {
+        offersObserved = true;
+        var playOffers = function () {
+          offers.classList.add('offers-in');
+          setTimeout(function () { offersPlayed = true; offers.classList.remove('offers-in'); }, 1800);
+        };
+        if ('IntersectionObserver' in window) {
+          var oio = new IntersectionObserver(function (en) {
+            if (en[0].isIntersecting) { oio.disconnect(); playOffers(); }
+          }, { threshold: 0.15 });
+          oio.observe(offers);
+        } else playOffers();
+      }
+    }
     if (offers) offers.querySelectorAll('[data-offer]').forEach(function (b) {
       b.addEventListener('click', function () {
         cart.push({ id:'offer-' + Date.now(), cat:'gifts', catName:'عروض ماز', sub:'باقات موسمية بالطلب',
