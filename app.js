@@ -5,6 +5,9 @@
    ============================================================ */
 'use strict';
 
+/* عدد أدوات AI BOX المجانية — حدّثه هنا فقط عند تغيّره */
+const AIBOX_TOOLS_COUNT = 200;
+
 /* مسارات مباشرة نظيفة (/register /french /privacy...) تُحوَّل
    لقسمها داخل التطبيق بدل 404 أو الرجوع للرئيسية. */
 (function mapCleanPath() {
@@ -913,7 +916,7 @@ async function renderPublic(opts) {
           <a role="menuitem" class="hv3-mi hv3-mi-knowledge" href="#knowledge"><span class="hv3-mi-ic">${icon('philosophy','ico-sm')}</span><span>المكتبة المعرفية<small>مقالات وأفكار توسّع مداركك</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-podcast" href="/podcast"><span class="hv3-mi-ic hv3-mi-logo"><img src="assets/logo/madar-podcast-icon.svg" alt="" aria-hidden="true" loading="lazy"></span><span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-pricing" href="/pricing"><span class="hv3-mi-ic">${icon('payments','ico-sm')}</span><span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
-          <a role="menuitem" class="hv3-mi hv3-mi-aibox" href="/ai-box"><span class="hv3-mi-ic hv3-mi-mark">${ABX_MARK}</span><span>AI BOX مصر<small>ذكاء عملي و100 أداة مجانية</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-aibox" href="/ai-box"><span class="hv3-mi-ic hv3-mi-mark">${ABX_MARK}</span><span>AI BOX مصر<small>ذكاء عملي و${AIBOX_TOOLS_COUNT} أداة مجانية</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-maz" href="/maz-library"><span class="hv3-mi-ic hv3-mi-logo"><img src="assets/logo/maz-mark-color.svg?v=maz-brand-20261218" alt="" aria-hidden="true" loading="lazy"></span><span>مكتبة ماز<small>احتياجات الطالب لباب البيت</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-siraj" href="/siraj"><span class="hv3-mi-ic">${icon('lantern','ico-sm')}</span><span>سِراج<small>السنة والسيرة بأسلوب قصصي</small></span></a>
         </span>
@@ -944,13 +947,13 @@ async function renderPublic(opts) {
           <li><b>6</b><span>عوالم مترابطة</span></li>
           <li><b>30</b><span>مادة دراسية</span></li>
           <li><b>3</b><span>مراحل تعليمية</span></li>
-          <li><b>100</b><span>أداة مجانية في AI BOX</span></li>
+          <li><b>${AIBOX_TOOLS_COUNT}</b><span>أداة مجانية في AI BOX</span></li>
         </ul>
       </div>
       <figure class="hv3-hero-visual">
         <img src="assets/home-gateway.webp" width="1200" height="675" alt="بوابة إلى عالم المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية وعناصر العلوم والتاريخ والتقنية" loading="eager" decoding="async" />
         <figcaption class="hv3-hero-chip hv3-chip-a">${icon('book','ico-sm')}<span>منظومة واحدة<small>عوالم متعددة</small></span></figcaption>
-        <figcaption class="hv3-hero-chip hv3-chip-b">${icon('aibox','ico-sm')}<span>AI BOX<small>100 أداة مجانية</small></span></figcaption>
+        <figcaption class="hv3-hero-chip hv3-chip-b">${icon('aibox','ico-sm')}<span>AI BOX<small>${AIBOX_TOOLS_COUNT} أداة مجانية</small></span></figcaption>
       </figure>
     </div>
   </section>
@@ -1067,9 +1070,9 @@ async function renderPublic(opts) {
         <div class="eco-body">
           <span class="eco-role">ذكاء عملي لشغلك</span>
           <h3>AI BOX مصر</h3><span class="eco-en" dir="ltr">AI BOX EGYPT</span>
-          <p>مساعد وقوالب لـ20 مهنة و100 أداة مجانية بدون تسجيل — خطط تبدأ بمجاني.</p>
+          <p>مساعد وقوالب لـ20 مهنة و${AIBOX_TOOLS_COUNT} أداة مجانية بدون تسجيل — خطط تبدأ بمجاني.</p>
           <a class="btn eco-btn" href="/ai-box">اكتشف AI BOX ←</a>
-          <a class="eco-tools-link" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب 100 أداة مجانية مباشرة ←</a>
+          <a class="eco-tools-link" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب ${AIBOX_TOOLS_COUNT} أداة مجانية مباشرة ←</a>
         </div>
       </article>
     </div>
@@ -1168,7 +1171,7 @@ async function renderPublic(opts) {
           <span class="d-status is-new">جديد</span>
           <span class="discover-aibox-badge" dir="ltr">${ABX_MARK} AI BOX</span>
         </div>
-        <h3>100 أداة مجانية</h3>
+        <h3>${AIBOX_TOOLS_COUNT} أداة مجانية</h3>
         <p>أدوات عملية للنصوص والتصميم والأعمال تشتغل جوه متصفحك بدون تسجيل، وملفاتك لا تغادر جهازك.</p>
         <a class="btn discover-btn-wood" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب الأدوات الآن ←</a>
       </article>
