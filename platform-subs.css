@@ -123,3 +123,176 @@
   .ps-home-card{padding:1.2rem}
   .ps-home-card-head .ps-chip{margin-inline-start:0}
 }
+
+/* ===== صفحة اشتراكات مَدار v2 (بطاقات بيضاء على بترولي عميق) ===== */
+.psx-page{background:radial-gradient(1100px 520px at 85% -80px,rgba(18,175,165,.28),transparent 60%),linear-gradient(180deg,#0b2e35 0%,#0d3a40 340px,#f7f5e9 341px,#f7f5e9 100%);padding-bottom:3rem}
+.psx-hero{max-width:1180px;margin:0 auto;padding:2.6rem 1rem 2.2rem;display:grid;grid-template-columns:1.25fr .75fr;gap:1.5rem;align-items:center;color:#fff}
+.psx-kicker{color:#e9b85b;letter-spacing:.22em;font-size:.85rem}
+.psx-hero h1{font-size:clamp(2.1rem,5.4vw,3.6rem);line-height:1.25;margin:.5rem 0 .8rem;font-weight:900;color:#fff}
+.psx-hero h1 span{color:#2fd4c4}
+.psx-hero p{color:#d7ecea;line-height:2;font-size:1.06rem;margin:0;max-width:640px}
+.psx-hero-msg{color:#e9b85b!important;font-weight:900;margin-top:.9rem!important;font-size:1.15rem!important}
+.psx-hero-art{display:grid;place-items:center}
+.psx-art{width:min(340px,100%);height:auto;filter:drop-shadow(0 18px 34px rgba(0,0,0,.35))}
+.psx-wrap{padding-top:.4rem}
+.psx-audience{text-align:center;margin:1.4rem 0 .4rem}
+.psx-audience h2,.psx-section-head h2,.psx-compare-head h2,.psx-faq h2{color:#0b3b3e;font-size:clamp(1.5rem,3.4vw,2.1rem);margin:.3rem 0 .5rem;font-weight:900}
+.psx-audience-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;max-width:820px;margin:1rem auto .6rem}
+.psx-audience-card{display:flex;flex-direction:column;align-items:center;gap:.35rem;background:#fff;border:2px solid #dcebe9;border-radius:20px;padding:1.4rem 1.1rem;color:#0b3b3e;box-shadow:0 10px 26px rgba(11,59,62,.08);transition:transform .25s,border-color .25s,box-shadow .25s}
+.psx-audience-card:hover{transform:translateY(-3px)}
+.psx-audience-card.active{background:#fff;color:#0b3b3e;border-color:#087f83;box-shadow:0 16px 34px rgba(8,127,131,.22)}
+.psx-audience-card b{font-size:1.25rem}
+.psx-audience-card small{color:#5a7478;line-height:1.8;font-weight:700}
+.psx-audience-ico{width:58px;height:58px;border-radius:17px;display:grid;place-items:center;background:#e6f4f2;color:#075e63}
+.psx-audience-card.active .psx-audience-ico{background:#087f83;color:#fff}
+.psx-audience-ico svg{width:31px;height:31px}
+.psx-period{margin:.8rem 0 0}
+.psx-period button{background:#fff}
+.psx-section{margin:2.6rem 0 0;scroll-margin-top:1rem}
+.psx-section-head{text-align:center;max-width:720px;margin:0 auto 1.3rem}
+.psx-section-head p,.psx-compare-head p{color:#33565a;line-height:1.95;margin:0}
+.psx-trial{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:linear-gradient(120deg,#142b3a,#075e63);color:#fff;border-radius:18px;padding:1.1rem 1.3rem;margin:0 auto 1.4rem;max-width:920px;box-shadow:0 14px 30px rgba(11,59,62,.22)}
+.psx-trial b{display:block;font-size:1.15rem;color:#e9b85b}
+.psx-trial span{color:#d7ecea;line-height:1.85;font-weight:700}
+.psx-grid{grid-template-columns:repeat(3,1fr);gap:1.2rem;align-items:stretch;max-width:1080px;margin:0 auto}
+.psx-plan{position:relative;border-radius:24px;padding:1.7rem 1.5rem;box-shadow:0 14px 34px rgba(11,59,62,.10);transition:transform .25s,box-shadow .25s;animation:psx-in .6s both}
+.psx-plan:nth-child(2){animation-delay:.08s}.psx-plan:nth-child(3){animation-delay:.16s}
+.psx-plan:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(11,59,62,.16)}
+.psx-featured{border:3px solid #e9b85b;background:linear-gradient(180deg,#fffdf4,#fff);transform:translateY(-12px);box-shadow:0 26px 52px rgba(190,150,50,.28)}
+.psx-featured:hover{transform:translateY(-18px)}
+.psx-badge{position:absolute;top:-17px;inset-inline-start:50%;transform:translateX(50%);display:inline-flex;align-items:center;gap:.4rem;background:#e9b85b;color:#3a2c05;font-weight:900;border-radius:999px;padding:.42rem 1.1rem;box-shadow:0 8px 18px rgba(190,150,50,.4);white-space:nowrap}
+.psx-badge svg{width:17px;height:17px}
+.psx-plan-ico{width:52px;height:52px;border-radius:15px;display:grid;place-items:center;background:#e6f4f2;color:#075e63}
+.psx-featured .psx-plan-ico{background:#f7ecd2;color:#8a6a14}
+.psx-plan-ico svg{width:28px;height:28px}
+.psx-plan h3{font-size:1.4rem;font-weight:900}
+.psx-price{font-size:2.7rem;line-height:1.15;color:#087f83}
+.psx-price small{font-size:1rem}
+.psx-limit{align-self:flex-start}
+.psx-feats{list-style:none;padding:0!important;margin:.4rem 0 .6rem;line-height:1.9}
+.psx-feats li{display:flex;gap:.55rem;align-items:flex-start;padding:.28rem 0}
+.psx-check{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#e6f4f2;color:#087f83;display:grid;place-items:center;margin-top:.15rem}
+.psx-check svg{width:13px;height:13px}
+.psx-cta{width:100%;margin-top:auto;border-radius:999px;font-size:1.05rem;padding:.9rem 1.3rem}
+.psx-cta-main{background:#087f83;color:#fff;border:0}
+.psx-cta-main:hover{background:#075e63}
+.psx-compare{max-width:1080px;margin:1.6rem auto 0;background:#fff;border-radius:18px;box-shadow:0 10px 26px rgba(11,59,62,.07)}
+.psx-table th{background:#f4faf9;font-size:1.02rem}
+.psx-table td,.psx-table th{text-align:center;padding:.75rem .8rem}
+.psx-table td:first-child,.psx-table th:first-child{text-align:right;font-weight:800;color:#203b40;min-width:210px}
+.psx-yes{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e6f4f2;color:#087f83}
+.psx-yes svg{width:15px;height:15px}
+.psx-no{color:#c0392b;font-weight:900}
+.psx-val{font-weight:900;color:#075e63}
+.psx-compare-head{text-align:center;margin-top:2.8rem}
+.psx-how{max-width:920px;margin:2.2rem auto 0;border-radius:20px;padding:1.5rem}
+.psx-how ol{line-height:2.1;color:#203b40;margin:.4rem 0;padding-inline-start:1.3rem}
+.psx-faq{max-width:820px;margin:2.6rem auto 0}
+.psx-faq h2{text-align:center;margin-bottom:1.1rem}
+.psx-faq-item{background:#fff;border:1px solid #dcebe9;border-radius:16px;margin:.6rem 0;box-shadow:0 6px 18px rgba(11,59,62,.05);overflow:hidden}
+.psx-faq-item summary{cursor:pointer;font-weight:900;color:#0b3b3e;padding:1.05rem 1.2rem;list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center}
+.psx-faq-item summary::-webkit-details-marker{display:none}
+.psx-faq-item summary::after{content:'+';color:#087f83;font-size:1.4rem;line-height:1}
+.psx-faq-item[open] summary::after{content:'−'}
+.psx-faq-item p{margin:0;padding:0 1.2rem 1.15rem;color:#33565a;line-height:2}
+.psx-cta{max-width:920px;margin:2.8rem auto 0;text-align:center;background:linear-gradient(140deg,#0b2e35,#075e63);border-radius:26px;padding:2.4rem 1.4rem;color:#fff;box-shadow:0 22px 46px rgba(11,59,62,.28)}
+.psx-cta h2{color:#fff;font-size:clamp(1.6rem,3.6vw,2.3rem);margin:0 0 .6rem;font-weight:900}
+.psx-cta p{color:#d7ecea;line-height:2;margin:0 auto 1.2rem;max-width:620px}
+.psx-cta .ps-actions{justify-content:center}
+@keyframes psx-in{from{opacity:0;transform:translateY(18px)}to{opacity:1}}
+.psx-featured{animation-name:psx-in-featured}
+@keyframes psx-in-featured{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(-12px)}}
+@media(max-width:860px){
+  .psx-hero{grid-template-columns:1fr;text-align:center;padding-top:2rem}
+  .psx-hero p{margin-inline:auto}
+  .psx-art{width:min(250px,80%)}
+  .psx-grid{grid-template-columns:1fr;max-width:520px}
+  .psx-featured{transform:none}
+  .psx-featured:hover{transform:translateY(-4px)}
+  .psx-audience-grid{grid-template-columns:1fr;max-width:520px}
+  .psx-price{font-size:2.4rem}
+  .psx-trial{flex-direction:column;text-align:center}
+  .psx-trial .ps-btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .psx-plan,.psx-featured{animation:none}
+  .psx-plan,.psx-audience-card{transition:none}
+}
+body:has(.psx-page) .ps-foot{color:#cfe6e3}
+body:has(.psx-page) .ps-foot a{color:#e9b85b}
+.psx-page{background:#f7f5e9}
+.psx-hero{max-width:none;padding-inline:max(1rem,calc((100vw - 1180px)/2 + 1rem));background:radial-gradient(1100px 520px at 85% -80px,rgba(18,175,165,.30),transparent 60%),linear-gradient(180deg,#0b2e35,#0d3a40)}
+.ps-plan.psx-featured{border:3px solid #e9b85b}
+.psx-audience .psx-audience-card.active{background:#fff;color:#0b3b3e;border-color:#087f83}
+.psx-audience .psx-audience-card.active{background:#fff!important;color:#0b3b3e!important}
+.psx-audience .psx-audience-card.active small{color:#5a7478}
+
+/* ===== اشتراكات v3 — روح مرجع Keithstone بهوية مَدار =====
+   بترولي عميق، كروت بيضاء كبيرة الزوايا، المميزة ذهبية ممتلئة مرتفعة
+   بشارة بيضاء، وزر كبسولة متداخل مع أسفل الكارت. */
+.psx-page{background:radial-gradient(1100px 560px at 85% -80px,rgba(18,175,165,.30),transparent 60%),radial-gradient(900px 700px at 8% 46%,rgba(233,184,91,.10),transparent 55%),linear-gradient(180deg,#0a2b32 0%,#0d3a40 30%,#0a2e35 100%)}
+.psx-hero{background:transparent}
+.psx-audience h2,.psx-section-head h2,.psx-compare-head h2,.psx-faq h2{color:#fff}
+.psx-section-head p,.psx-compare-head p{color:#cfe6e3}
+.psx-period button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#e8f4f3}
+.psx-period button.active{background:#e9b85b;border-color:#e9b85b;color:#2a2003}
+.psx-trial{background:rgba(255,255,255,.06);border:1.5px solid rgba(233,184,91,.55);box-shadow:none}
+.psx-grid{gap:1.6rem;padding-top:1.1rem;margin-bottom:2.6rem;align-items:stretch}
+.psx-page .ps-plan.psx-plan{background:#fff!important;color:#17333a;border:0;border-radius:30px;
+  padding:2.3rem 2rem 3.6rem;text-align:center;gap:.55rem;
+  box-shadow:0 24px 48px rgba(0,0,0,.32)}
+.psx-page .ps-plan.psx-plan:hover{transform:translateY(-6px);box-shadow:0 32px 58px rgba(0,0,0,.38)}
+.psx-plan-ico{display:none}
+.psx-page .psx-plan h3{font-size:2rem;font-weight:900;color:#0b3b3e!important;letter-spacing:.01em}
+.psx-page .psx-plan .ps-desc{color:#5a7478!important;font-weight:700}
+.psx-page .psx-price{font-size:3.5rem;font-weight:900;color:#0b3b3e!important;line-height:1.1;margin:.35rem 0 .1rem}
+.psx-page .psx-price small{font-size:1.05rem;color:#5a7478;font-weight:800}
+.psx-limit{align-self:center;background:#e6f4f2!important;color:#075e63!important}
+.psx-feats{text-align:right;margin:.9rem 0 0}
+.psx-feats li{padding:.34rem 0;color:#203b40!important;font-size:1.03rem;font-weight:600}
+.psx-check{width:auto;height:auto;background:none;color:#c99a2e;margin-top:0;font-size:1.15rem;line-height:1.5}
+.psx-check svg{display:none}
+.psx-check::before{content:'•'}
+.psx-page .psx-plan .ps-btn.psx-cta{position:absolute;bottom:-27px;inset-inline:16%;width:auto;margin:0;
+  border-radius:999px;padding:1rem 1.2rem;font-size:1.12rem;font-weight:900;
+  background:#f0c75e;color:#2a2003;border:0;box-shadow:0 14px 28px rgba(0,0,0,.30);
+  transition:transform .2s,box-shadow .2s,background .2s}
+.psx-page .psx-plan .ps-btn.psx-cta:hover{background:#e9b85b;transform:translateY(-2px)}
+/* الباقة المميزة: ذهبي ممتلئ مرتفع، شارة بيضاء، زر أبيض */
+.psx-page .ps-plan.psx-featured{background:linear-gradient(180deg,#f6d47c,#eec25a)!important;
+  border:0;transform:translateY(-20px);box-shadow:0 34px 64px rgba(0,0,0,.42)}
+.psx-page .ps-plan.psx-featured:hover{transform:translateY(-26px)}
+.psx-badge{background:#fff;color:#0b3b3e;top:-19px;padding:.5rem 1.3rem;font-size:1rem;
+  box-shadow:0 10px 22px rgba(0,0,0,.30)}
+.psx-badge svg{color:#c99a2e;width:19px;height:19px}
+.psx-page .psx-featured .ps-desc{color:#5c4a12!important}
+.psx-page .psx-featured .psx-price small{color:#5c4a12}
+.psx-page .psx-featured .psx-limit{background:rgba(255,255,255,.45)!important;color:#4a3a08!important}
+.psx-page .psx-featured .psx-feats li{color:#2a2003!important}
+.psx-page .psx-featured .psx-check{color:#0b3b3e}
+.psx-page .psx-featured .ps-btn.psx-cta{background:#fff;color:#0b3b3e}
+.psx-page .psx-featured .ps-btn.psx-cta:hover{background:#fff8e6}
+@keyframes psx-in-featured{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:translateY(-20px)}}
+.psx-pick{text-align:center;color:#e9b85b;font-weight:800;font-size:1.08rem;margin:.2rem 0 1.8rem}
+.psx-compare{background:#fff}
+.psx-how{background:#fff}
+@media(max-width:860px){
+  .psx-grid{gap:2.6rem;padding-top:.6rem}
+  .psx-page .ps-plan.psx-featured{transform:none}
+  .psx-page .ps-plan.psx-featured:hover{transform:translateY(-4px)}
+  .psx-page .psx-price{font-size:3rem}
+  .psx-page .psx-plan h3{font-size:1.8rem}
+  .psx-page .psx-plan .ps-btn.psx-cta{inset-inline:12%}
+}
+@media(prefers-reduced-motion:reduce){
+  .psx-page .psx-plan .ps-btn.psx-cta{transition:none}
+}
+/* تغليب زر الكبسولة على قواعد flat.css العامة */
+.psx-page .psx-plan .ps-btn.psx-cta{background:#f0c75e!important;color:#2a2003!important;
+  border:0!important;border-radius:999px!important}
+.psx-page .psx-plan .ps-btn.psx-cta:hover{background:#e9b85b!important;color:#2a2003!important}
+.psx-page .psx-featured .ps-btn.psx-cta{background:#fff!important;color:#0b3b3e!important}
+.psx-page .psx-featured .ps-btn.psx-cta:hover{background:#fff8e6!important;color:#0b3b3e!important}
+.psx-trial{margin-bottom:2.4rem}
+@media(max-width:860px){.psx-grid{gap:3.6rem}}
+@media(max-width:860px){.psx-page .ps-plan.psx-featured{animation:psx-in .6s both}}

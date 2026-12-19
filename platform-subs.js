@@ -381,23 +381,97 @@
       function () { return Promise.resolve(); }, 'تمام');
   }
 
-  /* ---------- صفحة الأسعار العامة ---------- */
+  /* ---------- صفحة الأسعار العامة (تصميم v2 — نفس منطق الاشتراك) ---------- */
+  var PSX_ICONS = {
+    teacher: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8.5 21l3.5-2 3.5 2M7.5 12.5l3-3 2.5 2.5 3.5-4"/></svg>',
+    student: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+    crown: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-1.6 10H4.6z"/></svg>'
+  };
+  var PSX_HERO_ART = '<svg viewBox="0 0 320 240" fill="none" aria-hidden="true" class="psx-art">' +
+    '<ellipse cx="160" cy="122" rx="138" ry="46" stroke="#12afa5" stroke-width="2" stroke-dasharray="5 7" opacity=".75" transform="rotate(-14 160 122)"/>' +
+    '<ellipse cx="160" cy="122" rx="104" ry="34" stroke="#e9b85b" stroke-width="1.6" opacity=".55" transform="rotate(-14 160 122)"/>' +
+    '<circle cx="160" cy="122" r="58" fill="#0e3a42" stroke="#12afa5" stroke-width="2"/>' +
+    '<path d="M160 92c-10-8-24-10-36-6v48c12-4 26-2 36 6 10-8 24-10 36-6V86c-12-4-26-2-36 6z" fill="#f4ead5"/>' +
+    '<path d="M160 92v48" stroke="#087f83" stroke-width="3"/>' +
+    '<path d="M134 100c6-2 12-1 18 2M134 112c6-2 12-1 18 2M168 102c6-3 12-4 18-2M168 114c6-3 12-4 18-2" stroke="#087f83" stroke-width="2.4" stroke-linecap="round"/>' +
+    '<path d="M214 52l3.2 8.4L226 64l-8.8 3.6L214 76l-3.2-8.4L202 64l8.8-3.6z" fill="#e9b85b"/>' +
+    '<circle cx="52" cy="150" r="17" fill="#123f47" stroke="#e9b85b" stroke-width="2"/>' +
+    '<rect x="43" y="140" width="18" height="17" rx="3" stroke="#f4ead5" stroke-width="2.2"/><path d="M43 146h18M48 137v5M56 137v5" stroke="#f4ead5" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<circle cx="272" cy="158" r="17" fill="#123f47" stroke="#12afa5" stroke-width="2"/>' +
+    '<path d="M264 150h13l-2 16h-13z" fill="#f4ead5"/><path d="M267 155h7M266.5 160h7" stroke="#087f83" stroke-width="2" stroke-linecap="round"/>' +
+    '<circle cx="84" cy="58" r="4" fill="#e9b85b"/><circle cx="252" cy="96" r="3" fill="#12afa5"/><circle cx="104" cy="196" r="3" fill="#12afa5"/></svg>';
   function planCardHTML(p, period) {
     var price = planPrice(p, period);
     var per = p.is_trial ? ' / ' + p.duration_days + ' يومًا'
-      : period === 'annual' ? ' / سنة' : ' / شهر';
+      : period === 'annual' ? ' / سنة' : ' / شهريًا';
+    var featured = p.code === 'teacher-pro' || p.code === 'student-grade';
     var cta = p.audience === 'teacher'
-      ? (p.is_trial ? 'ابدأ التجربة المجانية' : 'اشترك كمعلم')
-      : 'اشترك في المكتبة';
-    return '<article class="ps-plan' + (p.code === 'teacher-pro' || p.code === 'student-grade' ? ' featured' : '') + '" data-plan-code="' + esc(p.code) + '">' +
+      ? (p.is_trial ? 'ابدأ التجربة المجانية' : 'اختر الباقة')
+      : 'اختر الباقة';
+    var limit = p.student_limit
+      ? 'حتى ' + p.student_limit + ' طالبًا نشطًا'
+      : (p.scope === 'subject' ? 'مادة دراسية واحدة'
+        : p.scope === 'grade' ? 'كل مواد الصف' : 'كل المواد والصفوف');
+    return '<article class="ps-plan psx-plan' + (featured ? ' featured psx-featured' : '') + '" data-plan-code="' + esc(p.code) + '">' +
+      (featured ? '<span class="psx-badge">' + PSX_ICONS.crown + 'الخيار المقترح</span>' : '') +
+      '<span class="psx-plan-ico">' + (p.audience === 'teacher' ? PSX_ICONS.teacher : PSX_ICONS.student) + '</span>' +
       '<h3>' + esc(p.name_ar) + '</h3>' +
       '<p class="ps-desc">' + esc(p.description || '') + '</p>' +
-      '<div class="ps-price">' + (price ? money(price) : 'مجاني') + '<small>' + esc(per) + '</small></div>' +
-      (p.student_limit ? '<span class="ps-chip gold">حتى ' + p.student_limit + ' طالبًا نشطًا</span>' : '') +
-      '<ul>' + planFeatures(p).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>' +
-      '<button type="button" class="ps-btn" data-ps-request="' + esc(p.code) + '">' + esc(cta) + '</button>' +
+      '<div class="ps-price psx-price">' + (price ? money(price) : 'مجاني') + '<small>' + esc(per) + '</small></div>' +
+      '<span class="ps-chip gold psx-limit">' + esc(limit) + '</span>' +
+      '<ul class="psx-feats">' + planFeatures(p).map(function (f) {
+        return '<li><span class="psx-check">' + PSX_ICONS.check + '</span>' + esc(f) + '</li>';
+      }).join('') + '</ul>' +
+      '<button type="button" class="ps-btn psx-cta' + (featured ? ' psx-cta-main' : ' outline') + '" data-ps-request="' + esc(p.code) + '">' + esc(cta) + '</button>' +
       '</article>';
   }
+  function psxHas(p, words) {
+    var feats = planFeatures(p).join(' ');
+    return words.some(function (w) { return feats.indexOf(w) !== -1; });
+  }
+  function psxCompareHTML(list, audience) {
+    var rows = audience === 'teacher' ? [
+      ['حد الطلاب النشطين', function (p) { return p.student_limit ? 'حتى ' + p.student_limit : '—'; }],
+      ['إدارة القسم والمجموعات والطلاب', function (p) { return psxHas(p, ['مجموعاتك', 'كل مزايا']); }],
+      ['متابعة الحضور والغياب', function (p) { return psxHas(p, ['الحضور', 'كل مزايا']); }],
+      ['اشتراكات الطلاب ومتأخراتهم', function (p) { return psxHas(p, ['متأخراتهم', 'كل مزايا']); }],
+      ['تقارير ولي الأمر', function (p) { return psxHas(p, ['تقارير ولي الأمر', 'كل مزايا']); }],
+      ['رفع الشروحات والملفات', function (p) { return psxHas(p, ['رفع الشروحات', 'كل مزايا']); }],
+      ['نشر الشروحات لمشتركي المكتبة بنسبة تقاسم', function (p) { return psxHas(p, ['نشر شروحاتك', 'كل مزايا الاحترافية']); }],
+      ['أولوية الظهور في صفحة المادة', function (p) { return psxHas(p, ['أولوية الظهور', 'كل مزايا الاحترافية']); }],
+      ['مساعدون لمتابعة المجموعات', function (p) { return psxHas(p, ['مساعدون']); }],
+      ['تقارير مالية موسعة', function (p) { return psxHas(p, ['تقارير مالية موسعة']); }]
+    ] : [
+      ['نطاق المحتوى', function (p) { return p.scope === 'subject' ? 'مادة واحدة' : p.scope === 'grade' ? 'كل مواد الصف' : 'كل المواد والصفوف'; }],
+      ['الشروحات والملفات', function (p) { return psxHas(p, ['شروحات', 'محتوى مكتبة']); }],
+      ['المراجعات والمذكرات', function (p) { return psxHas(p, ['مراجعات']); }],
+      ['الوصول من حساب الطالب مباشرة', function (p) { return psxHas(p, ['حساب الطالب', 'كل محتوى']); }]
+    ];
+    function cell(v) {
+      if (v === true) return '<span class="psx-yes" aria-label="متاح">' + PSX_ICONS.check + '</span>';
+      if (v === false) return '<span class="psx-no" aria-label="غير متاح">✕</span>';
+      return '<span class="psx-val">' + esc(v) + '</span>';
+    }
+    return '<div class="ps-scroll psx-compare"><table class="ps-table psx-table"><thead><tr><th>' +
+      (audience === 'teacher' ? 'مزايا باقات المعلمين' : 'مزايا باقات الطلاب وأولياء الأمور') + '</th>' +
+      list.map(function (p) { return '<th>' + esc(p.name_ar) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td>' +
+          list.map(function (p) { return '<td>' + cell(r[1](p)) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  var PSX_FAQ = [
+    ['ما الفرق بين باقات المعلمين؟', 'الفرق الأساسي حد الطلاب النشطين: الأساسية حتى 50 طالبًا، والاحترافية حتى 150 مع نشر شروحاتك لمشتركي المكتبة بنسبة تقاسم وأولوية ظهور في صفحة مادتك، والأكاديمية حتى 400 مع مساعدين لمتابعة المجموعات وتقارير مالية موسعة.'],
+    ['كيف أختار الباقة المناسبة؟', 'للمعلم: اختر حسب عدد طلابك النشطين الحالي والمتوقع. للطالب وولي الأمر: مادة واحدة إن كانت الحاجة لمادة بعينها، وباقة الصف لمحتوى صف الطالب كله، والشاملة لكل المواد والصفوف.'],
+    ['هل يمكن تغيير الباقة بعد الاشتراك؟', 'نعم، بالتواصل مع إدارة مَدار لترتيب التغيير وتسوية الفرق حسب المدة المتبقية — لا توجد ترقية تلقائية داخل الصفحة حاليًا.'],
+    ['كيف يتم تجديد الاشتراك؟', 'حالة اشتراكك وتاريخ انتهائه وزر التجديد ظاهرة دائمًا في لوحتك، والتجديد بطلب جديد ودفع يدوي تؤكده الإدارة. لا خصم تلقائي أبدًا.'],
+    ['هل يمكن إلغاء الاشتراك؟', 'يمكنك طلب الإلغاء بالتواصل مع إدارة مَدار، ويُرتَّب أثره حسب المدة المتبقية وسياسة الإدارة المعلنة عند الطلب.'],
+    ['ماذا يحدث عند انتهاء الاشتراك؟', 'بياناتك لا تُحذف عند الانتهاء؛ يتوقف الوصول المدفوع حتى التجديد، وتبقى مجموعاتك وطلابك وملفاتك محفوظة لحسابك.'],
+    ['كيف يتم تفعيل الاشتراك؟', 'تختار الباقة وترسل طلب الاشتراك من حسابك، ثم تدفع يدويًا حسب تعليمات الإدارة، ويُفعَّل اشتراكك بعد تأكيد الدفع — لن يُخصم أي مبلغ تلقائيًا.'],
+    ['هل يمكن تجربة المنصة قبل الاشتراك؟', 'نعم للمعلمين: تجربة مجانية 14 يومًا بحد 50 طالبًا نشطًا لتجربة القسم والمجموعات والحضور والتقارير ورفع الشروحات قبل أي اشتراك مدفوع.']
+  ];
   function renderPricing(root, initialTab, highlightPlan) {
     if (!root) return Promise.resolve();
     var tab = initialTab === 'student' ? 'student' : 'teacher';
@@ -405,30 +479,61 @@
     root.innerHTML = '<div class="ps-wrap"><div class="ps-empty">جارٍ تحميل باقات مَدار…</div></div>';
     return Promise.all([ready(), plans(false), settings(), me()]).then(function (r) {
       var ok = r[0], all = r[1], s = r[2], m = r[3];
+      function sorted(audience, trial) {
+        return all.filter(function (p) {
+          return p.audience === audience && !!p.is_trial === !!trial;
+        }).sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
+      }
+      function sectionHTML(audience) {
+        var list = sorted(audience, false);
+        var trial = sorted(audience, true)[0];
+        var isTeacher = audience === 'teacher';
+        return '<section class="psx-section" id="psx-' + audience + '" aria-labelledby="psx-' + audience + '-title">' +
+          '<div class="psx-section-head"><h2 id="psx-' + audience + '-title">' +
+          (isTeacher ? 'باقات المعلمين' : 'باقات الطلاب وأولياء الأمور') + '</h2><p>' +
+          (isTeacher
+            ? 'اختر الباقة التي تناسب حجم مجموعاتك واحتياجاتك التعليمية. فلوس اشتراكات طلابك في مجموعاتك لك أنت، منفصلة تمامًا.'
+            : 'اختر مستوى الوصول إلى المحتوى التعليمي الذي يناسب احتياجاتك. ولي الأمر يدفع ويدير الاشتراك، والطالب يستخدم المكتبة من حسابه.') +
+          '</p></div>' +
+          (trial
+            ? '<div class="psx-trial"><div><b>جرّب قبل ما تشترك</b><span>تجربة مجانية ' +
+              trial.duration_days + ' يومًا بحد ' + trial.student_limit + ' طالبًا نشطًا — ' +
+              esc(trial.description || '') + '</span></div>' +
+              '<button type="button" class="ps-btn gold" data-ps-request="' + esc(trial.code) + '">ابدأ التجربة المجانية</button></div>'
+            : '') +
+          '<div class="ps-grid psx-grid">' +
+          list.map(function (p) { return planCardHTML(p, period); }).join('') + '</div>' +
+          '<p class="psx-pick">اختر باقتك، وابدأ رحلتك مع مَدار اليوم.</p>' +
+          psxCompareHTML(list, audience) + '</section>';
+      }
       function draw() {
-        var list = all.filter(function (p) { return p.audience === tab; })
-          .sort(function (a, b) { return (a.sort_order || 0) - (b.sort_order || 0); });
         root.innerHTML =
-          '<div class="ps-head"><span class="ps-kicker">مَدار | MADAR</span>' +
-          '<h1>اشتراكات مَدار</h1>' +
-          '<p>شقان واضحان: <b>اشتراك المعلم</b> ليدير قسمه ومجموعاته وطلابه على مَدار، ' +
-          'و<b>اشتراك الطالب وولي الأمر</b> للوصول لمكتبة المادة العلمية حتى دون الاشتراك مع معلم بعينه.</p></div>' +
-          '<div class="ps-wrap">' + (ok ? '' : setupHTML()) + proposedNote(s) +
-          '<div class="ps-tabs" role="tablist">' +
-          '<button type="button" role="tab" aria-selected="' + (tab === 'teacher') + '" class="ps-tab' + (tab === 'teacher' ? ' active' : '') + '" data-ps-tab="teacher">للمعلمين</button>' +
-          '<button type="button" role="tab" aria-selected="' + (tab === 'student') + '" class="ps-tab' + (tab === 'student' ? ' active' : '') + '" data-ps-tab="student">للطلاب وأولياء الأمور</button></div>' +
-          '<div class="ps-period">' +
+          '<div class="psx-page">' +
+          '<section class="psx-hero"><div class="psx-hero-text">' +
+          '<span class="ps-kicker psx-kicker" dir="ltr">MADAR SUBSCRIPTIONS</span>' +
+          '<h1>اشتراكك المناسب...<br><span>يبدأ من هنا</span></h1>' +
+          '<p>سواء كنت معلمًا تبحث عن أدوات متكاملة لإدارة مجموعاتك وطلابك، أو طالبًا وولي أمر يريد الوصول إلى المحتوى التعليمي، توفر لك مدار باقات متنوعة تناسب احتياجاتك.</p>' +
+          '<p class="psx-hero-msg">اختر اشتراكك، وابدأ رحلتك مع مدار.</p></div>' +
+          '<div class="psx-hero-art">' + PSX_HERO_ART + '</div></section>' +
+          '<div class="ps-wrap psx-wrap">' + (ok ? '' : setupHTML()) + proposedNote(s) +
+          '<section class="psx-audience" aria-labelledby="psx-audience-title">' +
+          '<h2 id="psx-audience-title">أنت تستخدم مدار بصفتك...</h2>' +
+          '<div class="ps-tabs psx-audience-grid" role="tablist">' +
+          '<button type="button" role="tab" aria-selected="' + (tab === 'teacher') + '" class="ps-tab psx-audience-card' + (tab === 'teacher' ? ' active' : '') + '" data-ps-tab="teacher">' +
+          '<span class="psx-audience-ico">' + PSX_ICONS.teacher + '</span><b>المعلمون</b>' +
+          '<small>أدواتك التعليمية وإدارة مجموعاتك وطلابك في مكان واحد.</small></button>' +
+          '<button type="button" role="tab" aria-selected="' + (tab === 'student') + '" class="ps-tab psx-audience-card' + (tab === 'student' ? ' active' : '') + '" data-ps-tab="student">' +
+          '<span class="psx-audience-ico">' + PSX_ICONS.student + '</span><b>الطلاب وأولياء الأمور</b>' +
+          '<small>الوصول إلى المادة والمحتوى التعليمي وفق باقتك.</small></button></div>' +
+          '<div class="ps-period psx-period" role="group" aria-label="فترة الاشتراك">' +
           '<button type="button" class="' + (period === 'monthly' ? 'active' : '') + '" data-ps-period="monthly">شهري</button>' +
           '<button type="button" class="' + (period === 'annual' ? 'active' : '') + '" data-ps-period="annual">سنوي — بسعر 10 شهور</button></div>' +
-          '<p style="text-align:center;color:#33565a;line-height:1.9">' +
-          (tab === 'teacher'
-            ? 'تدفع لمَدار مقابل أدوات شغلك كاملة. فلوس اشتراكات طلابك في مجموعاتك لك أنت، منفصلة تمامًا.'
-            : 'ولي الأمر يدفع ويدير الاشتراك، والطالب يستخدم المكتبة من حسابه: شروحات وملفات ومراجعات حسب المادة والصف والترم.') +
-          '</p>' +
-          '<div class="ps-grid">' + list.map(function (p) { return planCardHTML(p, period); }).join('') + '</div>' +
-          '<div class="ps-card" style="margin-top:1.2rem"><h3>كيف يتم الاشتراك؟</h3>' +
-          '<ol style="line-height:2.1;color:#203b40;margin:.4rem 0;padding-inline-start:1.3rem">' +
-          '<li>اختر الباقة واضغط زر الاشتراك — إن لم يكن لديك حساب ستنشئه أولًا (معلم جديد / ولي أمر).</li>' +
+          '</section>' +
+          sectionHTML('teacher') + sectionHTML('student') +
+          '<section class="psx-section psx-compare-head"><h2>قارن بين الباقات واختر الأنسب لك</h2>' +
+          '<p>جدولا المقارنة أعلى كل قسم مأخوذان من مزايا الباقات الفعلية في النظام.</p></section>' +
+          '<div class="ps-card psx-how"><h3>كيف يتم الاشتراك؟</h3>' +
+          '<ol><li>اختر الباقة واضغط زر الاشتراك — إن لم يكن لديك حساب ستنشئه أولًا (معلم جديد / ولي أمر).</li>' +
           '<li>أرسل طلب الاشتراك من حسابك، فيصل لإدارة مَدار بعدّاد ظاهر.</li>' +
           '<li>الدفع يدوي حاليًا حسب تعليمات الإدارة، ويُفعَّل اشتراكك بعد تأكيد الدفع. لا خصم تلقائي أبدًا.</li>' +
           '<li>حالة اشتراكك وتاريخ انتهائه وزر التجديد ظاهرة دائمًا في لوحتك.</li></ol>' +
@@ -437,9 +542,32 @@
             ? '<a class="ps-btn outline" href="/#library">تصفح مكتبة المادة العلمية</a>'
             : '<a class="ps-btn outline" href="/login?next=' + encodeURIComponent('/pricing') + '">لدي حساب — تسجيل الدخول</a>' +
               '<a class="ps-btn ghost" href="/#library">معاينة المكتبة</a>') +
-          '</div></div></div>';
+          '</div></div>' +
+          '<section class="psx-section psx-faq" aria-labelledby="psx-faq-title">' +
+          '<h2 id="psx-faq-title">هل لديك استفسار عن الاشتراكات؟</h2>' +
+          PSX_FAQ.map(function (q) {
+            return '<details class="psx-faq-item"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>';
+          }).join('') + '</section>' +
+          '<section class="psx-cta"><h2>ابدأ تجربتك مع مدار اليوم</h2>' +
+          '<p>اختر الباقة المناسبة لك، واستفد من الأدوات والمحتوى التعليمي المتاح داخل منظومة مدار.</p>' +
+          '<div class="ps-actions"><button type="button" class="ps-btn gold" data-ps-goto="teacher">استكشف باقات المعلمين</button>' +
+          '<button type="button" class="ps-btn outline" data-ps-goto="student">استكشف باقات الطلاب</button></div></section>' +
+          '</div></div>';
+        function gotoSection(audience) {
+          tab = audience;
+          root.querySelectorAll('[data-ps-tab]').forEach(function (b) {
+            var on = b.dataset.psTab === audience;
+            b.classList.toggle('active', on);
+            b.setAttribute('aria-selected', on);
+          });
+          var target = root.querySelector('#psx-' + audience);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         root.querySelectorAll('[data-ps-tab]').forEach(function (b) {
-          b.addEventListener('click', function () { tab = b.dataset.psTab; draw(); });
+          b.addEventListener('click', function () { gotoSection(b.dataset.psTab); });
+        });
+        root.querySelectorAll('[data-ps-goto]').forEach(function (b) {
+          b.addEventListener('click', function () { gotoSection(b.dataset.psGoto); });
         });
         root.querySelectorAll('[data-ps-period]').forEach(function (b) {
           b.addEventListener('click', function () { period = b.dataset.psPeriod; draw(); });
