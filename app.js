@@ -909,13 +909,13 @@ async function renderPublic(opts) {
       <span class="hv3-drop">
         <button type="button" class="hv3-drop-btn" aria-haspopup="true" aria-expanded="false">خدمات المنظومة <svg class="hv3-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <span class="hv3-drop-menu" role="menu">
-          <a role="menuitem" href="#branches">${icon('book','ico-sm')}<span>المواد الدراسية<small>30 مادة لثلاث مراحل</small></span></a>
-          <a role="menuitem" href="#knowledge">${icon('philosophy','ico-sm')}<span>المكتبة المعرفية<small>مقالات وأفكار توسّع مداركك</small></span></a>
-          <a role="menuitem" href="/podcast">${icon('mic','ico-sm')}<span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
-          <a role="menuitem" href="/pricing">${icon('payments','ico-sm')}<span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
-          <a role="menuitem" href="/ai-box">${icon('aibox','ico-sm')}<span>AI BOX مصر<small>ذكاء عملي و100 أداة مجانية</small></span></a>
-          <a role="menuitem" href="/maz-library">${icon('cart','ico-sm')}<span>مكتبة ماز<small>احتياجات الطالب لباب البيت</small></span></a>
-          <a role="menuitem" href="/siraj">${icon('lantern','ico-sm')}<span>سِراج<small>السنة والسيرة بأسلوب قصصي</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-subjects" href="#branches"><span class="hv3-mi-ic">${icon('book','ico-sm')}</span><span>المواد الدراسية<small>30 مادة لثلاث مراحل</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-knowledge" href="#knowledge"><span class="hv3-mi-ic">${icon('philosophy','ico-sm')}</span><span>المكتبة المعرفية<small>مقالات وأفكار توسّع مداركك</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-podcast" href="/podcast"><span class="hv3-mi-ic hv3-mi-logo"><img src="assets/logo/madar-podcast-icon.svg" alt="" aria-hidden="true" loading="lazy"></span><span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-pricing" href="/pricing"><span class="hv3-mi-ic">${icon('payments','ico-sm')}</span><span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-aibox" href="/ai-box"><span class="hv3-mi-ic hv3-mi-mark">${ABX_MARK}</span><span>AI BOX مصر<small>ذكاء عملي و100 أداة مجانية</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-maz" href="/maz-library"><span class="hv3-mi-ic hv3-mi-logo"><img src="assets/logo/maz-mark-color.svg?v=maz-brand-20261218" alt="" aria-hidden="true" loading="lazy"></span><span>مكتبة ماز<small>احتياجات الطالب لباب البيت</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-siraj" href="/siraj"><span class="hv3-mi-ic">${icon('lantern','ico-sm')}</span><span>سِراج<small>السنة والسيرة بأسلوب قصصي</small></span></a>
         </span>
       </span>
       <a href="#faq">المساعدة والدعم</a>

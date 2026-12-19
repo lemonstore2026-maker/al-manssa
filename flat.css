@@ -2597,3 +2597,47 @@ html[data-theme="dark"] .eco-tools-link{color:#7FD8CF}
 @media (hover:none){#feat-dock .float-mini-label{max-width:110px;opacity:1}
   #quran-fab,#cal-fab,#assistant-fab,#dock-fab,#control-fab{padding:6px 10px!important;font-size:.8rem}}
 @media (prefers-reduced-motion:reduce){#feat-dock .fab-txt,#feat-dock .float-mini-label{transition:none!important}}
+
+/* ---------- قائمة خدمات المنظومة: زرار مميز وبنود بفريمات وهويات (2026-12-19) ---------- */
+.hv3-drop-btn{transition:background .22s var(--flat-ease),color .22s var(--flat-ease),box-shadow .22s var(--flat-ease)}
+.hv3-drop:hover .hv3-drop-btn,.hv3-drop:focus-within .hv3-drop-btn{
+  background:linear-gradient(135deg,#075E63,#087F83)!important;color:#fff!important;
+  box-shadow:0 8px 20px rgba(7,94,99,.32),inset 0 0 0 1px rgba(233,184,91,.55)}
+.hv3-drop:hover .hv3-chev,.hv3-drop:focus-within .hv3-chev{transform:rotate(180deg);color:#E9B85B}
+.hv3-drop-menu{width:min(356px,calc(100vw - 24px));padding:.65rem;gap:.5rem;border-radius:18px;
+  background:linear-gradient(180deg,#FDFBF6,#fff)}
+.hv3-drop-menu a.hv3-mi{--mi:#087F83;--mi-bg:#EFF7F6;--mi-line:#D8EAE7;
+  border:1.5px solid var(--mi-line);background:#fff;border-radius:14px;
+  padding:.6rem .75rem;gap:.8rem;
+  transition:border-color .2s var(--flat-ease),background .2s var(--flat-ease),transform .2s var(--flat-ease),box-shadow .2s var(--flat-ease)}
+.hv3-drop-menu a.hv3-mi:hover,.hv3-drop-menu a.hv3-mi:focus-visible{
+  background:var(--mi-bg);border-color:var(--mi);transform:translateX(-3px);
+  box-shadow:0 8px 18px rgba(16,34,47,.1)}
+.hv3-mi-ic{flex:0 0 auto;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:var(--mi-bg);color:var(--mi);border:1.5px solid var(--mi-line);overflow:hidden}
+.hv3-mi-ic .ico{width:21px;height:21px;color:var(--mi)}
+.hv3-mi-logo{background:#fff;padding:5px}
+.hv3-mi-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.hv3-mi-podcast .hv3-mi-logo{padding:0;border-color:#D9CFF2}
+.hv3-mi-mark svg{width:24px;height:24px;color:var(--mi);display:block}
+.hv3-mi-subjects{--mi:#087F83;--mi-bg:#E4F2F0;--mi-line:#BFE0DB}
+.hv3-mi-knowledge{--mi:#0B6E6E;--mi-bg:#EAF4EF;--mi-line:#C9DFD2}
+.hv3-mi-knowledge .hv3-mi-ic{box-shadow:inset 0 0 0 2px rgba(233,184,91,.5)}
+.hv3-mi-podcast{--mi:#6D3BC2;--mi-bg:#F1EBFC;--mi-line:#D9CFF2}
+.hv3-mi-pricing{--mi:#9A7B00;--mi-bg:#FBF3DC;--mi-line:#EBD9A0}
+.hv3-mi-aibox{--mi:#5B3B2A;--mi-bg:#FBF3D9;--mi-line:#E8D9A8}
+.hv3-mi-maz{--mi:#246BFD;--mi-bg:#EEF4FF;--mi-line:#C7DBFF}
+.hv3-mi-siraj{--mi:#701F3D;--mi-bg:#FAF0F3;--mi-line:#EBCBD5}
+.hv3-mi-siraj .hv3-mi-ic{box-shadow:inset 0 0 0 2px rgba(197,164,109,.55)}
+html[data-theme="dark"] .hv3-drop:hover .hv3-drop-btn,html[data-theme="dark"] .hv3-drop:focus-within .hv3-drop-btn{
+  background:linear-gradient(135deg,#0B7A80,#12AFA5)!important;color:#fff!important}
+html[data-theme="dark"] .hv3-drop-menu{background:linear-gradient(180deg,#12262F,#10222F)}
+html[data-theme="dark"] .hv3-drop-menu a.hv3-mi{background:#162E3A;border-color:#2A4757}
+html[data-theme="dark"] .hv3-drop-menu a.hv3-mi:hover,html[data-theme="dark"] .hv3-drop-menu a.hv3-mi:focus-visible{background:#1B3847;border-color:var(--mi)}
+html[data-theme="dark"] .hv3-mi-logo{background:#fff}
+@media (prefers-reduced-motion:reduce){
+  .hv3-drop-btn,.hv3-drop-menu a.hv3-mi{transition:none!important}
+  .hv3-drop-menu a.hv3-mi:hover{transform:none}}
+@media (max-width:1180px){
+  .hv3-drop-menu{inset-inline-start:auto;inset-inline-end:0;transform:translateY(8px)}
+  .hv3-drop:hover .hv3-drop-menu,.hv3-drop:focus-within .hv3-drop-menu{transform:translateY(0)}}
