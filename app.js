@@ -903,170 +903,58 @@ async function renderPublic(opts) {
     </div>
     <span class="home-theme-host" aria-label="الوضع الفاتح والداكن"></span>
     <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
-    <nav class="home-nav" aria-label="روابط مَدار الرئيسية">
+    <nav class="home-nav hv3-nav" aria-label="روابط مَدار الرئيسية">
       <a href="#top">الرئيسية</a>
-      <a href="#branches">المواد الدراسية</a>
-      <a href="#knowledge">المكتبة المعرفية</a>
-      <a class="home-nav-podcast" href="/podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
-      <a href="/pricing">الاشتراكات والأسعار</a>
+      <a href="#ecosystem">عن مدار</a>
+      <span class="hv3-drop">
+        <button type="button" class="hv3-drop-btn" aria-haspopup="true" aria-expanded="false">خدمات المنظومة <svg class="hv3-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <span class="hv3-drop-menu" role="menu">
+          <a role="menuitem" href="#branches">${icon('book','ico-sm')}<span>المواد الدراسية<small>٣٠ مادة لثلاث مراحل</small></span></a>
+          <a role="menuitem" href="#knowledge">${icon('philosophy','ico-sm')}<span>المكتبة المعرفية<small>مقالات وأفكار توسّع مداركك</small></span></a>
+          <a role="menuitem" href="/podcast">${icon('mic','ico-sm')}<span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
+          <a role="menuitem" href="/pricing">${icon('payments','ico-sm')}<span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
+          <a role="menuitem" href="/ai-box">${icon('aibox','ico-sm')}<span>AI BOX مصر<small>ذكاء عملي و100 أداة مجانية</small></span></a>
+          <a role="menuitem" href="/maz-library">${icon('cart','ico-sm')}<span>مكتبة ماز<small>احتياجات الطالب لباب البيت</small></span></a>
+          <a role="menuitem" href="/siraj">${icon('lantern','ico-sm')}<span>سِراج<small>السنة والسيرة بأسلوب قصصي</small></span></a>
+        </span>
+      </span>
+      <a href="#faq">المساعدة والدعم</a>
     </nav>
     ${ABX_HEAD}
     ${state.profile && ['admin','teacher'].includes(state.profile.role)
       ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
       : state.profile ? panelReturnBtn('btn-sm home-panel-btn')
       : '<a class="btn btn-sm head-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a>'}
-    <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل</a>
+    <a class="btn btn-sm home-register-btn" href="#register">طلب الانضمام</a>
   </header>
-  <section class="maz-front" aria-label="الدخول إلى مَدار أو التسوق من مكتبة ماز">
-    <div class="maz-front-in">
-      <div class="maz-entry">
-        <a class="maz-entry-card maz-entry-platform" href="#madar-home">
-          <span class="maz-entry-ic maz-entry-ic-platform"><svg class="entry-book" viewBox="0 0 120 120" aria-hidden="true"><ellipse class="book-light" cx="60" cy="58" rx="16" ry="26" fill="#12AFA5"/><path class="book-cover" d="M60 34C48 25 32 23 18 28v58c14-5 30-3 42 6 12-9 28-11 42-6V28c-14-5-30-3-42 6z" fill="#075E63"/><path class="book-page book-page-r" d="M60 38c10-7 24-9 36-5v48c-12-4-26-2-36 5z" fill="#FFFFFF"/><path class="book-page book-page-l" d="M60 38c-10-7-24-9-36-5v48c12-4 26-2 36 5z" fill="#EAF6F4"/><path d="M60 38v48" stroke="#12AFA5" stroke-width="3" stroke-linecap="round"/><path class="book-lines" d="M32 46c7-2 14-1 20 2M32 58c7-2 14-1 20 2M68 48c6-3 13-4 20-2M68 60c6-3 13-4 20-2" stroke="#9AD8D2" stroke-width="3.5" fill="none" stroke-linecap="round"/><path class="book-star" d="M60 6l3.2 6.8 7.5 1-5.4 5.2 1.3 7.4L60 23l-6.6 3.4 1.3-7.4-5.4-5.2 7.5-1z" fill="#E9B85B"/></svg></span>
-          <strong>ادخل مَدار</strong>
-          <small>المنصة التعليمية</small>
-        </a>
-        <a class="maz-entry-card maz-entry-store" href="/maz-library">
-          <span class="maz-entry-ic maz-entry-ic-store"><img class="maz-entry-logo" src="assets/logo/maz-small-color.svg?v=maz-brand-20261218" alt="" /></span>
-          <strong>تسوّق من مكتبة ماز</strong>
-          <small>متجر الطالب — توصيل لباب البيت</small>
-        </a>
-      </div>
-      <a class="maz-ad" href="/maz-library" aria-label="مكتبة ماز — كل احتياجات الطالب توصلك لباب البيت. ادخل المتجر">
-        <span class="maz-ad-copy">
-          <span class="maz-ad-kicker"><img class="maz-ad-logo" src="assets/logo/maz-horizontal-color.svg?v=maz-brand-20261218" alt="مكتبة ماز | MAZ" /></span>
-          <strong>كل احتياجات الطالب… توصلك لباب البيت</strong>
-          <small>أدوات مدرسية وطباعة وألعاب وإلكترونيات — ههيا · أبو كبير · الزقازيق</small>
-          <span class="maz-ad-cta">تسوّق الآن ←</span>
-        </span>
-        <picture class="maz-ad-photo" aria-hidden="true"><source media="(max-width:640px)" srcset="assets/maz-banner-mobile.webp"><img src="assets/maz-banner.webp" alt="" loading="eager" decoding="async"></picture>
-      </a>
-      <div class="maz-front-cats" aria-label="أقسام مكتبة ماز">
-        <a class="maz-cat-tile" style="--p:#EAF2F8;--c:#0174E9" href="/maz-library?cat=school"><span class="maz-cat-ic">${icon('pencil')}</span><span>مدرسية وتعليمية</span></a>
-        <a class="maz-cat-tile" style="--p:#EDEAFC;--c:#5B2EE5" href="/maz-library?cat=electronics"><span class="maz-cat-ic">${icon('gamepad')}</span><span>إلكترونيات وألعاب</span></a>
-        <a class="maz-cat-tile" style="--p:#FDECEA;--c:#E4572E" href="/maz-library?cat=arts"><span class="maz-cat-ic">${icon('art')}</span><span>مستلزمات الفنون</span></a>
-        <a class="maz-cat-tile" style="--p:#FFF1E6;--c:#C2410C" href="/maz-library?cat=gifts"><span class="maz-cat-ic">${icon('gift')}</span><span>هدايا</span></a>
-        <a class="maz-cat-tile" style="--p:#FEF3C7;--c:#B45309" href="/maz-library?cat=kids"><span class="maz-cat-ic">${icon('present')}</span><span>مستلزمات الأطفال</span></a>
-        <a class="maz-cat-tile" style="--p:#E4F2F0;--c:#087F83" href="/maz-library?cat=paper"><span class="maz-cat-ic">${icon('book')}</span><span>ورقيات وكشاكيل</span></a>
-        <a class="maz-cat-tile" style="--p:#E4F2F0;--c:#087F83" href="/maz-library?cat=printing"><span class="maz-cat-ic">${icon('printer')}</span><span>طباعة وتجليد</span></a>
-        <a class="maz-cat-tile" style="--p:#FCE8F1;--c:#C2185B" href="/maz-library?cat=selfprint"><span class="maz-cat-ic">${icon('selfprint')}</span><span>الطباعة الذاتية</span></a>
-        <a class="maz-cat-tile maz-cat-tile-all" style="--p:#EEF1F4;--c:#33475B" href="/maz-library#shop"><span class="maz-cat-ic">${icon('cart')}</span><span>كل الأقسام</span></a>
-      </div>
-      <a class="siraj-spot" href="/siraj" aria-label="سِراج — السنة والسيرة بأسلوب قصصي. ادخل قسم سِراج">
-        <span class="siraj-spot-art" aria-hidden="true">
-          <svg viewBox="0 0 220 170" fill="none">
-            <circle cx="110" cy="86" r="62" fill="rgba(233,184,91,.16)"/>
-            <circle cx="110" cy="86" r="46" fill="rgba(247,243,233,.1)"/>
-            <path d="M110 8v12" stroke="#E9B85B" stroke-width="5" stroke-linecap="round"/>
-            <path d="M88 22h44l-7 13H95z" fill="#E9B85B"/>
-            <path d="M92 35h36l9 22v42l-9 17H92l-9-17V57z" fill="#A63A50"/>
-            <path d="M99 47h22l5.5 13v33L121 106H99l-5.5-13V60z" fill="#F7F3E9"/>
-            <path d="M110 60c6 7.6 9 13 9 18.8a9 9 0 1 1-18 0c0-5.8 3-11.2 9-18.8z" fill="#E9B85B"/>
-            <path d="M92 116h36l-7 13H99z" fill="#E9B85B"/>
-            <path d="M40 44l2.6 6.4L49 53l-6.4 2.6L40 62l-2.6-6.4L31 53l6.4-2.6zM182 34l2.2 5.4 5.4 2.2-5.4 2.2L182 49.2l-2.2-5.4-5.4-2.2 5.4-2.2zM172 116l2.2 5.4 5.4 2.2-5.4 2.2-2.2 5.4-2.2-5.4-5.4-2.2 5.4-2.2z" fill="#E9B85B"/>
-            <path d="M34 140c26-10 52-10 76 0 24-10 50-10 76 0" stroke="rgba(233,184,91,.55)" stroke-width="4" stroke-linecap="round"/>
-          </svg>
-        </span>
-        <span class="siraj-spot-copy">
-          <span class="siraj-spot-kicker">منظومة مَدار · عالم مستقل</span>
-          <strong>سِراج | SIRAJ</strong>
-          <small>السنة والسيرة بأسلوب قصصي — قصص صوتية وموسوعة صحابة ومصادر معتمدة</small>
-          <span class="siraj-spot-cta">ادخل قسم سِراج ←</span>
-        </span>
-      </a>
-    </div>
-  </section>
-  <section class="home-hero" id="madar-home" aria-labelledby="home-hero-title">
-    <div class="hero-orbit" aria-hidden="true">
-      <svg class="orbit-svg orbit-desktop" viewBox="0 0 1440 560" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <defs>
-          <linearGradient id="orbit-grad" x1="1" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#087F83"/><stop offset=".55" stop-color="#2FA8A0"/><stop offset="1" stop-color="#F2C15D"/>
-          </linearGradient>
-          <radialGradient id="orbit-sun-glow"><stop offset="0" stop-color="#F2C15D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C15D" stop-opacity="0"/></radialGradient>
-          <radialGradient id="orbit-blob"><stop offset="0" stop-color="#A8DCD7" stop-opacity=".5"/><stop offset="1" stop-color="#A8DCD7" stop-opacity="0"/></radialGradient>
-        </defs>
-        <circle class="orbit-blob" cx="1240" cy="470" r="300" fill="url(#orbit-blob)"/>
-        <circle class="orbit-blob" cx="720" cy="118" r="230" fill="url(#orbit-sun-glow)"/>
-        <path class="orbit-echo" d="M1460 500 C1180 490 980 430 830 330 C740 270 690 200 662 128" fill="none"/>
-        <path class="orbit-echo orbit-echo-2" d="M1460 590 C1150 575 920 505 760 395 C665 330 615 245 600 160" fill="none"/>
-        <path id="orbit-path-d" class="orbit-path" pathLength="100" d="M1440 552 C1300 540 1210 528 1140 512 C1020 500 900 490 800 470 C720 430 692 320 678 205 C672 162 716 140 714 132" fill="none"/>
-        <g class="orbit-node" style="--d:.55s"><circle cx="1140" cy="512" r="8"/><text x="1140" y="545">ابتدائية</text></g>
-        <g class="orbit-node" style="--d:.95s"><circle cx="800" cy="470" r="8"/><text x="800" y="503">إعدادية</text></g>
-        <g class="orbit-node" style="--d:1.3s"><circle cx="700" cy="288" r="8"/><text x="700" y="321">ثانوية</text></g>
-        <g class="orbit-icon orbit-book" style="--d:.25s" transform="translate(1348 500) scale(.9)"><path d="M0 6 C10 0 22 0 30 5 V34 C22 29 10 29 0 35 Z M60 6 C50 0 38 0 30 5 V34 C38 29 50 29 60 35 Z" fill="none"/></g>
-        <g class="orbit-sun"><circle class="orbit-sun-halo" cx="720" cy="118" r="52" fill="url(#orbit-sun-glow)"/><circle class="orbit-sun-core" cx="720" cy="118" r="16"/><g class="orbit-rays"><path d="M720 84 V71 M720 152 V165 M686 118 H673 M754 118 H767 M696 94 L687 85 M744 142 L753 151 M744 94 L753 85 M696 142 L687 151"/></g></g>
-        <g class="book-system" style="--cx:720px;--cy:118px">
-          <circle class="book-ring" cx="720" cy="118" r="60"/><circle class="book-ring" cx="720" cy="118" r="102"/><circle class="book-ring" cx="720" cy="118" r="144"/>
-          <g class="book-orbit" style="--dur:16s"><g transform="translate(780 118)"><g class="book-planet"><ellipse class="planet-ring" rx="24" ry="7"/><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#087F83"/><path d="M-6 -14 V14 M-2 -7 H7 M-2 -2 H7" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
-          <g class="book-orbit rev" style="--dur:24s"><g transform="translate(618 118)"><g class="book-planet"><ellipse class="planet-ring" rx="27" ry="8"/><rect x="-12" y="-15" width="24" height="30" rx="3" fill="#F05A5A"/><path d="M-7 -15 V15 M-2 -8 H8 M-2 -2 H8" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
-          <g class="book-orbit" style="--dur:32s"><g transform="translate(720 262)"><g class="book-planet"><ellipse class="planet-ring" rx="25" ry="7"/><rect x="-11" y="-14" width="22" height="28" rx="3" fill="#142D3B"/><path d="M-6 -14 V14 M-2 -7 H7 M-2 -2 H7" stroke="#F2C15D" stroke-width="2" fill="none"/></g></g></g>
-          <g class="book-orbit rev" style="--dur:20s"><g transform="translate(720 -26)"><g class="book-planet"><ellipse class="planet-ring" rx="21" ry="6"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#E9A23B"/><path d="M-5 -12 V12 M-1 -6 H6 M-1 -1 H6" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
-        </g>
-        <circle class="orbit-dot" r="4.5" fill="#F2C15D"><animateMotion dur="11s" begin="1.8s" repeatCount="indefinite"><mpath href="#orbit-path-d"/></animateMotion></circle>
-        <circle class="orbit-dot" r="3.5" fill="#087F83"><animateMotion dur="15s" begin="5.5s" repeatCount="indefinite"><mpath href="#orbit-path-d"/></animateMotion></circle>
-        <circle class="orbit-dot" r="3" fill="#F05A5A"><animateMotion dur="13s" begin="9s" repeatCount="indefinite"><mpath href="#orbit-path-d"/></animateMotion></circle>
-        <g class="orbit-stars"><circle cx="300" cy="70" r="2.4"/><circle cx="520" cy="105" r="2"/><circle cx="860" cy="150" r="2.2"/><circle cx="1120" cy="215" r="2"/><circle cx="640" cy="60" r="1.8"/></g>
-      </svg>
-      <svg class="orbit-svg orbit-mobile" viewBox="0 0 420 760" preserveAspectRatio="xMidYMid slice" focusable="false">
-        <defs>
-          <linearGradient id="orbit-grad-m" x1="1" y1="1" x2="0" y2="0">
-            <stop offset="0" stop-color="#087F83"/><stop offset=".55" stop-color="#2FA8A0"/><stop offset="1" stop-color="#F2C15D"/>
-          </linearGradient>
-          <radialGradient id="orbit-sun-glow-m"><stop offset="0" stop-color="#F2C15D" stop-opacity=".55"/><stop offset="1" stop-color="#F2C15D" stop-opacity="0"/></radialGradient>
-          <radialGradient id="orbit-blob-m"><stop offset="0" stop-color="#A8DCD7" stop-opacity=".5"/><stop offset="1" stop-color="#A8DCD7" stop-opacity="0"/></radialGradient>
-        </defs>
-        <circle class="orbit-blob" cx="360" cy="680" r="210" fill="url(#orbit-blob-m)"/>
-        <circle class="orbit-blob" cx="70" cy="90" r="180" fill="url(#orbit-sun-glow-m)"/>
-        <path class="orbit-echo" d="M440 680 C330 610 350 520 275 435 C205 355 235 275 175 195 C140 148 105 120 40 100" fill="none"/>
-        <path id="orbit-path-m" class="orbit-path orbit-path-m" pathLength="100" d="M405 725 C305 655 325 565 255 485 C185 405 215 325 155 245 C110 180 70 105 42 60" fill="none"/>
-        <g class="orbit-node" style="--d:.55s"><circle cx="300" cy="600" r="8"/><text x="300" y="634">ابتدائية</text></g>
-        <g class="orbit-node" style="--d:.95s"><circle cx="218" cy="420" r="8"/><text x="218" y="454">إعدادية</text></g>
-        <g class="orbit-node" style="--d:1.3s"><circle cx="168" cy="262" r="8"/><text x="168" y="296">ثانوية</text></g>
-        <g class="orbit-icon orbit-book" style="--d:.25s" transform="translate(330 668) scale(.85)"><path d="M0 6 C10 0 22 0 30 5 V34 C22 29 10 29 0 35 Z M60 6 C50 0 38 0 30 5 V34 C38 29 50 29 60 35 Z" fill="none"/></g>
-        <g class="orbit-sun"><circle class="orbit-sun-halo" cx="34" cy="44" r="42" fill="url(#orbit-sun-glow-m)"/><circle class="orbit-sun-core" cx="34" cy="44" r="13"/><g class="orbit-rays"><path d="M34 16 V7 M34 72 V81 M6 44 H-3 M62 44 H71 M14 24 L8 18 M54 64 L60 70 M54 24 L60 18 M14 64 L8 70"/></g></g>
-        <g class="book-system" style="--cx:34px;--cy:44px">
-          <circle class="book-ring" cx="34" cy="44" r="46"/><circle class="book-ring" cx="34" cy="44" r="80"/><circle class="book-ring" cx="34" cy="44" r="116"/>
-          <g class="book-orbit" style="--dur:16s"><g transform="translate(80 44)"><g class="book-planet"><ellipse class="planet-ring" rx="20" ry="6"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#087F83"/><path d="M-5 -12 V12 M-1 -6 H6 M-1 -1 H6" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
-          <g class="book-orbit rev" style="--dur:24s"><g transform="translate(34 124)"><g class="book-planet"><ellipse class="planet-ring" rx="22" ry="6"/><rect x="-10" y="-13" width="20" height="26" rx="3" fill="#F05A5A"/><path d="M-6 -13 V13 M-1 -7 H7 M-1 -1 H7" stroke="#FFF8EF" stroke-width="2" fill="none"/></g></g></g>
-          <g class="book-orbit" style="--dur:30s"><g transform="translate(150 44)"><g class="book-planet"><ellipse class="planet-ring" rx="20" ry="6"/><rect x="-9" y="-12" width="18" height="24" rx="3" fill="#142D3B"/><path d="M-5 -12 V12 M-1 -6 H6 M-1 -1 H6" stroke="#F2C15D" stroke-width="2" fill="none"/></g></g></g>
-        </g>
-        <circle class="orbit-dot" r="4" fill="#F2C15D"><animateMotion dur="11s" begin="1.8s" repeatCount="indefinite"><mpath href="#orbit-path-m"/></animateMotion></circle>
-        <circle class="orbit-dot" r="3.2" fill="#087F83"><animateMotion dur="15s" begin="5.5s" repeatCount="indefinite"><mpath href="#orbit-path-m"/></animateMotion></circle>
-        <g class="orbit-stars"><circle cx="150" cy="70" r="2.2"/><circle cx="300" cy="130" r="2"/><circle cx="350" cy="300" r="2.2"/><circle cx="90" cy="430" r="1.8"/></g>
-      </svg>
-    </div>
-    <div class="home-hero-inner">
-      <div class="hero-copy">
-        <span class="hero-kicker" dir="ltr">MADAR EDUCATION</span>
-        <h1 id="home-hero-title">تعليم يصنع <span class="hero-h1-coral">مستقبلك</span></h1>
-        <p class="hero-sub">كل المواد الدراسية في منصة واحدة</p>
-        <p class="hero-lead">منظومة تعليمية متكاملة تساعد الطلاب على التعلم والمتابعة، وتمنح أولياء الأمور رؤية واضحة لتقدم أبنائهم.</p>
-        <div class="hero-actions">
-          <a class="btn btn-lg hero-primary" href="#register">ابدأ الآن — طلب تسجيل</a>
-          <a class="btn btn-lg hero-secondary" href="#branches">استكشف المواد الدراسية</a>
+  <section class="hv3-hero" id="madar-home" aria-labelledby="home-hero-title">
+    <div class="hv3-hero-bg" aria-hidden="true"><span class="hv3-orb hv3-orb-a"></span><span class="hv3-orb hv3-orb-b"></span><span class="hv3-grid"></span></div>
+    <div class="hv3-hero-in">
+      <div class="hv3-hero-copy">
+        <span class="hv3-kicker" dir="ltr">MADAR <i>|</i> EDUCATIONAL ECOSYSTEM</span>
+        <h1 id="home-hero-title">كل ما تحتاجه لرحلة تعليمية <span class="hv3-hl">أكثر ثراءً</span></h1>
+        <p class="hv3-lead">منظومة تجمع التعلم والمعرفة والمحتوى الرقمي والخدمات التعليمية في تجربة واحدة، لتكون المعرفة أقرب إليك في كل خطوة.</p>
+        <p class="hv3-sub">اكتشف عوالم مدار وابدأ رحلتك.</p>
+        <div class="hv3-actions">
+          <a class="btn btn-lg hv3-btn-gold" href="#ecosystem">اكتشف منظومة مدار</a>
+          <a class="btn btn-lg hv3-btn-ghost" href="#branches">استكشف خدماتنا</a>
         </div>
-        ${state.profile ? '' : '<p class="hero-auth-links">لديك حساب؟ <a href="/login">تسجيل الدخول</a> <span aria-hidden="true">·</span> جديد؟ <a href="/signup">إنشاء حساب</a></p>'}
+        ${state.profile ? '' : '<p class="hv3-auth">لديك حساب؟ <a href="/login">تسجيل الدخول</a> <span aria-hidden="true">·</span> جديد؟ <a href="/signup">إنشاء حساب</a></p>'}
+        <ul class="hv3-hero-stats" aria-label="منظومة مدار بالأرقام">
+          <li><b>٦</b><span>عوالم مترابطة</span></li>
+          <li><b>٣٠</b><span>مادة دراسية</span></li>
+          <li><b>٣</b><span>مراحل تعليمية</span></li>
+          <li><b>100</b><span>أداة مجانية في AI BOX</span></li>
+        </ul>
       </div>
-      <div class="hero-visual">
-        <img class="hero-photo" src="assets/hero-students.jpg" alt="طلاب يتعلمون في بيئة تعليمية حديثة" loading="eager" />
-        <div class="hero-strip">
-          <span>${icon('book','ico-sm')}<span>جميع المواد الدراسية<small>إعدادي وثانوي في مكان واحد</small></span></span>
-          <span>${icon('attendance','ico-sm')}<span>متابعة الحضور والغياب<small>تسجيل ومتابعة أولًا بأول</small></span></span>
-          <span>${icon('reports','ico-sm')}<span>تقارير ولي الأمر<small>رؤية واضحة لتقدم ابنك</small></span></span>
-        </div>
-      </div>
+      <figure class="hv3-hero-visual">
+        <img src="assets/home-gateway.webp" width="1200" height="675" alt="بوابة إلى عالم المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية وعناصر العلوم والتاريخ والتقنية" loading="eager" decoding="async" />
+        <figcaption class="hv3-hero-chip hv3-chip-a">${icon('book','ico-sm')}<span>منظومة واحدة<small>عوالم متعددة</small></span></figcaption>
+        <figcaption class="hv3-hero-chip hv3-chip-b">${icon('aibox','ico-sm')}<span>AI BOX<small>100 أداة مجانية</small></span></figcaption>
+      </figure>
     </div>
   </section>
   </div>
-  <section class="home-benefits" aria-label="مزايا مَدار">
-    <ul>
-      <li>${icon('home','ico-benefit')}<span><b>منظومة تعليمية متكاملة</b><small>مواد ومجموعات ومتابعة</small></span></li>
-      <li>${icon('reports','ico-benefit')}<span><b>متابعة مستمرة للطلاب</b><small>حضور وتقدم واشتراكات</small></span></li>
-      <li>${icon('schedule','ico-benefit')}<span><b>مجموعات ومواعيد منظمة</b><small>جداول واضحة لكل مجموعة</small></span></li>
-      <li>${icon('groups','ico-benefit')}<span><b>تقارير لأولياء الأمور</b><small>داخل مَدار أولًا بأول</small></span></li>
-      <li>${icon('book','ico-benefit')}<span><b>مصادر تعليمية متنوعة</b><small>شروحات وملفات لكل مادة</small></span></li>
-    </ul>
-  </section>
   <section class="section home-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
     <div class="eco-orbit-bg" aria-hidden="true">
       <svg viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" focusable="false">
@@ -1079,9 +967,9 @@ async function renderPublic(opts) {
       </svg>
     </div>
     <div class="section-head eco-head">
-      <span class="section-kicker">تعليم . معرفة . إلهام</span>
-      <h2 id="ecosystem-title">منظومة مَدار في ستة عوالم</h2>
-      <p>ستة عوالم تدور حول مَدار واحد: تتعلّم، وتقرأ، وتستمع، وتتسوّق، وتعيش السنة والسيرة قصصًا، وتستعين بالذكاء الاصطناعي — وكل عالم يوصلك للباقي.</p>
+      <span class="section-kicker" dir="ltr">ONE ECOSYSTEM, MANY POSSIBILITIES</span>
+      <h2 id="ecosystem-title">اكتشف عوالم مدار</h2>
+      <p>كل وجهة تقدم لك تجربة مختلفة، وجميعها تجتمع داخل منظومة واحدة.</p>
       <div class="gold-rule"></div>
     </div>
 
@@ -1108,9 +996,9 @@ async function renderPublic(opts) {
         </div>
         <div class="eco-body">
           <span class="eco-role">تعلّم وتابع</span>
-          <h3>مَدار التعليمية</h3><span class="eco-en" dir="ltr">MADAR EDUCATION</span>
+          <h3>منصة مدار التعليمية</h3><span class="eco-en" dir="ltr">MADAR LEARNING</span>
           <p>مواد ومجموعات ومتابعة وتقارير ولي الأمر لكل المراحل في مكان واحد.</p>
-          <a class="btn eco-btn" href="#branches">ابدأ التعلم الآن ←</a>
+          <a class="btn eco-btn" href="#branches">ادخل إلى المنصة ←</a>
         </div>
       </article>
 
@@ -1122,7 +1010,7 @@ async function renderPublic(opts) {
         </div>
         <div class="eco-body">
           <span class="eco-role">اقرأ واكتشف</span>
-          <h3>مَدار المعرفة</h3><span class="eco-en" dir="ltr">MADAR KNOWLEDGE</span>
+          <h3>المكتبة المعرفية</h3><span class="eco-en" dir="ltr">MADAR KNOWLEDGE</span>
           <p>مقالات وموارد معرفية منظمة تثري رحلة الطالب وتوسّع مداركه.</p>
           <a class="btn eco-btn" href="#knowledge">اكتشف المعرفة ←</a>
         </div>
@@ -1138,7 +1026,7 @@ async function renderPublic(opts) {
           <span class="eco-role">استمع في أي وقت</span>
           <h3>مَدار بودكاست</h3><span class="eco-en" dir="ltr">MADAR PODCAST</span>
           <p>برامج صوتية في المعرفة والتربية والتاريخ، تستمع إليها في أي وقت.</p>
-          <a class="btn eco-btn" href="/podcast">استمع للبودكاست ←</a>
+          <a class="btn eco-btn" href="/podcast">استمع الآن ←</a><span class="eco-soon">الحلقات قريبًا — قيد الإعداد</span>
         </div>
       </article>
 
@@ -1152,7 +1040,7 @@ async function renderPublic(opts) {
           <span class="eco-role">تسوّق واطلب</span>
           <h3>مكتبة ماز</h3><span class="eco-en" dir="ltr">MAZ LIBRARY</span>
           <p>أدوات وطباعة وهدايا وشنط، توصلك لباب البيت في ههيا وأبو كبير والزقازيق.</p>
-          <a class="btn eco-btn" href="/maz-library">تسوّق من مكتبة ماز ←</a>
+          <a class="btn eco-btn" href="/maz-library">تسوق الآن ←</a>
         </div>
       </article>
 
@@ -1166,7 +1054,7 @@ async function renderPublic(opts) {
           <span class="eco-role">قصص ومصادر معتمدة</span>
           <h3>سِراج</h3><span class="eco-en" dir="ltr">SIRAJ</span>
           <p>سنة وسيرة بأسلوب قصصي، مع قصص صوتية وصحابة وأطفال بمصادر معتمدة.</p>
-          <a class="btn eco-btn" href="/siraj">ادخل قسم سِراج ←</a>
+          <a class="btn eco-btn" href="/siraj">اكتشف سِراج ←</a>
         </div>
       </article>
 
@@ -1179,8 +1067,9 @@ async function renderPublic(opts) {
         <div class="eco-body">
           <span class="eco-role">ذكاء عملي لشغلك</span>
           <h3>AI BOX مصر</h3><span class="eco-en" dir="ltr">AI BOX EGYPT</span>
-          <p>مساعد وقوالب لـ20 مهنة و36 أداة مجانية بدون تسجيل — خطط تبدأ بمجاني.</p>
-          <a class="btn eco-btn" href="/ai-box">ادخل قسم AI BOX ←</a>
+          <p>مساعد وقوالب لـ20 مهنة و100 أداة مجانية بدون تسجيل — خطط تبدأ بمجاني.</p>
+          <a class="btn eco-btn" href="/ai-box">اكتشف AI BOX ←</a>
+          <a class="eco-tools-link" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب 100 أداة مجانية مباشرة ←</a>
         </div>
       </article>
     </div>
@@ -1196,6 +1085,79 @@ async function renderPublic(opts) {
       <a href="/ai-box" style="--eco:#B8860B"><i aria-hidden="true"></i>AI BOX مصر</a>
       <a href="https://lemonstore2026-maker.github.io/lemon-delivery/" target="_blank" rel="noopener" style="--eco:#65A30D"><i aria-hidden="true"></i>ليمون دليفري</a>
     </nav>
+  </section>
+  <section class="section hv3-why" id="why" aria-labelledby="why-title">
+    <div class="section-head">
+      <span class="section-kicker">لماذا مدار؟</span>
+      <h2 id="why-title">لماذا تختار مدار؟</h2>
+      <p>لأن رحلتك التعليمية تستحق منظومة واحدة تجمع كل ما تحتاجه، بلا تشتت.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="hv3-why-grid">
+      <article>${icon('home','ico-feature')}<h3>منظومة متكاملة</h3><p>تعليم ومعرفة وبودكاست ومتجر وذكاء اصطناعي وسِراج — كلها في مكان واحد وبنفس الهوية.</p></article>
+      <article>${icon('present','ico-feature')}<h3>تجربة سهلة</h3><p>واجهة عربية واضحة على الهاتف والكمبيوتر، تصل فيها لما تريد في خطوات قليلة.</p></article>
+      <article>${icon('book','ico-feature')}<h3>محتوى متنوع</h3><p>مواد دراسية لثلاث مراحل، ومكتبة معرفية، ومحتوى صوتي وقصصي بمصادر معتمدة.</p></article>
+      <article>${icon('groups','ico-feature')}<h3>خدمات مترابطة</h3><p>كل عالم يوصلك للباقي: من المادة إلى المتجر إلى الأدوات، بحساب ومتابعة واحدة.</p></article>
+    </div>
+  </section>
+  <section class="section hv3-new" id="new" aria-labelledby="new-title">
+    <div class="section-head">
+      <span class="section-kicker">جديد المنظومة</span>
+      <h2 id="new-title">اكتشف الجديد في مدار</h2>
+      <p>أحدث ما هو متاح فعليًا داخل المنظومة الآن — بلا محتوى تجريبي.</p>
+      <div class="gold-rule"></div>
+    </div>
+    <div class="hv3-new-grid">
+      <article class="hv3-new-card hv3-new-wide">
+        <span class="hv3-new-tag">مواد متاحة الآن</span>
+        <h3>٣٠ مادة دراسية لثلاث مراحل</h3>
+        <p>من اللغة العربية والرياضيات إلى البرمجة والذكاء الاصطناعي والفيزياء — ابحث عن مادتك وصفِّ حسب التصنيف وسجّل مباشرة.</p>
+        <div class="hv3-subject-chips">
+          <a href="#branches">البرمجة والذكاء الاصطناعي</a><a href="#branches">الفيزياء</a><a href="#branches">اللغة الفرنسية — الجنرال</a><a href="#branches">الرياضيات</a><a href="#branches">العلوم المتكاملة</a><a href="#branches">التاريخ</a>
+        </div>
+        <a class="btn hv3-btn-teal" href="#branches">استكشف كل المواد ←</a>
+      </article>
+      <article class="hv3-new-card">
+        <span class="hv3-new-tag">AI BOX مصر</span>
+        <h3>100 أداة مجانية</h3>
+        <p>أدوات عملية تشتغل جوه متصفحك بدون تسجيل، وملفاتك لا تغادر جهازك.</p>
+        <a class="btn hv3-btn-teal" href="https://ai-box-egypt.vercel.app/#tools" target="_blank" rel="noopener">جرّب الأدوات الآن ←</a>
+      </article>
+      <article class="hv3-new-card">
+        <span class="hv3-new-tag">قيد الإعداد</span>
+        <h3>مقالات وحلقات قادمة</h3>
+        <p>المكتبة المعرفية ومَدار بودكاست يُحضَّران بعناية — لا مقالات أو حلقات منشورة بعد، وستظهر هنا فور نشرها.</p>
+        <a class="btn btn-outline home-btn-outline" href="#knowledge">المكتبة المعرفية</a>
+        <a class="btn btn-outline home-btn-outline" href="/podcast">مَدار بودكاست</a>
+      </article>
+    </div>
+  </section>
+  <section class="section hv3-maz" id="maz-home" aria-labelledby="maz-home-title">
+    <div class="hv3-maz-in">
+      <div class="hv3-maz-copy">
+        <span class="hv3-maz-kicker"><img src="assets/logo/maz-horizontal-color.svg?v=maz-brand-20261218" alt="مكتبة ماز | MAZ" /></span>
+        <h2 id="maz-home-title">كل احتياجاتك الدراسية توصلك لحد البيت</h2>
+        <p>أدوات مدرسية وطباعة وهدايا وشنط وألعاب وإلكترونيات من متجر الطالب داخل منظومة مدار — اطلب من مكانك ويصلك طلبك لباب البيت.</p>
+        <p class="hv3-maz-cover">${icon('home','ico-sm')} التغطية الحالية: ههيا – أبو كبير – الزقازيق</p>
+        <div class="hv3-actions">
+          <a class="btn btn-lg hv3-btn-maz" href="/maz-library">تسوق من مكتبة ماز</a>
+        </div>
+        <nav class="hv3-maz-cats" aria-label="أقسام مكتبة ماز">
+          <a href="/maz-library?cat=school">مدرسية وتعليمية</a>
+          <a href="/maz-library?cat=electronics">إلكترونيات وألعاب</a>
+          <a href="/maz-library?cat=arts">مستلزمات الفنون</a>
+          <a href="/maz-library?cat=gifts">هدايا</a>
+          <a href="/maz-library?cat=kids">مستلزمات الأطفال</a>
+          <a href="/maz-library?cat=paper">ورقيات وكشاكيل</a>
+          <a href="/maz-library?cat=printing">طباعة وتجليد</a>
+          <a href="/maz-library?cat=selfprint">الطباعة الذاتية</a>
+          <a href="/maz-library#shop">كل الأقسام</a>
+        </nav>
+      </div>
+      <figure class="hv3-maz-visual">
+        <picture><source media="(max-width:640px)" srcset="assets/maz-banner-mobile.webp"><img src="assets/maz-banner.webp" alt="احتياجات الطالب الدراسية — شنطة وأدوات وطباعة وألعاب" loading="lazy" decoding="async" /></picture>
+      </figure>
+    </div>
   </section>
   <section class="ps-home" id="subscriptions" aria-labelledby="subscriptions-title">
     <div id="home-subs"></div>
@@ -1552,10 +1514,10 @@ async function renderPublic(opts) {
     <div class="home-cta-inner">
       <img class="cta-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="" />
       <div>
-        <h2 id="cta-title">ابدأ رحلتك التعليمية مع مَدار</h2>
-        <p>خطوة واحدة تفصلك عن تجربة تعليمية أكثر تنظيمًا وفاعلية.</p>
+        <h2 id="cta-title">ابدأ رحلتك مع مدار</h2>
+        <p>منظومة واحدة، عوالم متعددة — خطوة واحدة تفصلك عن تجربة تعليمية أكثر ثراءً وتنظيمًا.</p>
       </div>
-      <a class="btn btn-lg cta-btn" href="#register">اطلب تسجيلك الآن</a>
+      <a class="btn btn-lg cta-btn" href="#register">اطلب الانضمام الآن</a>
     </div>
   </section>
   <footer class="footer home-footer" id="contact">
