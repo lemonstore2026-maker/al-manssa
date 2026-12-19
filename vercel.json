@@ -58,31 +58,31 @@
   "rewrites": [
     {
       "source": "/register",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/branches",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/howto",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/faq",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/privacy",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/french",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/subject/:slug",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/pricing",
@@ -90,7 +90,7 @@
     },
     {
       "source": "/library",
-      "destination": "/index.html"
+      "destination": "/"
     },
     {
       "source": "/maz-library",
