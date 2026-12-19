@@ -803,3 +803,72 @@ html[data-theme="dark"] .mz-need-cta{color:#F6C945}
   .mz-hero-card:hover,.mz-need-card:hover{transform:none}
   html{scroll-behavior:auto}
 }
+
+/* ---------- بلاطات الأقسام: ألوان مميزة وأنيميشن (طلب محمود 2026-12-19) ----------
+   كل بلاطة باستيل خاص بها من عائلة هوية ماز موسعة بهدوء، أيقونة أعمق من نفس العائلة.
+   أُلغي تخفيف saturate السابق الذي كان يبهت الألوان. */
+.mz-catnav button.mz-cat-tile{
+  position:relative;filter:none;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--p) 45%,#fff) 0%,var(--p) 78%);
+  border:2px solid color-mix(in srgb,var(--c) 22%,transparent);
+  color:#1D2B3A;
+  transition:transform .28s cubic-bezier(.34,1.4,.64,1),box-shadow .28s ease,border-color .28s ease,background .28s ease;
+  will-change:transform;
+}
+.mz-catnav .mz-cat-ic{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+/* دخول متدرج مرة واحدة عند الظهور */
+.mz-catnav.tiles-in button.mz-cat-tile{animation:mz-tile-in .55s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--i,0)*45ms)}
+@keyframes mz-tile-in{from{opacity:0;transform:translateY(16px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+/* وقوف/تركيز: رفع + إطار متدرج متحرك + توهج بلون البلاطة + أيقونة تكبر وتميل */
+.mz-catnav button.mz-cat-tile:hover,.mz-catnav button.mz-cat-tile:focus-visible{
+  filter:none;transform:translateY(-5px) scale(1.03);color:#10233A;
+  border-color:transparent;
+  background:
+    linear-gradient(160deg,color-mix(in srgb,var(--p) 30%,#fff),var(--p)) padding-box,
+    linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 35%,#F6C945),var(--c),color-mix(in srgb,var(--c) 45%,#fff)) border-box;
+  background-size:auto,300% 100%;
+  animation:mz-tile-border 1.6s linear infinite;
+  box-shadow:0 14px 28px color-mix(in srgb,var(--c) 32%,transparent),0 4px 10px rgba(20,43,74,.10);
+}
+@keyframes mz-tile-border{from{background-position:0 0,0% 0}to{background-position:0 0,300% 0}}
+.mz-catnav button.mz-cat-tile:hover .mz-cat-ic,.mz-catnav button.mz-cat-tile:focus-visible .mz-cat-ic{transform:scale(1.2) rotate(-6deg)}
+.mz-catnav button.mz-cat-tile:focus-visible{outline:3px solid color-mix(in srgb,var(--c) 55%,#fff);outline-offset:2px}
+/* ضغطة لمس/ماوس */
+.mz-catnav button.mz-cat-tile:active{transform:translateY(-2px) scale(.97);transition-duration:.1s}
+.mz-catnav button.mz-cat-tile:active .mz-cat-ic{transform:scale(1.12) rotate(-4deg)}
+/* الفئة المختارة: أوضح من الباقي — إطار بلونها، توهج ثابت، نقطة مؤشر، أيقونة مرفوعة */
+.mz-catnav button.mz-cat-tile.is-active{
+  filter:none;transform:translateY(-3px);color:#10233A;font-weight:900;
+  border:2.5px solid var(--c);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--p) 25%,#fff),color-mix(in srgb,var(--p) 88%,var(--c)));
+  box-shadow:0 12px 26px color-mix(in srgb,var(--c) 36%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c) 35%,#fff);
+}
+.mz-catnav button.mz-cat-tile.is-active .mz-cat-ic{transform:scale(1.14)}
+.mz-catnav button.mz-cat-tile.is-active::after{
+  content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);
+  width:22px;height:4px;border-radius:999px;background:var(--c);
+}
+.mz-catnav button.mz-cat-tile.is-active:hover{transform:translateY(-5px) scale(1.03)}
+/* الوضع الداكن: نفس تمييز الألوان بتظليل هادئ وأيقونة مفتّحة */
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile{
+  background:linear-gradient(160deg,color-mix(in srgb,var(--p) 26%,#162E3D),color-mix(in srgb,var(--p) 15%,#142B4A));
+  border-color:color-mix(in srgb,var(--c) 40%,transparent);color:#EAF3F6;
+}
+html[data-theme="dark"] .mz-catnav .mz-cat-ic{color:color-mix(in srgb,var(--c) 55%,#fff)}
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile:hover,
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile:focus-visible{color:#fff;
+  background:
+    linear-gradient(160deg,color-mix(in srgb,var(--p) 32%,#1D3A4C),color-mix(in srgb,var(--p) 20%,#142B4A)) padding-box,
+    linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c) 35%,#F6C945),var(--c)) border-box;
+  background-size:auto,300% 100%;
+}
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile.is-active{color:#fff;border-color:var(--c);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--p) 38%,#1D3A4C),color-mix(in srgb,var(--p) 24%,#142B4A))}
+/* حركة مخفضة: ثابت تمامًا */
+@media (prefers-reduced-motion:reduce){
+  .mz-catnav.tiles-in button.mz-cat-tile{animation:none}
+  .mz-catnav button.mz-cat-tile,.mz-catnav .mz-cat-ic{transition:none}
+  .mz-catnav button.mz-cat-tile:hover,.mz-catnav button.mz-cat-tile:focus-visible,
+  .mz-catnav button.mz-cat-tile:active,.mz-catnav button.mz-cat-tile.is-active{transform:none;animation:none}
+  .mz-catnav button.mz-cat-tile:hover .mz-cat-ic,.mz-catnav button.mz-cat-tile.is-active .mz-cat-ic{transform:none}
+}

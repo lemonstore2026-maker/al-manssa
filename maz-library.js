@@ -170,21 +170,21 @@
 
   /* بلاطات أقسام باستيل بأيقونات أصلية (أسلوب أزرار طلب محمود 2026-12-18) */
   var CAT_STYLE = {
-    school:      { bg: '#EAF2F8', c: '#0174E9', icon: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m13.5 7.5 3 3"/>' },
-    electronics: { bg: '#EDEAFC', c: '#5B2EE5', icon: '<path d="M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.2-.5-3-1.4H9C8.2 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5z"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.5" cy="14" r=".8"/>' },
-    crafts:      { bg: '#FCE8F1', c: '#D6336C', icon: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5 20 20M8.5 15.5 20 4"/>' },
-    office:      { bg: '#EEF1F4', c: '#475569', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18"/>' },
-    officeelec:  { bg: '#E4F2F0', c: '#0F766E', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>' },
-    engineering: { bg: '#F0EAF9', c: '#7C4DBE', icon: '<path d="M4 20h16L4 4z"/><path d="M4 16h4v4"/>' },
-    arts:        { bg: '#FDECEA', c: '#E4572E', icon: '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="15.5" cy="9" r="1.3"/><circle cx="10" cy="16" r="1.3"/>' },
-    gifts:       { bg: '#FFF1E6', c: '#C2410C', icon: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>' },
-    kids:        { bg: '#FEF3C7', c: '#B45309', icon: '<rect x="4" y="12" width="7" height="7" rx="1.5"/><rect x="13" y="12" width="7" height="7" rx="1.5"/><rect x="8.5" y="4" width="7" height="7" rx="1.5"/>' },
-    paper:       { bg: '#E4F2F0', c: '#087F83', icon: '<path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9.5 13h6M9.5 17h6"/>' },
-    boards:      { bg: '#E6F4EE', c: '#0E7C61', icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8 21h8M7 12l3-3 2.5 2.5L16 8"/>' },
-    uniform:     { bg: '#E6F4EE', c: '#0E7C61', icon: '<path d="M8 4 3 8l3 3 2-1.5V20h8V9.5L18 11l3-3-5-4a4 4 0 0 1-8 0z"/>' },
-    printing:    { bg: '#E4F2F0', c: '#087F83', icon: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7z"/>' },
-    selfprint:   { bg: '#FCE8F1', c: '#C2185B', icon: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7zM9.5 17l2 2 3.5-3.5"/>' },
-    all:         { bg: '#EEF1F4', c: '#33475B', icon: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>' }
+    school:      { bg: '#D8E9FD', c: '#1B56D6', icon: '<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="m13.5 7.5 3 3"/>' },
+    electronics: { bg: '#E6DEFB', c: '#6741D9', icon: '<path d="M7 8h10a5 5 0 0 1 5 5c0 2.2-1.8 4-4 4-1.2 0-2.2-.5-3-1.4H9C8.2 16.5 7.2 17 6 17a4 4 0 0 1-4-4 5 5 0 0 1 5-5z"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.5" cy="14" r=".8"/>' },
+    crafts:      { bg: '#FADCEB', c: '#C2255C', icon: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.5 8.5 20 20M8.5 15.5 20 4"/>' },
+    office:      { bg: '#E4E9F0', c: '#42566E', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a3 3 0 0 1 6 0v2M3 13h18"/>' },
+    officeelec:  { bg: '#CFEFF2', c: '#0B7285', icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>' },
+    engineering: { bg: '#DDE3FA', c: '#3B4CC0', icon: '<path d="M4 20h16L4 4z"/><path d="M4 16h4v4"/>' },
+    arts:        { bg: '#FCE0D2', c: '#D9480F', icon: '<circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="15.5" cy="9" r="1.3"/><circle cx="10" cy="16" r="1.3"/>' },
+    gifts:       { bg: '#FBE7CB', c: '#A85B08', icon: '<rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8a3 3 0 1 1 3-3c0 2-3 3-3 3zM12 8a3 3 0 1 0-3-3c0 2 3 3 3 3z"/>' },
+    kids:        { bg: '#FFF0B8', c: '#9A6B00', icon: '<rect x="4" y="12" width="7" height="7" rx="1.5"/><rect x="13" y="12" width="7" height="7" rx="1.5"/><rect x="8.5" y="4" width="7" height="7" rx="1.5"/>' },
+    paper:       { bg: '#DDF3E4', c: '#177245', icon: '<path d="M6 3h9l5 5v13H6z"/><path d="M15 3v5h5M9.5 13h6M9.5 17h6"/>' },
+    boards:      { bg: '#E7F3D3', c: '#527A18', icon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8 21h8M7 12l3-3 2.5 2.5L16 8"/>' },
+    uniform:     { bg: '#CFF2EA', c: '#067A6B', icon: '<path d="M8 4 3 8l3 3 2-1.5V20h8V9.5L18 11l3-3-5-4a4 4 0 0 1-8 0z"/>' },
+    printing:    { bg: '#FBDCDC', c: '#C0392B', icon: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7z"/>' },
+    selfprint:   { bg: '#F6DFF2', c: '#9C1C7A', icon: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="8" rx="2"/><path d="M7 13h10v8H7zM9.5 17l2 2 3.5-3.5"/>' },
+    all:         { bg: '#E1EAF7', c: '#142B4A', icon: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>' }
   };
   function catIcon(id) {
     var st = CAT_STYLE[id] || CAT_STYLE.all;
@@ -544,21 +544,41 @@
       b.addEventListener('click', function () { state.sub = b.dataset.sub; renderShop(); });
     });
   }
+  var tilesPlayed = false, tilesObserved = false;
   function renderNav() {
-    $('#mz-catnav').innerHTML =
-      '<button type="button" data-navcat="all" style="--p:' + CAT_STYLE.all.bg + ';--c:' + CAT_STYLE.all.c + '" class="mz-cat-tile' + (state.cat === 'all' ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon('all') + '</span><span>كل الأقسام</span></button>' +
-      CATS.map(function (c) {
+    var nav = $('#mz-catnav');
+    if (tilesPlayed) nav.classList.remove('tiles-in');
+    nav.innerHTML =
+      '<button type="button" data-navcat="all" style="--i:0;--p:' + CAT_STYLE.all.bg + ';--c:' + CAT_STYLE.all.c + '" class="mz-cat-tile' + (state.cat === 'all' ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon('all') + '</span><span>كل الأقسام</span></button>' +
+      CATS.map(function (c, idx) {
         var short = { school: 'مدرسية وتعليمية', electronics: 'إلكترونيات وألعاب', crafts: 'الحرف والهوايات',
           office: 'لوازم المكتب', officeelec: 'إلكترونيات المكتب', engineering: 'أدوات هندسية',
           arts: 'مستلزمات الفنون', gifts: 'هدايا', kids: 'مستلزمات الأطفال',
           paper: 'ورقيات وكشاكيل', boards: 'سبورات وعرض', uniform: 'زي وشنط',
           printing: 'طباعة وتجليد', selfprint: 'الطباعة الذاتية' }[c.id] || c.name;
         var st = CAT_STYLE[c.id] || CAT_STYLE.all;
-        return '<button type="button" data-navcat="' + c.id + '" style="--cat:' + c.color + ';--p:' + st.bg + ';--c:' + st.c + '" class="mz-cat-tile' + (state.cat === c.id ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon(c.id) + '</span><span>' + esc(short) + '</span></button>';
+        return '<button type="button" data-navcat="' + c.id + '" style="--i:' + (idx + 1) + ';--cat:' + c.color + ';--p:' + st.bg + ';--c:' + st.c + '" class="mz-cat-tile' + (state.cat === c.id ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon(c.id) + '</span><span>' + esc(short) + '</span></button>';
       }).join('');
     document.querySelectorAll('[data-navcat]').forEach(function (b) {
       b.addEventListener('click', function () { selectCat(b.dataset.navcat, true); });
     });
+    /* دخول متدرج مرة واحدة عند أول ظهور للبلاطات */
+    if (!tilesPlayed && !tilesObserved) {
+      tilesObserved = true;
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (en) {
+          if (en[0].isIntersecting) {
+            io.disconnect();
+            nav.classList.add('tiles-in');
+            setTimeout(function () { tilesPlayed = true; nav.classList.remove('tiles-in'); }, 1600);
+          }
+        }, { threshold: 0.15 });
+        io.observe(nav);
+      } else {
+        nav.classList.add('tiles-in');
+        setTimeout(function () { tilesPlayed = true; nav.classList.remove('tiles-in'); }, 1600);
+      }
+    }
   }
   function renderTree() {
     $('#mz-cat-tree').innerHTML =
