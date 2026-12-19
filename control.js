@@ -18,10 +18,10 @@ const fmtDate = (iso) => {
   if (!iso) return '—';
   const d = new Date(String(iso).length <= 10 ? iso + 'T00:00:00' : iso);
   return isNaN(d) ? String(iso)
-    : d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    : d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 };
-const fmtMoney = (n) => `${Number(n || 0).toLocaleString('ar-EG')} ج.م`;
-const monthLabelNow = () => new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+const fmtMoney = (n) => `${Number(n || 0).toLocaleString('ar-EG-u-nu-latn')} ج.م`;
+const monthLabelNow = () => new Date().toLocaleDateString('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' });
 function normalizePhone(raw) {
   let d = String(raw || '').replace(/\D/g, '');
   if (!d) return '';
@@ -1506,7 +1506,7 @@ async function reportData(student) {
   const subs = state.subscriptions.filter((x)=>x.student_id===student.id);
   const rest = subs.reduce((a,x)=>a+subRest(x),0);
   return { y, m, lastDay, gs, sessions, att, byDate, counts, recorded, pct, subs, rest,
-    monthName: base.toLocaleDateString('ar-EG',{month:'long',year:'numeric'}) };
+    monthName: base.toLocaleDateString('ar-EG-u-nu-latn',{month:'long',year:'numeric'}) };
 }
 function reportText(student, d) {
   const lines = ['★ تقرير متابعة من «مَدار»',

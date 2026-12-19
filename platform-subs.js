@@ -39,12 +39,12 @@
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function money(n) { return Number(n || 0).toLocaleString('ar-EG') + ' ج.م'; }
+  function money(n) { return Number(n || 0).toLocaleString('ar-EG-u-nu-latn') + ' ج.م'; }
   function fmtDate(iso) {
     if (!iso) return '—';
     var d = new Date(String(iso).length <= 10 ? iso + 'T00:00:00' : iso);
     return isNaN(d) ? String(iso)
-      : d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+      : d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
   }
   function todayISO() {
     var d = new Date(), p = function (n) { return String(n).padStart(2, '0'); };
@@ -1017,7 +1017,7 @@
               teacher_amount: each,
               platform_amount: Math.round((gross - teacherPool) * 100) / 100,
               status: 'accrued',
-              period_label: new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' }),
+              period_label: new Date().toLocaleDateString('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' }),
               note: 'استحقاق مسجل من اشتراك مكتبة — لم يُدفع بعد'
             };
           });

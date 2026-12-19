@@ -2464,7 +2464,7 @@ html[data-theme="dark"] .knowledge-v2 .knowledge-gateway{border-color:#2A5A63;
 .hv3-hero-stats{display:flex;flex-wrap:wrap;gap:clamp(1.1rem,3vw,2.2rem);list-style:none;margin:2rem 0 0;padding:1.3rem 0 0;
   border-top:1px solid rgba(255,255,255,.16)}
 .hv3-hero-stats li{display:grid;gap:.1rem}
-.hv3-hero-stats b{font-size:1.55rem;font-weight:900;color:#fff;line-height:1.1}
+.hv3-hero-stats b{font-family:'IBM Plex Sans Arabic','Cairo',sans-serif;font-size:1.85rem;font-weight:700;color:#fff;line-height:1.15;letter-spacing:.03em;direction:rtl;unicode-bidi:isolate}
 .hv3-hero-stats span{font-size:.82rem;color:#A9C2CA;font-weight:700}
 .hv3-hero-visual{position:relative;margin:0;animation:hv3-rise .7s .12s var(--flat-ease) both}
 .hv3-hero-visual img{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;display:block;

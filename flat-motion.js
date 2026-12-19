@@ -215,7 +215,7 @@
     var stepsWrap = document.querySelector('.story-steps');
     var steps = Array.prototype.slice.call(document.querySelectorAll('.story-step'));
     if (!section || !stepsWrap || !steps.length) return;
-    var arNums = ['١','٢','٣','٤','٥'];
+    var arNums = ['1','2','3','4','5'];
     function activate(i) {
       steps.forEach(function (el, j) {
         el.classList.toggle('is-active', j === i);

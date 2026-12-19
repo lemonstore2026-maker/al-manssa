@@ -38,10 +38,10 @@ const fmtDate = (iso) => {
   if (!iso) return '—';
   const d = new Date(String(iso).length <= 10 ? iso + 'T00:00:00' : iso);
   if (isNaN(d)) return String(iso);
-  return d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 };
-const fmtMoney = (n) => `${Number(n || 0).toLocaleString('ar-EG')} ج.م`;
-const monthLabelNow = () => new Date().toLocaleDateString('ar-EG', { month: 'long', year: 'numeric' });
+const fmtMoney = (n) => `${Number(n || 0).toLocaleString('ar-EG-u-nu-latn')} ج.م`;
+const monthLabelNow = () => new Date().toLocaleDateString('ar-EG-u-nu-latn', { month: 'long', year: 'numeric' });
 
 /* تطبيع رقم هاتف مصري إلى صيغة واتساب الدولية 20xxxxxxxxxx */
 function normalizePhone(raw) {
@@ -727,7 +727,7 @@ const knowledgeArticleCards = () => {
   return `<div class="knowledge-articles">${articles.map((article) => {
     const date = article.publishedAt ? new Date(article.publishedAt) : null;
     const dateLabel = date && !Number.isNaN(date.getTime())
-      ? new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+      ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
       : '';
     return `
         <article class="knowledge-article-card">
@@ -909,7 +909,7 @@ async function renderPublic(opts) {
       <span class="hv3-drop">
         <button type="button" class="hv3-drop-btn" aria-haspopup="true" aria-expanded="false">خدمات المنظومة <svg class="hv3-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <span class="hv3-drop-menu" role="menu">
-          <a role="menuitem" href="#branches">${icon('book','ico-sm')}<span>المواد الدراسية<small>٣٠ مادة لثلاث مراحل</small></span></a>
+          <a role="menuitem" href="#branches">${icon('book','ico-sm')}<span>المواد الدراسية<small>30 مادة لثلاث مراحل</small></span></a>
           <a role="menuitem" href="#knowledge">${icon('philosophy','ico-sm')}<span>المكتبة المعرفية<small>مقالات وأفكار توسّع مداركك</small></span></a>
           <a role="menuitem" href="/podcast">${icon('mic','ico-sm')}<span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
           <a role="menuitem" href="/pricing">${icon('payments','ico-sm')}<span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
@@ -941,9 +941,9 @@ async function renderPublic(opts) {
         </div>
         ${state.profile ? '' : '<p class="hv3-auth">لديك حساب؟ <a href="/login">تسجيل الدخول</a> <span aria-hidden="true">·</span> جديد؟ <a href="/signup">إنشاء حساب</a></p>'}
         <ul class="hv3-hero-stats" aria-label="منظومة مدار بالأرقام">
-          <li><b>٦</b><span>عوالم مترابطة</span></li>
-          <li><b>٣٠</b><span>مادة دراسية</span></li>
-          <li><b>٣</b><span>مراحل تعليمية</span></li>
+          <li><b>6</b><span>عوالم مترابطة</span></li>
+          <li><b>30</b><span>مادة دراسية</span></li>
+          <li><b>3</b><span>مراحل تعليمية</span></li>
           <li><b>100</b><span>أداة مجانية في AI BOX</span></li>
         </ul>
       </div>
@@ -991,7 +991,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-education">
         <div class="eco-visual" aria-hidden="true">
           <img class="eco-visual-photo" src="assets/hero-students.jpg" alt="" loading="lazy" />
-          <span class="eco-world-num">٠١</span>
+          <span class="eco-world-num">01</span>
           <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('book','ico-eco')}</span>
         </div>
         <div class="eco-body">
@@ -1005,7 +1005,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-knowledge">
         <div class="eco-visual" aria-hidden="true">
           <img class="eco-visual-photo" src="assets/knowledge-books.jpg" alt="" loading="lazy" />
-          <span class="eco-world-num">٠٢</span>
+          <span class="eco-world-num">02</span>
           <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('philosophy','ico-eco')}</span>
         </div>
         <div class="eco-body">
@@ -1019,7 +1019,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-podcast">
         <div class="eco-visual" aria-hidden="true">
           <img class="eco-visual-photo" src="assets/podcast-mic.jpg" alt="" loading="lazy" />
-          <span class="eco-world-num">٠٣</span>
+          <span class="eco-world-num">03</span>
           <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('mic','ico-eco')}</span>
         </div>
         <div class="eco-body">
@@ -1033,7 +1033,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-maz">
         <div class="eco-visual eco-visual-maz" aria-hidden="true">
           <svg class="eco-visual-art" viewBox="0 0 320 190" fill="none"><path d="M70 48c26-13 54-13 78 2v92c-24-15-52-15-78-2z" fill="#0174E9"/><path d="M250 48c-26-13-54-13-78 2v92c24-15 52-15 78-2z" fill="#087F83"/><path d="M172 50v92" stroke="#FFD500" stroke-width="6" stroke-linecap="round"/><path d="M92 74c14-5 28-5 40 1M92 96c14-5 28-5 40 1M228 74c-14-5-28-5-40 1M228 96c-14-5-28-5-40 1" stroke="#EAF4FF" stroke-width="5" stroke-linecap="round"/><path d="M262 18l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#FFD500"/><circle cx="52" cy="150" r="6" fill="#F16B70"/></svg>
-          <span class="eco-world-num">٠٤</span>
+          <span class="eco-world-num">04</span>
           <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('cart','ico-eco')}</span>
         </div>
         <div class="eco-body">
@@ -1047,7 +1047,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-siraj">
         <div class="eco-visual eco-visual-siraj" aria-hidden="true">
           <svg class="eco-visual-art" viewBox="0 0 320 190" fill="none"><circle cx="160" cy="92" r="72" fill="rgba(233,184,91,.16)"/><path d="M160 18v14" stroke="#E9B85B" stroke-width="6" stroke-linecap="round"/><path d="M138 34h44l-7 13h-30z" fill="#E9B85B"/><path d="M143 47h34l9 22v52l-9 17h-34l-9-17V69z" fill="#A63A50"/><path d="M150 59h20l5 13v42l-5 13h-20l-5-13V72z" fill="#F7F3E9"/><path d="M160 72c5.5 7.2 8.5 12.3 8.5 17.8a8.5 8.5 0 1 1-17 0C151.5 84.3 154.5 79.2 160 72z" fill="#E9B85B"/><path d="M143 138h34l-7 13h-20z" fill="#E9B85B"/><path d="M74 52l3 7.5L84.5 62 77 65l-3 7.5L71 65l-7.5-3L71 59.5zM246 52l3 7.5 7.5 2.5-7.5 3-3 7.5-3-7.5-7.5-3 7.5-2.5z" fill="#E9B85B"/><circle cx="92" cy="132" r="4" fill="#F7F3E9" opacity=".8"/><circle cx="228" cy="132" r="4" fill="#F7F3E9" opacity=".8"/></svg>
-          <span class="eco-world-num">٠٥</span>
+          <span class="eco-world-num">05</span>
           <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('lantern','ico-eco')}</span>
         </div>
         <div class="eco-body">
@@ -1061,7 +1061,7 @@ async function renderPublic(opts) {
       <article class="eco-card eco-aibox">
         <div class="eco-visual eco-visual-aibox" aria-hidden="true">
           <svg class="eco-visual-art" viewBox="0 0 320 190" fill="none"><g stroke="#5B3B2A" stroke-width="7"><path d="M112 27v136M160 27v136M208 27v136M88 51h144M88 95h144M88 139h144"/></g><rect x="88" y="27" width="144" height="136" fill="none" stroke="#F2D98B" stroke-width="7"/><rect x="119" y="58" width="34" height="30" fill="#F2D98B"/><rect x="167" y="102" width="34" height="30" fill="#F2D98B"/><circle cx="64" cy="48" r="4" fill="#F2D98B"/><circle cx="258" cy="140" r="4" fill="#F2D98B"/><path d="M252 34l2.6 6.4L261 43l-6.4 2.6L252 52l-2.6-6.4L243 43l6.4-2.6z" fill="#F2D98B"/></svg>
-          <span class="eco-world-num">٠٦</span>
+          <span class="eco-world-num">06</span>
           <span class="eco-planet"><span class="eco-planet-ring"></span>${icon('aibox','ico-eco')}</span>
         </div>
         <div class="eco-body">
@@ -1110,7 +1110,7 @@ async function renderPublic(opts) {
     <div class="hv3-new-grid">
       <article class="hv3-new-card hv3-new-wide">
         <span class="hv3-new-tag">مواد متاحة الآن</span>
-        <h3>٣٠ مادة دراسية لثلاث مراحل</h3>
+        <h3>30 مادة دراسية لثلاث مراحل</h3>
         <p>من اللغة العربية والرياضيات إلى البرمجة والذكاء الاصطناعي والفيزياء — ابحث عن مادتك وصفِّ حسب التصنيف وسجّل مباشرة.</p>
         <div class="hv3-subject-chips">
           <a href="#branches">البرمجة والذكاء الاصطناعي</a><a href="#branches">الفيزياء</a><a href="#branches">اللغة الفرنسية — الجنرال</a><a href="#branches">الرياضيات</a><a href="#branches">العلوم المتكاملة</a><a href="#branches">التاريخ</a>
@@ -1170,14 +1170,14 @@ async function renderPublic(opts) {
       <p>مرّر لترى كيف تتحرك رحلة الطالب داخل المنصة خطوة بخطوة.</p>
       <div class="gold-rule"></div>
     </div>
-    <div class="story-progress" aria-hidden="true"><span class="story-progress-label">الخطوة <b class="story-counter">١</b> من ٥</span><span class="story-progress-track"><i class="story-progress-fill"></i></span></div>
+    <div class="story-progress" aria-hidden="true"><span class="story-progress-label">الخطوة <b class="story-counter">1</b> من 5</span><span class="story-progress-track"><i class="story-progress-fill"></i></span></div>
     <div class="story-grid">
       <div class="story-steps"><span class="story-rail" aria-hidden="true"><i class="story-rail-fill"></i></span>
-        <article class="story-step is-active" data-scene="0"><span class="story-node" aria-hidden="true"><b>١</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">٠١</span><h3>مكتبة تعليمية في متناولك</h3><p>مواد وملفات وشروحات منظمة لكل مادة وصف، تصل إليها الطالب وولي الأمر من مكان واحد.</p></article>
-        <article class="story-step" data-scene="1"><span class="story-node" aria-hidden="true"><b>٢</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">٠٢</span><h3>اختر المادة والمرحلة</h3><p>ثلاث مراحل كاملة — ابتدائية وإعدادية وثانوية — و٣٠ مادة دراسية، يختار منها الطالب ما يناسب صفه ويسجّل مباشرة.</p></article>
-        <article class="story-step" data-scene="2"><span class="story-node" aria-hidden="true"><b>٣</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">٠٣</span><h3>درس واضح ومتابعة أولًا بأول</h3><p>مجموعات ومواعيد منظمة، وحضور وغياب يُسجَّل ويُتابَع، فلا يضيع على الطالب درس دون أن يعرف ولي أمره.</p></article>
-        <article class="story-step" data-scene="3"><span class="story-node" aria-hidden="true"><b>٤</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">٠٤</span><h3>تقدم تراه بعينك</h3><p>تقارير ولي الأمر داخل مَدار توضح الحضور والاشتراكات ومسار الطالب، بلا انتظار وبلا تخمين.</p></article>
-        <article class="story-step" data-scene="4"><span class="story-node" aria-hidden="true"><b>٥</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">٠٥</span><h3>إنجاز يبني المستقبل</h3><p>كل خطوة في مدارها الصحيح: تعليم منظم ومتابعة مستمرة تصنع مستقبل الطالب فعلًا.</p><a class="btn btn-lg hero-primary" href="#register">ابدأ رحلة ابنك الآن</a></article>
+        <article class="story-step is-active" data-scene="0"><span class="story-node" aria-hidden="true"><b>1</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">01</span><h3>مكتبة تعليمية في متناولك</h3><p>مواد وملفات وشروحات منظمة لكل مادة وصف، تصل إليها الطالب وولي الأمر من مكان واحد.</p></article>
+        <article class="story-step" data-scene="1"><span class="story-node" aria-hidden="true"><b>2</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">02</span><h3>اختر المادة والمرحلة</h3><p>ثلاث مراحل كاملة — ابتدائية وإعدادية وثانوية — و30 مادة دراسية، يختار منها الطالب ما يناسب صفه ويسجّل مباشرة.</p></article>
+        <article class="story-step" data-scene="2"><span class="story-node" aria-hidden="true"><b>3</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">03</span><h3>درس واضح ومتابعة أولًا بأول</h3><p>مجموعات ومواعيد منظمة، وحضور وغياب يُسجَّل ويُتابَع، فلا يضيع على الطالب درس دون أن يعرف ولي أمره.</p></article>
+        <article class="story-step" data-scene="3"><span class="story-node" aria-hidden="true"><b>4</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">04</span><h3>تقدم تراه بعينك</h3><p>تقارير ولي الأمر داخل مَدار توضح الحضور والاشتراكات ومسار الطالب، بلا انتظار وبلا تخمين.</p></article>
+        <article class="story-step" data-scene="4"><span class="story-node" aria-hidden="true"><b>5</b><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="story-num">05</span><h3>إنجاز يبني المستقبل</h3><p>كل خطوة في مدارها الصحيح: تعليم منظم ومتابعة مستمرة تصنع مستقبل الطالب فعلًا.</p><a class="btn btn-lg hero-primary" href="#register">ابدأ رحلة ابنك الآن</a></article>
       </div>
       <div class="story-panel" aria-hidden="true">
         <div class="story-frame">
@@ -1191,7 +1191,7 @@ async function renderPublic(opts) {
               <div class="s-file s-item" style="--d:.19s"><img src="assets/subjects/english.svg" alt="" width="46" height="46"><div><b>اللغة الإنجليزية</b><small>ملفات وشروحات</small></div><em>عرض</em></div>
               <div class="s-file s-item" style="--d:.26s"><img src="assets/subjects/science.svg" alt="" width="46" height="46"><div><b>العلوم</b><small>ملفات وشروحات</small></div><em>عرض</em></div>
             </div>
-            <p class="story-tag">٣٠ مادة دراسية — ملفات وشروحات لكل مادة وصف</p>
+            <p class="story-tag">30 مادة دراسية — ملفات وشروحات لكل مادة وصف</p>
           </div>
           <div class="story-scene" data-scene="1">
             <div class="s-head"><h4>اختر مرحلتك ومادتك</h4></div>
@@ -3446,7 +3446,7 @@ async function adminDashboard(root) {
   const fmtShort = (iso) => {
     if (!iso) return '';
     const d = new Date(iso);
-    return isNaN(d) ? '' : d.toLocaleDateString('ar-EG',
+    return isNaN(d) ? '' : d.toLocaleDateString('ar-EG-u-nu-latn',
       { day: 'numeric', month: 'short', year: 'numeric' });
   };
 
@@ -3578,7 +3578,7 @@ async function adminDashboard(root) {
     <div class="panel-head"><h3>${title}</h3>
     <button class="btn btn-ghost btn-sm" data-go="${view}">${btnLabel || 'عرض الكل ←'}</button></div>`;
 
-  const dayName = new Date().toLocaleDateString('ar-EG', { weekday: 'long' });
+  const dayName = new Date().toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long' });
   root.innerHTML = `
     <section class="adm-welcome">
       <div class="adm-welcome-text">

@@ -1348,7 +1348,7 @@
         }
         box.innerHTML='<ul class="sa-requests">'+list.map(function(x){
           var st=x.status||'new',done=st==='accepted'||st==='rejected';
-          var when=x.created_at?new Date(x.created_at).toLocaleDateString('ar-EG'):'';
+          var when=x.created_at?new Date(x.created_at).toLocaleDateString('ar-EG-u-nu-latn'):'';
           return '<li class="sa-request"><div class="sa-request-main">'+
             '<strong>'+esc3(x.student_name)+'</strong> '+
             '<span class="chip '+(st==='accepted'?'green':st==='rejected'?'danger':'gold')+'">'+esc3(REQ_STATUS[st]||st)+'</span>'+

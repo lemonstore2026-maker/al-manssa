@@ -420,7 +420,7 @@
   /* ================= بطاقة منتج ================= */
   function priceLabel(p) {
     return (p.price != null && p.price !== '')
-      ? Number(p.price).toLocaleString('ar-EG') + ' ج.م'
+      ? Number(p.price).toLocaleString('ar-EG-u-nu-latn') + ' ج.م'
       : 'يحدد بعد تأكيد تفاصيل الطلب';
   }
   function badge(p) {
@@ -878,7 +878,7 @@
     var varSel = $('#mz-variant');
     if (varSel) varSel.addEventListener('change', function () {
       var v = p.variants.filter(function (x) { return x.code === varSel.value; })[0];
-      $('#mz-variant-note').textContent = v ? ('كود البند: ' + v.code + (v.unit ? ' · الوحدة: ' + v.unit : '') + (v.price != null ? ' · السعر: ' + Number(v.price).toLocaleString('ar-EG') + ' ج.م' : '') + (v.stock != null ? (v.stock > 0 ? ' · متاح' : ' · غير متاح حاليًا') : '') + (v.note ? ' · ' + v.note : '')) : '';
+      $('#mz-variant-note').textContent = v ? ('كود البند: ' + v.code + (v.unit ? ' · الوحدة: ' + v.unit : '') + (v.price != null ? ' · السعر: ' + Number(v.price).toLocaleString('ar-EG-u-nu-latn') + ' ج.م' : '') + (v.stock != null ? (v.stock > 0 ? ' · متاح' : ' · غير متاح حاليًا') : '') + (v.note ? ' · ' + v.note : '')) : '';
     });
     function collectDetails() {
       var parts = [];
@@ -1209,7 +1209,7 @@
         fileName: file ? file.name : '',
         items: cart.map(function (i) { return { id: i.id || '', code: i.code || '', cat: i.cat, catName: i.catName, sub: i.sub || '', name: i.name, type: i.type, qty: i.qty, details: i.details || '', art: i.art || '' }; }),
         status: 'بانتظار التأكيد',
-        dateLabel: now.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }),
+        dateLabel: now.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }),
         createdAt: now.toISOString()
       };
       orders.push(order); save('maz-orders', orders);

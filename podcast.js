@@ -29,7 +29,7 @@ const fmtDur = (s) => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
   return h ? `${h}:${String(m).padStart(2, '0')}:${String(x).padStart(2, '0')}` : `${m}:${String(x).padStart(2, '0')}`;
 };
-const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const fmtDate = (iso) => iso ? new Date(iso).toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
 const programOf = (ep) => state.programs.find((p) => p.id === ep.program_id);
 const presenterOf = (x) => state.presenters.find((p) => p.id === (x && x.presenter_id));
 const hostOf = (x) => (presenterOf(x) || {}).display_name || (presenterOf(x) || {}).name || (x && x.host_name) || '';
@@ -243,7 +243,7 @@ function epCard(ep, queue) {
         ${ep.episode_number ? `<span>الحلقة ${esc(ep.episode_number)}</span>` : ''}
         ${ep.duration_seconds ? `<span>${fmtDur(ep.duration_seconds)}</span>` : ''}
         ${hostOf(ep) ? `<span>${esc(hostOf(ep))}</span>` : ''}
-        ${plays ? `<span>${Number(plays).toLocaleString('ar-EG')} استماع</span>` : ''}
+        ${plays ? `<span>${Number(plays).toLocaleString('ar-EG-u-nu-latn')} استماع</span>` : ''}
         ${ep.access_type === 'exclusive' ? '<span class="pc-chip">حصرية للمسجلين</span>' : ''}</div>
       <div class="pc-card-foot">
         <button class="pc-play" data-play="${ep.id}" aria-label="تشغيل حلقة ${esc(ep.title)}">${ICON.play}</button>
@@ -258,7 +258,7 @@ function progCard(p) {
     <div class="pc-card-body"><h3><a href="#/program/${esc(p.slug)}">${esc(p.title)}</a></h3>
       <p>${esc(p.short_description || '')}</p>
       <div class="pc-meta">${hostOf(p) ? `<span>تقديم: ${esc(hostOf(p))}</span>` : ''}
-      <span>${eps.length.toLocaleString('ar-EG')} حلقة منشورة</span></div>
+      <span>${eps.length.toLocaleString('ar-EG-u-nu-latn')} حلقة منشورة</span></div>
       <div class="pc-card-foot"><a class="pc-btn pc-btn-purple pc-btn-sm" href="#/program/${esc(p.slug)}">استكشف البرنامج</a></div>
     </div></article>`;
 }
@@ -360,9 +360,9 @@ function filterBar(values) {
     <label>البرنامج<select name="program"><option value="">الكل</option>
       ${state.programs.map((p) => `<option value="${esc(p.slug)}" ${v.program === p.slug ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}</select></label>
     <label>المدة<select name="duration"><option value="">الكل</option>
-      <option value="short" ${v.duration === 'short' ? 'selected' : ''}>أقل من ١٥ دقيقة</option>
-      <option value="mid" ${v.duration === 'mid' ? 'selected' : ''}>١٥–٤٥ دقيقة</option>
-      <option value="long" ${v.duration === 'long' ? 'selected' : ''}>أكثر من ٤٥ دقيقة</option></select></label>
+      <option value="short" ${v.duration === 'short' ? 'selected' : ''}>أقل من 15 دقيقة</option>
+      <option value="mid" ${v.duration === 'mid' ? 'selected' : ''}>15–45 دقيقة</option>
+      <option value="long" ${v.duration === 'long' ? 'selected' : ''}>أكثر من 45 دقيقة</option></select></label>
     <label>الترتيب<select name="sort"><option value="new" ${v.sort !== 'most' ? 'selected' : ''}>الأحدث</option>
       <option value="most" ${v.sort === 'most' ? 'selected' : ''}>الأكثر استماعًا</option></select></label>
     <button class="pc-btn pc-btn-purple pc-btn-sm" type="submit" style="align-self:end">تطبيق</button></form>`;
@@ -411,7 +411,7 @@ function viewProgram(slug) {
     <div class="pc-detail"><img class="cover" src="${esc(coverOf(p))}" alt="غلاف برنامج ${esc(p.title)}" />
     <div><span class="pc-chip">برنامج صوتي</span><h1>${esc(p.title)}</h1>
       <div class="pc-meta">${hostOf(p) ? `<span>تقديم: ${esc(hostOf(p))}</span>` : ''}
-      <span>${eps.length.toLocaleString('ar-EG')} حلقة منشورة</span></div>
+      <span>${eps.length.toLocaleString('ar-EG-u-nu-latn')} حلقة منشورة</span></div>
       <p class="pc-prose">${esc(p.description || p.short_description || '')}</p>
       <div class="pc-actions">${eps.length ? `<button class="pc-btn pc-btn-purple" data-play="${eps[eps.length - 1].id}">${ICON.play} ابدأ من أول حلقة</button>` : ''}
       <button class="pc-btn pc-btn-light" data-share>مشاركة البرنامج</button></div>
@@ -420,7 +420,7 @@ function viewProgram(slug) {
       <article class="pc-card"><img class="cover" loading="lazy" src="${esc(coverOf(s, coverOf(p)))}" alt="" />
       <div class="pc-card-body"><h3><a href="#/season/${s.id}">${esc(s.title || ('الموسم ' + s.season_number))}</a></h3>
       <p>${esc(s.description || '')}</p>
-      <div class="pc-meta"><span>${eps.filter((e) => e.season_id === s.id).length.toLocaleString('ar-EG')} حلقة</span></div>
+      <div class="pc-meta"><span>${eps.filter((e) => e.season_id === s.id).length.toLocaleString('ar-EG-u-nu-latn')} حلقة</span></div>
       <div class="pc-card-foot"><a class="pc-btn pc-btn-light pc-btn-sm" href="#/season/${s.id}">حلقات الموسم</a></div></div></article>`).join('')}</div>`) : ''}
     ${section('جميع الحلقات', '', epGrid(eps, 'لا حلقات منشورة في هذا البرنامج بعد', 'ستظهر الحلقات هنا فور نشرها.'))}
   </main>` + footer();
@@ -496,7 +496,7 @@ function viewCategories() {
       state.categories.length ? `<div class="pc-grid">${state.categories.map((c) => `
         <article class="pc-card"><div class="pc-card-body"><h3><a href="#/category/${esc(c.slug)}">${esc(c.name)}</a></h3>
         <p>${esc(c.description || '')}</p>
-        <div class="pc-meta"><span>${state.episodes.filter((e) => catsOf(e).includes(c)).length.toLocaleString('ar-EG')} حلقة</span></div>
+        <div class="pc-meta"><span>${state.episodes.filter((e) => catsOf(e).includes(c)).length.toLocaleString('ar-EG-u-nu-latn')} حلقة</span></div>
         <div class="pc-card-foot"><a class="pc-btn pc-btn-light pc-btn-sm" href="#/category/${esc(c.slug)}">تصفح التصنيف</a></div></div></article>`).join('')}</div>`
         : empty('لا تصنيفات منشورة بعد', 'ستظهر التصنيفات هنا فور إضافتها من لوحة الإدارة.'))}
   </main>` + footer();
@@ -670,7 +670,7 @@ function adminOverview(d) {
   const plays = d.stats.reduce((s, r) => s + Number(r.plays || 0), 0);
   const completes = d.stats.reduce((s, r) => s + Number(r.completes || 0), 0);
   const top = d.stats.slice().sort((a, b) => b.plays - a.plays).slice(0, 5);
-  const card = (v, l) => `<div class="pc-stat"><b>${Number(v).toLocaleString('ar-EG')}</b><span>${l}</span></div>`;
+  const card = (v, l) => `<div class="pc-stat"><b>${Number(v).toLocaleString('ar-EG-u-nu-latn')}</b><span>${l}</span></div>`;
   return `<div class="pc-panel"><h2 style="color:var(--deep)">نظرة عامة</h2>
     <p class="pc-note">الأرقام من أحداث تشغيل فعلية فقط؛ فتح الصفحة لا يُحتسب استماعًا.</p>
     <div class="pc-stats">
@@ -683,7 +683,7 @@ function adminOverview(d) {
     <h3 style="color:var(--deep)">أكثر الحلقات تشغيلًا</h3>
     ${top.length ? `<table class="pc-table"><tr><th>الحلقة</th><th>تشغيل</th><th>إكمال</th></tr>
       ${top.map((r) => { const ep = d.episodes.find((e) => e.id === r.episode_id);
-        return `<tr><td>${esc(ep ? ep.title : r.episode_id)}</td><td>${Number(r.plays).toLocaleString('ar-EG')}</td><td>${Number(r.completes || 0).toLocaleString('ar-EG')}</td></tr>`; }).join('')}</table>`
+        return `<tr><td>${esc(ep ? ep.title : r.episode_id)}</td><td>${Number(r.plays).toLocaleString('ar-EG-u-nu-latn')}</td><td>${Number(r.completes || 0).toLocaleString('ar-EG-u-nu-latn')}</td></tr>`; }).join('')}</table>`
       : '<p class="pc-note">لا أحداث استماع بعد — ستظهر هنا بعد أول تشغيل فعلي.</p>'}
   </div>`;
 }
@@ -721,7 +721,7 @@ function adminSchedule(d) {
     <p class="pc-note">الحلقة المجدولة تظهر للزوار تلقائيًا عند وصول موعدها (حماية RLS على الخادم، بلا مؤقت في المتصفح).
     المنطقة الزمنية المعروضة: ${esc(Intl.DateTimeFormat().resolvedOptions().timeZone)}.</p>
     ${rows.length ? `<table class="pc-table"><tr><th>الحلقة</th><th>موعد النشر</th></tr>
-      ${rows.map((e) => `<tr><td>${esc(e.title)}</td><td>${new Date(e.published_at).toLocaleString('ar-EG')}</td></tr>`).join('')}</table>`
+      ${rows.map((e) => `<tr><td>${esc(e.title)}</td><td>${new Date(e.published_at).toLocaleString('ar-EG-u-nu-latn')}</td></tr>`).join('')}</table>`
       : empty('لا حلقات مجدولة', 'اختر حالة «مجدولة» وموعد نشر في نموذج الحلقة.')}
   </div>`;
 }
@@ -825,7 +825,7 @@ function validateAudio(f) {
   const ext = (f.name.split('.').pop() || '').toLowerCase();
   if (!['mp3', 'm4a', 'aac', 'wav'].includes(ext)) return 'نوع الملف غير مدعوم — المسموح MP3 أو M4A أو AAC أو WAV.';
   if (!f.size) return 'الملف فارغ.';
-  if (f.size > 100 * 1048576) return 'حجم الملف أكبر من ١٠٠ ميجابايت (حد التخزين الحالي).';
+  if (f.size > 100 * 1048576) return 'حجم الملف أكبر من 100 ميجابايت (حد التخزين الحالي).';
   if (f.type && !f.type.startsWith('audio/') && f.type !== 'application/octet-stream')
     return 'محتوى الملف لا يطابق كونه ملفًا صوتيًا.';
   return null;
@@ -916,7 +916,7 @@ async function saveAdminForm(key, d, row, form) {
     const f = input && input.files[0];
     if (!f) continue;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) throw new Error('الغلاف يجب أن يكون صورة PNG أو JPG أو WebP.');
-    if (f.size > 8 * 1048576) throw new Error('حجم الغلاف أكبر من ٨ ميجابايت.');
+    if (f.size > 8 * 1048576) throw new Error('حجم الغلاف أكبر من 8 ميجابايت.');
     const up = await uploadWithProgress(f, 'covers/' + key);
     payload[name] = up.url;
   }
