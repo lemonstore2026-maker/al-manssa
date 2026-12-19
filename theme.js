@@ -51,6 +51,8 @@
 
   /* مواضع الزر في الهيدر حسب الصفحة؛ وزر عائم أنيق حيث لا هيدر (دخول/روابط) */
   var HOSTS = [
+    '.home-header .home-theme-host',
+    '.section-theme-host',
     '.home-header .head-actions',
     '.app-header',
     '.adm-topbar',

@@ -206,12 +206,13 @@ function header(active) {
   return `<header class="pc-header"><div class="pc-header-in">
     <a class="pc-brand" href="#/"><img src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
       <span><b>مَدار بودكاست</b><small>MADAR PODCAST</small></span></a>
+    <span class="section-theme-host" aria-label="الوضع الفاتح والداكن"></span>
     <nav class="pc-nav" aria-label="روابط مَدار بودكاست">${links.map(([h, l, k]) =>
       `<a href="${h}" ${active === k ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+    <a class="abx-head" href="/ai-box" aria-label="AI BOX مصر — قسم الذكاء الاصطناعي داخل مَدار" title="AI BOX مصر"><svg viewBox="0 0 56 56" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H56V56H0Z M4 4H16V16H4Z M22 4H34V16H22Z M40 4H52V16H40Z M4 22H16V34H4Z M22 22H34V34H22Z M40 22H52V34H40Z M4 40H16V52H4Z M22 40H34V52H22Z M40 40H52V52H40Z"/><rect x="4" y="4" width="12" height="12"/><rect x="22" y="22" width="12" height="12"/><rect x="40" y="40" width="12" height="12"/></svg><span class="abx-head-label" dir="ltr">AI BOX</span></a>
     ${state.user
       ? `<button class="pc-btn pc-btn-ghost pc-btn-sm" id="pc-logout">تسجيل الخروج</button>`
       : `<a class="pc-btn pc-btn-ghost pc-btn-sm" href="/login?next=/podcast">تسجيل الدخول</a>`}
-    <a class="abx-head" href="/ai-box" aria-label="AI BOX مصر — قسم الذكاء الاصطناعي داخل مَدار" title="AI BOX مصر"><svg viewBox="0 0 56 56" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M0 0H56V56H0Z M4 4H16V16H4Z M22 4H34V16H22Z M40 4H52V16H40Z M4 22H16V34H4Z M22 22H34V34H22Z M40 22H52V34H40Z M4 40H16V52H4Z M22 40H34V52H22Z M40 40H52V52H40Z"/><rect x="4" y="4" width="12" height="12"/><rect x="22" y="22" width="12" height="12"/><rect x="40" y="40" width="12" height="12"/></svg><span class="abx-head-label" dir="ltr">AI BOX</span></a>
     <a class="pc-btn pc-btn-sm" href="/">العودة إلى مَدار التعليمية</a>
   </div></header>`;
 }

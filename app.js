@@ -809,21 +809,7 @@ async function renderPublic(opts) {
   <div class="home-top" id="top">
   <header class="home-header" id="home-header">
     <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
-    <nav class="home-nav" aria-label="روابط مَدار الرئيسية">
-      <a href="#top">الرئيسية</a>
-      <a href="#branches">المواد الدراسية</a>
-      <a href="#knowledge">المكتبة المعرفية</a>
-      <a class="home-nav-podcast" href="/podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
-      <a href="/pricing">الاشتراكات والأسعار</a>
-    </nav>
-    <div class="head-actions">
-      ${ABX_HEAD}
-      <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
-      ${state.profile && ['admin','teacher'].includes(state.profile.role)
-        ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
-        : state.profile ? panelReturnBtn('btn-sm home-panel-btn')
-        : '<a class="btn btn-sm head-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a>'}
-      <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل</a>
+    <div class="head-menu-wrap">
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
       </button>
@@ -849,6 +835,21 @@ async function renderPublic(opts) {
         ${state.profile ? '<button type="button" class="hm-row" data-public-logout style="--p:#FDECEA;--c:#C0392B"><span class="hm-ic">' + icon('logout','ico-sm') + '</span><span class="hm-label">تسجيل الخروج</span><span class="hm-arrow" aria-hidden="true">‹</span></button>' : ''}
       </nav>
     </div>
+    <span class="home-theme-host" aria-label="الوضع الفاتح والداكن"></span>
+    <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
+    <nav class="home-nav" aria-label="روابط مَدار الرئيسية">
+      <a href="#top">الرئيسية</a>
+      <a href="#branches">المواد الدراسية</a>
+      <a href="#knowledge">المكتبة المعرفية</a>
+      <a class="home-nav-podcast" href="/podcast"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>مَدار بودكاست</a>
+      <a href="/pricing">الاشتراكات والأسعار</a>
+    </nav>
+    ${ABX_HEAD}
+    ${state.profile && ['admin','teacher'].includes(state.profile.role)
+      ? '<a class="btn btn-outline btn-sm home-admin-link" href="/control" aria-label="مَدار إدارة">الإدارة</a>'
+      : state.profile ? panelReturnBtn('btn-sm home-panel-btn')
+      : '<a class="btn btn-sm head-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a>'}
+    <a class="btn btn-sm home-register-btn" href="#register">طلب تسجيل</a>
   </header>
   <section class="maz-front" aria-label="الدخول إلى مَدار أو التسوق من مكتبة ماز">
     <div class="maz-front-in">

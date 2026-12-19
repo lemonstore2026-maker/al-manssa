@@ -1993,3 +1993,65 @@ html[data-theme="dark"] .hm-close{background:#162E3D;color:#EAF3F6;border-color:
   .head-menu button.hm-close{width:40px!important;min-height:40px;padding:0;flex:none}
 }
 @media (max-width:1180px){body.head-menu-lock .home-header{z-index:985}}
+
+/* ---------- توزيع الشريط العلوي زي لقطة محمود (2026-12-19) ----------
+   RTL من اليمين: الشعار | المزيد | الوضع الداكن | بحث | روابط
+   القائمة الرئيسية موزعة في النص | AI BOX | الإدارة/الدخول |
+   طلب تسجيل في أقصى اليسار. توزيع على عرض الشريط كله. */
+.home-header{justify-content:space-between;flex-wrap:nowrap;
+  gap:clamp(.45rem,1vw,1rem);
+  padding-inline:max(1rem,calc((100% - 1520px)/2))!important}
+.home-header>*{flex:0 0 auto}
+.home-header .head-menu-wrap{position:relative;display:flex;align-items:center}
+.home-header .home-theme-host{display:inline-flex;align-items:center;flex:none}
+.home-header .theme-toggle{width:42px;height:42px;border-radius:999px}
+.home-header>.btn,.home-header .head-menu-toggle{
+  min-height:42px;padding:.48rem .82rem;font-size:.88rem;font-weight:800;
+  border-radius:999px!important;white-space:nowrap}
+.home-header .head-menu-toggle{display:inline-flex}
+.home-header .btn-search .head-search-label{display:inline}
+.home-header .home-nav{flex:1 1 auto;min-width:0;max-width:640px;
+  justify-content:space-evenly;gap:.2rem;margin:0}
+.home-header .home-nav a{font-size:.9rem;padding:.48rem .42rem}
+.home-header .abx-head{min-height:42px}
+.home-header .home-admin-link,.home-header .head-login,.home-header .home-panel-btn{display:inline-flex}
+@media (min-width:1181px){.home-header .head-menu{top:calc(100% + 10px);inset-inline-start:0;inset-inline-end:auto}}
+@media (max-width:1400px){
+  .home-header{gap:.5rem}
+  .home-header>.btn,.home-header .head-menu-toggle{padding-inline:.62rem;font-size:.84rem}
+  .home-header .home-nav a{font-size:.84rem;padding-inline:.3rem}
+  .home-header .brand-words b{font-size:1rem}
+}
+@media (max-width:1180px){
+  .home-header .home-nav{display:none}
+  .home-header .btn-search .head-search-label{display:none}
+}
+@media (max-width:760px){
+  .home-header .head-menu-label{display:none}
+  .home-header .head-login,.home-header .home-admin-link,.home-header .home-panel-btn{display:none!important}
+}
+@media (max-width:640px){
+  .home-header{gap:.35rem;padding-inline:.65rem!important}
+  .home-header .brand-words{display:none}
+  .home-header>.btn,.home-header .head-menu-toggle{
+    min-height:42px;padding:.45rem .55rem;font-size:.82rem}
+  .home-header .home-register-btn{display:inline-flex!important;padding-inline:.72rem;font-size:.84rem}
+  .home-header .theme-toggle{width:42px;height:42px}
+}
+/* نفس روح التوزيع في الأسعار والبودكاست: الشعار والوضع الداكن
+   يمين، والروابط والإجراءات موزعة لليسار */
+.ps-topbar{justify-content:flex-start;flex-wrap:nowrap}
+.ps-topbar .ps-actions{margin-inline-start:auto!important;flex-wrap:nowrap;align-items:center}
+.pc-header-in{justify-content:flex-start}
+.pc-header-in .pc-nav{margin-inline-start:auto}
+@media (max-width:760px){
+  .ps-topbar{gap:.5rem;padding-inline:.7rem}
+  .ps-topbar .ps-actions{gap:.4rem}
+  .ps-topbar .ps-actions .ps-btn{padding-inline:.55rem;font-size:.82rem}
+}
+.pc-header-in{flex-wrap:nowrap;gap:.65rem}
+.pc-header-in .pc-brand img{width:44px;height:44px}
+.pc-header-in .pc-nav{gap:.75rem}
+.pc-header-in .pc-nav a{font-size:.92rem;white-space:nowrap}
+.pc-header-in .pc-btn-sm{padding:.38rem .75rem;white-space:nowrap}
+@media (max-width:900px){.pc-header-in{flex-wrap:wrap}}

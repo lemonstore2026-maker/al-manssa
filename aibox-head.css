@@ -40,3 +40,12 @@ html[data-theme="dark"] .abx-head-mz:hover{background:rgba(242,217,139,.24);colo
   .abx-head-label{display:none}
 }
 @media (prefers-reduced-motion:reduce){.abx-head{transition:none}}
+
+/* توزيع هيدرات الأقسام بنفس روح الشريط الرئيسي (2026-12-19):
+   الشعار ثم الوضع الداكن يمين، والإجراءات في أقصى اليسار */
+.section-theme-host{display:inline-flex;align-items:center;flex:none}
+.section-theme-host .theme-toggle{display:inline-flex;align-items:center;justify-content:center;
+  width:42px;height:42px;border-radius:999px;cursor:pointer;flex:none;
+  background:#fff;color:#142B3A;border:1px solid rgba(20,43,58,.22)}
+html[data-theme="dark"] .section-theme-host .theme-toggle{background:#162E3D;color:#F2C15D;border-color:#35596F}
+.ab-header-actions,.sj-header-actions,.mz-header-actions{margin-inline-start:auto}
