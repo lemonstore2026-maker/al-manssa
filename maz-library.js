@@ -771,6 +771,7 @@
     }).join('');
     box.querySelectorAll('[data-storefront]').forEach(function (b) {
       b.addEventListener('click', function () {
+        if (b.dataset.storefront === 'print') { window.location.href = '/maz-print'; return; }
         if (b.dataset.storefront === 'education') {
           document.getElementById('education').scrollIntoView({ behavior: 'smooth' }); return;
         }

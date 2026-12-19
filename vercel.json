@@ -103,6 +103,10 @@
     {
       "source": "/ai-box",
       "destination": "/ai-box.html"
+    },
+    {
+      "source": "/maz-print",
+      "destination": "/maz-print.html"
     }
   ]
 }
