@@ -1577,7 +1577,7 @@ async function renderPublic(opts) {
   </section>
   <section class="home-cta" aria-labelledby="cta-title">
     <div class="home-cta-inner">
-      <img class="cta-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="" />
+      <img class="cta-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="" />
       <div>
         <h2 id="cta-title">ابدأ رحلتك مع مدار</h2>
         <p>منظومة واحدة، عوالم متعددة — خطوة واحدة تفصلك عن تجربة تعليمية أكثر ثراءً وتنظيمًا.</p>
@@ -1588,7 +1588,7 @@ async function renderPublic(opts) {
   <footer class="footer home-footer" id="contact">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img class="footer-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار | MADAR" />
+        <img class="footer-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار | MADAR" />
         <p>منظومة تعليمية ومعرفية متكاملة — تعليم يصنع مستقبلك.</p>
         <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
       </div>
@@ -2683,7 +2683,7 @@ function stopRequestNotifications() {
 
 async function enterApp(user, opts) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار" />
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار" />
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
@@ -2843,7 +2843,7 @@ function renderStaffShell(p, nav, pendingRequests) {
     <div class="adm-backdrop" data-adm-close hidden></div>
     <aside class="adm-sidebar" aria-label="أقسام إدارة مَدار">
       <a class="adm-brand" href="#" id="shell-home" aria-label="مَدار — الرئيسية">
-        <img class="adm-brand-logo" src="assets/logo/madar-knockout-white.svg?v=brand-20261217" alt="مَدار | MADAR" />
+        <img class="adm-brand-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار | MADAR" />
         <span class="adm-brand-text"><b>MADAR</b><small>نظام إدارة المنظومة التعليمية</small></span>
       </a>
       <nav class="adm-nav">${navHTML}</nav>

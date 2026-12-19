@@ -919,7 +919,7 @@ html[data-theme="dark"] .home-features,html[data-theme="dark"] .app-shell,
 html[data-theme="dark"] .shell,html[data-theme="dark"] .auth-layout{background:#0E1E28!important}
 /* لوحة الدخول تبقى كحلية في الداكن: --flat-navy ينقلب فاتحًا هناك فيبهت الشعار الأبيض */
 html[data-theme="dark"] .auth-side{background:#142D3B!important}
-html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar-knockout-white.svg?v=brand-20261217")}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar-white-official.webp?v=white-20261219")}
 html[data-theme="dark"] .ps-home{background:#07565C!important}
 html[data-theme="dark"] .ps-badge{background:#1C3D4E;color:#7FD1CB;border-color:#35596F}
 html[data-theme="dark"] .ps-note,html[data-theme="dark"] .ps-home .ps-note{
@@ -3129,3 +3129,7 @@ html[data-theme="dark"] .home-header .head-menu .hm-row{
 @media (prefers-reduced-motion:reduce){
   .hv3-hero-visual,.hv3-hero-visual img{transform:none!important}
   .hv3-hero-visual img{transform:scale(1.02)!important}}
+
+/* الشعار الأبيض الرسمي (مقدم من محمود 2026-12-19) — الأسطح الداكنة */
+html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar-white-symbol.webp?v=white-20261219")}
+html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar-white-symbol.webp?v=white-20261219")}
