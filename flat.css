@@ -3077,3 +3077,55 @@ html[data-theme="dark"] .home-header .head-menu .hm-row{
   .hv3-hero-visual,.hv3-hero-visual img{transform:none!important}
   .hv3-hero-visual::after{display:none}
   .hv3-hero-chip{translate:none}}
+
+/* ============================================================
+   هيرو مَدار v3 — الصورة كبيرة خلف النص + جراديانت
+   (طلب محمود 2026-12-19: «خليها كبيرة وخلف النص ونعمل ليها جرايديانت»)
+   ============================================================ */
+.hv3-hero{min-height:clamp(580px,84vh,780px);display:flex;align-items:center;
+  background:#071824}
+/* الصورة: خلفية كاملة للهيرو */
+.hv3-hero-visual{position:absolute;inset-block:0;inset-inline:calc(50% - 50vw);z-index:0;margin:0;padding:0;
+  border:0;border-radius:0;background:none;box-shadow:none;
+  transform:translate3d(var(--hv3-tx),var(--hv3-ty),0)}
+.hv3-hero-visual img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;
+  object-position:32% 50%;border:0;border-radius:0;box-shadow:none;
+  transform:translate3d(var(--hv3-img-x),var(--hv3-img-y),0)
+    scale(calc(var(--hv3-zoom) + .07))}
+/* إضاءة المؤشر فوق الصورة مباشرة */
+.hv3-hero-visual::after{inset:0;border-radius:0;z-index:1}
+/* الجراديانت: قوي من جهة النص (يمين RTL) ويخف لجهة الصورة + تعتيم سفلي للإحصائيات */
+.hv3-hero::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(to top,rgba(5,18,27,.72),rgba(5,18,27,0) 34%),
+    linear-gradient(to left,rgba(6,22,33,.97) 0%,rgba(7,32,44,.92) 30%,
+      rgba(7,55,63,.68) 52%,rgba(7,62,70,.30) 74%,rgba(7,62,70,.10) 100%)}
+.hv3-hero-bg{z-index:1;opacity:.55}
+.hv3-hero-in{position:relative;z-index:auto;width:100%;max-width:1340px;align-self:stretch;align-content:center;
+  grid-template-columns:minmax(0,1fr);align-items:center;
+  padding-block:clamp(3rem,7vh,5rem)}
+.hv3-hero-copy{max-width:660px;position:relative;z-index:3}
+.hv3-hero h1,.hv3-lead,.hv3-sub,.hv3-auth{text-shadow:0 2px 18px rgba(3,12,19,.55)}
+.hv3-lead{color:#E2EEF2}
+.hv3-hero-stats{border-top-color:rgba(255,255,255,.28);max-width:620px}
+.hv3-hero-stats span{color:#C4D8DE}
+.hv3-hero-stats b{text-shadow:0 2px 14px rgba(3,12,19,.6)}
+.hv3-kicker{background:rgba(6,22,33,.55);backdrop-filter:blur(6px)}
+.hv3-btn-ghost{background:rgba(6,22,33,.42)!important;backdrop-filter:blur(6px)}
+/* البطاقات الزجاجية: على جهة الصورة بعيدًا عن النص */
+.hv3-chip-b{inset-inline-start:auto;inset-inline-end:26px;top:30px}
+.hv3-chip-a{inset-inline-start:auto;inset-inline-end:26px;bottom:34px}
+@media (max-width:860px){
+  .hv3-hero{min-height:clamp(560px,88svh,720px)}
+  .hv3-hero-visual img{object-position:50% 32%}
+  .hv3-hero::after{background:
+    linear-gradient(to top,rgba(5,18,27,.95) 0%,rgba(6,26,38,.88) 40%,
+      rgba(7,42,54,.72) 66%,rgba(7,52,62,.58) 100%)}
+  .hv3-hero h1,.hv3-lead,.hv3-sub{text-shadow:0 2px 22px rgba(3,12,19,.85),0 1px 4px rgba(3,12,19,.7)}
+  .hv3-hero-in{padding-top:2.6rem}
+  .hv3-hero-copy{max-width:none}
+  .hv3-hero-chip{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .hv3-hero-visual,.hv3-hero-visual img{transform:none!important}
+  .hv3-hero-visual img{transform:scale(1.02)!important}}
