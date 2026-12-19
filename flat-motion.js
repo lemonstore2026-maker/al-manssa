@@ -256,6 +256,68 @@
     update();
   }
 
+  /* --- هيرو مَدار: Parallax 3D + Zoom + إضاءة تتبع المؤشر ---
+     ماوس دقيق فقط (لا لمس/تابلت)، reduced-motion محترم،
+     transform/opacity عبر متغيرات CSS وrAF مع تنعيم (lerp). */
+  var heroBound = false;
+  function setupHeroParallax() {
+    if (heroBound || reduced) return;
+    var fine = window.matchMedia &&
+      window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 861px)').matches;
+    if (!fine) return;
+    var visual = document.querySelector('.hv3-hero-visual');
+    if (!visual) return;
+    heroBound = true;
+    var target = { x: 0, y: 0, zoom: 1, light: 0 };
+    var cur = { x: 0, y: 0, zoom: 1, light: 0 };
+    var raf = null;
+    function render() {
+      raf = null;
+      var k = 0.085; /* تنعيم طبيعي بلا قفزات */
+      cur.x += (target.x - cur.x) * k;
+      cur.y += (target.y - cur.y) * k;
+      cur.zoom += (target.zoom - cur.zoom) * k;
+      cur.light += (target.light - cur.light) * 0.12;
+      visual.style.setProperty('--hv3-ry', (cur.x * 5).toFixed(3) + 'deg');
+      visual.style.setProperty('--hv3-rx', (-cur.y * 4).toFixed(3) + 'deg');
+      visual.style.setProperty('--hv3-tx', (cur.x * 7).toFixed(2) + 'px');
+      visual.style.setProperty('--hv3-ty', (cur.y * 6).toFixed(2) + 'px');
+      /* الصورة أبطأ، والبطاقات الزجاجية أسرع = عمق */
+      visual.style.setProperty('--hv3-img-x', (cur.x * -5).toFixed(2) + 'px');
+      visual.style.setProperty('--hv3-img-y', (cur.y * -4).toFixed(2) + 'px');
+      visual.style.setProperty('--hv3-chip-x', (cur.x * 13).toFixed(2) + 'px');
+      visual.style.setProperty('--hv3-chip-y', (cur.y * 10).toFixed(2) + 'px');
+      visual.style.setProperty('--hv3-zoom', cur.zoom.toFixed(4));
+      visual.style.setProperty('--hv3-light-o', cur.light.toFixed(3));
+      var moving = Math.abs(target.x - cur.x) > 0.001 ||
+        Math.abs(target.y - cur.y) > 0.001 ||
+        Math.abs(target.zoom - cur.zoom) > 0.0004 ||
+        Math.abs(target.light - cur.light) > 0.004;
+      if (moving) raf = requestAnimationFrame(render);
+    }
+    function kick() { if (!raf) raf = requestAnimationFrame(render); }
+    visual.addEventListener('pointermove', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse') return;
+      var r = visual.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var px = (e.clientX - r.left) / r.width;
+      var py = (e.clientY - r.top) / r.height;
+      target.x = Math.max(-1, Math.min(1, px * 2 - 1));
+      target.y = Math.max(-1, Math.min(1, py * 2 - 1));
+      target.zoom = 1.04; /* Zoom 4% */
+      target.light = 1;
+      visual.style.setProperty('--hv3-light-x', (px * 100).toFixed(2) + '%');
+      visual.style.setProperty('--hv3-light-y', (py * 100).toFixed(2) + '%');
+      visual.classList.add('is-hovering');
+      kick();
+    }, { passive: true });
+    visual.addEventListener('pointerleave', function () {
+      target.x = 0; target.y = 0; target.zoom = 1; target.light = 0;
+      visual.classList.remove('is-hovering');
+      kick();
+    }, { passive: true });
+  }
+
   /* --- مسح DOM عند التغيّر فقط، بلا حلقات كتابة --- */
   var scheduled = false;
   function scan() {
@@ -269,6 +331,7 @@
       observeCounts(document);
       observeCharts(document);
       setupStory();
+      setupHeroParallax();
     } catch (err) {
       document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('revealed'); });
     }
