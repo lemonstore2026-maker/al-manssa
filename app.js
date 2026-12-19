@@ -950,8 +950,23 @@ async function renderPublic(opts) {
           <li><b>${AIBOX_TOOLS_COUNT}</b><span>أداة مجانية في AI BOX</span></li>
         </ul>
       </div>
-      <figure class="hv3-hero-visual">
-        <img src="assets/home-gateway.webp" width="1200" height="675" alt="بوابة إلى عالم المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية وعناصر العلوم والتاريخ والتقنية" loading="eager" decoding="async" />
+      <figure class="hv3-hero-visual hl-scene" aria-label="رحلة اكتشاف المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية وعناصر العلوم والتاريخ والتقنية">
+        <span class="hl-particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        <svg class="hl-paths" viewBox="0 0 800 700" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M120 560 C 260 420, 330 380, 470 300"/><path d="M470 300 C 560 240, 620 180, 700 120"/><path d="M180 220 C 300 260, 380 300, 470 340"/><path d="M470 340 C 380 470, 300 540, 170 600"/></svg>
+        <span class="hl-plane hl-plane-back" style="--d:2" aria-hidden="true"></span>
+        <span class="hl-plane hl-plane-mid" style="--d:6" aria-hidden="true"></span>
+        <span class="hl-plane hl-plane-fore" style="--d:12" aria-hidden="true"></span>
+        <span class="hl-plane hl-plane-front" style="--d:17" aria-hidden="true"></span>
+        <span class="hl-layer hl-mosque" data-z="-90" style="--d:2.5"><span class="hl-in"><img src="assets/hero/mosque-arch.webp" alt="" loading="eager" decoding="async" /></span></span>
+        <span class="hl-layer hl-temple" data-z="-40" style="--d:4.5"><span class="hl-in"><img src="assets/hero/temple.webp" alt="" loading="lazy" decoding="async" /></span></span>
+        <span class="hl-layer hl-tree" data-z="-20" style="--d:6"><span class="hl-in"><img src="assets/hero/tree-books.webp" alt="" loading="lazy" decoding="async" /></span></span>
+        <span class="hl-layer hl-book" data-z="0" style="--d:8"><span class="hl-in"><img src="assets/hero/open-book.webp" alt="" loading="eager" decoding="async" /></span></span>
+        <span class="hl-layer hl-flying" data-z="70" style="--d:13"><span class="hl-in"><img src="assets/hero/flying-books.webp" alt="" loading="lazy" decoding="async" /></span></span>
+        <span class="hl-layer hl-flask" data-z="60" style="--d:14"><span class="hl-in"><img src="assets/hero/flask.webp" alt="" loading="lazy" decoding="async" /><span class="hl-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></span></span>
+        <span class="hl-layer hl-sat" data-z="75" style="--d:15.5"><span class="hl-in"><img src="assets/hero/satellite.webp" alt="" loading="lazy" decoding="async" /></span></span>
+        <span class="hl-layer hl-atom" data-z="90" style="--d:17"><span class="hl-in"><img src="assets/hero/atom.webp" alt="" loading="lazy" decoding="async" /></span></span>
+        <span class="hl-layer hl-globe" data-z="120" style="--d:19"><span class="hl-in"><span class="hl-orbit" aria-hidden="true"></span><img src="assets/hero/globe.webp" alt="" loading="eager" decoding="async" /></span></span>
+        <span class="hl-layer hl-light" data-z="150" style="--d:22"><span class="hl-in"><img src="assets/hero/golden-light.webp" alt="" loading="eager" decoding="async" /></span></span>
         <figcaption class="hv3-hero-chip hv3-chip-a">${icon('book','ico-sm')}<span>منظومة واحدة<small>عوالم متعددة</small></span></figcaption>
         <figcaption class="hv3-hero-chip hv3-chip-b">${icon('aibox','ico-sm')}<span>AI BOX<small>${AIBOX_TOOLS_COUNT} أداة مجانية</small></span></figcaption>
       </figure>

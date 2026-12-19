@@ -3133,3 +3133,221 @@ html[data-theme="dark"] .home-header .head-menu .hm-row{
 /* الشعار الأبيض الرسمي (مقدم من محمود 2026-12-19) — الأسطح الداكنة */
 html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar-white-symbol.webp?v=white-20261219")}
 html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar-white-symbol.webp?v=white-20261219")}
+
+/* ============================================================
+   هيرو مَدار v4 — «رحلة اكتشاف المعرفة» مشهد متعدد الطبقات
+   عناصر محمود المنفصلة، كل طبقة بعمقها وحركتها (2026-12-19)
+   ============================================================ */
+.hv3-hero{background:
+  radial-gradient(900px 560px at 22% 62%,rgba(18,175,165,.28),transparent 62%),
+  radial-gradient(700px 480px at 38% 18%,rgba(233,184,91,.14),transparent 60%),
+  linear-gradient(135deg,#071824 0%,#0B2434 46%,#075E63 135%)}
+.hv3-hero::after{background:
+  linear-gradient(to top,rgba(5,18,27,.66),rgba(5,18,27,0) 32%),
+  linear-gradient(to left,rgba(6,22,33,.97) 0%,rgba(7,32,44,.9) 34%,
+    rgba(7,55,63,.42) 58%,rgba(7,62,70,.12) 82%,rgba(7,62,70,.04) 100%)}
+.hl-scene{--px:0;--py:0}
+.hl-scene .hl-layer{position:absolute;display:block;pointer-events:none;
+  transform:translate3d(calc(var(--px)*var(--d)*1px),calc(var(--py)*var(--d)*.7px),0);
+  will-change:transform}
+.hl-scene .hl-in{display:block;animation:hl-in 1s var(--flat-ease) backwards}
+.hl-scene img{width:100%;height:auto;display:block;object-fit:contain;
+  border:0;border-radius:0;box-shadow:none;transform:none;
+  filter:drop-shadow(0 18px 28px rgba(2,10,16,.45))}
+@keyframes hl-in{from{opacity:0;transform:translateY(46px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes hl-float{from{transform:translateY(0)}to{transform:translateY(-11px)}}
+@keyframes hl-drift{from{transform:translate(0,0) rotate(-.6deg)}to{transform:translate(14px,-9px) rotate(.8deg)}}
+@keyframes hl-pulse{from{opacity:.72;transform:scale(.97)}to{opacity:1;transform:scale(1.04)}}
+/* المواضع — المشهد يسار، النص يمين */
+.hl-mosque{left:33%;top:4%;width:37%;z-index:1;opacity:.92}
+.hl-mosque .hl-in{animation-delay:1.6s}
+.hl-mosque img{animation:hl-drift 14s ease-in-out 2.6s infinite alternate}
+.hl-temple{left:1%;bottom:15%;width:41%;z-index:2}
+.hl-temple .hl-in{animation-delay:1.8s}
+.hl-temple img{animation:hl-float 11s ease-in-out 2.8s infinite alternate}
+.hl-tree{left:-1%;bottom:1%;width:29%;z-index:3}
+.hl-tree .hl-in{animation-delay:2s}
+.hl-tree img{animation:hl-float 12s ease-in-out 3s infinite alternate}
+.hl-flying{left:17%;top:-1%;width:68%;z-index:4}
+.hl-flying .hl-in{animation-delay:2.2s}
+.hl-flying img{animation:hl-drift 16s ease-in-out 3.2s infinite alternate}
+.hl-book{left:25%;bottom:3%;width:64%;z-index:5}
+.hl-book .hl-in{animation-delay:.5s}
+.hl-book img{animation:hl-float 7s ease-in-out 1.5s infinite alternate;
+  transform:rotate(calc(var(--px)*1.6deg))}
+.hl-light{left:14%;bottom:9%;width:88%;z-index:6;mix-blend-mode:screen}
+.hl-light .hl-in{animation-delay:.9s}
+.hl-light img{animation:hl-pulse 5s ease-in-out 1.9s infinite alternate;filter:none}
+.hl-globe{left:37%;bottom:29%;width:41%;z-index:7}
+.hl-globe .hl-in{animation-delay:1.2s;position:relative}
+.hl-globe img{animation:hl-float 9s ease-in-out 2.2s infinite alternate;
+  filter:drop-shadow(0 0 34px rgba(233,184,91,.35)) drop-shadow(0 20px 30px rgba(2,10,16,.5))}
+.hl-orbit{position:absolute;inset:-7% -12%;border:1.5px solid rgba(233,184,91,.5);
+  border-radius:50%;transform:rotate(-14deg) scaleY(.42);pointer-events:none;
+  animation:hl-orbit-spin 26s linear infinite}
+@keyframes hl-orbit-spin{from{transform:rotate(-14deg) scaleY(.42)}to{transform:rotate(346deg) scaleY(.42)}}
+.hl-flask{left:11%;bottom:21%;width:13.5%;z-index:8}
+.hl-flask .hl-in{animation-delay:2.4s;position:relative}
+.hl-flask img{animation:hl-float 8s ease-in-out 3.4s infinite alternate;
+  filter:drop-shadow(0 0 18px rgba(18,175,165,.55))}
+.hl-bubbles{position:absolute;left:22%;right:22%;bottom:6%;height:44%;overflow:hidden;pointer-events:none}
+.hl-bubbles i{position:absolute;bottom:0;width:5px;height:5px;border-radius:50%;
+  background:rgba(190,255,246,.85);animation:hl-bubble 3.4s ease-in infinite}
+.hl-bubbles i:nth-child(1){left:18%}.hl-bubbles i:nth-child(2){left:42%;animation-delay:.8s;width:4px;height:4px}
+.hl-bubbles i:nth-child(3){left:63%;animation-delay:1.5s}.hl-bubbles i:nth-child(4){left:80%;animation-delay:2.1s;width:3px;height:3px}
+.hl-bubbles i:nth-child(5){left:32%;animation-delay:2.7s;width:3px;height:3px}
+@keyframes hl-bubble{from{transform:translateY(0);opacity:0}18%{opacity:.95}to{transform:translateY(-52px);opacity:0}}
+.hl-sat{right:1%;top:7%;width:21%;z-index:8}
+.hl-sat .hl-in{animation-delay:2.5s}
+.hl-sat img{animation:hl-drift 13s ease-in-out 3.5s infinite alternate}
+.hl-atom{left:3%;top:5%;width:16.5%;z-index:8}
+.hl-atom .hl-in{animation-delay:2.6s}
+.hl-atom img{animation:hl-atom-spin 28s linear 3.6s infinite}
+@keyframes hl-atom-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* مسارات ضوئية */
+.hl-paths{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;
+  opacity:0;animation:hl-paths-in 1.6s ease 2.8s forwards}
+.hl-paths path{fill:none;stroke:rgba(233,184,91,.55);stroke-width:1.6;
+  stroke-dasharray:5 7;animation:hl-dash 22s linear infinite}
+@keyframes hl-paths-in{to{opacity:.75}}
+@keyframes hl-dash{to{stroke-dashoffset:-480}}
+/* جزيئات ضوئية */
+.hl-particles{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.hl-particles i{position:absolute;bottom:-2%;width:4px;height:4px;border-radius:50%;
+  background:rgba(233,214,150,.9);box-shadow:0 0 8px rgba(233,184,91,.8);
+  animation:hl-rise 11s linear infinite;opacity:0}
+.hl-particles i:nth-child(1){left:8%}.hl-particles i:nth-child(2){left:16%;animation-delay:1.4s}
+.hl-particles i:nth-child(3){left:24%;animation-delay:3s;width:3px;height:3px}
+.hl-particles i:nth-child(4){left:33%;animation-delay:.7s}.hl-particles i:nth-child(5){left:41%;animation-delay:4.4s}
+.hl-particles i:nth-child(6){left:49%;animation-delay:2.2s;width:3px;height:3px}
+.hl-particles i:nth-child(7){left:57%;animation-delay:5.6s}.hl-particles i:nth-child(8){left:64%;animation-delay:1s}
+.hl-particles i:nth-child(9){left:71%;animation-delay:6.8s;width:3px;height:3px}
+.hl-particles i:nth-child(10){left:78%;animation-delay:3.8s}.hl-particles i:nth-child(11){left:86%;animation-delay:8s}
+.hl-particles i:nth-child(12){left:93%;animation-delay:5s;width:3px;height:3px}
+@keyframes hl-rise{0%{transform:translateY(0);opacity:0}12%{opacity:.9}88%{opacity:.5}
+  100%{transform:translateY(-72vh);opacity:0}}
+.hl-scene .hv3-hero-chip{z-index:9}
+@media (max-width:860px){
+  .hv3-hero::after{background:
+    linear-gradient(to top,rgba(5,18,27,.96) 0%,rgba(6,26,38,.9) 42%,
+      rgba(7,42,54,.66) 68%,rgba(7,52,62,.5) 100%)}
+  .hl-flask,.hl-sat,.hl-atom,.hl-tree{display:none}
+  .hl-mosque{left:44%;top:2%;width:52%}
+  .hl-temple{left:-4%;bottom:26%;width:52%}
+  .hl-flying{left:8%;width:88%}
+  .hl-book{left:14%;bottom:8%;width:76%}
+  .hl-light{left:2%;bottom:14%;width:100%}
+  .hl-globe{left:34%;bottom:34%;width:46%}
+  .hl-scene{opacity:.8}
+}
+@media (prefers-reduced-motion:reduce){
+  .hl-scene .hl-in,.hl-scene img,.hl-particles i,.hl-bubbles i,.hl-orbit,.hl-paths,.hl-paths path{animation:none!important}
+  .hl-paths{opacity:.6}
+  .hl-scene .hl-layer{transform:none!important}
+}
+.hl-scene{inset-inline:auto;left:0;width:min(66vw,940px)}
+@media (max-width:860px){.hl-scene{width:100%}}
+/* إصلاح تكوين المشهد بعد اللقطة الأولى */
+.hl-scene{width:min(60vw,880px)}
+.hl-scene img{background:transparent;aspect-ratio:auto}
+.hl-mosque{left:40%;top:7%;width:31%}
+.hl-temple{left:15%;bottom:31%;width:35%}
+.hl-tree{width:24%}
+.hl-flying{left:13%;width:62%}
+.hl-book{left:22%;width:61%}
+.hl-light{left:10%;width:86%}
+.hl-globe{left:40%;bottom:32%;width:37%}
+.hl-flask{left:29%;bottom:17%;width:11.5%}
+.hl-sat{right:5%;top:4%;width:18%}
+.hl-atom{left:2%;top:17%;width:13.5%}
+@media (max-width:860px){.hl-scene{width:100%}}
+@media (max-width:860px){
+  .hl-scene{opacity:1}
+  .hv3-hero::after{background:
+    linear-gradient(to top,rgba(5,18,27,.94) 0%,rgba(6,26,38,.82) 38%,
+      rgba(7,42,54,.58) 66%,rgba(7,52,62,.42) 100%)}
+}
+@media (max-width:860px){.hl-scene .hl-flask,.hl-scene .hl-sat,.hl-scene .hl-atom,.hl-scene .hl-tree{display:none}}
+
+/* شفافية العناصر المتحركة أقل من 25% — طلب محمود 2026-12-19
+   المشهد خلفية هادئة ورا النص؛ النصوص والأزرار والإحصائيات
+   والبطاقتان الزجاجيتان بكامل وضوحها (ليست داخل الطبقات) */
+.hl-scene .hl-layer{opacity:.22}
+.hl-scene .hl-mosque,.hl-scene .hl-temple,.hl-scene .hl-tree{opacity:.18}
+.hl-scene .hl-flying{opacity:.20}
+.hl-scene .hl-light{opacity:.18}
+/* الجزيئات والمسارات أخف كمان */
+@keyframes hl-rise{0%{transform:translateY(0);opacity:0}12%{opacity:.22}88%{opacity:.12}
+  100%{transform:translateY(-72vh);opacity:0}}
+.hl-scene .hl-particles i{box-shadow:0 0 6px rgba(233,184,91,.35)}
+@keyframes hl-paths-in{to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.hl-paths{opacity:.35}}
+
+/* ============================================================
+   هيرو مَدار — مخطط العمق ثلاثي الأبعاد (storyboard محمود 2026-12-19)
+   مستويات Z: مسجد -90 · معبد -40 · شجرة كتب -20 · كتاب مفتوح 0 (قاعدة)
+   كتب طائرة +30..110 · دورق +60 · قمر +75 · ذرة +90 · كرة +120 · نور +150
+   بارالاكس غير متماثل حسب Z (--d): الأمامي يتحرك أكثر، الخلفي أقل،
+   مع scale/blur خفيف جدًا للخلفي. شفافية كل شيء أقل من 25%.
+   ============================================================ */
+/* ترتيب العمق الفعلي */
+.hl-scene .hl-mosque{z-index:1;--s:.955}
+.hl-scene .hl-temple{z-index:2;--s:.972}
+.hl-scene .hl-tree{z-index:3;--s:.986}
+.hl-scene .hl-book{z-index:4;--s:1}
+.hl-scene .hl-flying{z-index:5;--s:1.012}
+.hl-scene .hl-flask{z-index:6;--s:1.016}
+.hl-scene .hl-sat{z-index:7;--s:1.02}
+.hl-scene .hl-atom{z-index:8;--s:1.024}
+.hl-scene .hl-globe{z-index:9;--s:1.03}
+.hl-scene .hl-light{z-index:10;--s:1.035}
+.hl-scene .hv3-hero-chip{z-index:11}
+/* scale العمق مدمج مع بارالاكس الطبقة */
+.hl-scene .hl-layer{transform:translate3d(calc(var(--px)*var(--d)*1px),calc(var(--py)*var(--d)*.7px),0) scale(var(--s,1))}
+/* ضبابية سينمائية خفيفة جدًا للخلفي فقط */
+.hl-scene .hl-mosque img{filter:blur(1.3px) drop-shadow(0 14px 22px rgba(2,10,16,.4))}
+.hl-scene .hl-temple img{filter:blur(.8px) drop-shadow(0 16px 24px rgba(2,10,16,.42))}
+.hl-scene .hl-tree img{filter:blur(.45px) drop-shadow(0 16px 24px rgba(2,10,16,.42))}
+
+/* إطارات زجاجية شفافة خلف مجموعات العمق — تلميح بصري بلا زحمة
+   ألفا الحواف والخلفية كلها أقل من 25% (قاعدة محمود) */
+.hl-scene .hl-plane{position:absolute;display:block;pointer-events:none;
+  border-radius:20px;
+  background:linear-gradient(150deg,rgba(190,235,228,.055),rgba(18,175,165,.028) 55%,rgba(233,184,91,.04));
+  border:1px solid rgba(150,220,210,.17);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+  transform:translate3d(calc(var(--px)*var(--d)*1px),calc(var(--py)*var(--d)*.7px),0) rotate(var(--tilt,-1.6deg));
+  animation:hl-plane-in 1.4s var(--flat-ease) backwards;
+  will-change:transform}
+/* علامات زوايا وخط مسار متقطع كالمخطط */
+.hl-scene .hl-plane::before{content:"";position:absolute;inset:10px;border-radius:14px;
+  border:1px dashed rgba(233,184,91,.13)}
+.hl-scene .hl-plane::after{content:"";position:absolute;top:-1px;inset-inline-start:-1px;
+  width:26px;height:26px;border-top:1.5px solid rgba(233,184,91,.24);
+  border-inline-start:1.5px solid rgba(233,184,91,.24);border-start-start-radius:20px}
+@keyframes hl-plane-in{from{opacity:0}to{opacity:1}}
+.hl-scene .hl-plane-back{left:4%;top:5%;width:74%;height:64%;z-index:0;--tilt:-2deg;
+  border-color:rgba(150,220,210,.13);animation-delay:1.5s}
+.hl-scene .hl-plane-mid{left:13%;bottom:3%;width:76%;height:54%;z-index:0;--tilt:-1.2deg;
+  border-color:rgba(233,184,91,.15);animation-delay:.7s}
+.hl-scene .hl-plane-fore{left:31%;top:15%;width:57%;height:60%;z-index:0;--tilt:-1.8deg;
+  border-color:rgba(150,220,210,.15);animation-delay:2.1s}
+.hl-scene .hl-plane-front{left:47%;top:7%;width:45%;height:72%;z-index:0;--tilt:-2.4deg;
+  border-color:rgba(233,184,91,.12);animation-delay:2.5s;
+  background:linear-gradient(150deg,rgba(233,184,91,.045),rgba(18,175,165,.02) 60%,transparent)}
+
+/* Vignette سينمائي خفيف على حواف الهيرو */
+.hv3-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 38% 46%,transparent 52%,rgba(3,12,19,.34) 100%)}
+
+@media (max-width:860px){
+  /* موبايل مبسط: إطاران خلفيان فقط وأخف */
+  .hl-scene .hl-plane-fore,.hl-scene .hl-plane-front{display:none}
+  .hl-scene .hl-plane-back{left:2%;top:3%;width:88%;height:58%}
+  .hl-scene .hl-plane-mid{left:6%;bottom:6%;width:88%;height:48%}
+  .hl-scene .hl-mosque img{filter:blur(1px) drop-shadow(0 12px 20px rgba(2,10,16,.4))}
+  .hv3-hero::before{background:radial-gradient(130% 80% at 50% 38%,transparent 48%,rgba(3,12,19,.4) 100%)}
+}
+@media (prefers-reduced-motion:reduce){
+  .hl-scene .hl-plane{animation:none!important;transform:rotate(var(--tilt,-1.6deg))!important}
+}

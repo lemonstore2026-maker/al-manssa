@@ -278,6 +278,8 @@
       cur.y += (target.y - cur.y) * k;
       cur.zoom += (target.zoom - cur.zoom) * k;
       cur.light += (target.light - cur.light) * 0.12;
+      visual.style.setProperty('--px', cur.x.toFixed(3));
+      visual.style.setProperty('--py', cur.y.toFixed(3));
       visual.style.setProperty('--hv3-ry', (cur.x * 5).toFixed(3) + 'deg');
       visual.style.setProperty('--hv3-rx', (-cur.y * 4).toFixed(3) + 'deg');
       visual.style.setProperty('--hv3-tx', (cur.x * 7).toFixed(2) + 'px');
@@ -296,7 +298,7 @@
       if (moving) raf = requestAnimationFrame(render);
     }
     function kick() { if (!raf) raf = requestAnimationFrame(render); }
-    visual.addEventListener('pointermove', function (e) {
+    (visual.closest('.hv3-hero') || visual).addEventListener('pointermove', function (e) {
       if (e.pointerType && e.pointerType !== 'mouse') return;
       var r = visual.getBoundingClientRect();
       if (!r.width || !r.height) return;
@@ -311,7 +313,7 @@
       visual.classList.add('is-hovering');
       kick();
     }, { passive: true });
-    visual.addEventListener('pointerleave', function () {
+    (visual.closest('.hv3-hero') || visual).addEventListener('pointerleave', function () {
       target.x = 0; target.y = 0; target.zoom = 1; target.light = 0;
       visual.classList.remove('is-hovering');
       kick();
