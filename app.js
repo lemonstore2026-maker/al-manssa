@@ -6,7 +6,7 @@
 'use strict';
 
 /* عدد أدوات AI BOX المجانية — حدّثه هنا فقط عند تغيّره */
-const AIBOX_TOOLS_COUNT = 300;
+const AIBOX_TOOLS_COUNT = 400;
 
 /* مسارات مباشرة نظيفة (/register /french /privacy...) تُحوَّل
    لقسمها داخل التطبيق بدل 404 أو الرجوع للرئيسية. */
