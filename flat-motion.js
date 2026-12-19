@@ -9,7 +9,8 @@
   function tagReveals(root) {
     var groups = root.querySelectorAll(
       '.ecosystem-grid,.features-grid,.howto-grid,.stages-grid,.kpi-grid,.quick-grid,.faq-list,' +
-      '.subject-row,.home-benefits ul,.ps-home-grid,.ecosystem-grid');
+      '.subject-row,.home-benefits ul,.ps-home-grid,.ecosystem-grid,' +
+      '.knowledge-fields-grid,.knowledge-articles');
     groups.forEach(function (g) {
       Array.prototype.forEach.call(g.children, function (child, i) {
         if (!child.hasAttribute('data-reveal')) {
@@ -19,8 +20,9 @@
       });
     });
     root.querySelectorAll(
-      '.section-head,.ps-home .ps-card,.stage-card,.knowledge-copy,.knowledge-feature,' +
-      '.podcast-copy,.podcast-stage,.panel,.welcome,#register,#auth,.home-cta-inner'
+      '.section-head,.ps-home .ps-card,.stage-card,.knowledge-copy,.knowledge-visual,' +
+      '.knowledge-subhead,.knowledge-empty-v2,.podcast-copy,.podcast-stage,.panel,.welcome,' +
+      '#register,#auth,.home-cta-inner'
     ).forEach(function (el) {
       if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
     });

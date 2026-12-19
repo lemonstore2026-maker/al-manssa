@@ -672,7 +672,7 @@ const panelReturnBtn = (cls) => state.profile
    فيبقى الزائر في الأعلى وكأن الرابط لا يعمل. لذا نمرّر للقسم
    بأنفسنا بعد الرسم، ونعيد التمرير بعد تحميل المواد (يتغير طول
    الصفحة) ما لم يكن الزائر قد بدأ التفاعل بنفسه. */
-const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy', 'knowledge', 'podcast', 'features', 'contact', 'ecosystem'];
+const HASH_SECTIONS = ['branches', 'register', 'auth', 'howto', 'faq', 'privacy', 'knowledge', 'knowledge-fields', 'knowledge-content', 'podcast', 'features', 'contact', 'ecosystem'];
 let userInteracted = false;
 ['pointerdown', 'touchstart', 'wheel', 'keydown'].forEach((ev) =>
   window.addEventListener(ev, () => { userInteracted = true; }, { passive: true, once: true }));
@@ -684,6 +684,112 @@ function scrollToHashSection(behavior) {
   el.scrollIntoView({ behavior: behavior || 'auto', block: 'start' });
   return true;
 }
+
+/* ===== مَدار المعرفة — مجالات مخططة ومحتوى حقيقي فقط =====
+   لا تصنيفات معتمدة ولا مقالات منشورة في النظام بعد، لذا تظهر
+   المجالات بوصفها «قريبًا» بلا روابط، وتظهر حالة فارغة أمينة.
+   عند اعتماد التصنيفات ونشر المقالات تُملأ KNOWLEDGE_ARTICLES
+   من مصدر المحتوى الفعلي؛ البنية أدناه تعرض الأحدث أولًا. */
+const KNOWLEDGE_FIELDS = [
+  { icon: 'science', title: 'العلوم والمعرفة', text: 'أفكار وتجارب توسّع فهمك للعالم من حولك.' },
+  { icon: 'history', title: 'التاريخ والثقافة', text: 'رحلات في الحضارات والثقافات التي صنعت الحاضر.' },
+  { icon: 'computer', title: 'التقنية والابتكار', text: 'أدوات واتجاهات تصنع مستقبل التعلم والعمل.' },
+  { icon: 'philosophy', title: 'تنمية المهارات والأفكار', text: 'عادات ومهارات عملية للتفكير والإبداع والنمو.' },
+];
+const KNOWLEDGE_ARTICLES = [];
+const knowledgeFieldCards = () => KNOWLEDGE_FIELDS.map((field) => `
+        <article class="knowledge-field-card" aria-label="${esc(field.title)} — قريبًا">
+          <span class="knowledge-field-icon">${icon(field.icon, 'ico-md')}</span>
+          <span class="knowledge-soon">قريبًا</span>
+          <h4>${esc(field.title)}</h4>
+          <p>${esc(field.text)}</p>
+          <span class="knowledge-field-state">المجال قيد الإعداد</span>
+        </article>`).join('');
+const knowledgeArticleCards = () => {
+  const articles = KNOWLEDGE_ARTICLES
+    .filter((article) => article && article.title && article.url)
+    .slice()
+    .sort((a, b) => new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0));
+  if (!articles.length) return `
+        <div class="knowledge-empty knowledge-empty-v2" role="status">
+          <div class="knowledge-empty-art" aria-hidden="true">
+            <span class="knowledge-empty-orbit"></span>
+            <span class="knowledge-empty-book">${icon('book', 'ico-md')}</span>
+            <i></i><i></i><i></i>
+          </div>
+          <div class="knowledge-empty-copy">
+            <span class="knowledge-empty-status">لا توجد مقالات منشورة بعد</span>
+            <h4>نُحضّر لك مساحة معرفية مميزة</h4>
+            <p>نعمل على إعداد محتوى معرفي مختار بعناية ليكون جزءًا من رحلتك مع مَدار.</p>
+          </div>
+          <a class="btn home-btn-teal knowledge-empty-btn" href="#branches">تصفح المواد الدراسية الآن <span aria-hidden="true">←</span></a>
+        </div>`;
+  return `<div class="knowledge-articles">${articles.map((article) => {
+    const date = article.publishedAt ? new Date(article.publishedAt) : null;
+    const dateLabel = date && !Number.isNaN(date.getTime())
+      ? new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(date)
+      : '';
+    return `
+        <article class="knowledge-article-card">
+          ${article.image ? `<img src="${esc(article.image)}" alt="" loading="lazy" />` : ''}
+          <div class="knowledge-article-body">
+            <div class="knowledge-article-meta">
+              ${article.category ? `<span>${esc(article.category)}</span>` : ''}
+              ${dateLabel ? `<time datetime="${esc(article.publishedAt)}">${esc(dateLabel)}</time>` : ''}
+            </div>
+            <h4>${esc(article.title)}</h4>
+            ${article.excerpt ? `<p>${esc(article.excerpt)}</p>` : ''}
+            <a href="${esc(article.url)}">قراءة المزيد <span aria-hidden="true">←</span></a>
+          </div>
+        </article>`;
+  }).join('')}</div>`;
+};
+const KNOWLEDGE_VISUAL = `
+        <svg class="knowledge-visual-svg" viewBox="0 0 640 500" role="img" aria-label="كتاب مفتوح تحيط به بطاقات مقالات وعناصر رقمية">
+          <defs>
+            <linearGradient id="knowledge-page" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEF6F3"/>
+            </linearGradient>
+            <linearGradient id="knowledge-cover" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#0B7B80"/><stop offset="1" stop-color="#123B4A"/>
+            </linearGradient>
+            <radialGradient id="knowledge-glow" cx=".5" cy=".45" r=".55">
+              <stop offset="0" stop-color="#F2C15D" stop-opacity=".42"/>
+              <stop offset=".55" stop-color="#12AFA5" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#12AFA5" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="320" cy="250" r="228" fill="url(#knowledge-glow)"/>
+          <ellipse class="knowledge-orbit-line" cx="320" cy="255" rx="255" ry="118"/>
+          <ellipse class="knowledge-orbit-line knowledge-orbit-line-soft" cx="320" cy="255" rx="205" ry="178"/>
+          <g class="knowledge-float-card knowledge-float-card-a">
+            <rect x="54" y="92" width="150" height="104" rx="18"/>
+            <circle cx="92" cy="126" r="17"/><path d="M84 126h16M92 118v16"/>
+            <path d="M122 119h52M122 139h38M82 166h94M82 181h66"/>
+          </g>
+          <g class="knowledge-float-card knowledge-float-card-b">
+            <rect x="438" y="76" width="148" height="104" rx="18"/>
+            <path d="M468 116h38l12-18 18 34 12-16h18"/>
+            <path d="M468 154h88M468 169h58"/>
+          </g>
+          <g class="knowledge-float-card knowledge-float-card-c">
+            <rect x="462" y="326" width="132" height="92" rx="18"/>
+            <circle cx="497" cy="359" r="15"/><path d="M490 359l5 5 10-11"/>
+            <path d="M525 351h42M525 369h30M490 394h76"/>
+          </g>
+          <g class="knowledge-open-book">
+            <path class="knowledge-book-cover" d="M320 164c-48-34-112-42-176-24v238c64-18 128-10 176 24 48-34 112-42 176-24V140c-64-18-128-10-176 24Z"/>
+            <path class="knowledge-book-page" d="M320 181c-43-30-98-38-154-23v201c56-15 111-7 154 23 43-30 98-38 154-23V158c-56-15-111-7-154 23Z"/>
+            <path class="knowledge-book-spine" d="M320 181v201"/>
+            <path class="knowledge-book-lines" d="M202 205c30-6 58-3 84 8M202 237c30-6 58-3 84 8M202 269c30-6 58-3 84 8M202 301c24-5 46-3 68 6M354 213c26-11 54-14 84-8M354 245c26-11 54-14 84-8M354 277c26-11 54-14 84-8M370 307c22-9 44-11 68-6"/>
+            <path class="knowledge-bookmark" d="M430 151v82l-18-15-18 15v-82z"/>
+          </g>
+          <g class="knowledge-sparkles">
+            <path d="M320 58l7 22 22 7-22 7-7 22-7-22-22-7 22-7z"/>
+            <circle cx="112" cy="286" r="5"/><circle cx="540" cy="238" r="5"/>
+            <circle cx="404" cy="426" r="4"/><circle cx="218" cy="438" r="4"/>
+          </g>
+        </svg>`;
 
 
 /* ===== مَدار بودكاست — منتج صوتي مستقل داخل منظومة مَدار =====
@@ -1300,25 +1406,43 @@ async function renderPublic(opts) {
       </div>
     </div>
   </section>
-  <section class="section home-knowledge" id="knowledge">
-    <div class="knowledge-grid">
-      <div class="knowledge-copy">
-        <span class="section-kicker" dir="ltr">MADAR KNOWLEDGE</span>
-        <h2>المعرفة تبدأ بفكرة</h2>
-        <p>مَدار المعرفة — اكتشف مقالات وأفكارًا وموضوعات تثري تجربتك التعليمية.</p>
-        <div class="knowledge-actions">
-          <a class="btn home-btn-teal" href="#howto">طريقة استخدام مَدار</a>
-          <a class="btn btn-outline home-btn-outline" href="#faq">الأسئلة الشائعة</a>
+  <section class="section home-knowledge knowledge-v2" id="knowledge" aria-labelledby="knowledge-title">
+    <div class="knowledge-shell">
+      <div class="knowledge-hero">
+        <div class="knowledge-copy">
+          <span class="section-kicker knowledge-kicker" dir="ltr">MADAR KNOWLEDGE</span>
+          <h2 id="knowledge-title">المعرفة لا تتوقف عند حدود الدراسة</h2>
+          <p>اكتشف عالمًا من المقالات والأفكار والموضوعات المعرفية التي توسّع مداركك، وتضيف إلى رحلتك التعليمية.</p>
+          <div class="knowledge-actions">
+            <a class="btn home-btn-teal" href="#knowledge-fields">استكشف المكتبة المعرفية</a>
+            <a class="btn btn-outline home-btn-outline" href="#howto">كيف تستخدم مَدار؟</a>
+          </div>
+          <a class="knowledge-faq-link" href="#faq">الأسئلة الشائعة <span aria-hidden="true">←</span></a>
         </div>
+        <div class="knowledge-visual">${KNOWLEDGE_VISUAL}</div>
       </div>
-      <div class="knowledge-feature">
-        <img src="assets/knowledge-books.jpg" alt="كتب في مكتبة مَدار المعرفة" loading="lazy" />
-        <div class="knowledge-empty" role="status">
-        ${icon('book','ico-empty')}
-        <h3>المكتبة المعرفية قيد الإعداد</h3>
-        <p>لا توجد مقالات منشورة بعد في مَدار المعرفة. عند نشر أول مقالات ستظهر هنا بتصنيفاتها ووقت قراءتها، دون أي محتوى تجريبي.</p>
-        <a href="#branches">تصفح المواد الدراسية الآن ←</a>
+
+      <div class="knowledge-fields" id="knowledge-fields">
+        <div class="knowledge-subhead">
+          <div>
+            <span class="knowledge-eyebrow">مجالات مخططة للمكتبة</span>
+            <h3>استكشف مجالات المعرفة</h3>
+            <p>مساحات معرفية نُحضّرها لتكون جزءًا من تجربتك داخل منظومة مَدار.</p>
+          </div>
+          <span class="knowledge-preparing">قيد الإعداد</span>
         </div>
+        <div class="knowledge-fields-grid">${knowledgeFieldCards()}</div>
+      </div>
+
+      <div class="knowledge-content" id="knowledge-content">
+        <div class="knowledge-subhead">
+          <div>
+            <span class="knowledge-eyebrow">أحدث ما يُنشر</span>
+            <h3>من المكتبة المعرفية</h3>
+            <p>تظهر هنا المقالات المنشورة فعليًا فقط، مرتبة من الأحدث إلى الأقدم.</p>
+          </div>
+        </div>
+        ${knowledgeArticleCards()}
       </div>
     </div>
   </section>
