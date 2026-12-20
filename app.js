@@ -1606,7 +1606,7 @@ async function renderPublic(opts) {
       <div class="footer-brand">
         <img class="footer-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار | MADAR" />
         <p>منظومة تعليمية ومعرفية متكاملة — تعليم يصنع مستقبلك.</p>
-        <p class="footer-credit">صممت بواسطة <span dir="ltr">MAZ studio</span></p>
+        <p class="footer-credit"><span>صممت بواسطة</span><img src="assets/logo/maz-studio-credit-v1.svg?v=maz-studio-v1-20261220" alt="MAZ studio" width="84" height="36" loading="lazy" /></p>
       </div>
       <nav aria-label="روابط تعليمية"><h3>التعليم</h3>
         <a href="#branches">المواد الدراسية</a><a href="#register">طلب تسجيل</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
