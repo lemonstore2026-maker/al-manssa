@@ -737,9 +737,9 @@
       if (heroHot) heroHot.textContent = 'الأكثر طلبًا';
       row.innerHTML = ranked.map(productCard).join('');
     } else {
-      $('#mz-hot-title').textContent = 'منتجات مميزة';
+      $('#mz-hot-title').textContent = 'مختارات ماز';
       $('#mz-hot-kicker').textContent = 'مختارات مكتبة ماز للطالب';
-      if (heroHot) heroHot.textContent = 'منتجات مميزة';
+      if (heroHot) heroHot.textContent = 'مختارات ماز';
       row.innerHTML = PRODUCTS.filter(function (p) { return p.hot; }).map(productCard).join('');
     }
     bindCards(row);
