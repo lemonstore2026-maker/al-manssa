@@ -296,3 +296,11 @@ body:has(.psx-page) .ps-foot a{color:#e9b85b}
 .psx-trial{margin-bottom:2.4rem}
 @media(max-width:860px){.psx-grid{gap:3.6rem}}
 @media(max-width:860px){.psx-page .ps-plan.psx-featured{animation:psx-in .6s both}}
+
+/* sticky-all-20261227: شريط الاشتراكات ثابت زي باقي المنصات */
+html{scroll-padding-top:104px}
+.ps-topbar{position:sticky;top:0;z-index:60;background:#0b2e35;
+  animation:sticky-shadow linear both;animation-timeline:scroll(root)}
+@keyframes sticky-shadow{from{box-shadow:none}to{box-shadow:0 10px 30px rgba(0,0,0,.35)}}
+@media (prefers-reduced-motion:reduce){.ps-topbar{animation:none}}
+

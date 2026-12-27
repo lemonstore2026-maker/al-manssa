@@ -269,3 +269,10 @@ html[data-theme="dark"] .mp-track-stages li.is-now{color:#FFE9A8}
   .mp-reveal{opacity:1;transform:none;transition:none}
   *{transition:none!important}
 }
+
+/* sticky-all-20261227: ظل خفيف عند التمرير + أنكورز غير مغطاة */
+html{scroll-padding-top:84px}
+.mp-header{animation:sticky-shadow linear both;animation-timeline:scroll(root)}
+@keyframes sticky-shadow{from{box-shadow:none}to{box-shadow:0 10px 30px rgba(10,30,45,.18)}}
+@media (prefers-reduced-motion:reduce){.mp-header{animation:none}}
+

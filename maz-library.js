@@ -1623,3 +1623,8 @@
   }
   init();
 })();
+
+/* sticky-all-20261227: هيدر ثابت مدمج عند التمرير */
+(function(){var h=document.querySelector('.mz-header');if(!h)return;
+  var on=function(){h.classList.toggle('is-stuck',window.scrollY>40)};
+  window.addEventListener('scroll',on,{passive:true});on();})();

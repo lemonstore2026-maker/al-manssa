@@ -145,3 +145,10 @@ html[data-theme="dark"] .ab-go{color:var(--ab-light)}
   .ab-tools-grid{grid-template-columns:1fr 1fr}
   .ab-tools-foot .ab-btn{width:100%;justify-content:center}
 }
+
+/* sticky-all-20261227: ظل خفيف عند التمرير + أنكورز غير مغطاة */
+html{scroll-padding-top:92px}
+.ab-header{animation:sticky-shadow linear both;animation-timeline:scroll(root)}
+@keyframes sticky-shadow{from{box-shadow:none}to{box-shadow:0 10px 30px rgba(10,30,45,.18)}}
+@media (prefers-reduced-motion:reduce){.ab-header{animation:none}}
+

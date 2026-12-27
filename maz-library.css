@@ -1475,3 +1475,35 @@ html[data-theme="dark"] .mz-catnav .mz-cat-ic{color:color-mix(in srgb,var(--c) 5
   .mz-catnav button.mz-cat-tile:hover .mz-cat-ic,.mz-catnav button.mz-cat-tile.is-active .mz-cat-ic{transform:none}
   .mz-catnav .mz-cat-ic{transition:none}
 }
+
+/* sticky-all-20261227: هيدر ثابت زي الرئيسية (طلب محمود) — كان position:relative من طبقة سابقة */
+body{overflow-x:clip}
+html{scroll-padding-top:176px}
+.mz-header{position:sticky;top:0;z-index:70;background:var(--mz-surface);
+  transition:box-shadow .3s ease}
+.mz-header.is-stuck{box-shadow:0 10px 30px rgba(15,42,68,.16)}
+html[data-theme="dark"] .mz-header.is-stuck{box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.mz-header .mz-header-in,.mz-header .mz-mainnav,.mz-header .mz-catnav,
+.mz-header .mz-catnav button.mz-cat-tile,.mz-header .mz-cat-ic{transition:padding .3s ease,min-height .3s ease,width .3s ease,height .3s ease,box-shadow .3s ease}
+/* عند التمرير: نسخة مدمجة — الهيدر وشريط الأقسام متاحان دون تغطية المحتوى */
+.mz-header.is-stuck .mz-header-in{padding-block:.35rem}
+.mz-header.is-stuck .mz-mainnav a{padding-block:.4rem}
+.mz-header.is-stuck .mz-catnav{padding-block:.5rem .6rem}
+.mz-header.is-stuck .mz-catnav button.mz-cat-tile{min-height:58px;padding:.4rem .25rem .35rem;gap:.25rem;border-radius:14px}
+.mz-header.is-stuck .mz-cat-ic{width:28px;height:28px}
+.mz-header.is-stuck .mz-cat-ic svg{width:16px;height:16px}
+@media (max-width:900px){
+  html{scroll-padding-top:196px}
+  .mz-header.is-stuck .mz-catnav button.mz-cat-tile{flex-basis:72px;min-width:72px;min-height:62px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mz-header,.mz-header .mz-header-in,.mz-header .mz-mainnav,.mz-header .mz-catnav,
+  .mz-header .mz-catnav button.mz-cat-tile,.mz-header .mz-cat-ic{transition:none}
+}
+
+/* sticky-all-20261227 موبايل: عند التمرير يختفي التنقل الرئيسي ويبقى الهيدر+الأقسام مدمجين */
+@media (max-width:900px){
+  .mz-header.is-stuck .mz-mainnav{display:none}
+  .mz-header.is-stuck .mz-catnav{padding-block:.45rem .55rem}
+  html{scroll-padding-top:168px}
+}

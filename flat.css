@@ -3606,3 +3606,16 @@ html[data-theme="dark"] .stage-mega-links a:first-child{background:#173C42;color
   .home-header .nav-stages-btn,.home-header .hv3-drop-btn{padding-inline:.65rem;font-size:.87rem}
   .home-header .home-register-btn{padding-inline:.95rem}}
 @media (max-width:1560px){.home-header .nav-help{display:none!important}}
+
+/* إصلاح جذري تداخل AI BOX (2026-12-27): حشو الهيدر الجانبي كان يصل 200px
+   فيضغط المحتوى، و.home-nav بـ min-width:0 تنكمش تحت محتواها فتفيض عناصرها
+   فوق AI BOX. الحل: سقف للحشو + القائمة لا تنكمش تحت محتواها أبدًا. */
+.home-header{padding-inline:max(1.25rem,min(2.5rem,calc((100% - var(--flat-container))/2 + 1.25rem)))!important}
+.home-header .home-nav{flex:none;min-width:max-content}
+.home-header .home-nav>*{flex:none}
+
+@media (max-width:1400px){
+  .home-header{gap:.45rem!important}
+  .home-header .home-nav>a.nav-link{padding-inline:.4rem}
+  .home-header .head-login{padding-inline:.7rem}
+}

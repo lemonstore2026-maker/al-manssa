@@ -93,3 +93,10 @@ html[data-theme="dark"] .sj-go{color:var(--sj-gold2)}
   .sj-btn{padding:.72rem 1.25rem;font-size:.95rem}
 }
 @media (prefers-reduced-motion:reduce){.sj-btn,.sj-card{transition:none}}
+
+/* sticky-all-20261227: ظل خفيف عند التمرير + أنكورز غير مغطاة */
+html{scroll-padding-top:92px}
+.sj-header{animation:sticky-shadow linear both;animation-timeline:scroll(root)}
+@keyframes sticky-shadow{from{box-shadow:none}to{box-shadow:0 10px 30px rgba(10,30,45,.18)}}
+@media (prefers-reduced-motion:reduce){.sj-header{animation:none}}
+
