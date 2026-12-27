@@ -875,7 +875,7 @@ async function renderPublic(opts) {
   }
   const app = $('#app');
   app.innerHTML = `
-  <div class="home-top" id="top">
+  <div class="madar-stickybar" id="top">
   <header class="home-header" id="home-header">
     <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
     <div class="head-menu-wrap">
@@ -930,6 +930,13 @@ async function renderPublic(opts) {
       : '<a class="btn btn-sm head-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a>'}
     <a class="btn btn-sm home-register-btn" href="#register">طلب الانضمام</a>
   </header>
+  <div class="madar-ticker" id="madar-ticker" aria-label="عروض وخدمات جديدة في مَدار">
+    <span class="mt-label">جديد مَدار</span>
+    <div class="mt-viewport"><div class="mt-track"><div class="mt-group"><a class="mt-item" href="/maz-library"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box"><b>AI BOX مصر</b><span>${AIBOX_TOOLS_COUNT} أداة مجانية</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://prayer.madar101.com"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i></div><div class="mt-group" aria-hidden="true"><a class="mt-item" href="/maz-library" aria-hidden="true" tabindex="-1"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print" aria-hidden="true" tabindex="-1"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box" aria-hidden="true" tabindex="-1"><b>AI BOX مصر</b><span>${AIBOX_TOOLS_COUNT} أداة مجانية</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast" aria-hidden="true" tabindex="-1"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing" aria-hidden="true" tabindex="-1"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://prayer.madar101.com" aria-hidden="true" tabindex="-1"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i></div></div></div>
+    <button type="button" class="mt-close" id="madar-ticker-close" aria-label="إغلاق شريط العروض والخدمات">✕</button>
+  </div>
+  </div>
+  <div class="home-top">
   <section class="hv3-hero" id="madar-home" aria-labelledby="home-hero-title">
     <div class="hv3-hero-bg" aria-hidden="true"><span class="hv3-orb hv3-orb-a"></span><span class="hv3-orb hv3-orb-b"></span><span class="hv3-grid"></span></div>
     <div class="hv3-hero-in">
@@ -1651,6 +1658,25 @@ async function renderPublic(opts) {
     onScroll();
     if (!window.__madarHomeScroll) { window.__madarHomeScroll = true; window.addEventListener('scroll', () => { const h = $('#home-header'); if (h) h.classList.toggle('is-stuck', window.scrollY > 24); }, { passive: true }); }
   }
+  /* شريط العروض المتحرك أسفل الهيدر الثابت: إغلاق محفوظ + ضبط إزاحة الأنكورز */
+  const ticker = $('#madar-ticker');
+  const stickyBar = $('.madar-stickybar');
+  const syncStickyOffset = () => {
+    if (stickyBar && document.contains(stickyBar)) {
+      document.documentElement.style.setProperty('--madar-sticky-h', (stickyBar.offsetHeight + 12) + 'px');
+    }
+  };
+  if (ticker) {
+    try { if (localStorage.getItem('madar-ticker-closed') === '1') ticker.hidden = true; } catch (e) {}
+    const tickerClose = $('#madar-ticker-close');
+    if (tickerClose) tickerClose.addEventListener('click', () => {
+      ticker.hidden = true;
+      try { localStorage.setItem('madar-ticker-closed', '1'); } catch (e) {}
+      syncStickyOffset();
+    });
+  }
+  syncStickyOffset();
+  if (!window.__madarStickyResize) { window.__madarStickyResize = true; window.addEventListener('resize', () => { const b = $('.madar-stickybar'); if (b) document.documentElement.style.setProperty('--madar-sticky-h', (b.offsetHeight + 12) + 'px'); }, { passive: true }); }
   /* قائمة الهيدر على الشاشات المتوسطة والضيقة: روابط ثانوية في
      قائمة واحدة حتى يبقى الهيدر صفًا واحدًا بلا التفاف. */
   const headMenuToggle = $('#head-menu-toggle');

@@ -3383,3 +3383,44 @@ html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{cont
 .reg-choice-note{margin:2px 0 10px;color:#4b5b63;font-size:13px;line-height:1.7}
 .reg-choice select:disabled{opacity:.75}
 @media (max-width:640px){.reg-choice{padding:12px 12px 4px}.reg-choice-head{flex-direction:column;gap:2px}}
+
+/* MADAR sticky header + offers ticker (2026-12-27): الهيدر كان محبوسًا داخل
+   .home-top ذات overflow:hidden فلم يثبت فعليًا؛ نُقل مع التيكر لحاوية لاصقة */
+html{scroll-padding-top:var(--madar-sticky-h,140px)}
+.madar-stickybar{position:sticky;top:0;z-index:70}
+.madar-stickybar .home-header{position:relative;top:auto}
+.madar-stickybar .home-header.is-stuck{box-shadow:0 10px 28px rgba(20,43,58,.14)!important}
+html[data-theme="dark"] .madar-stickybar .home-header.is-stuck{box-shadow:0 12px 30px rgba(0,0,0,.45)!important}
+.madar-ticker{position:relative;display:flex;align-items:stretch;height:40px;overflow:hidden;
+  background:linear-gradient(90deg,#0B2E3A,#075E63 55%,#0B2E3A);color:#F4EAD5;
+  border-bottom:1px solid rgba(233,184,91,.35)}
+.madar-ticker[hidden]{display:none}
+.mt-label{flex:none;display:flex;align-items:center;padding:0 14px;font-weight:900;font-size:.82rem;
+  color:#142B3A;background:linear-gradient(180deg,#F3CE7E,#E9B85B);white-space:nowrap;z-index:2}
+.mt-viewport{flex:1;min-width:0;overflow:hidden;display:flex;align-items:center;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+.mt-track{display:flex;width:max-content;animation:mt-scroll 42s linear infinite;will-change:transform}
+.madar-ticker:hover .mt-track,.madar-ticker:focus-within .mt-track{animation-play-state:paused}
+.mt-group{display:flex;align-items:center;flex:none}
+.mt-item{display:flex;align-items:baseline;gap:.45rem;padding:0 1.1rem;color:#F4EAD5;text-decoration:none;white-space:nowrap}
+.mt-item b{color:#fff;font-size:.9rem}
+.mt-item span{color:rgba(244,234,213,.78);font-size:.82rem;font-weight:600}
+.mt-item:hover b,.mt-item:focus-visible b{color:#E9B85B}
+.mt-item:focus-visible{outline:2px solid #E9B85B;outline-offset:-2px;border-radius:8px}
+.mt-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#12AFA5;box-shadow:0 0 8px rgba(18,175,165,.8)}
+@keyframes mt-scroll{to{transform:translateX(50%)}}
+.mt-close{flex:none;width:38px;border:0;background:transparent;color:rgba(244,234,213,.85);
+  font-size:.85rem;font-weight:900;cursor:pointer;z-index:2}
+.mt-close:hover{color:#E9B85B}
+@media (max-width:640px){
+  .madar-ticker{height:38px}
+  .mt-label{padding:0 10px;font-size:.76rem}
+  .mt-item{padding:0 .8rem}
+  .mt-item span{display:none}
+  .mt-track{animation-duration:30s}
+}
+@media (prefers-reduced-motion:reduce){
+  .mt-track{animation:none}
+  .mt-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+}
