@@ -3683,3 +3683,17 @@ html[data-theme="dark"] .cta-btn{opacity:1!important;filter:none!important;
    الطبقة دي ضمان أخير إنه ظاهر للجميع مهما كانت الحالة القديمة.
    ============================================================ */
 .madar-ticker{display:flex!important}
+
+/* ============================================================
+   ليمون دليفري في قائمة خدمات المنظومة + درج المزيد
+   (محمود 2026-12-27: «وليمون ليه مضيفتوش هنا»)
+   هوية ليمون 2027: أخضر غامق #153D32 + ليموني #C8F169
+   ============================================================ */
+.hv3-mi-lemon{--mi:#3F6212;--mi-bg:#F2F9DC;--mi-line:#CDE39B}
+.hv3-mi-lemon .hv3-mi-lemon-ic{background:#153D32;border-color:#C8F169;padding:4px}
+.hv3-mi-lemon .lemon-mark{width:100%;height:100%;display:block}
+.hm-lemon-ic{background:#153D32!important;border:1.5px solid #C8F169;padding:5px}
+.hm-lemon-ic .lemon-mark{width:100%;height:100%;display:block}
+/* القائمة بقت 8 بنود: لا تتجاوز الشاشة على الارتفاعات القصيرة */
+.home-header .hv3-drop-menu{max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain}
+html[data-theme="dark"] .hv3-mi-lemon{--mi:#A3D94E;--mi-bg:#1B3320;--mi-line:#3F6212}
