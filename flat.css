@@ -3619,3 +3619,29 @@ html[data-theme="dark"] .stage-mega-links a:first-child{background:#173C42;color
   .home-header .home-nav>a.nav-link{padding-inline:.4rem}
   .home-header .head-login{padding-inline:.7rem}
 }
+
+/* ============================================================
+   قائمة «المزيد» بجوار الشعار + ألوان هوية أقسام التيكر
+   (محمود 2026-12-27)
+   ============================================================ */
+.home-header .head-menu-wrap{flex:none;display:flex;align-items:center}
+@media (max-width:640px){
+  .home-header{gap:.35rem!important;padding-inline:.6rem!important}
+  .home-header .abx-head{margin-inline:0;padding:.4rem!important}
+  .home-header .home-register-btn{padding-inline:.7rem!important;white-space:nowrap}
+  .home-header .nav-utils{gap:.3rem}
+}
+/* كل عنصر تيكر بلون هوية قسمه: شارة ملوّنة + عنوان ملوّن مقروء */
+.mt-item{align-items:center;margin-inline:.35rem;padding:.28rem .8rem;border-radius:999px;
+  border:1px solid var(--mt-c,rgba(233,184,91,.4));background:var(--mt-bg,rgba(255,255,255,.06))}
+.mt-item::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;
+  background:var(--mt-c,#E9B85B);box-shadow:0 0 8px var(--mt-c,#E9B85B)}
+.mt-item b{color:var(--mt-t,#fff)}
+.mt-item:hover b,.mt-item:focus-visible b{color:var(--mt-t,#E9B85B);filter:brightness(1.15)}
+.mt-item[href="/maz-library"]{--mt-c:#F6C945;--mt-t:#8FC1FF;--mt-bg:rgba(36,107,253,.22)}
+.mt-item[href="/maz-print"]{--mt-c:#12AFA5;--mt-t:#5EEAD4;--mt-bg:rgba(18,175,165,.16)}
+.mt-item[href="/ai-box"]{--mt-c:#F2D98B;--mt-t:#F2D98B;--mt-bg:rgba(91,59,42,.45)}
+.mt-item[href="/podcast"]{--mt-c:#B794F6;--mt-t:#D6BCFA;--mt-bg:rgba(124,77,190,.28)}
+.mt-item[href="/pricing"]{--mt-c:#E9B85B;--mt-t:#F3CE7E;--mt-bg:rgba(233,184,91,.16)}
+.mt-item[href="https://prayer.madar101.com"]{--mt-c:#C6A15B;--mt-t:#F0C9D4;--mt-bg:rgba(112,31,61,.5)}
+.mt-item[href="https://delivery.madar101.com"]{--mt-c:#C8F169;--mt-t:#C8F169;--mt-bg:rgba(21,61,50,.55)}

@@ -878,6 +878,40 @@ async function renderPublic(opts) {
   <div class="madar-stickybar" id="top">
   <header class="home-header" id="home-header">
     <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
+    <div class="head-menu-wrap">
+      <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
+        <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
+      </button>
+      <div class="head-menu-backdrop" id="head-menu-backdrop" hidden></div>
+      <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
+        <div class="hm-drawer-head"><strong>قائمة مَدار</strong><button type="button" class="hm-close" id="head-menu-close" aria-label="إغلاق القائمة">✕</button></div>
+        ${state.profile ? '' : '<a class="hm-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a><p class="hm-login-note">سجّل الدخول أو أنشئ حسابًا للوصول إلى حسابك</p>'}
+        <a class="hm-row" href="#top" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('home','ico-sm')}</span><span class="hm-label">الرئيسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <details class="hm-stages">
+          <summary class="hm-row hm-stages-sum" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('exams','ico-sm')}</span><span class="hm-label">المراحل الدراسية</span><span class="hm-arrow hm-stages-chev" aria-hidden="true">‹</span></summary>
+          <div class="hm-stages-list">
+            ${ACADEMIC_STAGES.map((st) => `<a class="hm-stage-row" href="#stages"><span>${esc(st.label)}</span><small>${st.grades.length} صفوف · ${st.subjects.length} مادة</small></a>`).join('')}
+            <a class="hm-stage-row hm-stage-all" href="#branches"><span>كل المواد الدراسية</span><small>30 مادة</small></a>
+          </div>
+        </details>
+        <a class="hm-row" href="#branches" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('book','ico-sm')}</span><span class="hm-label">المواد الدراسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">المكتبة المعرفية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/ai-box" style="--p:#FBF3D9;--c:#5B3B2A"><span class="hm-ic">${icon('aibox','ico-sm')}</span><span class="hm-label">AI BOX مصر</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/podcast" style="--p:#F0EAF9;--c:#7C4DBE"><span class="hm-ic">${icon('mic','ico-sm')}</span><span class="hm-label">مَدار بودكاست</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#register" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('profile','ico-sm')}</span><span class="hm-label">طلب تسجيل</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/pricing" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('payments','ico-sm')}</span><span class="hm-label">الاشتراكات والأسعار</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#library" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('arabic','ico-sm')}</span><span class="hm-label">مكتبة المادة العلمية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#howto" style="--p:#EEF1F4;--c:#475569"><span class="hm-ic">${icon('help','ico-sm')}</span><span class="hm-label">طريقة الاستخدام</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#faq" style="--p:#FDECEA;--c:#C2410C"><span class="hm-ic">${icon('chat','ico-sm')}</span><span class="hm-label">الأسئلة الشائعة</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#contact" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('chat','ico-sm')}</span><span class="hm-label">تواصل معنا</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="hm-row" href="/control" style="--p:#EEF1F4;--c:#142B3A"><span class="hm-ic">' + icon('settings','ico-sm') + '</span><span class="hm-label">مَدار إدارة | MADAR ADMIN</span><span class="hm-arrow" aria-hidden="true">‹</span></a>' : ''}
+        <button type="button" class="hm-row head-menu-install" data-pwa-install style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('install','ico-sm')}</span><span class="hm-label">ثبّت تطبيق مَدار</span><span class="hm-arrow" aria-hidden="true">‹</span></button>
+        <a class="hm-join" href="#register">طلب الانضمام إلى مَدار</a>
+        ${state.profile ? '<button type="button" class="hm-row" data-public-logout style="--p:#FDECEA;--c:#C0392B"><span class="hm-ic">' + icon('logout','ico-sm') + '</span><span class="hm-label">تسجيل الخروج</span><span class="hm-arrow" aria-hidden="true">‹</span></button>' : ''}
+      </nav>
+    </div>
     <nav class="home-nav hv3-nav" aria-label="روابط مَدار الرئيسية">
       <a class="nav-link is-active" href="#top" aria-current="page">${icon('home','ico-sm')}<span>الرئيسية</span></a>
       <span class="nav-stages">
@@ -920,40 +954,6 @@ async function renderPublic(opts) {
     <span class="nav-utils" role="group" aria-label="أدوات سريعة">
     <button type="button" class="btn btn-search btn-sm" data-global-search aria-haspopup="dialog" aria-label="بحث في مَدار">${icon('search','ico-sm')}<span class="head-search-label">بحث</span></button>
     <span class="home-theme-host" aria-label="الوضع الفاتح والداكن"></span>
-    <div class="head-menu-wrap">
-      <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
-        <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
-      </button>
-      <div class="head-menu-backdrop" id="head-menu-backdrop" hidden></div>
-      <nav class="head-menu" id="head-menu" aria-label="روابط مَدار">
-        <div class="hm-drawer-head"><strong>قائمة مَدار</strong><button type="button" class="hm-close" id="head-menu-close" aria-label="إغلاق القائمة">✕</button></div>
-        ${state.profile ? '' : '<a class="hm-login" href="/login">' + icon('login','ico-sm') + '<span>دخول / تسجيل</span></a><p class="hm-login-note">سجّل الدخول أو أنشئ حسابًا للوصول إلى حسابك</p>'}
-        <a class="hm-row" href="#top" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('home','ico-sm')}</span><span class="hm-label">الرئيسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <details class="hm-stages">
-          <summary class="hm-row hm-stages-sum" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('exams','ico-sm')}</span><span class="hm-label">المراحل الدراسية</span><span class="hm-arrow hm-stages-chev" aria-hidden="true">‹</span></summary>
-          <div class="hm-stages-list">
-            ${ACADEMIC_STAGES.map((st) => `<a class="hm-stage-row" href="#stages"><span>${esc(st.label)}</span><small>${st.grades.length} صفوف · ${st.subjects.length} مادة</small></a>`).join('')}
-            <a class="hm-stage-row hm-stage-all" href="#branches"><span>كل المواد الدراسية</span><small>30 مادة</small></a>
-          </div>
-        </details>
-        <a class="hm-row" href="#branches" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('book','ico-sm')}</span><span class="hm-label">المواد الدراسية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">المكتبة المعرفية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="/ai-box" style="--p:#FBF3D9;--c:#5B3B2A"><span class="hm-ic">${icon('aibox','ico-sm')}</span><span class="hm-label">AI BOX مصر</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="/podcast" style="--p:#F0EAF9;--c:#7C4DBE"><span class="hm-ic">${icon('mic','ico-sm')}</span><span class="hm-label">مَدار بودكاست</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#register" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('profile','ico-sm')}</span><span class="hm-label">طلب تسجيل</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="/pricing" style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('payments','ico-sm')}</span><span class="hm-label">الاشتراكات والأسعار</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#library" style="--p:#E4F2F0;--c:#087F83"><span class="hm-ic">${icon('arabic','ico-sm')}</span><span class="hm-label">مكتبة المادة العلمية</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#howto" style="--p:#EEF1F4;--c:#475569"><span class="hm-ic">${icon('help','ico-sm')}</span><span class="hm-label">طريقة الاستخدام</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#faq" style="--p:#FDECEA;--c:#C2410C"><span class="hm-ic">${icon('chat','ico-sm')}</span><span class="hm-label">الأسئلة الشائعة</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        <a class="hm-row" href="#contact" style="--p:#E6F4EE;--c:#0E7C61"><span class="hm-ic">${icon('chat','ico-sm')}</span><span class="hm-label">تواصل معنا</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
-        ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a class="hm-row" href="/control" style="--p:#EEF1F4;--c:#142B3A"><span class="hm-ic">' + icon('settings','ico-sm') + '</span><span class="hm-label">مَدار إدارة | MADAR ADMIN</span><span class="hm-arrow" aria-hidden="true">‹</span></a>' : ''}
-        <button type="button" class="hm-row head-menu-install" data-pwa-install style="--p:#EAF2F8;--c:#0174E9"><span class="hm-ic">${icon('install','ico-sm')}</span><span class="hm-label">ثبّت تطبيق مَدار</span><span class="hm-arrow" aria-hidden="true">‹</span></button>
-        <a class="hm-join" href="#register">طلب الانضمام إلى مَدار</a>
-        ${state.profile ? '<button type="button" class="hm-row" data-public-logout style="--p:#FDECEA;--c:#C0392B"><span class="hm-ic">' + icon('logout','ico-sm') + '</span><span class="hm-label">تسجيل الخروج</span><span class="hm-arrow" aria-hidden="true">‹</span></button>' : ''}
-      </nav>
-    </div>
     </span>
   </header>
   <div class="madar-ticker" id="madar-ticker" aria-label="عروض وخدمات جديدة في مَدار">
