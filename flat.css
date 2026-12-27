@@ -3645,3 +3645,37 @@ html[data-theme="dark"] .stage-mega-links a:first-child{background:#173C42;color
 .mt-item[href="/pricing"]{--mt-c:#E9B85B;--mt-t:#F3CE7E;--mt-bg:rgba(233,184,91,.16)}
 .mt-item[href="https://prayer.madar101.com"]{--mt-c:#C6A15B;--mt-t:#F0C9D4;--mt-bg:rgba(112,31,61,.5)}
 .mt-item[href="https://delivery.madar101.com"]{--mt-c:#C8F169;--mt-t:#C8F169;--mt-bg:rgba(21,61,50,.55)}
+
+/* ============================================================
+   طلب الانضمام بلونه الكامل 100% — لا شفافية ولا بهتان
+   (محمود 2026-12-27: «طلب الانضمام خليه باللون كامل 100»)
+   ============================================================ */
+.home-header .home-register-btn,
+.head-menu a.hm-join{
+  opacity:1!important;filter:none!important;
+  background:linear-gradient(180deg,#0A7C80,#075E63)!important;
+  border:1px solid #06494E!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -2px 5px rgba(0,0,0,.18),
+    0 8px 20px rgba(7,94,99,.35)!important}
+.home-header .home-register-btn:hover,.home-header .home-register-btn:focus-visible,
+.home-header .home-register-btn:active,
+.head-menu a.hm-join:hover,.head-menu a.hm-join:focus-visible,.head-menu a.hm-join:active{
+  opacity:1!important;filter:none!important;
+  background:linear-gradient(180deg,#0D8F94,#086B70)!important;color:#fff!important}
+html[data-theme="dark"] .home-header .home-register-btn,
+html[data-theme="dark"] .head-menu a.hm-join{
+  opacity:1!important;filter:none!important;
+  background:linear-gradient(180deg,#0E959B,#087F83)!important;
+  border-color:#0B6B70!important;color:#fff!important}
+html[data-theme="dark"] .home-header .home-register-btn:hover,
+html[data-theme="dark"] .home-header .home-register-btn:focus-visible,
+html[data-theme="dark"] .head-menu a.hm-join:hover,
+html[data-theme="dark"] .head-menu a.hm-join:focus-visible{
+  background:linear-gradient(180deg,#12AFA5,#0A8F94)!important;color:#fff!important}
+/* CTA الختام «اطلب الانضمام الآن»: ذهبي كامل 100% بنص كحلي مقروء */
+.cta-btn{opacity:1!important;filter:none!important;
+  background:#E9B85B!important;border:1px solid #C99A3C!important;color:#142B3A!important}
+.cta-btn:hover,.cta-btn:focus-visible,.cta-btn:active{opacity:1!important;filter:none!important;
+  background:#F2C15D!important;color:#142B3A!important}
+html[data-theme="dark"] .cta-btn{opacity:1!important;filter:none!important;
+  background:#F2C15D!important;border-color:#E9B85B!important;color:#142D3B!important}
