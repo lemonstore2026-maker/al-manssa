@@ -1412,3 +1412,66 @@ html[data-theme="dark"] .mz-sp-chips input:checked+span{background:var(--mz-yell
   .mz-service-card:hover,.mz-promo:hover,.mz-offer:hover,.mz-btn:hover{transform:none}
   .mz-card:hover .mz-card-art .mz-photo,.mz-hero-card:hover .mz-photo{transform:none}
 }
+
+/* ---------- بلاطات الأقسام بفريم متحرك (طلب محمود 2026-12-27: الأيقونات مصمطة مفيهاش روح) ----------
+   طبقة أخيرة توحّد الشكل وتغطي تسطيح طبقة المتحف: فريم متدرج بهوية ماز + باستيل لكل قسم. */
+.mz-catnav{gap:.55rem;padding:1rem 1.5rem 1.1rem}
+.mz-catnav button.mz-cat-tile{
+  position:relative;min-height:92px;padding:.7rem .3rem .6rem;gap:.45rem;border-radius:18px;
+  border:1.5px solid transparent;color:#142B4A;font-size:.74rem;font-weight:800;filter:none;
+  background:
+    linear-gradient(165deg,color-mix(in srgb,var(--p) 78%,#fff),color-mix(in srgb,var(--p) 45%,#fff)) padding-box,
+    linear-gradient(130deg,color-mix(in srgb,var(--c) 75%,transparent),#F6C945 45%,#246BFD 80%,color-mix(in srgb,var(--c) 75%,transparent)) border-box;
+  background-size:auto,280% 100%;
+  box-shadow:0 6px 16px color-mix(in srgb,var(--c) 16%,transparent),inset 0 1px 0 rgba(255,255,255,.85);
+  animation:mz-frame-breathe 7s ease-in-out infinite;animation-delay:calc(var(--i,0)*.35s);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s ease,color .3s ease}
+@keyframes mz-frame-breathe{0%,100%{background-position:0 0,0% 0}50%{background-position:0 0,100% 0}}
+.mz-catnav .mz-cat-ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  color:var(--c);background:radial-gradient(circle at 32% 28%,#fff,color-mix(in srgb,var(--p) 65%,#fff));
+  border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);
+  box-shadow:0 5px 12px color-mix(in srgb,var(--c) 28%,transparent),inset 0 -3px 6px color-mix(in srgb,var(--c) 14%,transparent);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+.mz-catnav .mz-cat-ic svg{width:22px;height:22px}
+.mz-catnav button.mz-cat-tile:hover,.mz-catnav button.mz-cat-tile:focus-visible{
+  color:#142B4A;transform:translateY(-5px) scale(1.03);animation-duration:1.6s;
+  box-shadow:0 16px 32px color-mix(in srgb,var(--c) 34%,transparent),0 0 0 3px color-mix(in srgb,#F6C945 45%,transparent)}
+.mz-catnav button.mz-cat-tile:hover .mz-cat-ic,.mz-catnav button.mz-cat-tile:focus-visible .mz-cat-ic{
+  transform:scale(1.16) rotate(-7deg);box-shadow:0 9px 18px color-mix(in srgb,var(--c) 42%,transparent)}
+.mz-catnav button.mz-cat-tile:focus-visible{outline:3px solid color-mix(in srgb,#246BFD 55%,#fff);outline-offset:2px}
+.mz-catnav button.mz-cat-tile:active{transform:translateY(-1px) scale(.96);transition-duration:.09s}
+.mz-catnav button.mz-cat-tile.is-active{color:#142B4A;font-weight:900;transform:translateY(-3px);
+  border-width:2.5px;
+  background:
+    linear-gradient(165deg,color-mix(in srgb,var(--p) 92%,#fff),color-mix(in srgb,var(--p) 62%,#fff)) padding-box,
+    linear-gradient(130deg,#F6C945,#246BFD 55%,#F6C945) border-box;
+  background-size:auto,280% 100%;
+  box-shadow:0 14px 30px color-mix(in srgb,var(--c) 36%,transparent),0 0 0 3px color-mix(in srgb,#F6C945 55%,transparent)}
+.mz-catnav button.mz-cat-tile.is-active .mz-cat-ic{transform:scale(1.12);color:#fff;
+  background:linear-gradient(145deg,var(--c),color-mix(in srgb,var(--c) 60%,#142B4A));
+  border-color:#F6C945}
+.mz-catnav button.mz-cat-tile.is-active::after{content:"";position:absolute;bottom:6px;left:50%;
+  transform:translateX(-50%);width:8px;height:8px;border-radius:50%;background:#F6C945;
+  box-shadow:0 0 0 3px color-mix(in srgb,#F6C945 35%,transparent)}
+.mz-catnav.tiles-in button.mz-cat-tile{animation:mz-tile-in .6s cubic-bezier(.22,1,.36,1) both,mz-frame-breathe 7s ease-in-out infinite;
+  animation-delay:calc(var(--i,0)*45ms),calc(var(--i,0)*.35s)}
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile{color:#EAF3F6;
+  background:
+    linear-gradient(165deg,color-mix(in srgb,var(--p) 30%,#162E3D),color-mix(in srgb,var(--p) 18%,#142B4A)) padding-box,
+    linear-gradient(130deg,color-mix(in srgb,var(--c) 80%,transparent),#F6C945 45%,#246BFD 80%,color-mix(in srgb,var(--c) 80%,transparent)) border-box;
+  background-size:auto,280% 100%}
+html[data-theme="dark"] .mz-catnav button.mz-cat-tile:hover,html[data-theme="dark"] .mz-catnav button.mz-cat-tile.is-active{color:#fff}
+html[data-theme="dark"] .mz-catnav .mz-cat-ic{color:color-mix(in srgb,var(--c) 50%,#fff);
+  background:radial-gradient(circle at 32% 28%,#24455C,#162E3D)}
+@media (max-width:900px){
+  .mz-catnav{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    padding:.9rem 1rem 1rem;gap:.6rem}
+  .mz-catnav button.mz-cat-tile{flex:0 0 88px;min-width:88px;min-height:96px;scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){
+  .mz-catnav button.mz-cat-tile,.mz-catnav.tiles-in button.mz-cat-tile{animation:none;transition:none}
+  .mz-catnav button.mz-cat-tile:hover,.mz-catnav button.mz-cat-tile:active,
+  .mz-catnav button.mz-cat-tile.is-active{transform:none}
+  .mz-catnav button.mz-cat-tile:hover .mz-cat-ic,.mz-catnav button.mz-cat-tile.is-active .mz-cat-ic{transform:none}
+  .mz-catnav .mz-cat-ic{transition:none}
+}
