@@ -3593,3 +3593,16 @@ html[data-theme="dark"] .hm-stage-row{background:#173C42;color:#BFEFE9}
 .hm-stages-sum{display:flex!important;align-items:center;gap:.6rem;width:100%}
 .hm-stages-sum .hm-label{flex:1}
 html[data-theme="dark"] .stage-mega-links a:first-child{background:#173C42;color:#8FE3DB;border-color:rgba(18,175,165,.45)}
+/* إصلاح تداخل AI BOX مع المساعدة والدعم (2026-12-27) */
+.home-header{flex-wrap:nowrap}
+.home-header .brand,.home-header .home-nav,.home-header .nav-sep,.home-header .abx-head,
+.home-header .head-login,.home-header .home-admin-link,.home-header .home-panel-btn,
+.home-header .home-register-btn,.home-header .nav-utils{flex:none}
+.home-header .home-nav>a.nav-link,.home-header .nav-stages-btn,.home-header .hv3-drop-btn{white-space:nowrap}
+.home-header .abx-head{margin-inline:.35rem}
+@media (max-width:1680px){
+  .home-header{gap:.5rem!important}
+  .home-header .home-nav>a.nav-link{padding-inline:.45rem;font-size:.87rem}
+  .home-header .nav-stages-btn,.home-header .hv3-drop-btn{padding-inline:.65rem;font-size:.87rem}
+  .home-header .home-register-btn{padding-inline:.95rem}}
+@media (max-width:1560px){.home-header .nav-help{display:none!important}}
