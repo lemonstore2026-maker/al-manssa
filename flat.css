@@ -3424,3 +3424,172 @@ html[data-theme="dark"] .madar-stickybar .home-header.is-stuck{box-shadow:0 12px
   .mt-track{animation:none}
   .mt-viewport{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
 }
+
+/* ============================================================
+   MADAR Premium Navigation (بريف محمود 2026-12-27)
+   تسلسل بصري بدل صف كبسولات متطابقة: روابط نصية بمؤشر،
+   المراحل سطح مميز + Mega Menu، أدوات منفصلة، CTA واضح.
+   ============================================================ */
+.home-header{gap:.9rem!important;background:rgba(251,248,241,.92)!important;
+  backdrop-filter:blur(14px) saturate(1.15);-webkit-backdrop-filter:blur(14px) saturate(1.15);
+  border-bottom:1px solid rgba(220,210,184,.75)}
+.home-header.is-stuck{background:rgba(251,248,241,.97)!important}
+.home-header .home-nav{margin-inline-start:auto;align-items:center;gap:.15rem}
+.home-header .home-nav>a.nav-link{
+  position:relative;display:inline-flex;align-items:center;gap:.38rem;
+  min-height:42px;padding:.5rem .72rem;border-radius:12px!important;
+  background:transparent!important;border:1px solid transparent!important;
+  box-shadow:none!important;color:#2A4256!important;font-weight:800;font-size:.92rem}
+.home-header .home-nav>a.nav-link .ico{color:#087F83;transition:transform .22s var(--flat-ease)}
+.home-header .home-nav>a.nav-link::after{content:"";position:absolute;inset-inline:.72rem;bottom:5px;height:3px;
+  border-radius:99px;background:linear-gradient(90deg,#12AFA5,#E9B85B);
+  transform:scaleX(0);transform-origin:center;transition:transform .28s var(--flat-ease)}
+.home-header .home-nav>a.nav-link:hover,.home-header .home-nav>a.nav-link:focus-visible{
+  background:rgba(18,175,165,.09)!important;color:#075E63!important;transform:none;box-shadow:none!important}
+.home-header .home-nav>a.nav-link:hover .ico{transform:translateY(-1px) scale(1.08)}
+.home-header .home-nav>a.nav-link:hover::after,.home-header .home-nav>a.nav-link:focus-visible::after{transform:scaleX(.55)}
+.home-header .home-nav>a.nav-link.is-active{background:rgba(18,175,165,.13)!important;color:#075E63!important}
+.home-header .home-nav>a.nav-link.is-active::after{transform:scaleX(1)}
+/* المراحل الدراسية: العنصر التوقيعي */
+.nav-stages{position:relative;display:inline-flex}
+.home-header .nav-stages-btn{
+  display:inline-flex;align-items:center;gap:.42rem;min-height:42px;padding:.5rem .95rem;
+  border-radius:13px;cursor:pointer;font:inherit;font-weight:900;font-size:.92rem;white-space:nowrap;
+  color:#06494E;background:linear-gradient(180deg,#E3F4F1,#D2ECE8);
+  border:1px solid rgba(8,127,131,.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 12px rgba(8,127,131,.14);
+  transition:background .22s var(--flat-ease),box-shadow .22s var(--flat-ease),transform .22s var(--flat-ease)}
+.home-header .nav-stages-btn .ico{color:#087F83}
+.home-header .nav-stages-btn .hv3-chev{transition:transform .25s var(--flat-ease)}
+.home-header .nav-stages-btn:hover,.home-header .nav-stages-btn:focus-visible,
+.home-header .nav-stages.open .nav-stages-btn{
+  background:linear-gradient(135deg,#075E63,#0A8A8F);color:#fff;transform:translateY(-1px);
+  box-shadow:0 10px 22px rgba(7,94,99,.3),inset 0 0 0 1px rgba(233,184,91,.5)}
+.home-header .nav-stages-btn:hover .ico,.home-header .nav-stages.open .nav-stages-btn .ico{color:#E9B85B}
+.home-header .nav-stages.open .hv3-chev{transform:rotate(180deg)}
+/* خدمات المنظومة: سطح عاجي هادئ مختلف عن المراحل */
+.home-header .hv3-drop-btn{border-radius:13px!important;min-height:42px}
+.home-header .hv3-drop-btn .ico{color:#B8860B}
+.home-header .hv3-drop.open .hv3-drop-btn{
+  background:linear-gradient(135deg,#075E63,#087F83)!important;color:#fff!important;
+  border-color:rgba(233,184,91,.55)!important;
+  box-shadow:0 8px 20px rgba(7,94,99,.32),inset 0 0 0 1px rgba(233,184,91,.55)!important}
+.home-header .hv3-drop.open .hv3-chev{transform:rotate(180deg)}
+.home-header .hv3-drop-menu{transition:opacity .24s var(--flat-ease),transform .24s var(--flat-ease),visibility .24s}
+.home-header .hv3-drop.open .hv3-drop-menu{opacity:1;visibility:visible;transform:translate(50%,0)}
+/* Mega Menu المراحل */
+.stages-mega{position:absolute;top:calc(100% + 14px);inset-inline-start:50%;
+  width:min(860px,94vw);transform:translate(50%,10px);
+  background:#FFFDF7;border:1px solid #E4D9BC;border-radius:22px;
+  box-shadow:0 30px 70px rgba(20,43,58,.22),0 4px 16px rgba(20,43,58,.1);
+  padding:1.15rem;opacity:0;visibility:hidden;pointer-events:none;z-index:80;
+  transition:opacity .26s var(--flat-ease),transform .26s var(--flat-ease),visibility .26s}
+.nav-stages.open .stages-mega,.nav-stages:focus-within .stages-mega{
+  opacity:1;visibility:visible;pointer-events:auto;transform:translate(50%,0)}
+.stages-mega-head{display:flex;flex-direction:column;gap:.1rem;padding:.1rem .35rem .85rem}
+.stages-mega-head b{color:#142B3A;font-size:1.08rem;font-weight:900}
+.stages-mega-head small{color:#63798A;font-weight:700;font-size:.84rem}
+.stages-mega-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.stage-mega-card{display:flex;flex-direction:column;gap:.42rem;padding:1.05rem;border-radius:17px;
+  background:linear-gradient(180deg,#fff,#FBF8F1);border:1px solid #E9E0C8;
+  transition:transform .24s var(--flat-ease),box-shadow .24s var(--flat-ease),border-color .24s}
+.stage-mega-card:hover{transform:translateY(-4px);border-color:var(--sc);
+  box-shadow:0 16px 34px rgba(20,43,58,.13),inset 0 3px 0 var(--sc)}
+.stage-mega-ic{display:grid;place-items:center;width:52px;height:52px;border-radius:15px;
+  color:#fff;background:var(--sc);box-shadow:0 8px 18px rgba(20,43,58,.18)}
+.stage-mega-card b{color:#142B3A;font-size:1.02rem;font-weight:900}
+.stage-mega-card small{color:#63798A;font-weight:700;font-size:.83rem;line-height:1.6}
+.stage-mega-links{display:flex;gap:.45rem;margin-top:auto;padding-top:.35rem}
+.stage-mega-links a{flex:1;text-align:center;padding:.5rem .4rem;border-radius:10px;
+  font-weight:800;font-size:.83rem;text-decoration:none;transition:background .2s,color .2s}
+.stage-mega-links a:first-child{background:#EFF7F6;color:#075E63;border:1px solid rgba(8,127,131,.3)}
+.stage-mega-links a:first-child:hover{background:#DDF0ED}
+.stage-mega-links a:last-child{background:#075E63;color:#fff}
+.stage-mega-links a:last-child:hover{background:#0A7C80}
+.stages-mega-all{display:flex;justify-content:center;gap:.4rem;margin-top:.85rem;padding:.7rem;
+  border-radius:13px;background:#FBF3DC;color:#7A5B00;font-weight:900;font-size:.9rem;text-decoration:none;
+  border:1px dashed rgba(201,154,60,.55);transition:background .2s}
+.stages-mega-all:hover{background:#F7E9C4}
+/* فاصل + أدوات منفصلة */
+.nav-sep{width:1px;height:30px;background:linear-gradient(180deg,transparent,#D8CBA6,transparent);flex:none}
+.nav-utils{display:inline-flex;align-items:center;gap:.4rem}
+.home-header .nav-utils .btn-search,.home-header .nav-utils .head-menu-toggle,
+.home-header .nav-utils .theme-toggle{
+  width:42px;height:42px;min-height:42px;padding:0!important;border-radius:50%!important}
+.home-header .nav-utils .head-search-label,.home-header .nav-utils .head-menu-label{display:none}
+.home-header .abx-head{border-radius:13px!important}
+.home-header .head-login,.home-header .home-admin-link,.home-header .home-panel-btn{
+  border-radius:13px!important;background:transparent!important;box-shadow:none!important}
+.home-header .home-register-btn{border-radius:13px!important;padding-inline:1.25rem}
+/* درج الموبايل: مراحل قابلة للتوسيع + CTA */
+.hm-stages{border-radius:999px}
+.hm-stages-sum{list-style:none;cursor:pointer}
+.hm-stages-sum::-webkit-details-marker{display:none}
+.hm-stages[open] .hm-stages-chev{transform:rotate(-90deg)}
+.hm-stages-chev{transition:transform .25s var(--flat-ease)}
+.hm-stages-list{display:grid;gap:.4rem;padding:.45rem .6rem .2rem}
+.hm-stage-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;
+  padding:.62rem .9rem;border-radius:13px;background:#EFF7F6;color:#075E63;
+  font-weight:800;text-decoration:none;border:1px solid rgba(8,127,131,.22)}
+.hm-stage-row small{color:#63798A;font-weight:700;font-size:.78rem;white-space:nowrap}
+.hm-stage-all{background:#FBF3DC;color:#7A5B00;border-color:rgba(201,154,60,.4)}
+.hm-join{display:block;text-align:center;margin-top:.5rem;padding:.85rem;border-radius:14px;
+  background:linear-gradient(180deg,#0A7C80,#075E63);color:#fff!important;font-weight:900;text-decoration:none;
+  box-shadow:0 8px 20px rgba(7,94,99,.3)}
+/* داكن */
+html[data-theme="dark"] .home-header{background:rgba(15,32,43,.94)!important;border-bottom-color:#2A4557}
+html[data-theme="dark"] .home-header.is-stuck{background:rgba(15,32,43,.98)!important}
+html[data-theme="dark"] .home-header .home-nav>a.nav-link{color:#D7E6EC!important}
+html[data-theme="dark"] .home-header .home-nav>a.nav-link:hover,
+html[data-theme="dark"] .home-header .home-nav>a.nav-link.is-active{color:#8FE3DB!important;background:rgba(18,175,165,.14)!important}
+html[data-theme="dark"] .home-header .nav-stages-btn{background:linear-gradient(180deg,#173C42,#12333A);color:#BFEFE9;border-color:rgba(18,175,165,.5)}
+html[data-theme="dark"] .stages-mega{background:#122733;border-color:#2A4557}
+html[data-theme="dark"] .stages-mega-head b,html[data-theme="dark"] .stage-mega-card b{color:#EAF3F6}
+html[data-theme="dark"] .stage-mega-card{background:linear-gradient(180deg,#17303F,#122733);border-color:#2A4557}
+html[data-theme="dark"] .stages-mega-all{background:#2A2413;color:#E9C979}
+html[data-theme="dark"] .hm-stage-row{background:#173C42;color:#BFEFE9}
+/* تبسيط تدريجي */
+@media (max-width:1520px){
+  .home-header{gap:.55rem!important}
+  .home-header .home-nav>a.nav-link{padding-inline:.5rem;font-size:.88rem}
+  .home-header .nav-stages-btn,.home-header .hv3-drop-btn{padding-inline:.7rem;font-size:.88rem}}
+@media (max-width:1380px){.home-header .nav-help{display:none!important}}
+@media (max-width:1260px){
+  .home-header .home-nav{display:none}
+  .home-header .head-menu-toggle{display:inline-flex}
+  .nav-sep{display:none}
+  .home-header .abx-head{margin-inline-start:auto}}
+@media (max-width:760px){
+  .home-header .head-login,.home-header .home-admin-link{display:none!important}
+  .home-header .abx-head .abx-head-label{display:none}
+  .home-header .home-register-btn{padding-inline:.85rem;font-size:.85rem}
+  .stages-mega-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){
+  .stages-mega,.stage-mega-card,.home-header .home-nav>a.nav-link::after{transition:none!important}
+  .stage-mega-card:hover{transform:none}}
+/* إصلاح معاينة: Mega Menu متمركزة على الهيدر لا على الزر، وتبسيط أبكر */
+.home-header{position:relative}
+.nav-stages{position:static}
+.stages-mega{top:calc(100% + 10px);inset-inline:0;margin-inline:auto;transform:translateY(10px)}
+.nav-stages.open .stages-mega,.nav-stages:focus-within .stages-mega{transform:translateY(0)}
+@media (max-width:1520px){.home-header .nav-help{display:none!important}}
+/* ليمون دليفري في الرئيسية — هوية ليمون 2027 */
+.lemon-card{display:flex;align-items:center;gap:1.1rem;margin-top:1.4rem;padding:1.15rem 1.35rem;
+  border-radius:22px;background:linear-gradient(120deg,#153D32,#1D5240 55%,#2A6B4F);
+  border:1px solid rgba(200,241,105,.45);box-shadow:0 18px 40px rgba(21,61,50,.28);color:#F7F5E9}
+.lemon-card-mark{flex:none;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;
+  background:rgba(200,241,105,.16);border:1px solid rgba(200,241,105,.5)}
+.lemon-mark{width:58px;height:58px}
+.lemon-card-copy{display:flex;flex-direction:column;gap:.22rem;flex:1;min-width:0}
+.lemon-card-kicker{color:#C8F169;font-weight:900;font-size:.72rem;letter-spacing:.16em}
+.lemon-card-copy b{font-size:1.22rem;font-weight:900}
+.lemon-card-copy small{color:#D8E8DC;font-weight:600;font-size:.92rem;line-height:1.7}
+.lemon-card-btn{flex:none;padding:.8rem 1.5rem;border-radius:14px;background:#C8F169;color:#153D32!important;
+  font-weight:900;text-decoration:none;box-shadow:0 10px 24px rgba(200,241,105,.35);
+  transition:transform .22s var(--flat-ease),box-shadow .22s var(--flat-ease)}
+.lemon-card-btn:hover,.lemon-card-btn:focus-visible{transform:translateY(-2px);box-shadow:0 14px 30px rgba(200,241,105,.45)}
+@media (max-width:700px){.lemon-card{flex-wrap:wrap}.lemon-card-btn{width:100%;text-align:center}}
+/* إصلاحات معاينة: درج المراحل + زر الاستكشاف داكن */
+.hm-stages-sum{display:flex!important;align-items:center;gap:.6rem;width:100%}
+.hm-stages-sum .hm-label{flex:1}
+html[data-theme="dark"] .stage-mega-links a:first-child{background:#173C42;color:#8FE3DB;border-color:rgba(18,175,165,.45)}
