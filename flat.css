@@ -3351,3 +3351,26 @@ html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{cont
 @media (prefers-reduced-motion:reduce){
   .hl-scene .hl-plane{animation:none!important;transform:rotate(var(--tilt,-1.6deg))!important}
 }
+
+/* MADAR hero logo animation (2026-12-27) */
+.hl-logo-hero{position:absolute;z-index:160;left:50%;top:46%;width:min(52%,340px);transform:translate(-50%,-50%);pointer-events:none;animation:hl-logo-in 1.6s .9s cubic-bezier(.2,.8,.2,1) both}
+.hl-logo-hero img{position:relative;z-index:3;width:100%;height:auto;aspect-ratio:auto;object-fit:contain;display:block;border-radius:0;filter:brightness(1.12) drop-shadow(0 18px 34px rgba(0,0,0,.45)) drop-shadow(0 0 22px rgba(233,184,91,.28));animation:hl-logo-float 7s 2.6s ease-in-out infinite}
+.hl-logo-glow{position:absolute;z-index:1;inset:6% 2%;border-radius:50%;background:radial-gradient(circle,rgba(233,184,91,.22),rgba(18,175,165,.12) 46%,transparent 70%);filter:blur(6px);animation:hl-logo-pulse 5.5s ease-in-out infinite}
+.hl-logo-ring{position:absolute;z-index:2;left:50%;top:42%;border-radius:50%;border:1.5px dashed rgba(233,184,91,.24);transform:translate(-50%,-50%) rotateX(62deg)}
+.hl-logo-ring-a{width:118%;aspect-ratio:1;animation:hl-logo-orbit 26s linear infinite}
+.hl-logo-ring-b{width:138%;aspect-ratio:1;border-color:rgba(18,175,165,.2);animation:hl-logo-orbit-r 38s linear infinite}
+.hl-logo-ring::after{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:#E9B85B;box-shadow:0 0 14px 4px rgba(233,184,91,.55)}
+.hl-logo-ring-b::after{background:#12AFA5;box-shadow:0 0 14px 4px rgba(18,175,165,.5)}
+.hl-logo-spark i{position:absolute;z-index:4;width:5px;height:5px;border-radius:50%;background:#E9B85B;opacity:.2;animation:hl-logo-spark 4.6s ease-in-out infinite}
+.hl-logo-spark i:nth-child(1){left:8%;top:18%}.hl-logo-spark i:nth-child(2){left:88%;top:12%;animation-delay:.7s}.hl-logo-spark i:nth-child(3){left:16%;top:78%;animation-delay:1.3s}.hl-logo-spark i:nth-child(4){left:92%;top:72%;animation-delay:1.9s}.hl-logo-spark i:nth-child(5){left:50%;top:2%;animation-delay:2.4s}.hl-logo-spark i:nth-child(6){left:70%;top:92%;animation-delay:3s}
+@keyframes hl-logo-in{from{opacity:0;transform:translate(-50%,-42%) scale(.82);filter:blur(10px)}to{opacity:1;transform:translate(-50%,-50%) scale(1);filter:blur(0)}}
+@keyframes hl-logo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes hl-logo-pulse{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes hl-logo-orbit{from{transform:translate(-50%,-50%) rotateX(62deg) rotateZ(0)}to{transform:translate(-50%,-50%) rotateX(62deg) rotateZ(360deg)}}
+@keyframes hl-logo-orbit-r{from{transform:translate(-50%,-50%) rotateX(62deg) rotateZ(360deg)}to{transform:translate(-50%,-50%) rotateX(62deg) rotateZ(0)}}
+@keyframes hl-logo-spark{0%,100%{opacity:.12;transform:translateY(0) scale(.8)}50%{opacity:.24;transform:translateY(-12px) scale(1.25)}}
+@media (max-width:760px){.hl-logo-hero{width:118px;top:auto;bottom:-6px;left:24%}.hl-logo-ring{display:none}.hl-logo-spark{display:none}}
+@media (prefers-reduced-motion:reduce){.hl-logo-hero,.hl-logo-hero img,.hl-logo-glow,.hl-logo-ring,.hl-logo-spark i{animation:none!important}.hl-logo-hero{opacity:1;transform:translate(-50%,-50%)}}
+
+/* MADAR hero logo only (2026-12-27): layered images removed, logo animation only */
+@media (max-width:760px){.hl-logo-only .hl-logo-hero{width:150px;left:50%;top:auto;bottom:-34px}.hl-logo-only .hl-logo-hero img{filter:brightness(1.35) drop-shadow(0 10px 22px rgba(0,0,0,.5)) drop-shadow(0 0 18px rgba(233,184,91,.4))}}
