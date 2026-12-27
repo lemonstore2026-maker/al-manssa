@@ -1333,6 +1333,22 @@
     var msg='السلام عليكم أستاذ/ة '+(parent||'')+'، معكم إدارة «مَدار» بخصوص طلب تسجيل الطالب '+student+' في مادة '+ctx.name+'.';
     return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg);
   }
+  function choiceOf(x){
+    var teacher=x.preferred_teacher_name||'',group=x.preferred_group_name||'',schedule=x.preferred_schedule_text||'';
+    if(!teacher&&!group){
+      var m=/\[المعلم المطلوب: ([^\]|]*)(?:\| المجموعة المطلوبة: ([^\]|]*))?(?:\| المواعيد: ([^\]]*))?\]/.exec(x.note||'');
+      if(m){teacher=(m[1]||'').trim();group=(m[2]||'').trim();schedule=(m[3]||'').trim();}
+    }
+    if(teacher==='لسه مش عارف')teacher='';
+    if(group==='لسه مش عارف')group='';
+    return {teacher:teacher,group:group,schedule:schedule};
+  }
+  function choiceChip(x){
+    var c=choiceOf(x);
+    if(!c.teacher&&!c.group)return '<small><span class="chip">المعلم/المجموعة: حددولي الأنسب</span></small>';
+    return '<small><span class="chip gold">المعلم المطلوب: '+esc3(c.teacher||'—')+
+      (c.group?' · المجموعة: '+esc3(c.group):'')+(c.schedule?' · '+esc3(c.schedule):'')+'</span></small>';
+  }
   function loadRequests(){
     var box=document.getElementById('sa-requests');if(!box)return;
     sb.from('registration_requests').select('*').order('created_at',{ascending:false})
@@ -1355,6 +1371,7 @@
             '<small>ولي الأمر: '+esc3(x.parent_name||'—')+
             (x.phone?' · <span dir="ltr">'+esc3(x.phone)+'</span>':'')+'</small>'+
             '<small>'+esc3([x.stage_label,x.grade_label,when].filter(Boolean).join(' · '))+'</small>'+
+            choiceChip(x)+
             (x.note?'<small>ملاحظة: '+esc3(x.note)+'</small>':'')+'</div>'+
             (done?'':'<div class="sa-request-actions">'+
               '<button type="button" class="btn btn-gold btn-sm" data-accept-req="'+x.id+'">قبول وتسجيل طالب</button>'+
@@ -1395,6 +1412,9 @@
     }).select().single().then(function(r){
       if(r.error)throw r.error;
       var student=r.data;
+      var assign=req.preferred_group_id
+        ? sb.from('group_students').insert({group_id:req.preferred_group_id,student_id:student.id}).then(function(){},function(){})
+        : Promise.resolve();
       var link=req.parent_name
         ? sb.from('parents').insert({full_name:req.parent_name,phone:req.phone||null})
             .select().single().then(function(pr){
@@ -1404,7 +1424,7 @@
                 .then(function(lr){if(lr.error)throw lr.error;});
             })
         : Promise.resolve();
-      return link.then(function(){
+      return assign.then(function(){return link;}).then(function(){
         return sb.from('registration_requests').update({status:'accepted'}).eq('id',req.id)
           .then(function(ur){if(ur.error)throw ur.error;});
       });

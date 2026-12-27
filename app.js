@@ -1368,6 +1368,20 @@ async function renderPublic(opts) {
               <span id="reg-subject-locked-text"></span>
               <button type="button" id="reg-subject-change" class="btn btn-ghost btn-sm">تغيير المادة</button>
             </div></div>
+          <div class="reg-choice" data-reg-field="academic-choice">
+            <div class="reg-choice-head"><b>المعلم والمجموعة</b><span>اختياري — أو سيبها علينا</span></div>
+            <div class="form-row">
+              <div class="field"><label>المعلم المفضل</label>
+                <select name="preferred_teacher" id="reg-teacher" disabled>
+                  <option value="">لسه مش عارف — حددولي الأنسب</option>
+                </select></div>
+              <div class="field"><label>المجموعة المفضلة</label>
+                <select name="preferred_group" id="reg-group" disabled>
+                  <option value="">لسه مش عارف — حددولي الأنسب</option>
+                </select></div>
+            </div>
+            <p class="reg-choice-note" id="reg-choice-note" role="status">اختر المرحلة والصف والمادة أولًا لعرض المعلمين والمجموعات المتاحة.</p>
+          </div>
           <div class="field" data-reg-field="teacher-subjects" hidden><label>المادة / المواد التي تدرّسها <span class="req">*</span></label>
             <input name="teacher_subjects" autocomplete="off" placeholder="مثال: رياضيات، فيزياء"></div>
           <div class="field" data-reg-field="teacher-stages" hidden><label>المراحل التي تعمل معها <span class="req">*</span></label>
@@ -2028,6 +2042,129 @@ function unlockRegistrationSubject() {
   syncRegAcademic(true);
 }
 window.lockRegistrationSubject = lockRegistrationSubject;
+
+/* اختيار المعلم والمجموعة عند تسجيل الطالب/ولي الأمر.
+   البيانات من عرض عام محدود (supabase/registration-teacher-group.sql):
+   اسم المعلم والمجموعة والمادة والصف والمواعيد فقط — لا هواتف ولا
+   بيانات حساسة. قبل تشغيل SQL تظهر رسالة صادقة والطلب يكمل عادي. */
+let regChoiceOptions = null;      // null=لم تُحمّل، []=لا بيانات/غير متاحة
+let regChoiceUnavailable = false;
+let regChoiceLoading = null;
+function loadRegChoiceOptions() {
+  if (regChoiceOptions !== null) return Promise.resolve(regChoiceOptions);
+  if (regChoiceLoading) return regChoiceLoading;
+  if (!sb) { regChoiceOptions = []; regChoiceUnavailable = true; return Promise.resolve([]); }
+  regChoiceLoading = sb.from('public_registration_group_options')
+    .select('group_id,group_name,grade_label,schedule_text,subject_id,subject_name,stage_label,teacher_id,teacher_name')
+    .order('group_name')
+    .then(({ data, error }) => {
+      if (error) { regChoiceUnavailable = true; regChoiceOptions = []; }
+      else regChoiceOptions = data || [];
+      regChoiceLoading = null;
+      return regChoiceOptions;
+    })
+    .catch(() => { regChoiceUnavailable = true; regChoiceOptions = []; regChoiceLoading = null; return []; });
+  return regChoiceLoading;
+}
+function regChoiceMatches() {
+  const subjectSel = $('#reg-subject'), gradeSel = $('#reg-grade');
+  const opt = subjectSel && subjectSel.selectedOptions[0];
+  const subjectId = subjectSel && !String(subjectSel.value).startsWith('local|')
+    ? subjectSel.value : '';
+  const subjectNameSel = opt ? subjectDisplayName(opt.dataset.subjectName || '') : '';
+  const grade = gradeSel ? gradeSel.value : '';
+  if (!subjectNameSel || !grade || !Array.isArray(regChoiceOptions)) return [];
+  return regChoiceOptions.filter((x) =>
+    ((subjectId && String(x.subject_id) === String(subjectId)) ||
+     subjectDisplayName(x.subject_name || '') === subjectNameSel) &&
+    (!x.grade_label || x.grade_label === grade));
+}
+function syncRegChoice(keepTeacher) {
+  const teacherSel = $('#reg-teacher'), groupSel = $('#reg-group'), note = $('#reg-choice-note');
+  if (!teacherSel || !groupSel || !note) return;
+  const subjectSel = $('#reg-subject'), gradeSel = $('#reg-grade');
+  const prevTeacher = keepTeacher ? teacherSel.value : '';
+  const prevGroup = keepTeacher ? groupSel.value : '';
+  const unsure = '<option value="">لسه مش عارف — حددولي الأنسب</option>';
+  if (!subjectSel || !subjectSel.value || !gradeSel || !gradeSel.value) {
+    teacherSel.innerHTML = unsure; groupSel.innerHTML = unsure;
+    teacherSel.disabled = true; groupSel.disabled = true;
+    note.textContent = 'اختر المرحلة والصف والمادة أولًا لعرض المعلمين والمجموعات المتاحة.';
+    return;
+  }
+  if (regChoiceOptions === null) {
+    teacherSel.innerHTML = unsure; groupSel.innerHTML = unsure;
+    teacherSel.disabled = true; groupSel.disabled = true;
+    note.textContent = 'جارٍ تحميل المعلمين والمجموعات المتاحة…';
+    loadRegChoiceOptions().then(() => syncRegChoice(true));
+    return;
+  }
+  const matches = regChoiceMatches();
+  if (!matches.length) {
+    teacherSel.innerHTML = unsure; groupSel.innerHTML = unsure;
+    teacherSel.disabled = true; groupSel.disabled = true;
+    note.textContent = regChoiceUnavailable
+      ? 'اختيار المعلم والمجموعة غير متاح للعرض الآن — أرسل الطلب عادي وستحدد إدارة مَدار الأنسب معك.'
+      : 'لا توجد مجموعات معلنة لهذه المادة والصف بعد — أرسل الطلب عادي وستحدد إدارة مَدار الأنسب معك.';
+    return;
+  }
+  const teachers = [];
+  matches.forEach((x) => {
+    if (x.teacher_id && x.teacher_name &&
+        !teachers.some((t) => String(t.id) === String(x.teacher_id)))
+      teachers.push({ id: x.teacher_id, name: x.teacher_name });
+  });
+  teacherSel.innerHTML = unsure + teachers.map((t) =>
+    `<option value="${esc(t.id)}" data-teacher-name="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+  teacherSel.disabled = !teachers.length;
+  if (prevTeacher && teachers.some((t) => String(t.id) === prevTeacher))
+    teacherSel.value = prevTeacher;
+  const groups = matches.filter((x) =>
+    !teacherSel.value || String(x.teacher_id || '') === teacherSel.value);
+  groupSel.innerHTML = unsure + groups.map((g) =>
+    `<option value="${esc(g.group_id)}" data-group-name="${esc(g.group_name)}" data-teacher-id="${esc(g.teacher_id || '')}" data-teacher-name="${esc(g.teacher_name || '')}" data-schedule="${esc(g.schedule_text || '')}">${esc(g.group_name)}${g.teacher_name ? ' — ' + esc(g.teacher_name) : ''}${g.schedule_text ? ' · ' + esc(g.schedule_text) : ''}</option>`).join('');
+  groupSel.disabled = !groups.length;
+  if (prevGroup && groups.some((g) => String(g.group_id) === prevGroup))
+    groupSel.value = prevGroup;
+  note.textContent = (groups.length === 1 ? 'متاحة مجموعة واحدة' : 'متاح ' + groups.length + ' مجموعات') +
+    ' لهذه المادة والصف — اختيارك يصل مع الطلب وتؤكده الإدارة معك.';
+}
+function regChoiceSelection(form) {
+  const teacherSel = form.elements.preferred_teacher;
+  const groupSel = form.elements.preferred_group;
+  const gOpt = groupSel && groupSel.selectedOptions[0];
+  const tOpt = teacherSel && teacherSel.selectedOptions[0];
+  return {
+    teacherId: (gOpt && gOpt.dataset.teacherId) || (teacherSel && teacherSel.value) || null,
+    teacherName: (gOpt && gOpt.dataset.teacherName) ||
+      (tOpt && tOpt.dataset.teacherName) || null,
+    groupId: (groupSel && groupSel.value) || null,
+    groupName: (gOpt && gOpt.dataset.groupName) || null,
+    schedule: (gOpt && gOpt.dataset.schedule) || null,
+  };
+}
+/* عرض اختيار المعلم/المجموعة في الإدارة (أعمدة جديدة أو من الملاحظات) */
+function regChoiceOf(r) {
+  let teacher = r.preferred_teacher_name || '';
+  let group = r.preferred_group_name || '';
+  let schedule = r.preferred_schedule_text || '';
+  if (!teacher && !group) {
+    const m = /\[المعلم المطلوب: ([^\]|]*)(?:\| المجموعة المطلوبة: ([^\]|]*))?(?:\| المواعيد: ([^\]]*))?\]/.exec(r.note || '');
+    if (m) { teacher = (m[1] || '').trim(); group = (m[2] || '').trim(); schedule = (m[3] || '').trim(); }
+  }
+  if (teacher === 'لسه مش عارف') teacher = '';
+  if (group === 'لسه مش عارف') group = '';
+  return { teacher, group, schedule };
+}
+function regChoiceChipHTML(r) {
+  const c = regChoiceOf(r);
+  if (!c.teacher && !c.group)
+    return '<span class="chip">المعلم/المجموعة: حددولي الأنسب</span>';
+  return '<span class="chip gold">المعلم المطلوب: ' + esc(c.teacher || '—') +
+    (c.group ? ' · المجموعة: ' + esc(c.group) : '') +
+    (c.schedule ? ' · ' + esc(c.schedule) : '') + '</span>';
+}
+
 function syncRegAcademic(keepSubject) {
   const stageSel = $('#reg-stage'), gradeSel = $('#reg-grade'), subjectSel = $('#reg-subject');
   if (!stageSel || !gradeSel || !subjectSel) return;
@@ -2050,6 +2187,7 @@ function syncRegAcademic(keepSubject) {
     if (match) subjectSel.value = match.value;
   }
   if (lockedRegSubject) selectLockedSubjectOption();
+  syncRegChoice(true);
 }
 
 /* طلب التسجيل العام: طالب / معلم / ولي أمر — الحقول تتكيف حسب النوع */
@@ -2064,13 +2202,14 @@ function syncRegType() {
     el.hidden = !on;
     $$('input, select, textarea', el).forEach((c) => {
       if (c.name === 'teacher_experience' || c.name === 'teacher_portfolio' || c.name === 'teacher_stages') return;
-      c.required = on;
+      c.required = on && c.id !== 'reg-teacher' && c.id !== 'reg-group';
       if (c.id !== 'reg-grade' && c.id !== 'reg-subject') c.disabled = !on;
     });
   });
   show('student-name', !teacher);
   show('parent-name', !teacher);
   show('academic', !teacher);
+  show('academic-choice', !teacher);
   show('teacher-name', teacher);
   show('teacher-subjects', teacher);
   show('teacher-stages', teacher);
@@ -2085,6 +2224,7 @@ function syncRegType() {
   if (consent) consent.innerHTML = teacher
     ? 'أوافق على استخدام بياناتي ورقم الواتساب للتواصل بشأن طلب انضمامي كمعلم في مَدار فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.'
     : 'أنا ولي الأمر، أو أرسل الطلب بموافقته، وأوافق على استخدام بيانات الطالب وولي الأمر ورقم الواتساب للتواصل بشأن التسجيل والمجموعة والمتابعة فقط، كما هو موضح في <a href="#privacy">سياسة الخصوصية</a>.';
+  if (!teacher) syncRegChoice(true);
 }
 function setupRegType() {
   const typeSel = $('#reg-type');
@@ -2102,6 +2242,15 @@ function setupRegAcademic() {
     stageSel.value = a.dataset.stageRegister;
     syncRegAcademic(false);
   }));
+  const subjectSel = $('#reg-subject');
+  if (subjectSel) subjectSel.addEventListener('change', () => syncRegChoice(false));
+  const teacherSel = $('#reg-teacher');
+  if (teacherSel) teacherSel.addEventListener('change', () => syncRegChoice(true));
+  const groupSel = $('#reg-group');
+  if (groupSel) groupSel.addEventListener('change', () => {
+    const opt = groupSel.selectedOptions[0];
+    if (opt && opt.dataset.teacherId && teacherSel) teacherSel.value = opt.dataset.teacherId;
+  });
   const changeBtn = $('#reg-subject-change');
   if (changeBtn) changeBtn.addEventListener('click', unlockRegistrationSubject);
   syncRegAcademic(false);
@@ -2247,6 +2396,10 @@ async function submitRegistration(e) {
     const subjectSel = f.elements.subject_choice;
     const subjectOpt = subjectSel.options[subjectSel.selectedIndex];
     const isLocalSubject = String(subjectSel.value).startsWith('local|');
+    const choice = regChoiceSelection(f);
+    const choiceNote = '[المعلم المطلوب: ' + (choice.teacherName || 'لسه مش عارف') +
+      ' | المجموعة المطلوبة: ' + (choice.groupName || 'لسه مش عارف') +
+      (choice.schedule ? ' | المواعيد: ' + choice.schedule : '') + ']';
     payload = {
       student_name: f.elements.student_name.value.trim(),
       parent_name: f.elements.parent_name.value.trim(),
@@ -2256,7 +2409,13 @@ async function submitRegistration(e) {
       subject_id: isLocalSubject ? null : (subjectSel.value || null),
       subject_name: (subjectOpt && subjectOpt.dataset.subjectName) || null,
       branch_id: (subjectOpt && subjectOpt.dataset.branchId) || null,
-      note: '[طلب تسجيل: ' + REG_TYPE_LABEL[type] + ']' + (noteText ? ' ' + noteText : ''),
+      note: '[طلب تسجيل: ' + REG_TYPE_LABEL[type] + '] ' + choiceNote +
+        (noteText ? ' ' + noteText : ''),
+      preferred_teacher_id: choice.teacherId,
+      preferred_group_id: choice.groupId,
+      preferred_teacher_name: choice.teacherName,
+      preferred_group_name: choice.groupName,
+      preferred_schedule_text: choice.schedule,
       status: 'new',
     };
     if (!payload.student_name || !payload.parent_name || !payload.phone ||
@@ -2276,10 +2435,16 @@ async function submitRegistration(e) {
   try {
     /* عمود request_type لو أُضيف لاحقًا (supabase/registration-request-type.sql)؛
        بدونه يُحفظ النوع في أول الملاحظات ويُعاد الإرسال من غير العمود */
-    let { error } = await sb.from('registration_requests')
-      .insert({ ...payload, request_type: type });
-    if (error && /request_type/.test(error.message || '')) {
-      ({ error } = await sb.from('registration_requests').insert(payload));
+    /* أعمدة اختيارية (request_type/preferred_*) تأتي من ملفات SQL؛
+       قبل تشغيلها يُعاد الإرسال بدون العمود المجهول، والاختيار
+       محفوظ أصلًا في الملاحظات فلا يضيع. */
+    const attempt = { ...payload, request_type: type };
+    let { error } = await sb.from('registration_requests').insert(attempt);
+    for (let i = 0; error && i < 8; i++) {
+      const m = /(request_type|preferred_teacher_id|preferred_group_id|preferred_teacher_name|preferred_group_name|preferred_schedule_text)/.exec(error.message || '');
+      if (!m || !(m[1] in attempt)) break;
+      delete attempt[m[1]];
+      ({ error } = await sb.from('registration_requests').insert(attempt));
     }
     if (error) throw error;
     f.reset();
@@ -5653,6 +5818,7 @@ function adminRequests(root) {
           <span>${esc(r.grade_label || '')}</span>
           <span>${esc(r.subject_name || subjectName(r.subject_id))}</span>
           <span>${esc(branchName(r.branch_id))}</span>
+          ${regChoiceChipHTML(r)}
           ${r.note ? `<span>ملاحظة: ${esc(r.note)}</span>` : ''}
         </div></div>
         ${done ? '' : `<div class="item-actions">
@@ -5684,6 +5850,19 @@ function approveRequest(request) {
     stage_label: request.stage_label,
     branch_id: request.branch_id,
   }, async (student) => {
+    /* إسناد للمجموعة المختارة إن وُجدت (بالمعرّف أو بالاسم) */
+    const choice = regChoiceOf(request);
+    const grp = state.groups.find((g) =>
+      (request.preferred_group_id && String(g.id) === String(request.preferred_group_id)) ||
+      (choice.group && g.name === choice.group &&
+       (!request.subject_id || String(g.subject_id) === String(request.subject_id))));
+    if (grp) {
+      const { error: gErr } = await sb.from('group_students')
+        .insert({ group_id: grp.id, student_id: student.id });
+      if (gErr && !/duplicate|unique|already/i.test(gErr.message || ''))
+        toastErr('سُجّل الطالب لكن تعذّر إسناده للمجموعة المختارة — أسنده يدويًا من المجموعات', gErr);
+      else toastOk('أُسند الطالب للمجموعة المختارة «' + grp.name + '»');
+    }
     await updateRow('registration_requests', request.id, { status: 'accepted' });
     if (request.parent_name) {
       const parent = await insertRow('parents', {

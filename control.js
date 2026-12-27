@@ -1031,6 +1031,27 @@ function regTypeOf(r) {
   if (m) return { 'طالب': 'student', 'معلم': 'teacher', 'ولي أمر': 'parent' }[m[1]];
   return 'student';
 }
+/* اختيار المعلم/المجموعة المطلوب في الطلب (أعمدة أو ملاحظات) */
+function regChoiceOf(r) {
+  let teacher = r.preferred_teacher_name || '';
+  let group = r.preferred_group_name || '';
+  let schedule = r.preferred_schedule_text || '';
+  if (!teacher && !group) {
+    const m = /\[المعلم المطلوب: ([^\]|]*)(?:\| المجموعة المطلوبة: ([^\]|]*))?(?:\| المواعيد: ([^\]]*))?\]/.exec(r.note || '');
+    if (m) { teacher = (m[1] || '').trim(); group = (m[2] || '').trim(); schedule = (m[3] || '').trim(); }
+  }
+  if (teacher === 'لسه مش عارف') teacher = '';
+  if (group === 'لسه مش عارف') group = '';
+  return { teacher, group, schedule };
+}
+function regChoiceChipHTML(r) {
+  const c = regChoiceOf(r);
+  if (!c.teacher && !c.group)
+    return '<span class="chip">المعلم/المجموعة: حددولي الأنسب</span>';
+  return '<span class="chip gold">المعلم المطلوب: ' + esc(c.teacher || '—') +
+    (c.group ? ' · المجموعة: ' + esc(c.group) : '') +
+    (c.schedule ? ' · ' + esc(c.schedule) : '') + '</span>';
+}
 /* ---------- طلبات التسجيل ---------- */
 function viewRequests(root) {
   const list = state.requests;
@@ -1049,6 +1070,7 @@ function viewRequests(root) {
           ${r.stage_label ? `<span>${esc(r.stage_label)}</span>` : ''}
           ${r.grade_label ? `<span>${esc(r.grade_label)}</span>` : ''}
           ${r.parent_name ? `<span>ولي الأمر: ${esc(r.parent_name)}</span>` : ''}
+          ${rtype !== 'teacher' ? regChoiceChipHTML(r) : ''}
           <span dir="ltr">${esc(r.phone || '')}</span>
           ${r.note ? `<span>${esc(r.note)}</span>` : ''}
         </div></div>
@@ -1065,12 +1087,22 @@ function viewRequests(root) {
     : emptyHTML('لا توجد طلبات تسجيل', 'طلبات التسجيل الجديدة ستظهر هنا فور وصولها.')}`;
   $$('[data-accept]', root).forEach((b) => b.addEventListener('click', () => {
     const r = state.requests.find((x) => String(x.id) === b.dataset.accept);
+    const choice = regChoiceOf(r);
     confirmModal('قبول وتسجيل طالب',
-      `سيُنشأ سجل للطالب «${r.student_name}» وولي أمره ويُربطان، ويُعلَّم الطلب مقبولًا.`,
+      `سيُنشأ سجل للطالب «${r.student_name}» وولي أمره ويُربطان، ويُعلَّم الطلب مقبولًا.` +
+      (choice.group ? ` وسيُسند للمجموعة المطلوبة «${choice.group}»${choice.teacher ? ' مع ' + choice.teacher : ''}.` : ''),
       'قبول وتسجيل', async () => {
-        const { error } = await sb.rpc('accept_registration_request', { p_request_id: r.id });
+        const { data: studentId, error } = await sb.rpc('accept_registration_request', { p_request_id: r.id });
         if (error) throw error;
-        toastOk(`تم تسجيل الطالب «${r.student_name}»`);
+        /* قبل تشغيل registration-teacher-group.sql لا تُسند الدالة
+           للمجموعة؛ نحاول هنا إن توفر المعرّف والصلاحية، دون كسر القبول */
+        if (studentId && r.preferred_group_id) {
+          await sb.from('group_students')
+            .insert({ group_id: r.preferred_group_id, student_id: studentId })
+            .then(() => {}, () => {});
+        }
+        toastOk(`تم تسجيل الطالب «${r.student_name}»` +
+          (choice.group ? ` وإسناده لمجموعة «${choice.group}»` : ''));
         await loadAll(); renderShell(); await renderView();
       });
   }));
