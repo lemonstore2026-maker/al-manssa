@@ -3746,3 +3746,9 @@ html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizo
 .home-header .home-register-btn,.home-header a.home-register-btn,.hm-drawer .hm-join{background:linear-gradient(135deg,#E3C35C,#D4AF37)!important;color:#0A1218!important;border:1px solid #A8842A!important;opacity:1!important}
 @media(max-width:760px){.hl-logo-only .hl-logo-hero{width:92px;left:16%;bottom:4px;opacity:.96}}
 html[data-theme="dark"] .home-header .home-register-btn,html[data-theme="dark"] .hm-join{background:linear-gradient(135deg,#E3C35C,#D4AF37)!important;color:#0A1218!important;border-color:#A8842A!important}
+
+/* MADAR101 boot/dark logo cleanup 2026-12-28 */
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228")}
+html[data-theme="dark"] .brand-logo-official,html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
+.boot{background:radial-gradient(120% 90% at 50% 38%,#102F3A 0%,#0A1218 68%)}
+.boot-sub{color:#D4AF37}
