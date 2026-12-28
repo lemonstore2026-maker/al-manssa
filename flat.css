@@ -3639,8 +3639,8 @@ html[data-theme="dark"] .stage-mega-links a:first-child{background:#173C42;color
 .mt-item[href="/ai-box"]{--mt-c:#F2D98B;--mt-t:#F2D98B;--mt-bg:rgba(91,59,42,.45)}
 .mt-item[href="/podcast"]{--mt-c:#B794F6;--mt-t:#D6BCFA;--mt-bg:rgba(124,77,190,.28)}
 .mt-item[href="/pricing"]{--mt-c:#E9B85B;--mt-t:#F3CE7E;--mt-bg:rgba(233,184,91,.16)}
-.mt-item[href="https://prayer.madar101.com"]{--mt-c:#C6A15B;--mt-t:#F0C9D4;--mt-bg:rgba(112,31,61,.5)}
-.mt-item[href="https://delivery.madar101.com"]{--mt-c:#C8F169;--mt-t:#C8F169;--mt-bg:rgba(21,61,50,.55)}
+.mt-item[href="https://lemonstore2026-maker.github.io/siraj-prayer"]{--mt-c:#C6A15B;--mt-t:#F0C9D4;--mt-bg:rgba(112,31,61,.5)}
+.mt-item[href="https://lemonstore2026-maker.github.io/lemon-delivery/"]{--mt-c:#C8F169;--mt-t:#C8F169;--mt-bg:rgba(21,61,50,.55)}
 
 /* ============================================================
    طلب الانضمام بلونه الكامل 100% — لا شفافية ولا بهتان
@@ -4158,3 +4158,8 @@ html[data-theme="dark"] .hv101-one-right{fill:#F5F2E9}
 .reg-divider::before,.reg-divider::after{content:"";flex:1;height:1px;background:#E3ECEB}
 html[data-theme="dark"] .reg-social .btn-google{background:#102F3A;color:#F5F2E9;border-color:#1E4A58}
 html[data-theme="dark"] .reg-social .btn-facebook{background:#0B222B;color:#7E8B94;border-color:#274b58}
+
+/* مدار التعليم — روابط النظام داخل الميجا منيو (2026-12-28) */
+.stages-mega-sys{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.stages-mega-sys a{padding:7px 14px;border-radius:999px;border:1px solid var(--border,#d8e2e6);font-weight:700;font-size:.86rem;color:inherit;text-decoration:none;background:var(--surface,#fff)}
+.stages-mega-sys a:hover{border-color:#12B8AA;color:#087F83}
