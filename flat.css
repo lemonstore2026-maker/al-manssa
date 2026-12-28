@@ -3961,3 +3961,92 @@ section[id],div[id],article[id]{scroll-margin-top:118px}
 }
 html:not([data-theme="dark"]) .ps-home-head h2{color:#102F3A!important}
 html:not([data-theme="dark"]) .ps-home-head p{color:#33565F!important}
+
+/* هيرو أوت لاين 2026-12-28 (معاينة): رسم خطي للشعار ثم ظهور اللوك أب بحجم متوسط
+   بدل علامة 101 العملاقة — نفس هندسة madar101-v2-master-color.svg */
+.hv3-hero-visual.hl-outline-hero{position:relative!important;inset:auto!important;left:auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;margin:0;align-self:center;opacity:1!important}
+.hl-outline-stage{position:relative;display:block;width:min(480px,100%);aspect-ratio:24/19;margin-inline:auto}
+.hl-outline{position:absolute;inset:0;margin:auto;width:92%;height:auto;overflow:visible;
+  animation:hl-outline-settle .9s ease 2.35s both}
+.hl-draw{fill:none;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:100;stroke-dashoffset:100}
+.hl-draw-teal{stroke:#12B8AA;stroke-width:2.4;animation:hl-draw-line 2.2s cubic-bezier(.6,.05,.3,1) .45s both}
+.hl-draw-gold{stroke:#E8B94F;stroke-width:2.4;animation:hl-draw-line 2s cubic-bezier(.6,.05,.3,1) .25s both}
+.hl-draw-one{stroke:#102F3A;stroke-width:3.4;animation:hl-draw-line 1.5s cubic-bezier(.6,.05,.3,1) both}
+.hl-draw-one-r{animation-delay:.15s}
+html[data-theme="dark"] .hl-draw-one{stroke:#F5F2E9}
+@keyframes hl-draw-line{to{stroke-dashoffset:0}}
+@keyframes hl-outline-settle{to{opacity:.16;transform:scale(.965)}}
+.hl-outline-logo{position:absolute;inset:0;margin:auto;width:min(330px,80%);height:auto;
+  aspect-ratio:auto!important;object-fit:contain;border:0!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;opacity:0;
+  filter:drop-shadow(0 14px 26px rgba(16,47,58,.20));
+  animation:hl-logo-reveal .95s cubic-bezier(.22,.9,.3,1) 1.9s both,hl-logo-float 6.5s ease-in-out 3s infinite}
+html[data-theme="dark"] .hl-outline-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228");
+  filter:drop-shadow(0 14px 28px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(18,184,170,.25))}
+@keyframes hl-logo-reveal{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes hl-logo-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1)}}
+.hl-outline-hero .hv3-chip-a{inset-inline-start:0;bottom:4px}
+.hl-outline-hero .hv3-chip-b{inset-inline-end:0;top:4px}
+@media(max-width:860px){
+  .hv3-hero-in{padding-bottom:2.6rem!important}
+  .hl-outline-stage{width:min(350px,100%);margin-top:.6rem}
+  .hl-outline-logo{width:min(235px,78%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hl-outline,.hl-draw,.hl-outline-logo{animation:none!important}
+  .hl-draw{stroke-dashoffset:0}
+  .hl-outline{opacity:.14}
+  .hl-outline-logo{opacity:1;transform:none}
+}
+/* هيرو أوت لاين: شبكة عمودين (نص + شعار متوسط) بدل عمود واحد فوق العلامة المطلقة */
+.hv3-hero-in{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr)}
+.hl-outline-hero .hv3-hero-chip{display:flex}
+@media(max-width:860px){.hv3-hero-in{grid-template-columns:minmax(0,1fr)}}
+/* هيرو أوت لاين: خصوصية أعلى لحجم الشعار المتوسط والشيبس */
+.hv3-hero-visual.hl-outline-hero .hl-outline-logo{width:min(330px,80%)}
+.hl-outline-hero .hv3-hero-chip{width:fit-content}
+.hl-outline-hero .hv3-chip-a{inset-inline-start:0;inset-inline-end:auto}
+.hl-outline-hero .hv3-chip-b{inset-inline-end:0;inset-inline-start:auto}
+@media(max-width:860px){.hv3-hero-visual.hl-outline-hero .hl-outline-logo{width:min(235px,78%)}}
+
+/* لانشر مكونات المنصة 2026-12-28 (معاينة): أيقونات بعد الهيرو */
+.ln-launcher{max-width:1240px;margin-inline:auto;padding:clamp(2rem,5vw,3.2rem) clamp(1.1rem,4vw,2.5rem) clamp(1.4rem,3vw,2rem)}
+html[data-theme="light"] .ln-launcher{background:#FFFFFF}
+.ln-head{text-align:center;margin-bottom:1.4rem}
+.ln-head h2{margin:0 0 .4rem;font-size:clamp(1.5rem,3vw,2.1rem);font-weight:900;color:#102F3A}
+.ln-head p{margin:0;color:#475E64;font-weight:700}
+html[data-theme="dark"] .ln-head h2{color:#F5F2E9}
+html[data-theme="dark"] .ln-head p{color:#A9C2CA}
+.ln-group{margin:1.5rem 0 .8rem;font-size:.95rem;font-weight:900;letter-spacing:.02em;color:#116E6E;
+  display:flex;align-items:center;gap:.7rem}
+.ln-group::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(18,184,170,.45),transparent)}
+html[data-theme="dark"] .ln-group{color:#E8B94F}
+.ln-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.9rem}
+.ln-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;
+  min-height:118px;padding:1rem .5rem;border-radius:26px;text-align:center;text-decoration:none;
+  background:#FFFFFF;border:1.5px solid #E3E0D2;color:#102F3A;
+  box-shadow:0 6px 18px rgba(16,47,58,.06);
+  transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.ln-tile:hover,.ln-tile:focus-visible{transform:translateY(-5px);border-color:var(--ln);
+  box-shadow:0 16px 32px rgba(16,47,58,.14),0 0 0 3px color-mix(in srgb,var(--ln) 22%,transparent)}
+.ln-ic{display:grid;place-items:center;width:56px;height:56px;border-radius:19px;color:#fff;
+  background:linear-gradient(145deg,var(--ln),color-mix(in srgb,var(--ln) 62%,#102F3A));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 16px color-mix(in srgb,var(--ln) 35%,transparent)}
+.ln-ic .ico{width:28px;height:28px}
+.ln-label{font-weight:900;font-size:.98rem;line-height:1.35}
+.ln-sub{font-size:.74rem;font-weight:700;color:#6B7C80;line-height:1.4}
+html[data-theme="dark"] .ln-tile{background:#102F3A;border-color:#1D4552;color:#F5F2E9;
+  box-shadow:0 6px 18px rgba(0,0,0,.3)}
+html[data-theme="dark"] .ln-sub{color:#A9C2CA}
+@media(max-width:1020px){.ln-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){
+  .ln-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem}
+  .ln-tile{min-height:96px;padding:.7rem .25rem;border-radius:20px;gap:.28rem}
+  .ln-ic{width:46px;height:46px;border-radius:15px}
+  .ln-ic .ico{width:23px;height:23px}
+  .ln-label{font-size:.8rem}
+  .ln-sub{display:none}
+}
+@media(prefers-reduced-motion:reduce){.ln-tile{transition:none}.ln-tile:hover{transform:none}}
