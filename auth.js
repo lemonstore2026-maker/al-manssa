@@ -47,6 +47,311 @@ function bindPassToggles(root) {
     });
   });
 }
+
+/* ===== الاشتراك بجوجل ووسائل التواصل (2026-12-28) =====
+   جوجل عبر Supabase Auth OAuth. فيسبوك معطّل بصدق «قريبًا» حتى
+   يُنشأ تطبيق Meta ويمر بالمراجعة. بعد الرجوع من جوجل: الحساب
+   المعتمد/المربوط يدخل مباشرة، والجديد/غير المكتمل يكمل بياناته
+   ويُحفظ طلب انضمام بانتظار موافقة الإدارة — لا دخول كامل قبلها. */
+const GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>';
+const FACEBOOK_F = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg>';
+function socialButtonsHTML() {
+  return `<div class="social-auth">
+    <button type="button" class="btn-social btn-google" data-google-login>${GOOGLE_G}<span>المتابعة بجوجل</span></button>
+    <button type="button" class="btn-social btn-facebook" disabled aria-disabled="true" title="الاشتراك بفيسبوك قريبًا">${FACEBOOK_F}<span>المتابعة بفيسبوك</span><em>قريبًا</em></button>
+  </div>
+  <div class="auth-divider" aria-hidden="true"><span>أو بالبريد الإلكتروني</span></div>`;
+}
+function bindSocialButtons() {
+  document.querySelectorAll('[data-google-login]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      clearAlert();
+      b.disabled = true;
+      const label = b.querySelector('span');
+      if (label) label.textContent = 'جارٍ التحويل إلى جوجل…';
+      try {
+        const redirectTo = location.origin + '/login?oauth=1' +
+          (NEXT ? '&next=' + encodeURIComponent(NEXT) : '');
+        const { error } = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo, queryParams: { prompt: 'select_account' } },
+        });
+        if (error) throw error;
+      } catch (err) {
+        alertBox('error', 'تعذّر بدء الاشتراك بجوجل — قد لا يكون مفعّلًا بعد من الإدارة، أو تحقق من الاتصال وحاول مرة أخرى.');
+        b.disabled = false;
+        if (label) label.textContent = 'المتابعة بجوجل';
+      }
+    });
+  });
+}
+function isSocialUser(user) {
+  const provider = user && user.app_metadata && user.app_metadata.provider;
+  const providers = (user && user.app_metadata && user.app_metadata.providers) || [];
+  return ['google', 'facebook'].includes(provider) ||
+    providers.some((x) => ['google', 'facebook'].includes(x));
+}
+async function profileState(user) {
+  let profile = null;
+  try {
+    const { data } = await sb.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    profile = data || null;
+  } catch (e) { /* نكمل بما لدينا */ }
+  let linked = false;
+  if (profile && ['admin', 'teacher'].includes(profile.role)) linked = true;
+  if (!linked) {
+    for (const table of ['students', 'teachers', 'parents']) {
+      try {
+        const { data } = await sb.from(table).select('id').eq('profile_id', user.id).maybeSingle();
+        if (data) { linked = true; break; }
+      } catch (e) { /* جدول غير متاح: لا نعتبره ربطًا */ }
+    }
+  }
+  const complete = Boolean(profile && profile.requested_role && profile.phone);
+  return { profile, linked, complete };
+}
+function renderPendingApproval(user, profile) {
+  const name = (profile && profile.full_name) ||
+    (user.user_metadata && (user.user_metadata.full_name || user.user_metadata.name)) || '';
+  $('#auth-card').innerHTML = `
+    <img class="auth-card-logo" src="assets/logo/madar101-v2-lockup.svg?v=madar101-v2-20261228" alt="مدار 101 | MADAR101">
+    <div class="admin-closed">${ICONS.shield}
+      <h1>طلبك بانتظار موافقة الإدارة</h1>
+      <p class="auth-sub">${name ? 'أهلًا ' + esc(name) + '، ' : ''}وصل طلب انضمامك إلى مدار 101 وهو الآن قيد مراجعة الإدارة. ستتمكن من الدخول الكامل بعد اعتماد حسابك وربطه ببياناتك، وسنتواصل معك على رقم الواتساب الذي سجلته.</p>
+      <a class="btn-auth" style="display:block;text-decoration:none;text-align:center" href="/">تصفح مدار 101</a>
+      <p class="auth-foot"><button type="button" class="auth-link" id="pending-signout" style="background:none;border:0;font:inherit;cursor:pointer">تسجيل الخروج</button></p>
+    </div>`;
+  $('#pending-signout').addEventListener('click', async () => {
+    try { await sb.auth.signOut(); } catch (e) {}
+    location.replace('/login');
+  });
+}
+async function loadGroupOptions() {
+  try {
+    const { data, error } = await sb.from('public_registration_group_options')
+      .select('group_id,group_name,grade_label,schedule_text,subject_name,stage_label,teacher_id,teacher_name')
+      .order('group_name');
+    if (error) return null;
+    return data || [];
+  } catch (e) { return null; }
+}
+function renderCompleteProfile(user, profile) {
+  const meta = user.user_metadata || {};
+  const fullName = (profile && profile.full_name) || meta.full_name || meta.name || '';
+  $('#auth-card').innerHTML = `
+    <img class="auth-card-logo" src="assets/logo/madar101-v2-lockup.svg?v=madar101-v2-20261228" alt="مدار 101 | MADAR101">
+    <h1>أكمل بياناتك</h1>
+    <p class="auth-sub">سجلت بجوجل بنجاح${user.email ? ' (' + esc(user.email) + ')' : ''}. أكمل البيانات التالية وسيصل طلبك للإدارة للاعتماد — لا دخول كامل قبل الموافقة.</p>
+    <div class="auth-alert" id="auth-alert" role="alert"></div>
+    <form id="complete-form" novalidate>
+      <div class="field"><label>أنا: <span class="req">*</span></label>
+        <div class="type-grid" role="radiogroup" aria-label="نوع الحساب">
+          ${Object.keys(SIGNUP_META).map((k, i) => `<label class="type-card complete-type${i === 0 ? ' active' : ''}"><input type="radio" name="account_type" value="${k}" ${i === 0 ? 'checked' : ''} style="position:absolute;opacity:0">${ICONS[k]}<br>${SIGNUP_META[k].label}<small>${SIGNUP_META[k].sub}</small></label>`).join('')}
+        </div></div>
+      <div class="field"><label for="c-name">الاسم بالكامل <span class="req">*</span></label>
+        <input id="c-name" name="full_name" required autocomplete="name" value="${esc(fullName)}"></div>
+      <div class="field"><label for="c-phone">رقم الواتساب <span class="req">*</span></label>
+        <input id="c-phone" name="phone" type="tel" required autocomplete="tel" placeholder="01xxxxxxxxx" value="${esc((profile && profile.phone) || '')}"></div>
+      <div data-complete="student">
+        <div class="field"><label for="c-parent">اسم ولي الأمر <span class="req">*</span></label>
+          <input id="c-parent" name="parent_name" autocomplete="off" placeholder="الاسم بالكامل"></div>
+        <div class="form-row">
+          <div class="field"><label for="c-stage">المرحلة <span class="req">*</span></label>
+            <select id="c-stage" name="stage_label"><option value="">— اختر المرحلة —</option>
+            ${STAGES.map((x) => `<option value="${esc(x.label)}">${esc(x.label)}</option>`).join('')}</select></div>
+          <div class="field"><label for="c-grade">الصف الدراسي <span class="req">*</span></label>
+            <select id="c-grade" name="grade_label" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
+        </div>
+        <div class="field"><label for="c-subject">المادة المطلوبة <span class="req">*</span></label>
+          <select id="c-subject" name="subject_name" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
+        <div class="form-row">
+          <div class="field"><label for="c-teacher">المعلم المفضل</label>
+            <select id="c-teacher" name="preferred_teacher" disabled><option value="">لسه مش عارف — حددولي الأنسب</option></select></div>
+          <div class="field"><label for="c-group">المجموعة المفضلة</label>
+            <select id="c-group" name="preferred_group" disabled><option value="">لسه مش عارف — حددولي الأنسب</option></select></div>
+        </div>
+        <p class="hint" id="c-choice-note" role="status">اختر المرحلة والصف والمادة أولًا لعرض المعلمين والمجموعات المتاحة.</p>
+      </div>
+      <div data-complete="teacher" hidden>
+        <div class="field"><label for="c-teacher-subject">المادة التي تدرّسها <span class="req">*</span></label>
+          <select id="c-teacher-subject" name="teacher_subject"><option value="">— اختر مادتك الأساسية —</option>
+          ${ALL_SUBJECTS.map((x) => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select></div>
+      </div>
+      <div data-complete="parent" hidden>
+        <div class="field"><label for="c-child">اسم الطالب / الابن <span class="req">*</span></label>
+          <input id="c-child" name="child_name" placeholder="اسم ابنك المطلوب تسجيله في مدار 101"></div>
+        <div class="form-row">
+          <div class="field"><label for="c-p-stage">المرحلة <span class="req">*</span></label>
+            <select id="c-p-stage" name="parent_stage_label"><option value="">— اختر المرحلة —</option>
+            ${STAGES.map((x) => `<option value="${esc(x.label)}">${esc(x.label)}</option>`).join('')}</select></div>
+          <div class="field"><label for="c-p-grade">الصف الدراسي <span class="req">*</span></label>
+            <select id="c-p-grade" name="parent_grade_label" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
+        </div>
+        <div class="field"><label for="c-p-subject">المادة المطلوبة <span class="req">*</span></label>
+          <select id="c-p-subject" name="parent_subject_name" disabled><option value="">— اختر المرحلة أولًا —</option></select></div>
+      </div>
+      <label class="remember" style="align-items:flex-start;line-height:1.8;margin:.4rem 0 1.1rem">
+        <input type="checkbox" name="consent" required style="margin-top:.35rem">
+        <span>أوافق على استخدام بياناتي ورقم الواتساب للتواصل بشأن التسجيل والمتابعة فقط، كما هو موضح في سياسة الخصوصية.</span></label>
+      <button type="submit" class="btn-auth" id="complete-btn">إرسال طلب الانضمام</button>
+    </form>
+    <p class="auth-foot"><button type="button" class="auth-link" id="complete-signout" style="background:none;border:0;font:inherit;cursor:pointer">تسجيل الخروج</button></p>`;
+  $('#complete-signout').addEventListener('click', async () => {
+    try { await sb.auth.signOut(); } catch (e) {}
+    location.replace('/login');
+  });
+  const form = $('#complete-form');
+  const typeOf = () => form.elements.account_type.value;
+  function syncType() {
+    const t = typeOf();
+    document.querySelectorAll('.complete-type').forEach((c) =>
+      c.classList.toggle('active', c.querySelector('input').value === t));
+    document.querySelectorAll('[data-complete]').forEach((d) => { d.hidden = d.dataset.complete !== t; });
+  }
+  form.querySelectorAll('input[name="account_type"]').forEach((r) =>
+    r.addEventListener('change', syncType));
+  syncType();
+  function bindAcademic(stageId, gradeId, subjectId, onChange) {
+    const stageSel = $(stageId), gradeSel = $(gradeId), subjectSel = $(subjectId);
+    stageSel.addEventListener('change', () => {
+      const stage = STAGES.find((x) => x.label === stageSel.value);
+      gradeSel.disabled = !stage; subjectSel.disabled = !stage;
+      gradeSel.innerHTML = stage ? '<option value="">— اختر الصف الدراسي —</option>' + stage.grades.map((g) => `<option>${esc(g)}</option>`).join('') : '<option value="">— اختر المرحلة أولًا —</option>';
+      subjectSel.innerHTML = stage ? '<option value="">— اختر المادة —</option>' + stage.subjects.map((x) => `<option>${esc(x)}</option>`).join('') : '<option value="">— اختر المرحلة أولًا —</option>';
+      if (onChange) onChange();
+    });
+    if (onChange) { gradeSel.addEventListener('change', onChange); subjectSel.addEventListener('change', onChange); }
+  }
+  let groupOptions = null;
+  function syncChoice() {
+    const teacherSel = $('#c-teacher'), groupSel = $('#c-group'), note = $('#c-choice-note');
+    const unsure = '<option value="">لسه مش عارف — حددولي الأنسب</option>';
+    if (!groupOptions) {
+      teacherSel.innerHTML = unsure; groupSel.innerHTML = unsure;
+      teacherSel.disabled = true; groupSel.disabled = true;
+      note.textContent = 'اختيار المعلم والمجموعة غير متاح حاليًا — سيحدد فريق مدار الأنسب لك.';
+      return;
+    }
+    const stage = $('#c-stage').value, grade = $('#c-grade').value, subject = $('#c-subject').value;
+    if (!stage || !grade || !subject) {
+      teacherSel.innerHTML = unsure; groupSel.innerHTML = unsure;
+      teacherSel.disabled = true; groupSel.disabled = true;
+      note.textContent = 'اختر المرحلة والصف والمادة أولًا لعرض المعلمين والمجموعات المتاحة.';
+      return;
+    }
+    const matches = groupOptions.filter((x) =>
+      x.stage_label === stage && x.grade_label === grade && x.subject_name === subject);
+    const teachers = [];
+    matches.forEach((x) => {
+      if (x.teacher_id && x.teacher_name && !teachers.some((t) => String(t.id) === String(x.teacher_id)))
+        teachers.push({ id: x.teacher_id, name: x.teacher_name });
+    });
+    const prevTeacher = teacherSel.value;
+    teacherSel.innerHTML = unsure + teachers.map((t) =>
+      `<option value="${esc(t.id)}" data-teacher-name="${esc(t.name)}">${esc(t.name)}</option>`).join('');
+    if (teachers.some((t) => String(t.id) === prevTeacher)) teacherSel.value = prevTeacher;
+    teacherSel.disabled = !teachers.length;
+    const groups = matches.filter((x) => !teacherSel.value || String(x.teacher_id || '') === teacherSel.value);
+    groupSel.innerHTML = unsure + groups.map((g) =>
+      `<option value="${esc(g.group_id)}" data-group-name="${esc(g.group_name)}" data-teacher-id="${esc(g.teacher_id || '')}" data-teacher-name="${esc(g.teacher_name || '')}" data-schedule="${esc(g.schedule_text || '')}">${esc(g.group_name)}${g.teacher_name ? ' — ' + esc(g.teacher_name) : ''}${g.schedule_text ? ' · ' + esc(g.schedule_text) : ''}</option>`).join('');
+    groupSel.disabled = !groups.length;
+    note.textContent = matches.length
+      ? 'متاح ' + matches.length + ' مجموعة — اختر المعلم أو المجموعة أو سيبها علينا.'
+      : 'لا توجد مجموعات متاحة لهذا الاختيار بعد — أرسل الطلب وسيحدد فريق مدار الأنسب.';
+  }
+  bindAcademic('#c-stage', '#c-grade', '#c-subject', syncChoice);
+  bindAcademic('#c-p-stage', '#c-p-grade', '#c-p-subject', null);
+  $('#c-teacher').addEventListener('change', syncChoice);
+  $('#c-group').addEventListener('change', () => {
+    const opt = $('#c-group').selectedOptions[0];
+    if (opt && opt.dataset.teacherId) $('#c-teacher').value = opt.dataset.teacherId;
+  });
+  loadGroupOptions().then((rows) => { groupOptions = rows; syncChoice(); });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); clearAlert();
+    const f = e.target, btn = $('#complete-btn'), type = typeOf();
+    const fullName = f.elements.full_name.value.trim();
+    const phone = f.elements.phone.value.trim();
+    if (!fullName || !phone) { alertBox('error', 'أكمل الاسم بالكامل ورقم الواتساب.'); return; }
+    if (!f.elements.consent.checked) { alertBox('error', 'يلزم تأكيد الموافقة على استخدام البيانات للتواصل بشأن التسجيل.'); return; }
+    let payload, requested = { requested_role: type };
+    if (type === 'teacher') {
+      const subject = f.elements.teacher_subject.value;
+      if (!subject) { alertBox('error', 'اختر المادة التي تدرّسها.'); return; }
+      requested.requested_subject = subject;
+      payload = { student_name: fullName, parent_name: null, phone,
+        stage_label: null, grade_label: null, subject_id: null, subject_name: subject,
+        branch_id: null, status: 'new',
+        note: '[طلب تسجيل: معلم] [اشتراك بجوجل: ' + (user.email || '') + ']' };
+    } else if (type === 'parent') {
+      const child = f.elements.child_name.value.trim();
+      const stage = f.elements.parent_stage_label.value;
+      const grade = f.elements.parent_grade_label.value;
+      const subject = f.elements.parent_subject_name.value;
+      if (!child || !stage || !grade || !subject) {
+        alertBox('error', 'أكمل اسم الطالب والمرحلة والصف والمادة.'); return;
+      }
+      Object.assign(requested, { requested_stage: stage, requested_grade: grade, requested_subject: subject });
+      payload = { student_name: child, parent_name: fullName, phone,
+        stage_label: stage, grade_label: grade, subject_id: null, subject_name: subject,
+        branch_id: null, status: 'new',
+        note: '[طلب تسجيل: ولي أمر] [اشتراك بجوجل: ' + (user.email || '') + ']' };
+    } else {
+      const parent = f.elements.parent_name.value.trim();
+      const stage = f.elements.stage_label.value;
+      const grade = f.elements.grade_label.value;
+      const subject = f.elements.subject_name.value;
+      if (!parent || !stage || !grade || !subject) {
+        alertBox('error', 'أكمل اسم ولي الأمر والمرحلة والصف والمادة.'); return;
+      }
+      const gOpt = f.elements.preferred_group.selectedOptions[0];
+      const tOpt = f.elements.preferred_teacher.selectedOptions[0];
+      const teacherId = (gOpt && gOpt.dataset.teacherId) || f.elements.preferred_teacher.value || null;
+      const teacherName = (gOpt && gOpt.dataset.teacherName) || (tOpt && tOpt.dataset.teacherName) || null;
+      const groupId = f.elements.preferred_group.value || null;
+      const groupName = (gOpt && gOpt.dataset.groupName) || null;
+      const schedule = (gOpt && gOpt.dataset.schedule) || null;
+      Object.assign(requested, { requested_stage: stage, requested_grade: grade, requested_subject: subject });
+      payload = { student_name: fullName, parent_name: parent, phone,
+        stage_label: stage, grade_label: grade, subject_id: null, subject_name: subject,
+        branch_id: null, status: 'new',
+        preferred_teacher_id: teacherId, preferred_group_id: groupId,
+        preferred_teacher_name: teacherName, preferred_group_name: groupName,
+        preferred_schedule_text: schedule,
+        note: '[طلب تسجيل: طالب] [المعلم المطلوب: ' + (teacherName || 'لسه مش عارف') +
+          ' | المجموعة المطلوبة: ' + (groupName || 'لسه مش عارف') +
+          (schedule ? ' | المواعيد: ' + schedule : '') + '] [اشتراك بجوجل: ' + (user.email || '') + ']' };
+    }
+    btn.disabled = true; btn.textContent = 'جارٍ إرسال الطلب…';
+    try {
+      const attempt = { ...payload, request_type: type };
+      let { error } = await sb.from('registration_requests').insert(attempt);
+      for (let i = 0; error && i < 8; i++) {
+        const m = /(request_type|preferred_teacher_id|preferred_group_id|preferred_teacher_name|preferred_group_name|preferred_schedule_text)/.exec(error.message || '');
+        if (!m || !(m[1] in attempt)) break;
+        delete attempt[m[1]];
+        ({ error } = await sb.from('registration_requests').insert(attempt));
+      }
+      if (error) throw error;
+      /* حفظ النوع والهاتف على الملف لتراه الإدارة في «الحسابات»
+         (يحتاج supabase/google-oauth.sql) — فشله لا يلغي الطلب */
+      try {
+        await sb.from('profiles').update({ full_name: fullName, phone, ...requested }).eq('id', user.id);
+      } catch (e2) { /* الطلب نفسه محفوظ */ }
+      try {
+        await sb.auth.updateUser({ data: { full_name: fullName, phone, account_type: type,
+          requested_subject: requested.requested_subject || null,
+          requested_stage: requested.requested_stage || null,
+          requested_grade: requested.requested_grade || null } });
+      } catch (e3) { /* اختياري */ }
+      renderPendingApproval(user, { full_name: fullName });
+    } catch (err) {
+      alertBox('error', 'تعذّر إرسال طلب الانضمام — تحقق من الاتصال وحاول مرة أخرى.');
+      btn.disabled = false; btn.textContent = 'إرسال طلب الانضمام';
+    }
+  });
+}
+
 async function destinationFor(user) {
   let role = 'student';
   try {
@@ -84,6 +389,7 @@ function renderLogin() {
       <a href="/signup">إنشاء حساب</a>
     </nav>
     <div class="auth-alert" id="auth-alert" role="alert"></div>
+    ${socialButtonsHTML()}
     <form id="login-form" novalidate>
       <div class="field"><label for="f-identifier">البريد الإلكتروني أو اسم المستخدم <span class="req">*</span></label>
         <input id="f-identifier" name="identifier" required autocomplete="username" dir="ltr" style="text-align:left" placeholder="name@example.com"></div>
@@ -96,7 +402,7 @@ function renderLogin() {
     </form>
     <p class="auth-foot">جديد في مَدار؟ <a class="auth-link" href="/signup">أنشئ حسابك</a><br>
     <a class="auth-link" href="/">العودة إلى منصة مَدار</a></p>`;
-  bindPassToggles();
+  bindPassToggles(); bindSocialButtons();
   if (reason === 'expired') alertBox('info', 'انتهت جلستك لأسباب أمنية — سجّل دخولك مرة أخرى للمتابعة.');
   if (reason === 'unauthorized') alertBox('error', 'هذه المنطقة للمخولين فقط — سجّل دخولك بحساب له الصلاحية المناسبة.');
   if (params.get('error')) alertBox('error', params.get('error'));
@@ -234,6 +540,7 @@ function renderSignup() {
       ${Object.keys(SIGNUP_META).map((k) => `<a class="type-card${k === active ? ' active' : ''}" href="/signup?type=${k}">${ICONS[k]}<br>${SIGNUP_META[k].label}<small>${SIGNUP_META[k].sub}</small></a>`).join('')}
     </div>
     <div class="auth-alert" id="auth-alert" role="alert"></div>
+    ${socialButtonsHTML()}
     <form id="signup-form" novalidate>
       ${typeFields}
       <div class="field"><label for="f-name">الاسم بالكامل <span class="req">*</span></label>
@@ -253,7 +560,7 @@ function renderSignup() {
     </form>
     <p class="auth-foot">لديك حساب؟ <a class="auth-link" href="/login">تسجيل الدخول</a><br>
     <a class="auth-link" href="/">العودة إلى منصة مَدار</a></p>`;
-  bindPassToggles();
+  bindPassToggles(); bindSocialButtons();
   if (active === 'student') {
     const stageSel = $('#f-stage'), gradeSel = $('#f-grade'), subjectSel = $('#f-subject');
     stageSel.addEventListener('change', () => {
@@ -325,7 +632,23 @@ function renderSignup() {
   /* مسجل أصلًا؟ حوّله للوحته مباشرة بدل عرض نموذج الدخول */
   try {
     const { data } = await sb.auth.getSession();
-    if (data.session && data.session.user && pageMode === 'login') { await goAfterAuth(data.session.user); return; }
+    if (data.session && data.session.user) {
+      const user = data.session.user;
+      /* رجوع من جوجل/فيسبوك: المعتمد يدخل، والجديد يكمل بياناته
+         ويبقى طلبه بانتظار موافقة الإدارة */
+      if (params.get('oauth') === '1' || isSocialUser(user)) {
+        const st = await profileState(user);
+        if (st.linked) { await goAfterAuth(user); return; }
+        if (st.complete) { renderPendingApproval(user, st.profile); return; }
+        renderCompleteProfile(user, st.profile); return;
+      }
+      if (pageMode === 'login') { await goAfterAuth(user); return; }
+    }
   } catch (e) { /* نعرض النموذج */ }
+  if (params.get('error_description')) {
+    if (pageMode === 'signup') renderSignup(); else renderLogin();
+    alertBox('error', 'تعذّر إتمام الاشتراك بجوجل — حاول مرة أخرى أو سجّل بالبريد الإلكتروني.');
+    return;
+  }
   if (pageMode === 'signup') renderSignup(); else renderLogin();
 })();

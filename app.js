@@ -1429,6 +1429,11 @@ async function renderPublic(opts) {
       <div class="card" id="register">
         <h2>${icon('roles/student', 'ico-head')}طلب تسجيل جديد</h2>
         <p class="muted">طلب تسجيل عام في مَدار — اختر نوعك أولًا، وسيتواصل معك فريق مَدار لتأكيد التسجيل والخطوة التالية.</p>
+        <div class="reg-social">
+          <button type="button" class="btn-social btn-google" data-google-login><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg><span>المتابعة بجوجل</span></button>
+          <button type="button" class="btn-social btn-facebook" disabled aria-disabled="true" title="الاشتراك بفيسبوك قريبًا"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#1877F2" d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.4v7A10 10 0 0 0 22 12z"/></svg><span>المتابعة بفيسبوك</span><em>قريبًا</em></button>
+        </div>
+        <div class="reg-divider" aria-hidden="true"><span>أو املأ طلب التسجيل يدويًا</span></div>
         <form id="registration-form" data-reg-type="student">
           <div class="field"><label>أنا: <span class="req">*</span></label>
             <select name="request_type" id="reg-type" required>
@@ -1886,6 +1891,24 @@ async function renderPublic(opts) {
   }));
   $('#brand-home').addEventListener('click', (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   $('#registration-form').addEventListener('submit', submitRegistration);
+  $$('[data-google-login]').forEach((b) => b.addEventListener('click', async () => {
+    if (!sb) { toastErr('الاشتراك بجوجل غير متاح حاليًا — املأ طلب التسجيل يدويًا.'); return; }
+    b.disabled = true;
+    const label = b.querySelector('span');
+    if (label) label.textContent = 'جارٍ التحويل إلى جوجل…';
+    try {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: location.origin + '/login?oauth=1',
+          queryParams: { prompt: 'select_account' } },
+      });
+      if (error) throw error;
+    } catch (err) {
+      toastErr('تعذّر بدء الاشتراك بجوجل — قد لا يكون مفعّلًا بعد من الإدارة، أو املأ طلب التسجيل يدويًا.', err);
+      b.disabled = false;
+      if (label) label.textContent = 'المتابعة بجوجل';
+    }
+  }));
   setupRegType();
   setupRegAcademic();
 

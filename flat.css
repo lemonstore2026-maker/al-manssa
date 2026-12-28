@@ -4144,3 +4144,17 @@ html[data-theme="dark"] .hv101-one-right{fill:#F5F2E9}
   .hv101-digit{stroke-dashoffset:0}
   .hv101-one-left,.hv101-one-right{fill-opacity:1}
 }
+/* الاشتراك بجوجل في بطاقة طلب التسجيل — هوية V2 */
+.reg-social{display:grid;gap:.6rem;margin:.4rem 0 .2rem}
+.reg-social .btn-social{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;font:inherit;font-weight:900;font-size:1rem;padding:.85rem 1rem;border-radius:14px;cursor:pointer}
+.reg-social .btn-social svg{width:22px;height:22px;flex:0 0 auto}
+.reg-social .btn-google{background:#fff;color:#102F3A;border:1.5px solid #D8E4E2;box-shadow:0 8px 20px rgba(16,47,58,.08)}
+.reg-social .btn-google:hover{border-color:#12B8AA}
+.reg-social .btn-google:disabled{opacity:.65;cursor:wait}
+.reg-social .btn-facebook{background:#F5F2E9;color:#8A94A0;border:1.5px dashed #D8D2C4;cursor:not-allowed}
+.reg-social .btn-facebook svg{opacity:.55;filter:grayscale(.4)}
+.reg-social .btn-facebook em{font-style:normal;font-size:.78rem;font-weight:900;color:#8a6d1f;background:#F3E3B3;border-radius:999px;padding:.12rem .55rem}
+.reg-divider{display:flex;align-items:center;gap:.8rem;color:#52616D;font-weight:800;font-size:.88rem;margin:.6rem 0 1rem}
+.reg-divider::before,.reg-divider::after{content:"";flex:1;height:1px;background:#E3ECEB}
+html[data-theme="dark"] .reg-social .btn-google{background:#102F3A;color:#F5F2E9;border-color:#1E4A58}
+html[data-theme="dark"] .reg-social .btn-facebook{background:#0B222B;color:#7E8B94;border-color:#274b58}
