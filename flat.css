@@ -4092,3 +4092,55 @@ html[data-theme="dark"] .eco-visual-lemon{background:linear-gradient(145deg,#1A2
   .hv3-hero-stats b{font-size:1.55rem}
   .hv3-hero-stats span{font-size:.76rem;line-height:1.45}
 }
+
+/* هيرو 101 البطل — مربط الفرس (2026-12-28، معاينة محلية) */
+.hv3-hero-in{grid-template-columns:minmax(0,1fr)!important;max-width:1120px!important;padding-block:clamp(1.4rem,3.5vw,2.6rem) clamp(2rem,4vw,3rem)!important}
+.hv101-copy{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:980px;margin-inline:auto;width:100%}
+.hv101-copy .hv3-kicker{margin-inline:auto}
+.hv101-stage{position:relative;margin:.4rem auto 0;width:min(940px,100%);line-height:0}
+.hv101-svg{width:100%;height:auto;display:block;overflow:visible}
+.hv101-orbit{fill:none;stroke-width:2.2;opacity:.22;stroke-dasharray:14 18;transform-origin:500px 215px}
+.hv101-orbit-a{stroke:#12B8AA;animation:hv101-dash-flow 22s linear infinite}
+.hv101-orbit-b{stroke:#E8B94F;stroke-dasharray:3 22;animation:hv101-dash-flow-rev 30s linear infinite}
+.hv101-orbit-front{fill:none;stroke:#E8B94F;stroke-width:3;stroke-linecap:round;opacity:.24;stroke-dasharray:10 16;animation:hv101-dash-flow 9s linear infinite}
+.hv101-worlds circle{animation:hv101-dot-pulse 4.5s ease-in-out infinite}
+.hv101-worlds circle{stroke:#FFFFFF;stroke-width:3}
+html[data-theme="dark"] .hv101-worlds circle{stroke:#071419}
+.hv101-portal{fill:url(#hv101-portal);animation:hv101-portal-pulse 6s ease-in-out infinite;transform-origin:500px 215px}
+.hv101-digit{stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.hv101-one-left{fill:url(#hv101-one-l);stroke:#12B8AA;stroke-width:3;fill-opacity:0;animation:hv101-draw 1.7s cubic-bezier(.6,.05,.3,1) .15s both,hv101-fill .9s ease 1.25s both}
+.hv101-one-right{fill:url(#hv101-one-r);stroke:#E8B94F;stroke-width:3;fill-opacity:0;animation:hv101-draw 1.7s cubic-bezier(.6,.05,.3,1) .45s both,hv101-fill .9s ease 1.55s both}
+.hv101-zero-ring{fill:none;stroke:url(#hv101-zero);stroke-width:56;animation:hv101-draw 2.1s cubic-bezier(.6,.05,.3,1) .3s both;filter:drop-shadow(0 18px 30px rgba(18,184,170,.22))}
+.hv101-zero-inner{fill:none;stroke:#EF777D;stroke-width:3;stroke-dasharray:4 14;opacity:.75;transform-origin:500px 215px;animation:hv101-zero-spin 26s linear infinite}
+html[data-theme="dark"] .hv101-one-left{fill:#F5F2E9}
+html[data-theme="dark"] .hv101-one-right{fill:#F5F2E9}
+.hv101-copy h1{margin:.2rem 0 .35rem;font-size:clamp(2.1rem,5.2vw,3.9rem);line-height:1.25}
+.hv101-copy .hv3-tagline{margin:.1rem 0 .8rem}
+.hv101-copy .hv3-lead{max-width:760px;margin-inline:auto}
+.hv101-copy .hv3-sub{margin-inline:auto}
+.hv101-copy .hv3-actions{justify-content:center}
+.hv101-copy .hv3-hero-stats{justify-content:center;width:100%}
+.hv101-stage .hv3-hero-chip{line-height:1.35}
+.hv101-stage .hv3-chip-a{inset-inline-start:0;inset-inline-end:auto;bottom:2%}
+.hv101-stage .hv3-chip-b{inset-inline-end:0;inset-inline-start:auto;top:2%}
+@keyframes hv101-draw{to{stroke-dashoffset:0}}
+@keyframes hv101-fill{to{fill-opacity:1}}
+@keyframes hv101-orbit-spin{to{transform:rotate(360deg)}}
+@keyframes hv101-orbit-spin-rev{to{transform:rotate(-360deg)}}
+@keyframes hv101-worlds-orbit{to{transform:rotate(360deg)}}
+@keyframes hv101-zero-spin{to{transform:rotate(360deg)}}
+@keyframes hv101-dash-flow{to{stroke-dashoffset:-320}}
+@keyframes hv101-dash-flow-rev{to{stroke-dashoffset:320}}
+@keyframes hv101-dot-pulse{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes hv101-portal-pulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+@media(max-width:640px){
+  .hv101-stage{width:100%}
+  .hv101-stage .hv3-hero-chip{display:none}
+  .hv101-copy h1{font-size:clamp(1.9rem,9vw,2.5rem)}
+  .hv101-copy .hv3-hero-stats{padding-inline-start:4.6rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .hv101-orbit,.hv101-orbit-front,.hv101-worlds,.hv101-portal,.hv101-zero-inner,.hv101-digit{animation:none!important}
+  .hv101-digit{stroke-dashoffset:0}
+  .hv101-one-left,.hv101-one-right{fill-opacity:1}
+}
