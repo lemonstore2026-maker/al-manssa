@@ -3752,3 +3752,158 @@ html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizo
 html[data-theme="dark"] .brand-logo-official,html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
 .boot{background:radial-gradient(120% 90% at 50% 38%,#102F3A 0%,#0A1218 68%)}
 .boot-sub{color:#D4AF37}
+
+/* ============================================================
+   هوية MADAR101 V2 — One Orbit. Endless Possibilities. (2026-12-28)
+   Deep Space #102F3A · Orbit Teal #12B8AA · Solar Gold #E8B94F
+   Soft Ivory #F5F2E9 · Coral #EF777D (تنبيه/شارات فقط)
+   Phase 1: توكنز + تيكر/هيدر/هيرو/عوالم/فوتر/تحميل
+   ============================================================ */
+:root{
+  --m101-deep:#102F3A; --m101-deep-700:#0B2129; --m101-deep-900:#071419;
+  --m101-teal:#12B8AA; --m101-teal-action:#116E6E; --m101-gold:#E8B94F;
+  --m101-ivory:#F5F2E9; --m101-coral:#EF777D;
+  --flat-navy:#102F3A; --flat-bg:#F5F2E9; --flat-text:#102F3A;
+  --flat-primary:#116E6E; --flat-primary-dark:#0B2129; --flat-gold:#E8B94F;
+  --flat-secondary:#475E64; --flat-line:#D0D3CD; --flat-line-strong:#A3ACAA;
+  --flat-radius:20px; --flat-radius-lg:20px;
+  --deep:#116E6E; --navy:#102F3A; --navy-2:#0B2129; --navy-3:#071419;
+  --charcoal:#102F3A; --cream:#F5F2E9; --muted-gold:#9A8747; --gold:#E8B94F;
+  --coral:#EF777D; --danger:#9F5D65; --warn:#9A8747;
+  --md-navy:#102F3A; --md-deep:#116E6E; --md-teal:#116E6E; --md-turq:#12B8AA;
+  --md-gold:#E8B94F; --md-coral:#EF777D; --md-bg:#F5F2E9; --md-line:#D0D3CD;
+  --md-grad:linear-gradient(135deg,#102F3A 0%,#116E6E 60%,#12B8AA 130%);
+  --md-grad-dark:linear-gradient(135deg,#071419 0%,#102F3A 100%);
+  --hm-navy:#102F3A; --hm-deep:#116E6E; --hm-teal:#116E6E; --hm-turq:#12B8AA;
+  --hm-gold:#E8B94F; --hm-coral:#EF777D; --hm-coral-dark:#9F5D65;
+  --hm-warm:#F5F2E9; --hm-ink:#102F3A; --hm-sec:#475E64; --hm-line:#D0D3CD;
+  --hm-grad:linear-gradient(135deg,#102F3A 0%,#116E6E 60%,#12B8AA 130%);
+  --hm-grad-dark:linear-gradient(135deg,#071419 0%,#102F3A 100%);
+  --hv3-gold:#E8B94F; --hv3-teal:#116E6E; --hv3-petrol:#0B2129;
+}
+html[data-theme="dark"]{--flat-bg:#071419;--flat-text:#F5F2E9;--flat-navy:#F5F2E9}
+/* أزرار: شكل واحد كبسولة + حركة واحدة */
+.btn,.ps-btn,button.btn{border-radius:999px!important}
+.btn-gold{background:#E8B94F!important;border-color:#E8B94F!important;color:#102F3A!important}
+.btn-gold:hover{background:#EBC671!important;border-color:#EBC671!important;color:#102F3A!important}
+.gold-rule{background:linear-gradient(90deg,#12B8AA,#E8B94F)!important}
+/* التيكر: Deep ثابت بلا إغلاق */
+.madar-ticker{background:#102F3A!important;border-block:1px solid rgba(232,185,79,.45)}
+.mt-label{color:#102F3A;background:linear-gradient(180deg,#EBC671,#E8B94F)}
+.mt-item{color:#F5F2E9}.mt-item span{color:rgba(245,242,233,.75)}
+.mt-item:hover b,.mt-item:focus-visible b{color:#E8B94F}
+.mt-dot{background:#12B8AA;box-shadow:0 0 8px rgba(18,184,170,.8)}
+/* الهيدر */
+.home-header{background:rgba(245,242,233,.94)!important;border-bottom:1px solid #D0D3CD}
+.home-header.is-stuck{background:rgba(245,242,233,.98)!important}
+.brand-lockup-v2{height:46px!important;width:auto;object-fit:contain}
+@media(max-width:640px){.brand-lockup-v2{height:36px!important}}
+html[data-theme="dark"] .brand-lockup-v2{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] .home-header,html[data-theme="dark"] .home-top{background:#0B2129!important;border-bottom-color:#102F3A}
+.home-header .home-register-btn,.home-header a.home-register-btn,.hm-join,
+html[data-theme="dark"] .home-header .home-register-btn,html[data-theme="dark"] .hm-join{
+  background:#116E6E!important;color:#fff!important;border:1px solid #116E6E!important}
+.home-header .home-register-btn:hover,.hm-join:hover{background:#0B2129!important;border-color:#E8B94F!important;color:#F5F2E9!important}
+.home-header .home-nav>a.nav-link::after{background:linear-gradient(90deg,#12B8AA,#E8B94F)}
+/* الهيرو: بانل Deep والماستر 101 بطل */
+.hv3-hero{background:radial-gradient(110% 130% at 82% 0%,#173F4D 0%,#102F3A 46%,#071419 100%)!important;color:#F5F2E9}
+.hv3-hero h1{color:#F5F2E9}.hv3-hl{color:#E8B94F}
+.hv3-lead{color:#CCCFCA}.hv3-sub{color:#76D2C6}
+.hv3-kicker{color:#E8B94F}
+.hv3-tagline{font-family:"Exo 2","Inter",sans-serif;font-weight:600;letter-spacing:.04em;color:#E8B94F;margin:.35rem 0 0;text-align:start}
+.hv3-btn-gold{background:#116E6E!important;border-color:#116E6E!important;color:#fff!important}
+.hv3-btn-gold:hover{background:#12B8AA!important;border-color:#12B8AA!important;color:#071419!important}
+.hv3-btn-ghost{background:transparent!important;border:1.5px solid #E8B94F!important;color:#F5F2E9!important}
+.hv3-btn-ghost:hover{background:rgba(232,185,79,.14)!important;border-color:#E8B94F!important;color:#fff!important}
+.hl-logo-hero img{filter:drop-shadow(0 18px 34px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(18,184,170,.35))}
+.hl-logo-ring{border-color:rgba(232,185,79,.3)}
+.hl-logo-ring-b{border-color:rgba(18,184,170,.28)}
+.hl-logo-ring::after{background:#E8B94F;box-shadow:0 0 14px 4px rgba(232,185,79,.5)}
+.hl-logo-ring-b::after{background:#12B8AA;box-shadow:0 0 14px 4px rgba(18,184,170,.5)}
+.hl-logo-spark i{background:#E8B94F}
+.hl-logo-only .hl-logo-hero{width:min(58%,340px)}
+@media(max-width:760px){.hl-logo-only .hl-logo-hero{width:150px}}
+/* العوالم */
+.eco-card{border-radius:20px;border-color:#D0D3CD}
+.eco-education{border-top:4px solid #12B8AA}
+.eco-knowledge{border-top:4px solid #E8B94F}
+html[data-theme="dark"] .eco-card{background:#102F3A;border-color:#0B2129}
+html[data-theme="dark"] .eco-core{background:#102F3A;border-color:#116E6E}
+html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
+/* CTA + فوتر */
+.home-cta{background:#102F3A!important;color:#F5F2E9}
+.cta-btn{background:#116E6E!important;border-color:#116E6E!important;color:#fff!important}
+.cta-btn:hover{background:#12B8AA!important;border-color:#12B8AA!important;color:#071419!important}
+.home-footer{background:#102F3A!important;color:#CCCFCA;border-top:3px solid #E8B94F}
+.footer-logo{width:230px}
+.footer-tagline{font-family:"Exo 2","Inter",sans-serif;color:#E8B94F;font-weight:600;text-align:start}
+.home-footer a:hover{color:#E8B94F}
+@media(max-width:640px){.footer-logo{width:190px}}
+/* التحميل */
+.boot{background:radial-gradient(120% 90% at 50% 38%,#102F3A 0%,#071419 68%)}
+.boot-logo{width:min(280px,72vw)}
+.boot-sub{color:#E8B94F;font-family:"Exo 2","Inter",sans-serif;font-weight:600}
+/* V2 QA fix: هيرو 101 واضح تمامًا */
+.hl-logo-hero,.hl-logo-hero img{opacity:1!important}
+.hl-logo-hero img{filter:brightness(1.18) drop-shadow(0 18px 34px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(18,184,170,.4))}
+@media(max-width:760px){.hv3-hero-visual{min-height:230px}.hl-logo-only .hl-logo-hero{width:200px;left:50%;bottom:8px}}
+@media(max-width:760px){
+  .hv3-hero-visual{height:250px;min-height:250px;margin-top:1.2rem}
+  .hl-logo-only .hl-logo-hero{width:210px;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}
+}
+@media(max-width:760px){.hl-logo-only .hl-logo-hero{width:190px;top:82%}}
+@media(max-width:760px){
+  .hv3-hero-visual{height:auto;min-height:0}
+  .hl-logo-only .hl-logo-hero{width:190px;top:auto;bottom:18px}
+}
+@media(max-width:760px){.hv3-hero-in{padding-bottom:190px}}
+.hv3-hero-visual.hl-scene{opacity:1!important}
+.hl-logo-hero{z-index:5}
+.hl-logo-hero img{opacity:1!important}
+.hv3-hero-visual::after{display:none!important}
+
+/* قاعدة محمود 2026-12-28: فاتح = خلفيات بيضاء، داكن = غامقة، تلقائي = فاتح */
+html[data-theme="light"] body{background:#FFFFFF!important}
+html[data-theme="light"] .home-header{background:#FFFFFF!important}
+html[data-theme="light"] .home-header.is-stuck{background:#FFFFFF!important}
+html[data-theme="light"] .hv3-hero{background:radial-gradient(110% 130% at 82% 0%,#FFFFFF 0%,#F5F2E9 58%,#EDE8DA 100%)!important;color:#102F3A}
+html[data-theme="light"] .hv3-hero h1{color:#102F3A}
+html[data-theme="light"] .hv3-hl{color:#116E6E}
+html[data-theme="light"] .hv3-lead{color:#475E64}
+html[data-theme="light"] .hv3-sub{color:#116E6E}
+html[data-theme="light"] .hv3-kicker{color:#8A6D1F;border-color:rgba(138,109,31,.45)}
+html[data-theme="light"] .hv3-tagline{color:#8A6D1F}
+html[data-theme="light"] .hv3-btn-ghost{background:#fff!important;border:1.5px solid #E8B94F!important;color:#102F3A!important}
+html[data-theme="light"] .hv3-btn-ghost:hover{background:#F5F2E9!important;color:#102F3A!important}
+html[data-theme="light"] .hv3-auth{color:#475E64}
+html[data-theme="light"] .hv3-auth a{color:#116E6E}
+html[data-theme="light"] .hv3-hero-stats b{color:#102F3A}
+html[data-theme="light"] .hv3-hero-stats span{color:#475E64}
+html[data-theme="light"] .hl-logo-hero img{content:url("assets/logo/madar101-v2-master-color.svg?v=madar101-v2-20261228");filter:drop-shadow(0 16px 30px rgba(16,47,58,.22)) drop-shadow(0 0 18px rgba(18,184,170,.25))}
+html[data-theme="light"] .hl-logo-ring{border-color:rgba(232,185,79,.45)}
+html[data-theme="light"] .hl-logo-ring-b{border-color:rgba(18,184,170,.4)}
+html[data-theme="light"] .home-ecosystem,html[data-theme="light"] .home-stages,
+html[data-theme="light"] .home-knowledge,html[data-theme="light"] .ps-home,
+html[data-theme="light"] .home-benefits{background:#FFFFFF!important}
+html[data-theme="light"] #branches,html[data-theme="light"] .home-features{background:#F5F2E9!important}
+html[data-theme="light"] .eco-card,html[data-theme="light"] .stage-card,
+html[data-theme="light"] .subject-btn.subject-card{background:#FFFFFF!important}
+html[data-theme="dark"] body{background:#071419!important}
+html[data-theme="dark"] .hv3-hero{background:radial-gradient(110% 130% at 82% 0%,#173F4D 0%,#102F3A 46%,#071419 100%)!important;color:#F5F2E9}
+html[data-theme="dark"] .hv3-hero h1{color:#F5F2E9}
+html[data-theme="dark"] .hv3-hl{color:#E8B94F}
+html[data-theme="dark"] .hv3-lead{color:#CCCFCA}
+html[data-theme="dark"] .hv3-tagline{color:#E8B94F}
+
+/* إصلاح فاتح: إلغاء طبقات التعتيم القديمة فوق الهيرو */
+html[data-theme="light"] .hv3-hero::before,
+html[data-theme="light"] .hv3-hero::after{display:none!important}
+html[data-theme="light"] .hv3-hero h1,html[data-theme="light"] .hv3-lead,
+html[data-theme="light"] .hv3-sub,html[data-theme="light"] .hv3-auth,
+html[data-theme="light"] .hv3-hero-stats b{text-shadow:none!important}
+html[data-theme="light"] .hv3-kicker{background:#FFFFFF!important}
+html[data-theme="light"] .hv3-hero-stats{border-top-color:#D0D3CD}
+html[data-theme="light"] .hv3-orb{opacity:.35}
+.home-footer .footer-tagline{color:#E8B94F!important}
+html[data-theme="dark"] .brand-logo-official,html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}

@@ -1,9 +1,9 @@
 /* مَدار — Service Worker آمن: شبكة أولًا حتى لا تُحبس نسخة قديمة أبدًا */
-const VERSION = 'al-manssa-v100';
+const VERSION = 'al-manssa-v101';
 const STATIC_CACHE = VERSION + '-static';
 const PAGE_CACHE = VERSION + '-pages';
 const OFFLINE_URL = '/offline.html';
-const PRECACHE = [OFFLINE_URL, '/assets/icons/icon-101-192.png?v=madar101-20261228', '/assets/icons/icon-101-512.png?v=madar101-20261228', '/manifest.webmanifest'];
+const PRECACHE = [OFFLINE_URL, '/assets/icons/icon-v2-192.png?v=madar101-v2-20261228', '/assets/icons/icon-v2-512.png?v=madar101-v2-20261228', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
