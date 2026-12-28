@@ -3905,5 +3905,45 @@ html[data-theme="light"] .hv3-kicker{background:#FFFFFF!important}
 html[data-theme="light"] .hv3-hero-stats{border-top-color:#D0D3CD}
 html[data-theme="light"] .hv3-orb{opacity:.35}
 .home-footer .footer-tagline{color:#E8B94F!important}
-html[data-theme="dark"] .brand-logo-official,html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
 html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+/* إصلاح هيدر داكن 2026-12-28: اللوك أب المعكوس كامل بدون قص */
+html[data-theme="dark"] .brand-lockup-v2{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228");height:46px!important;width:auto!important;max-width:none!important;object-fit:contain}
+@media(max-width:640px){html[data-theme="dark"] .brand-lockup-v2{height:36px!important}}
+
+/* الأنماط المدارية — دليل الهوية V2 (2026-12-28): أنيميشن CSS خفيف */
+@keyframes pat-spin{to{transform:rotate(360deg)}}
+@keyframes pat-spin-rev{to{transform:rotate(-360deg)}}
+@keyframes pat-dot-pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+@keyframes pat-101-drift{to{transform:translateX(50%)}}
+/* 1) حلقات مدارية حول الماستر في الهيرو */
+.pat-rings{position:absolute;top:50%;inset-inline-end:-6%;width:min(760px,92vw);height:auto;transform:translateY(-50%);pointer-events:none;opacity:.16;animation:pat-spin 40s linear infinite}
+html[data-theme="dark"] .pat-rings{opacity:.45}
+@media(max-width:760px){.pat-rings{inset-inline-end:-38%;opacity:.12}html[data-theme="dark"] .pat-rings{opacity:.32}}
+/* 2) نقاط كوكبية على حافة قسم العوالم */
+.home-ecosystem{position:relative}
+.home-ecosystem::before,.home-ecosystem::after{content:"";position:absolute;top:0;bottom:0;width:150px;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle,#12B8AA 2.2px,transparent 2.8px),radial-gradient(circle,#E8B94F 2.2px,transparent 2.8px);
+  background-size:34px 34px,34px 34px;background-position:0 0,17px 17px;
+  -webkit-mask-image:linear-gradient(90deg,#000,transparent);mask-image:linear-gradient(90deg,#000,transparent);
+  opacity:.28;animation:pat-dot-pulse 6s ease-in-out infinite}
+.home-ecosystem::before{inset-inline-start:0}
+.home-ecosystem::after{inset-inline-end:0;transform:scaleX(-1);animation-delay:3s}
+html[data-theme="dark"] .home-ecosystem::before,html[data-theme="dark"] .home-ecosystem::after{opacity:.4}
+.home-ecosystem>*{position:relative;z-index:1}
+/* 3) أقواس متداخلة في شريط الإغلاق CTA */
+.home-cta{position:relative;overflow:hidden}
+.home-cta::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(circle at 50% 120%,transparent 58px,#12B8AA 59px,#12B8AA 61px,transparent 62px),radial-gradient(circle at 50% -20%,transparent 58px,#E8B94F 59px,#E8B94F 61px,transparent 62px);
+  background-size:150px 150px,150px 150px;background-position:0 0,75px 0;transition:opacity .6s ease,transform .8s ease}
+.home-cta:hover::before{opacity:.34;transform:translateX(-24px)}
+.home-cta-inner{position:relative;z-index:1}
+/* 4) نمط 101 المتكرر — شريط أعلى الفوتر */
+.pat-101{overflow:hidden;height:38px;display:flex;align-items:center;border-bottom:1px solid rgba(18,184,170,.18);pointer-events:none}
+.pat-101-track{display:flex;gap:44px;white-space:nowrap;direction:ltr;animation:pat-101-drift 46s linear infinite;will-change:transform}
+.pat-101-track span{font-family:"Exo 2","Inter",sans-serif;font-weight:800;font-size:19px;letter-spacing:3px;color:#12B8AA;opacity:.34}
+.pat-101-track span:nth-child(even){color:#E8B94F}
+@media(prefers-reduced-motion:reduce){
+  .pat-rings,.home-ecosystem::before,.home-ecosystem::after,.pat-101-track{animation:none!important}
+  .home-cta::before{transition:none}
+}

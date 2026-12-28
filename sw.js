@@ -1,5 +1,5 @@
 /* مَدار — Service Worker آمن: شبكة أولًا حتى لا تُحبس نسخة قديمة أبدًا */
-const VERSION = 'al-manssa-v101';
+const VERSION = 'al-manssa-v102';
 const STATIC_CACHE = VERSION + '-static';
 const PAGE_CACHE = VERSION + '-pages';
 const OFFLINE_URL = '/offline.html';
@@ -44,7 +44,7 @@ async function staleWhileRevalidate(request) {
   const cache = await caches.open(STATIC_CACHE);
   const cached = await cache.match(request);
   const network = fetch(request).then((fresh) => {
-    if (fresh && fresh.ok) cache.put(request, fresh.clone());
+    if (fresh && fresh.status === 200) cache.put(request, fresh.clone());
     return fresh;
   }).catch(() => cached);
   return cached || network;
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   /* بقية الصور والخطوط المحلية: كاش سريع مع تحديث في الخلفية */
-  if (/\.(?:png|jpe?g|svg|webp|ico|woff2?)$/.test(url.pathname)) {
+  if (/\.(?:png|jpe?g|svg|webp|ico|woff2?|mp4)$/.test(url.pathname)) {
     event.respondWith(staleWhileRevalidate(request));
   }
 });

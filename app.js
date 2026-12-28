@@ -965,7 +965,7 @@ async function renderPublic(opts) {
   </div>
   <div class="home-top">
   <section class="hv3-hero" id="madar-home" aria-labelledby="home-hero-title">
-    <div class="hv3-hero-bg" aria-hidden="true"><span class="hv3-orb hv3-orb-a"></span><span class="hv3-orb hv3-orb-b"></span><span class="hv3-grid"></span></div>
+    <div class="hv3-hero-bg" aria-hidden="true"><span class="hv3-orb hv3-orb-a"></span><span class="hv3-orb hv3-orb-b"></span><span class="hv3-grid"></span><svg class="pat-rings" viewBox="0 0 600 600" fill="none" aria-hidden="true"><circle cx="300" cy="300" r="120" stroke="#12B8AA" stroke-width="2" stroke-dasharray="300 90 160 204"/><circle cx="300" cy="300" r="175" stroke="#E8B94F" stroke-width="2" stroke-dasharray="420 140 240 300"/><circle cx="300" cy="300" r="232" stroke="#12B8AA" stroke-width="1.6" stroke-dasharray="200 120 520 618"/><circle cx="300" cy="300" r="282" stroke="#E8B94F" stroke-width="1.4" stroke-dasharray="640 220 320 592"/></svg></div>
     <div class="hv3-hero-in">
       <div class="hv3-hero-copy">
         <span class="hv3-kicker" dir="ltr">MADAR <i>|</i> EDUCATIONAL ECOSYSTEM</span>
@@ -1645,6 +1645,7 @@ async function renderPublic(opts) {
     </div>
   </section>
   <footer class="footer home-footer" id="contact">
+    <div class="pat-101" aria-hidden="true"><div class="pat-101-track"><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span><span>101</span></div></div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img class="footer-logo" src="assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228" alt="مدار 101 | MADAR101 — One Orbit. Endless Possibilities." />

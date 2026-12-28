@@ -30,6 +30,57 @@
   <link rel="stylesheet" href="aibox-head.css" />
 </head>
 <body>
+  <!-- MADAR101 logo-reveal boot splash: once per session, skippable -->
+  <style>
+    #boot-reveal{position:fixed;inset:0;z-index:9999;background:#0E2C34;display:none;align-items:center;justify-content:center;opacity:1;transition:opacity .45s ease;cursor:pointer}
+    #boot-reveal.show{display:flex}
+    #boot-reveal.leaving{opacity:0;pointer-events:none}
+    #boot-reveal video{width:100%;height:100%;object-fit:contain;background:#0E2C34}
+    #boot-reveal .boot-skip{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline-end:18px;background:rgba(245,242,233,.12);color:#F5F2E9;border:1px solid rgba(245,242,233,.35);border-radius:999px;padding:7px 18px;font-family:"Cairo",sans-serif;font-size:14px;font-weight:700;cursor:pointer}
+    #boot-reveal .boot-skip:hover{background:rgba(245,242,233,.22)}
+  </style>
+  <div id="boot-reveal" role="dialog" aria-label="مدار 101 | MADAR101">
+    <video id="boot-reveal-video" muted playsinline preload="auto" aria-hidden="true"></video>
+    <button type="button" class="boot-skip" id="boot-reveal-skip">تخطي</button>
+  </div>
+  <script>
+    (function () {
+      var KEY = 'madar101-boot-seen';
+      var overlay = document.getElementById('boot-reveal');
+      var video = document.getElementById('boot-reveal-video');
+      var home = (location.pathname === '/' || location.pathname === '/index.html') &&
+        (!location.hash || location.hash === '#' || location.hash === '#top');
+      var seen = false;
+      try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) { seen = true; }
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!home || seen || reduced) { overlay.remove(); return; }
+      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
+      overlay.classList.add('show');
+      document.documentElement.style.overflow = 'hidden';
+      var done = false, slowTimer = null, capTimer = null;
+      function dismiss() {
+        if (done) return; done = true;
+        clearTimeout(slowTimer); clearTimeout(capTimer);
+        document.removeEventListener('keydown', onKey);
+        overlay.classList.add('leaving');
+        document.documentElement.style.overflow = '';
+        try { video.pause(); } catch (e) {}
+        setTimeout(function () { overlay.remove(); }, 500);
+      }
+      function onKey(e) { if (e.key === 'Escape') dismiss(); }
+      overlay.addEventListener('click', dismiss);
+      document.addEventListener('keydown', onKey);
+      video.addEventListener('ended', dismiss);
+      video.addEventListener('error', dismiss);
+      video.addEventListener('playing', function () { clearTimeout(slowTimer); });
+      video.poster = 'assets/video/madar101-reveal-poster.jpg';
+      video.src = 'assets/video/madar101-reveal-boot.mp4';
+      slowTimer = setTimeout(function () { if (video.paused || video.readyState < 3) dismiss(); }, 1200);
+      capTimer = setTimeout(dismiss, 5500);
+      var p = video.play();
+      if (p && p.catch) p.catch(dismiss);
+    })();
+  </script>
   <div id="app" aria-live="polite">
     <div class="boot">
       <img class="boot-logo" src="assets/logo/madar101-v2-stacked-reversed.svg?v=madar101-v2-20261228" alt="مدار 101 | MADAR101" />
