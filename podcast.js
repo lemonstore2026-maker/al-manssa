@@ -219,7 +219,7 @@ function header(active) {
 function footer() {
   return `<footer class="pc-footer"><div class="pc-footer-in">
     <img src="assets/logo/madar-podcast-icon.svg?v=brand-20261217" alt="" />
-    <span><b style="color:#fff">مَدار بودكاست | MADAR PODCAST</b><br />جزء من منظومة مَدار — المعرفة في كل شكل.</span>
+    <span><b style="color:#fff">مَدار بودكاست | MADAR PODCAST</b><br />جزء من منظومة مَدار — المعرفة في كل شكل.</span><br /><a class="m101-endorse" href="/" aria-label="من منظومة مدار 101 — الرئيسية"><img src="assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228" alt="" /><span>من منظومة مدار 101</span></a>
     <span style="margin-inline-start:auto;display:flex;gap:1.1rem;flex-wrap:wrap">
       <a href="#/programs">البرامج</a><a href="#/episodes">الحلقات</a>
       <a href="/#privacy">سياسة الخصوصية</a><a href="/">مَدار التعليمية</a></span>

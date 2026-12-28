@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /control
+Disallow: /control.html
+
+Sitemap: https://madar101.com/sitemap.xml

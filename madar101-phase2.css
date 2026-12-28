@@ -1,0 +1,213 @@
+/* ============================================================
+   MADAR101 V2 — Phase 2 surfaces (2026-12-28)
+   Deep Space #102F3A · Orbit Teal #12B8AA · Solar Gold #E8B94F
+   Soft Ivory #F5F2E9 · Coral #EF777D (alerts/badges only)
+   قاعدة محمود: فاتح = خلفيات بيضاء · داكن = غامقة · تلقائي = فاتح
+   ============================================================ */
+:root{
+  --m101-deep:#102F3A;--m101-deep-700:#0B2129;--m101-deep-900:#071419;
+  --m101-teal:#12B8AA;--m101-teal-action:#116E6E;--m101-gold:#E8B94F;
+  --m101-ivory:#F5F2E9;--m101-coral:#EF777D;--m101-line:#D0D3CD;
+  --m101-muted:#475E64;
+}
+@keyframes m101-pat-spin{to{transform:rotate(360deg)}}
+@keyframes m101-pat-pulse{0%,100%{opacity:.3}50%{opacity:.85}}
+
+/* شارة الاعتماد: من منظومة مدار 101 */
+.m101-endorse{display:inline-flex;align-items:center;gap:.5rem;margin-top:.8rem;
+  padding:.38rem .85rem .38rem .6rem;border-radius:999px;text-decoration:none;
+  border:1.5px solid rgba(18,184,170,.55);background:rgba(16,47,58,.55);
+  color:#F5F2E9!important;font-weight:800;font-size:.88rem;line-height:1;
+  transition:transform .25s ease,border-color .25s ease,background .25s ease}
+.m101-endorse img{height:24px;width:auto;display:block}
+.m101-endorse:hover{transform:translateY(-2px);border-color:var(--m101-gold);background:rgba(16,47,58,.85)}
+html[data-theme="light"] .m101-sub .m101-endorse{background:#fff;color:var(--m101-deep)!important;border-color:rgba(17,110,110,.45)}
+html[data-theme="light"] .m101-sub footer .m101-endorse,
+html[data-theme="light"] .m101-sub .pc-footer .m101-endorse{background:rgba(16,47,58,.55);color:#F5F2E9!important}
+.m101-tagline{font-family:"Exo 2","Inter",sans-serif;font-weight:600;letter-spacing:.04em;
+  color:#8A6D1F;margin-top:.45rem;text-align:center}
+html[data-theme="dark"] .m101-tagline{color:var(--m101-gold)}
+.m101-foot-logo{height:46px;width:auto;max-width:78vw;object-fit:contain}
+html[data-theme="dark"] .m101-foot-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+.m101-pricing-logo{height:46px!important;width:auto;max-width:min(220px,52vw);object-fit:contain}
+html[data-theme="dark"] .m101-pricing-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+
+/* ---------- دخول / تسجيل ---------- */
+html[data-theme="light"] body.m101-auth{background:#FFFFFF}
+body.m101-auth .auth-side{background:linear-gradient(155deg,var(--m101-deep-900) 0%,var(--m101-deep) 55%,var(--m101-teal-action) 130%)}
+body.m101-auth .auth-side::before{content:"";position:absolute;inset:-22% auto auto -30%;
+  width:640px;height:640px;border-radius:50%;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(circle,transparent 57%,rgba(232,185,79,.5) 57.6%,transparent 58.4%),
+    radial-gradient(circle,transparent 68%,rgba(18,184,170,.55) 68.6%,transparent 69.4%),
+    radial-gradient(circle,transparent 80%,rgba(232,185,79,.35) 80.6%,transparent 81.4%);
+  animation:m101-pat-spin 46s linear infinite}
+body.m101-auth .auth-side::after{border-color:rgba(18,184,170,.18)}
+body.m101-auth .auth-side-copy h2 span{color:var(--m101-gold)}
+body.m101-auth .auth-card-logo{width:min(210px,72vw)}
+html[data-theme="dark"] body.m101-auth{background:var(--m101-deep-900);color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-auth .auth-card{background:var(--m101-deep);border-color:var(--m101-deep-700);color:var(--m101-ivory);box-shadow:0 22px 55px rgba(0,0,0,.45)}
+html[data-theme="dark"] body.m101-auth .auth-card h1,
+html[data-theme="dark"] body.m101-auth .field label{color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-auth .auth-sub,
+html[data-theme="dark"] body.m101-auth .hint,
+html[data-theme="dark"] body.m101-auth .auth-foot{color:#B9C4C2}
+html[data-theme="dark"] body.m101-auth .field input,
+html[data-theme="dark"] body.m101-auth .field select{background:var(--m101-deep-700);border-color:#1E4552;color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-auth .auth-tabs{background:var(--m101-deep-700)}
+html[data-theme="dark"] body.m101-auth .auth-tabs a{color:#B9C4C2}
+html[data-theme="dark"] body.m101-auth .auth-tabs a.active{background:var(--m101-teal-action);color:#fff}
+html[data-theme="dark"] body.m101-auth .type-card{background:var(--m101-deep-700);border-color:#1E4552;color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-auth .type-card.active{border-color:var(--m101-teal);background:#123B47;color:#fff}
+html[data-theme="dark"] body.m101-auth .auth-card-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+body.m101-auth .btn-auth{background:var(--m101-teal-action);border-radius:999px;box-shadow:0 12px 26px rgba(17,110,110,.3)}
+body.m101-auth .btn-auth:hover{background:var(--m101-deep);filter:none}
+body.m101-auth .auth-tabs a{border-radius:999px}
+body.m101-auth .pass-toggle{border-radius:999px}
+
+/* ---------- إدارة /control ---------- */
+body.m101-admin .sidebar{background:linear-gradient(180deg,var(--m101-deep),var(--m101-deep-900))!important}
+body.m101-admin .sidebar::before{content:"";position:absolute;inset:auto -45% -18% auto;
+  width:340px;height:340px;border-radius:50%;pointer-events:none;opacity:.35;
+  background:
+    radial-gradient(circle,transparent 56%,rgba(232,185,79,.55) 56.8%,transparent 57.8%),
+    radial-gradient(circle,transparent 70%,rgba(18,184,170,.6) 70.8%,transparent 71.8%),
+    radial-gradient(circle,transparent 84%,rgba(232,185,79,.4) 84.8%,transparent 85.8%);
+  animation:m101-pat-spin 52s linear infinite}
+body.m101-admin .sidebar>*{position:relative;z-index:1}
+body.m101-admin .brand-full{height:46px;width:auto;max-width:190px;object-fit:contain}
+body.m101-admin .brand-symbol{height:40px;width:auto;object-fit:contain}
+body.m101-admin .snav.active{background:var(--m101-teal-action)!important}
+body.m101-admin .btn{border-radius:999px}
+html[data-theme="light"] body.m101-admin{background:#FFFFFF}
+html[data-theme="light"] body.m101-admin .content{background:#FFFFFF}
+html[data-theme="light"] body.m101-admin .topbar{background:rgba(255,255,255,.96)!important}
+html[data-theme="dark"] body.m101-admin{background:var(--m101-deep-900);color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-admin .content{background:var(--m101-deep-900)}
+html[data-theme="dark"] body.m101-admin .topbar{background:rgba(11,33,41,.96)!important;color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-admin .panel,
+html[data-theme="dark"] body.m101-admin .stat,
+html[data-theme="dark"] body.m101-admin .shortcut,
+html[data-theme="dark"] body.m101-admin .item-card,
+html[data-theme="dark"] body.m101-admin .empty,
+html[data-theme="dark"] body.m101-admin .modal,
+html[data-theme="dark"] body.m101-admin .profile-btn,
+html[data-theme="dark"] body.m101-admin .profile-menu,
+html[data-theme="dark"] body.m101-admin .gs-results,
+html[data-theme="dark"] body.m101-admin .bottomnav{background:var(--m101-deep)!important;border-color:var(--m101-deep-700)!important;color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-admin .global-search input,
+html[data-theme="dark"] body.m101-admin .field input,
+html[data-theme="dark"] body.m101-admin .field select,
+html[data-theme="dark"] body.m101-admin .field textarea{background:var(--m101-deep-700);border-color:#1E4552;color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-admin .top-title b,
+html[data-theme="dark"] body.m101-admin h1,html[data-theme="dark"] body.m101-admin h2,
+html[data-theme="dark"] body.m101-admin h3{color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-admin .breadcrumbs,
+html[data-theme="dark"] body.m101-admin .muted{color:#B9C4C2}
+
+/* ---------- اشتراكات /pricing (الأسعار كما هي — تنسيق فقط) ---------- */
+html[data-theme="light"] body.m101-pricing{background:#FFFFFF!important}
+html[data-theme="light"] body.m101-pricing .ps-topbar{background:#FFFFFF;border-bottom:1px solid var(--m101-line)}
+html[data-theme="light"] body.m101-pricing .psx-page{background:#FFFFFF!important}
+html[data-theme="light"] body.m101-pricing .psx-hero{position:relative;background:radial-gradient(900px 480px at 85% -80px,rgba(18,184,170,.14),transparent 60%),linear-gradient(180deg,#FFFFFF,#F5F2E9)}
+html[data-theme="light"] body.m101-pricing .psx-hero::after{content:"";position:absolute;inset-inline-end:0;top:0;bottom:0;width:150px;pointer-events:none;
+  background-image:radial-gradient(circle,#12B8AA 2.2px,transparent 2.8px),radial-gradient(circle,#E8B94F 2.2px,transparent 2.8px);
+  background-size:34px 34px,34px 34px;background-position:0 0,17px 17px;
+  -webkit-mask-image:linear-gradient(270deg,#000,transparent);mask-image:linear-gradient(270deg,#000,transparent);
+  opacity:.3;animation:m101-pat-pulse 6s ease-in-out infinite}
+html[data-theme="light"] body.m101-pricing .psx-hero h1{color:var(--m101-deep)}
+html[data-theme="light"] body.m101-pricing .psx-hero h1 span{color:var(--m101-teal-action)}
+html[data-theme="light"] body.m101-pricing .psx-hero p{color:var(--m101-muted)}
+html[data-theme="light"] body.m101-pricing .psx-kicker{color:#8A6D1F}
+html[data-theme="light"] body.m101-pricing .psx-hero-msg{color:var(--m101-teal-action)!important}
+html[data-theme="light"] body.m101-pricing .psx-audience h2,
+html[data-theme="light"] body.m101-pricing .psx-section-head h2,
+html[data-theme="light"] body.m101-pricing .psx-compare-head h2,
+html[data-theme="light"] body.m101-pricing .psx-faq h2{color:var(--m101-deep)}
+html[data-theme="light"] body.m101-pricing .psx-section-head p,
+html[data-theme="light"] body.m101-pricing .psx-compare-head p{color:var(--m101-muted)}
+html[data-theme="light"] body.m101-pricing .psx-period button{background:#fff;border-color:var(--m101-line);color:var(--m101-deep)}
+html[data-theme="light"] body.m101-pricing .psx-period button.active{background:var(--m101-teal-action);border-color:var(--m101-teal-action);color:#fff}
+html[data-theme="light"] body.m101-pricing .psx-trial{background:#F5F2E9;border:1.5px solid rgba(232,185,79,.7);color:var(--m101-deep)}
+html[data-theme="light"] body.m101-pricing .psx-trial b{color:#8A6D1F}
+html[data-theme="light"] body.m101-pricing .psx-trial span{color:var(--m101-muted)}
+html[data-theme="light"] body.m101-pricing .psx-pick{color:#8A6D1F}
+html[data-theme="light"] body.m101-pricing .ps-plan{border:1px solid var(--m101-line)}
+html[data-theme="light"] body.m101-pricing .ps-foot{color:var(--m101-muted);background:#FFFFFF}
+html[data-theme="light"] body.m101-pricing .ps-foot a{color:var(--m101-teal-action)}
+html[data-theme="dark"] body.m101-pricing{background:var(--m101-deep-900)!important}
+html[data-theme="dark"] body.m101-pricing .ps-topbar{background:var(--m101-deep-700);border-bottom:1px solid var(--m101-deep)}
+html[data-theme="dark"] body.m101-pricing .ps-btn.outline{background:transparent;color:var(--m101-ivory);border-color:var(--m101-teal)}
+body.m101-pricing .ps-btn{border-radius:999px}
+
+/* ---------- روابط /links ---------- */
+html[data-theme="light"] body.m101-links{background:#FFFFFF!important;color:var(--m101-deep)}
+body.m101-links{position:relative}
+body.m101-links::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(circle,#12B8AA 2px,transparent 2.6px),radial-gradient(circle,#E8B94F 2px,transparent 2.6px);
+  background-size:38px 38px,38px 38px;background-position:0 0,19px 19px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 42%);mask-image:linear-gradient(180deg,#000,transparent 42%);
+  opacity:.22;animation:m101-pat-pulse 7s ease-in-out infinite}
+body.m101-links .card{position:relative;z-index:1}
+body.m101-links .logo{width:min(250px,70vw)}
+body.m101-links .badge{background:var(--m101-teal-action)}
+body.m101-links h1{color:var(--m101-deep)}
+body.m101-links .link{border-radius:20px;border-color:var(--m101-line)}
+body.m101-links .link:hover,body.m101-links .link:focus-visible{border-color:var(--m101-teal)}
+body.m101-links .link.primary{background:var(--m101-teal-action);border-color:var(--m101-teal-action)}
+body.m101-links .link.coral{background:#D95D64;border-color:#D95D64}
+body.m101-links .link .arrow{color:#B98A1E}
+body.m101-links .share button,body.m101-links .share a{border-radius:999px}
+body.m101-links #copy-btn{color:var(--m101-teal-action);border-color:var(--m101-teal-action)}
+html[data-theme="dark"] body.m101-links{background:var(--m101-deep-900)!important;color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-links h1{color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-links .sub{color:#B9C4C2}
+html[data-theme="dark"] body.m101-links .logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] body.m101-links .link{background:var(--m101-deep);border-color:var(--m101-deep-700);color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-links .link .d{color:#B9C4C2}
+html[data-theme="dark"] body.m101-links .link.primary{background:var(--m101-teal-action);color:#fff}
+html[data-theme="dark"] body.m101-links #copy-btn{background:var(--m101-deep);color:var(--m101-ivory)}
+html[data-theme="dark"] body.m101-links footer{color:#B9C4C2}
+
+/* ---------- منتجات فرعية: اعتماد فقط، الهوية كما هي ---------- */
+html[data-theme="light"] body.m101-aibox{background:#FFFFFF}
+html[data-theme="light"] body.m101-siraj{background:#FFFFFF}
+html[data-theme="dark"] body.m101-podcast{background:#14092B;color:#EFE9FF}
+html[data-theme="dark"] body.m101-podcast .pc-header,
+html[data-theme="dark"] body.m101-podcast .pc-card,
+html[data-theme="dark"] body.m101-podcast .pc-ep,
+html[data-theme="dark"] body.m101-podcast .pc-prog{background:#1E0F3D!important;border-color:#2E1A57!important;color:#EFE9FF}
+html[data-theme="dark"] body.m101-podcast h1,html[data-theme="dark"] body.m101-podcast h2,
+html[data-theme="dark"] body.m101-podcast h3,html[data-theme="dark"] body.m101-podcast b{color:#fff}
+html[data-theme="dark"] body.m101-podcast p,html[data-theme="dark"] body.m101-podcast small{color:#C9BCE8}
+
+@media(max-width:640px){
+  .m101-pricing-logo{height:36px!important}
+  body.m101-admin .brand-full{height:38px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.m101-auth .auth-side::before,body.m101-admin .sidebar::before,
+  body.m101-links::before,html[data-theme="light"] body.m101-pricing .psx-hero::after{animation:none!important}
+  .m101-endorse{transition:none}
+}
+
+/* QA fixes 2026-12-28 */
+html[data-theme="light"] body.m101-auth{background:#FFFFFF!important}
+html[data-theme="dark"] body.m101-auth{background:var(--m101-deep-900)!important}
+@media(max-width:700px){
+  body.m101-pricing .ps-topbar{padding:.55rem .7rem;gap:.45rem}
+  body.m101-pricing .ps-actions{gap:.4rem;flex-wrap:nowrap}
+  body.m101-pricing .ps-actions .ps-btn.outline{display:none}
+  body.m101-pricing .ps-btn{white-space:nowrap;padding:.5rem .85rem}
+  body.m101-pricing .m101-pricing-logo{height:34px!important;max-width:118px}
+}
+html[data-theme="light"] body.m101-admin .shell{background:#FFFFFF!important}
+html[data-theme="dark"] body.m101-admin .shell{background:var(--m101-deep-900)!important}
+body.m101-admin .topbar{display:flex;align-items:center}
+body.m101-admin .topbar-in{flex:1;min-width:0}
+body.m101-admin .topbar>.theme-toggle{flex:none;margin-inline-end:.7rem}
+html[data-theme="light"] body.m101-auth .auth-layout,
+html[data-theme="light"] body.m101-auth .auth-main{background:#FFFFFF!important}
+html[data-theme="dark"] body.m101-auth .auth-layout,
+html[data-theme="dark"] body.m101-auth .auth-main{background:var(--m101-deep-900)!important}
+html[data-theme="light"] body.m101-pricing .psx-hero{background:radial-gradient(900px 480px at 85% -80px,rgba(18,184,170,.12),transparent 60%),#FFFFFF}

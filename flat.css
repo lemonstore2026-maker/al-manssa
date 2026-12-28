@@ -919,7 +919,7 @@ html[data-theme="dark"] .home-features,html[data-theme="dark"] .app-shell,
 html[data-theme="dark"] .shell,html[data-theme="dark"] .auth-layout{background:#0E1E28!important}
 /* لوحة الدخول تبقى كحلية في الداكن: --flat-navy ينقلب فاتحًا هناك فيبهت الشعار الأبيض */
 html[data-theme="dark"] .auth-side{background:#142D3B!important}
-html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar-white-official.webp?v=white-20261219")}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
 html[data-theme="dark"] .ps-home{background:#07565C!important}
 html[data-theme="dark"] .ps-badge{background:#1C3D4E;color:#7FD1CB;border-color:#35596F}
 html[data-theme="dark"] .ps-note,html[data-theme="dark"] .ps-home .ps-note{
@@ -3131,8 +3131,8 @@ html[data-theme="dark"] .home-header .head-menu .hm-row{
   .hv3-hero-visual img{transform:scale(1.02)!important}}
 
 /* الشعار الأبيض الرسمي (مقدم من محمود 2026-12-19) — الأسطح الداكنة */
-html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar-white-symbol.webp?v=white-20261219")}
-html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar-white-symbol.webp?v=white-20261219")}
+html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
 
 /* ============================================================
    هيرو مَدار v4 — «رحلة اكتشاف المعرفة» مشهد متعدد الطبقات
@@ -3724,11 +3724,11 @@ html[data-theme="dark"]{--flat-bg:#0A1218}
 .brand-logo-official{height:38px;width:auto}
 .brand-words b{color:var(--m101-midnight)}
 .brand-words small{color:#A8842A;letter-spacing:.14em;font-weight:800}
-html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
-html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
+html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
 html[data-theme="dark"] .brand-words b{color:#F5F2E9}
 html[data-theme="dark"] .brand-words small{color:#D4AF37}
-html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228")}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
 /* هيرو: الشعار المكدس الذهبي داخل أنيميشن المدار الحالي */
 .hl-logo-hero img{filter:drop-shadow(0 18px 34px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(212,175,55,.35))}
 .footer-logo{width:230px}
@@ -3748,8 +3748,8 @@ html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizo
 html[data-theme="dark"] .home-header .home-register-btn,html[data-theme="dark"] .hm-join{background:linear-gradient(135deg,#E3C35C,#D4AF37)!important;color:#0A1218!important;border-color:#A8842A!important}
 
 /* MADAR101 boot/dark logo cleanup 2026-12-28 */
-html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228")}
-html[data-theme="dark"] .brand-logo-official,html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228")}
+html[data-theme="dark"] .brand-logo-official,html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228")}
 .boot{background:radial-gradient(120% 90% at 50% 38%,#102F3A 0%,#0A1218 68%)}
 .boot-sub{color:#D4AF37}
 
@@ -3947,3 +3947,16 @@ html[data-theme="dark"] .home-ecosystem::before,html[data-theme="dark"] .home-ec
   .pat-rings,.home-ecosystem::before,.home-ecosystem::after,.pat-101-track{animation:none!important}
   .home-cta::before{transition:none}
 }
+
+/* تقرير تحليل الموقع 2026-12-28: روابط مباشرة + لا سكرول أفقي */
+html,body{overflow-x:clip!important;max-width:100%}
+section[id],div[id],article[id]{scroll-margin-top:118px}
+@media(max-width:700px){
+  section[id],div[id],article[id]{scroll-margin-top:96px}
+  #feat-dock .float-btn,#control-fab.float-admin,#quran-fab.float-quran,
+  #dock-fab.float-tools,#assistant-fab.float-assistant,#cal-fab{
+    width:42px!important;height:42px!important;min-height:42px!important;right:8px!important}
+  #feat-dock .fab-txt,#feat-dock .float-mini-label{display:none!important}
+}
+html:not([data-theme="dark"]) .ps-home-head h2{color:#102F3A!important}
+html:not([data-theme="dark"]) .ps-home-head p{color:#33565F!important}

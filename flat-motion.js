@@ -29,7 +29,20 @@
   }
 
   var revealIO = null;
+  function revealNearViewport() {
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    document.querySelectorAll('[data-reveal]:not(.revealed)').forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 1.15 && r.bottom > -vh * 0.15) el.classList.add('revealed');
+    });
+  }
+  window.addEventListener('hashchange', function () {
+    requestAnimationFrame(revealNearViewport);
+    setTimeout(revealNearViewport, 350);
+  });
+  window.addEventListener('load', revealNearViewport);
   function observeReveals(root) {
+    revealNearViewport();
     var els = root.querySelectorAll('[data-reveal]:not(.revealed)');
     if (reduced || !('IntersectionObserver' in window)) {
       els.forEach(function (el) { el.classList.add('revealed'); });

@@ -23,11 +23,15 @@
   <link rel="stylesheet" href="pwa.css" />
   <meta property="og:title" content="مدار 101 | MADAR101 — One Orbit. Endless Possibilities." />
   <meta property="og:description" content="أكاديمية تعليمية شاملة لطلاب المراحل الابتدائية والإعدادية والثانوية" />
-  <meta property="og:image" content="assets/logo/madar101-v2-og.png?v=madar101-v2-20261228" />
+  <meta property="og:image" content="https://madar101.com/assets/logo/madar101-v2-og.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <link rel="stylesheet" href="flat.css" />
   <link rel="stylesheet" href="aibox-head.css" />
+  <link rel="canonical" href="https://madar101.com/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://madar101.com/assets/logo/madar101-v2-og.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "EducationalOrganization", "name": "مدار 101 | MADAR101", "url": "https://madar101.com/", "logo": "https://madar101.com/assets/logo/madar101-v2-app-icon.png", "slogan": "One Orbit. Endless Possibilities."}, {"@type": "WebSite", "name": "مدار 101 | MADAR101", "url": "https://madar101.com/", "inLanguage": "ar"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "كيف أسجّل ابني في مادة؟", "acceptedAnswer": {"@type": "Answer", "text": "من «مواد مَدار» اضغط المادة، أو املأ «طلب تسجيل جديد» واختر نوعك ثم بياناتك، واضغط «إرسال طلب التسجيل». يصل الطلب لإدارة مَدار، وسيتواصل معك فريق مَدار لتأكيد التسجيل والخطوة التالية."}}, {"@type": "Question", "name": "ما الفرق بين طلب التسجيل وإنشاء الحساب؟", "acceptedAnswer": {"@type": "Answer", "text": "طلب التسجيل هو طلب التحاق الطالب بمادة. إنشاء الحساب هو حساب دخولك لمَدار لمتابعة اللوحة بعد اعتماد الإدارة وربط حسابك ببياناتك."}}, {"@type": "Question", "name": "ما المواد والمراحل المتاحة؟", "acceptedAnswer": {"@type": "Answer", "text": "مَدار للمراحل الابتدائية والإعدادية والثانوية، وموادها ظاهرة كلها في قسم «مواد مَدار»."}}, {"@type": "Question", "name": "أنا معلم جديد، كيف أبدأ؟", "acceptedAnswer": {"@type": "Answer", "text": "أنشئ حسابًا واختر «معلم جديد» وحدد مادتك. بعد اعتماد مدير مَدار وربط حسابك بمادتك، افتح صفحة مادتك لإدارة مجموعاتك وطلابك وملفاتك."}}]}]}</script>
 </head>
 <body>
   <!-- MADAR101 logo-reveal boot splash: once per session, skippable -->
@@ -40,7 +44,7 @@
     #boot-reveal .boot-skip:hover{background:rgba(245,242,233,.22)}
   </style>
   <div id="boot-reveal" role="dialog" aria-label="مدار 101 | MADAR101">
-    <video id="boot-reveal-video" muted playsinline preload="auto" aria-hidden="true"></video>
+    <video id="boot-reveal-video" muted playsinline preload="none" poster="assets/video/madar101-reveal-poster.jpg" aria-hidden="true"></video>
     <button type="button" class="boot-skip" id="boot-reveal-skip">تخطي</button>
   </div>
   <script>
@@ -55,7 +59,7 @@
       var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (!home || seen || reduced) { overlay.remove(); return; }
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-      overlay.classList.add('show');
+      /* المحتوى يرسم أولًا: لا نعرض الأوفرلاي ولا نحمّل الفيديو قبل أول رسم */
       document.documentElement.style.overflow = 'hidden';
       var done = false, slowTimer = null, capTimer = null;
       function dismiss() {
@@ -73,12 +77,15 @@
       video.addEventListener('ended', dismiss);
       video.addEventListener('error', dismiss);
       video.addEventListener('playing', function () { clearTimeout(slowTimer); });
-      video.poster = 'assets/video/madar101-reveal-poster.jpg';
-      video.src = 'assets/video/madar101-reveal-boot.mp4';
-      slowTimer = setTimeout(function () { if (video.paused || video.readyState < 3) dismiss(); }, 1200);
-      capTimer = setTimeout(dismiss, 5500);
-      var p = video.play();
-      if (p && p.catch) p.catch(dismiss);
+      capTimer = setTimeout(dismiss, 6500);
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (done) return;
+        overlay.classList.add('show');
+        video.src = 'assets/video/madar101-reveal-boot.mp4';
+        slowTimer = setTimeout(function () { if (video.paused || video.readyState < 3) dismiss(); }, 1600);
+        var p = video.play();
+        if (p && p.catch) p.catch(dismiss);
+      }); });
     })();
   </script>
   <div id="app" aria-live="polite">

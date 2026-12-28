@@ -226,7 +226,7 @@ function renderLogin(errMsg) {
 async function enterControl(user) {
   state.user = user;
   $('#control-app').innerHTML = `<div class="boot">
-    <img class="boot-logo" src="assets/logo/madar101-horizontal-for-light.svg?v=madar101-20261228" alt="مَدار إدارة | MADAR ADMIN" />
+    <img class="boot-logo" src="assets/logo/madar101-v2-stacked-reversed.svg?v=madar101-v2-20261228" alt="مَدار إدارة | MADAR ADMIN" />
     <div class="spinner"></div><p>جارٍ تجهيز مَدار إدارة…</p></div>`;
   try {
     const { data: profile, error } = await sb.from('profiles')
@@ -333,8 +333,8 @@ function renderShell() {
   <aside class="sidebar" id="sidebar" aria-label="أقسام مَدار إدارة">
     <div class="side-top">
       <a class="side-brand" href="#" id="brand-home" aria-label="مَدار إدارة — الرئيسية">
-        <img class="brand-full" src="assets/logo/madar101-horizontal-for-light.svg?v=madar101-20261228" alt="مَدار إدارة | MADAR ADMIN" />
-        <img class="brand-symbol" src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="" />
+        <img class="brand-full" src="assets/logo/madar101-v2-lockup-reversed.svg?v=madar101-v2-20261228" alt="مَدار إدارة | MADAR ADMIN" />
+        <img class="brand-symbol" src="assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228" alt="" />
       </a>
       <button type="button" class="side-close" id="side-close" aria-label="إغلاق القائمة">${icon('x', 20)}</button>
     </div>
@@ -1593,7 +1593,7 @@ function reportCalendarHTML(d) {
 function reportVisualHTML(student, d) {
   const pct = d.pct;
   return `<div class="rep-brand">
-      <img class="rep-logo" src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="شعار مَدار | MADAR الرسمي">
+      <img class="rep-logo" src="assets/logo/madar101-v2-symbol.svg?v=madar101-v2-20261228" alt="شعار مدار 101 | MADAR101">
       <div><b>مَدار | MADAR</b><span>تعليم يصنع مستقبلك — تقرير ولي أمر رسمي</span></div>
       <span class="rep-date">${esc(fmtDate(todayISO()))}</span>
     </div>

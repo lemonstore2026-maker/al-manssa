@@ -501,8 +501,14 @@
               esc(trial.description || '') + '</span></div>' +
               '<button type="button" class="ps-btn gold" data-ps-request="' + esc(trial.code) + '">ابدأ التجربة المجانية</button></div>'
             : '') +
+          (audience === 'teacher'
+            ? '<div class="ps-note" style="text-align:center;font-size:1.08rem"><b>فلوس اشتراكات طلابك لك أنت</b> — اشتراك المنصة مقابل أدوات الإدارة فقط، واشتراكات مجموعاتك عندك منفصلة تمامًا.</div>'
+            : '<div class="ps-note" style="text-align:center">المحتوى يُنشر تدريجيًا — <a href="/#library">تصفح المكتبة</a> لترى المتاح فعليًا قبل الاشتراك.</div>') +
           '<div class="ps-grid psx-grid">' +
           list.map(function (p) { return planCardHTML(p, period); }).join('') + '</div>' +
+          (audience === 'teacher'
+            ? '<p class="psx-pick">الفرق بين الباقات ليس عدد الطلاب فقط: الأساسية لإدارة قسمك ومجموعاتك، والاحترافية تضيف نشر شروحاتك لمشتركي المكتبة وأولوية الظهور، والأكاديمية تضيف مساعدين وتقارير مالية موسعة.</p>'
+            : '<p class="psx-pick">الفرق بين باقات الطلاب في نطاق المحتوى: مادة واحدة، أو كل مواد الصف، أو المكتبة الشاملة لكل المواد والصفوف.</p>') +
           '<p class="psx-pick">اختر باقتك، وابدأ رحلتك مع مَدار اليوم.</p>' +
           psxCompareHTML(list, audience) + '</section>';
       }
@@ -533,10 +539,10 @@
           '<section class="psx-section psx-compare-head"><h2>قارن بين الباقات واختر الأنسب لك</h2>' +
           '<p>جدولا المقارنة أعلى كل قسم مأخوذان من مزايا الباقات الفعلية في النظام.</p></section>' +
           '<div class="ps-card psx-how"><h3>كيف يتم الاشتراك؟</h3>' +
-          '<ol><li>اختر الباقة واضغط زر الاشتراك — إن لم يكن لديك حساب ستنشئه أولًا (معلم جديد / ولي أمر).</li>' +
-          '<li>أرسل طلب الاشتراك من حسابك، فيصل لإدارة مَدار بعدّاد ظاهر.</li>' +
-          '<li>الدفع يدوي حاليًا حسب تعليمات الإدارة، ويُفعَّل اشتراكك بعد تأكيد الدفع. لا خصم تلقائي أبدًا.</li>' +
-          '<li>حالة اشتراكك وتاريخ انتهائه وزر التجديد ظاهرة دائمًا في لوحتك.</li></ol>' +
+          '<ol><li><b>اختر الباقة</b> واضغط زر الاشتراك.</li>' +
+          '<li><b>سجّل</b> حسابك (معلم جديد / ولي أمر) وأرسل طلب الاشتراك من حسابك.</li>' +
+          '<li><b>الدفع يدوي</b> بتعليمات الإدارة — لا دفع إلكتروني ولا تجديد تلقائي.</li>' + '<li><b>التفعيل بعد التأكيد</b> من الإدارة، وحالة اشتراكك وتاريخ انتهائه ظاهران في لوحتك.</li>' +
+          '</ol>' +
           '<div class="ps-actions">' +
           (m.user
             ? '<a class="ps-btn outline" href="/#library">تصفح مكتبة المادة العلمية</a>'
@@ -620,7 +626,7 @@
       '<ul class="ps-home-prices">' + homePriceRows(all, 'teacher') + '</ul>' +
       '<ul class="ps-home-feats">' +
       '<li>الحضور والغياب وتقارير ولي الأمر</li>' +
-      '<li>اشتراكات طلابك ومتأخراتهم — وفلوسها لك أنت</li>' +
+      '<li><b>فلوس اشتراكات طلابك لك أنت</b> — تتابع المستحق والمتأخرات بنفسك</li>' +
       '<li>رفع الشروحات والملفات لقسمك</li>' +
       '<li>نشر شروحاتك لمشتركي المكتبة بنسبة تقاسم</li></ul>' +
       '<div class="ps-actions">' +
@@ -632,10 +638,10 @@
       '<div><h3>للطلاب وأولياء الأمور</h3><p>مكتبة المادة العلمية — ولي الأمر يدفع، والطالب يستخدم</p></div></div>' +
       '<ul class="ps-home-prices">' + homePriceRows(all, 'student') + '</ul>' +
       '<ul class="ps-home-feats">' +
-      '<li>شروحات وملفات ومراجعات حسب المادة والصف والترم</li>' +
+      '<li>محتوى يُنشر تدريجيًا حسب المادة والصف والترم — تصفح المكتبة أولًا لترى المتاح فعليًا قبل الاشتراك</li>' +
       '<li>حتى لو الطالب غير مشترك مع أي معلم</li>' +
       '<li>وصول من حساب الطالب مباشرة</li>' +
-      '<li>محتوى معتمد من مَدار ومن معلمين اختاروا النشر</li></ul>' +
+      '<li>محتوى معتمد من مَدار ومن معلمين اختاروا النشر — لا وعود بملفات غير موجودة</li></ul>' +
       '<div class="ps-actions">' +
       '<a class="ps-btn" href="/pricing?tab=student">اشترك في المكتبة</a>' +
       '<a class="ps-btn outline" href="#library">تصفح المكتبة</a></div>' +
@@ -840,7 +846,7 @@
         root.innerHTML = '<div class="ps-wrap"><div class="ps-head"><h2>مكتبة مَدار للمادة العلمية</h2>' +
           '<p>شروحات وملفات ومراجعات حسب المادة والصف والترم، باشتراك طالب/ولي أمر مستقل عن أي معلم.</p></div>' +
           setupHTML() +
-          '<div class="ps-empty">لا محتوى مكتبة منشور بعد. عند اعتماد مَدار أول محتوى أو نشر معلم لشرحه باختياره، سيظهر هنا بمعاينة صادقة وزر اشتراك.<div class="ps-actions" style="justify-content:center"><a class="ps-btn gold" href="/pricing">باقات المكتبة</a></div></div></div>';
+          '<div class="ps-empty">لا يوجد محتوى مكتبة منشور بعد — قريبًا. عند اعتماد مَدار أول محتوى أو نشر معلم لشرحه باختياره سيظهر هنا. الأسعار المعروضة مقترحة للإطلاق.<div class="ps-actions" style="justify-content:center"><a class="ps-btn outline" href="/#branches">تصفح المواد الدراسية</a><a class="ps-btn gold" href="/pricing">باقات المكتبة</a></div></div></div>';
         return;
       }
       var sb = client();
@@ -900,7 +906,7 @@
                         '<a class="ps-btn gold sm" href="/pricing">اشترك لفتحه</a></div>') +
                     '</article>';
                 }).join('') + '</div>'
-              : '<div class="ps-empty">لا محتوى مكتبة منشور يطابق هذا الاختيار بعد — عند اعتماد مَدار محتوى جديد أو نشر معلم لشرحه باختياره سيظهر هنا فورًا.</div>') +
+              : '<div class="ps-empty">لا يوجد محتوى مكتبة منشور بعد لهذا الاختيار — قريبًا. عند اعتماد مَدار محتوى جديد أو نشر معلم لشرحه باختياره سيظهر هنا فورًا.<br><a class="ps-btn outline sm" href="/#branches">تصفح المواد الدراسية</a> <a class="ps-btn sm" href="/signup">سجّل اهتمامك</a></div>') +
             '</div>';
           var fs = root.querySelector('#ps-lib-subject');
           var fg = root.querySelector('#ps-lib-grade');
@@ -930,7 +936,7 @@
     el.hidden = false;
     document.body.style.overflow = 'hidden';
     el.innerHTML = '<div class="ps-topbar"><a href="/" aria-label="مَدار — الرئيسية">' +
-      '<img src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="مَدار"></a>' +
+      '<img class="m101-pricing-logo" src="assets/logo/madar101-v2-lockup.svg?v=madar101-v2-20261228" alt="مدار 101 | MADAR101"></a>' +
       '<div class="ps-actions" style="margin:0"><a class="ps-btn gold sm" href="/pricing">باقات الاشتراك</a>' +
       '<button type="button" class="ps-btn outline sm" id="ps-lib-close">عودة لمَدار</button></div></div>' +
       '<div id="ps-library-root"></div>';
