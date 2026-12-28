@@ -1507,3 +1507,20 @@ html[data-theme="dark"] .mz-header.is-stuck{box-shadow:0 10px 30px rgba(0,0,0,.5
   .mz-header.is-stuck .mz-catnav{padding-block:.45rem .55rem}
   html{scroll-padding-top:168px}
 }
+
+/* دمج الطباعة: مدخل «اطبع بنفسك» داخل قسم الطباعة الموحد */
+.mz-print-self-cta{display:flex;align-items:center;gap:1rem;width:100%;text-align:start;cursor:pointer;
+  background:linear-gradient(120deg,#FBDCDC,#F6DFF2);border:1.5px solid #E8A9C8;border-radius:var(--mz-radius-lg);
+  padding:1rem 1.15rem;margin:0 0 1.15rem;color:#142B4A;font:inherit;transition:transform .18s ease,box-shadow .18s ease}
+.mz-print-self-cta:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(194,24,91,.18)}
+.mz-print-self-ic{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;color:#C0392B;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(20,43,74,.12)}
+.mz-print-self-ic svg{width:27px;height:27px}
+.mz-print-self-copy{flex:1;min-width:0}
+.mz-print-self-copy b{display:block;font-size:1.08rem;font-weight:900}
+.mz-print-self-copy small{display:block;color:#5B4A5E;margin-top:.15rem;font-size:.9rem;line-height:1.55}
+.mz-print-self-arrow{flex:none;font-size:1.35rem;font-weight:900;color:#C2185B}
+html[data-theme="dark"] .mz-print-self-cta{background:linear-gradient(120deg,#3A1E2E,#2A1830);border-color:#7A3A5E;color:#fff}
+html[data-theme="dark"] .mz-print-self-copy small{color:#E8C9DA}
+@media (max-width:560px){.mz-print-self-cta{gap:.75rem;padding:.85rem}.mz-print-self-ic{width:44px;height:44px}}
+@media (prefers-reduced-motion:reduce){.mz-print-self-cta{transition:none}.mz-print-self-cta:hover{transform:none}}

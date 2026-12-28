@@ -48,12 +48,9 @@
     { id: 'uniform', color: '#0E7C61', name: 'زي مدرسي وشنط',
       desc: 'يونيفورم وشنط وزمزميات ومستلزمات مدرسية للطالب من أول يوم دراسة.',
       subs: ['زي مدرسي', 'شنط مدرسية', 'زمزميات ولانش بوكس', 'إكسسوارات مدرسية'] },
-    { id: 'printing', color: '#087F83', name: 'طباعة وتجليد',
-      desc: 'مذكرات وملازم وأبحاث ومشاريع ومطبوعات — ابعت ملفك واستلم شغلك جاهز.',
-      subs: ['طباعة مذكرات وملازم', 'تصوير أوراق', 'تجليد وتغليف', 'أبحاث ومشاريع', 'مطبوعات دعائية'] },
-    { id: 'selfprint', color: '#C2185B', name: 'الطباعة الذاتية',
-      desc: 'حدد طباعتك بنفسك: النوع والمقاس والألوان والنسخ والتجليد، وتوصلك لمدينتك.',
-      subs: ['مستندات ومذكرات', 'صور', 'ملصقات', 'كتب وملازم'] }
+    { id: 'printing', color: '#087F83', name: 'الطباعة',
+      desc: 'طباعة وتجليد وتصوير ومطبوعات — ابعت ملفك واستلم شغلك جاهز، أو اطبع بنفسك وحدد النوع والمقاس والألوان والنسخ والتجليد.',
+      subs: ['طباعة مذكرات وملازم', 'تصوير أوراق', 'تجليد وتغليف', 'أبحاث ومشاريع', 'مطبوعات دعائية', 'مستندات ومذكرات', 'صور', 'ملصقات', 'كتب وملازم'] }
   ];
   /* روابط الأقسام القديمة تفضل شغالة وتتحول للهيكل الجديد */
   var CAT_ALIASES = {
@@ -61,7 +58,8 @@
     games: { cat: 'electronics' },
     custom: { cat: 'gifts', sub: 'هدايا مخصصة' },
     promo: { cat: 'gifts', sub: 'هدايا دعائية بالكميات' },
-    shields: { cat: 'gifts', sub: 'دروع وكؤوس' }
+    shields: { cat: 'gifts', sub: 'دروع وكؤوس' },
+    selfprint: { cat: 'printing', selfprint: true }
   };
 
   /* type: ready جاهز (عند الاستلام) · custom مخصص (بمقدم) · service خدمة بالطلب */
@@ -120,10 +118,10 @@
     { id: 'p-charger', cat: 'electronics', sub: 'إكسسوارات موبايل', name: 'شاحن وكابل موبايل', desc: 'شواحن وكابلات وباور بانك بأنواع منافذ مختلفة حسب جهازك.', type: 'ready', art: 'charger', c: ['#F16B70', '#087F83'], kw: 'باور بانك كابل شحن' },
     { id: 'p-phonecase', cat: 'electronics', sub: 'إكسسوارات موبايل', name: 'جراب وحماية شاشة موبايل', desc: 'جرابات وحماية شاشة وحوامل موبايل — اكتب موديل جهازك في تفاصيل الطلب.', type: 'ready', art: 'phonecase', c: ['#7C4DBE', '#FFD500'], isNew: true, kw: 'كفر اسكرينة' },
     /* الطباعة الذاتية — بطاقات تفتح المهيئ */
-    { id: 'p-sp-docs', cat: 'selfprint', sub: 'مستندات ومذكرات', name: 'طباعة ذاتية — مستندات ومذكرات', desc: 'حدد المقاس والألوان وعدد الصفحات والنسخ والتجليد بنفسك، وتوصلك لمدينتك.', type: 'service', art: 'printer', c: ['#C2185B', '#FFD500'], hot: true, selfprint: 'مستندات ومذكرات', kw: 'طباعه ذاتيه مذكرات' },
-    { id: 'p-sp-photos', cat: 'selfprint', sub: 'صور', name: 'طباعة ذاتية — صور', desc: 'اطبع صورك بالمقاس والورق اللي تختاره، وحدد عدد النسخ بنفسك.', type: 'service', art: 'photoprint', c: ['#E4572E', '#12AFA5'], selfprint: 'صور', kw: 'طباعه ذاتيه صور فوتو' },
-    { id: 'p-sp-stickers', cat: 'selfprint', sub: 'ملصقات', name: 'طباعة ذاتية — ملصقات', desc: 'ملصقات باسمك أو تصميمك بالمقاس والكمية اللي تحددها.', type: 'service', art: 'stickers', c: ['#5B2EE5', '#FFD500'], isNew: true, selfprint: 'ملصقات', kw: 'طباعه ذاتيه استيكر' },
-    { id: 'p-sp-books', cat: 'selfprint', sub: 'كتب وملازم', name: 'طباعة ذاتية — كتب وملازم', desc: 'ملازم وكتب بوجهين وتجليد من اختيارك، بعدد نسخ تحدده بنفسك.', type: 'service', art: 'bookprint', c: ['#087F83', '#E9B85B'], selfprint: 'كتب وملازم', kw: 'طباعه ذاتيه ملازم كتب' },
+    { id: 'p-sp-docs', cat: 'printing', sub: 'مستندات ومذكرات', name: 'اطبع بنفسك — مستندات ومذكرات', desc: 'حدد المقاس والألوان وعدد الصفحات والنسخ والتجليد بنفسك، وتوصلك لمدينتك.', type: 'service', art: 'printer', c: ['#C2185B', '#FFD500'], hot: true, selfprint: 'مستندات ومذكرات', kw: 'طباعه ذاتيه مذكرات' },
+    { id: 'p-sp-photos', cat: 'printing', sub: 'صور', name: 'اطبع بنفسك — صور', desc: 'اطبع صورك بالمقاس والورق اللي تختاره، وحدد عدد النسخ بنفسك.', type: 'service', art: 'photoprint', c: ['#E4572E', '#12AFA5'], selfprint: 'صور', kw: 'طباعه ذاتيه صور فوتو' },
+    { id: 'p-sp-stickers', cat: 'printing', sub: 'ملصقات', name: 'اطبع بنفسك — ملصقات', desc: 'ملصقات باسمك أو تصميمك بالمقاس والكمية اللي تحددها.', type: 'service', art: 'stickers', c: ['#5B2EE5', '#FFD500'], isNew: true, selfprint: 'ملصقات', kw: 'طباعه ذاتيه استيكر' },
+    { id: 'p-sp-books', cat: 'printing', sub: 'كتب وملازم', name: 'اطبع بنفسك — كتب وملازم', desc: 'ملازم وكتب بوجهين وتجليد من اختيارك، بعدد نسخ تحدده بنفسك.', type: 'service', art: 'bookprint', c: ['#087F83', '#E9B85B'], selfprint: 'كتب وملازم', kw: 'طباعه ذاتيه ملازم كتب' },
 
     /* منتجات الأقسام الجديدة بهيكل سمير وعلي — أسماء عامة ورسوم أصلية */
     { id: 'p-schoolkit', cat: 'school', sub: 'مستلزمات دراسية', name: 'طقم تجهيزات مدرسية متكامل', desc: 'كراسات وأقلام ومسطرة وممحاة وبراية في طقم واحد حسب المرحلة.', type: 'ready', art: 'notebook', c: ['#0174E9', '#F16B70'], hot: true, kw: 'طقم مدرسي تجهيزات' },
@@ -372,8 +370,8 @@
       desc:'مستلزمات مدرسية ومكتبية وإلكترونيات وألعاب وهندسي وفنون وكشاكيل وزي وشنط وأطفال وسبورات.',
       cats:['school','electronics','crafts','office','officeelec','engineering','arts','kids','paper','boards','uniform'] },
     { id:'print', name:'MAZ PRINT', ar:'مركز الطباعة والخدمات', color:'#142B4A',
-      desc:'طباعة وتصوير وتجليد وتغليف وبوسترات وبنرات وكروت ومنشورات وتصميم طباعي وطباعة ذاتية.',
-      cats:['printing','selfprint'] },
+      desc:'طباعة وتصوير وتجليد وتغليف وبوسترات وبنرات وكروت ومنشورات وتصميم طباعي وطباعة تحدد مواصفاتها بنفسك.',
+      cats:['printing'] },
     { id:'gifts', name:'MAZ GIFTS', ar:'الهدايا والتخصيص', color:'#B8860B',
       desc:'مجّات وتيشيرتات وميداليات ودروع وكؤوس وشهادات وهدايا دعائية وتغليف.',
       cats:['gifts'] },
@@ -523,6 +521,13 @@
         '<div class="mz-cat-head" style="--cat:' + c.color + '">' +
         '<div><h3 id="cat-title-' + c.id + '">' + esc(c.name) + '</h3><p>' + esc(c.desc) + '</p></div>' +
         '<span class="mz-cat-count">' + items.length + ' منتج</span></div>' +
+        (c.id === 'printing'
+          ? '<button type="button" class="mz-print-self-cta" data-configure="">' +
+            '<span class="mz-print-self-ic">' + catIcon('printing') + '</span>' +
+            '<span class="mz-print-self-copy"><b>اطبع بنفسك — حدد مواصفاتك</b>' +
+            '<small>النوع والمقاس والألوان والنسخ والتجليد، وتوصلك لمدينتك — السعر عند تأكيد الطلب</small></span>' +
+            '<span class="mz-print-self-arrow" aria-hidden="true">←</span></button>'
+          : '') +
         '<div class="mz-grid">' + items.map(productCard).join('') + '</div></section>';
     }).join('');
     bindCards(box);
@@ -556,7 +561,7 @@
           office: 'لوازم المكتب', officeelec: 'إلكترونيات المكتب', engineering: 'أدوات هندسية',
           arts: 'مستلزمات الفنون', gifts: 'هدايا', kids: 'مستلزمات الأطفال',
           paper: 'ورقيات وكشاكيل', boards: 'سبورات وعرض', uniform: 'زي وشنط',
-          printing: 'طباعة وتجليد', selfprint: 'الطباعة الذاتية' }[c.id] || c.name;
+          printing: 'الطباعة' }[c.id] || c.name;
         var st = CAT_STYLE[c.id] || CAT_STYLE.all;
         return '<button type="button" data-navcat="' + c.id + '" style="--i:' + (idx + 1) + ';--cat:' + c.color + ';--p:' + st.bg + ';--c:' + st.c + '" class="mz-cat-tile' + (state.cat === c.id ? ' is-active' : '') + '"><span class="mz-cat-ic">' + catIcon(c.id) + '</span><span>' + esc(short) + '</span></button>';
       }).join('');
@@ -608,7 +613,7 @@
   function selectCat(id, scroll) {
     state.cat = id; state.sub = 'all';
     renderShop();
-    if (scroll) document.getElementById(id === 'selfprint' ? 'self-print' : 'shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (scroll) document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function selectCatSub(id, sub) {
     state.cat = id; state.sub = sub || 'all'; state.store = 'all'; state.q = '';
@@ -633,7 +638,7 @@
       { cat: 'gifts', title: 'هدايا وتكريم', text: 'هدايا مخصصة ودروع وأوشحة بمعاينة قبل التنفيذ', c: '#C2410C' },
       { cat: 'kids', title: 'مستلزمات الأطفال', text: 'ألعاب تعليمية وتلوين وقصص مصورة', c: '#B45309' },
       { cat: 'electronics', title: 'إلكترونيات وألعاب', text: 'بلايستيشن ولابتوب وإكسسوارات موبايل', c: '#5B2EE5' },
-      { cat: 'selfprint', title: 'الطباعة الذاتية', text: 'حدد طباعتك بنفسك وتوصلك لمدينتك', c: '#C2185B' }
+      { cat: 'printing', title: 'الطباعة', text: 'طباعة وتجليد، أو اطبع بنفسك وحدد مواصفاتك', c: '#087F83' }
     ];
     $('#mz-promos').innerHTML = promos.map(function (pr) {
       var p = PRODUCTS.filter(function (x) { return x.cat === pr.cat && x.hot; })[0] ||
@@ -695,7 +700,7 @@
         steps: 'اختر نوع الطباعة والمقاس والنسخ، ثم أضف الطلب للسلة.', price: 'السعر بعد تأكيد الصفحات والمواصفات.' },
       { title: 'الطباعة والتجليد', product: 'p-binding', action: 'binding',
         steps: 'اختر التجليد المناسب لمذكراتك أو بحثك من صفحة الخدمة.', price: 'السعر بعد تأكيد نوع التجليد والكمية.' },
-      { title: 'الطباعة الذاتية', product: 'p-sp-docs', action: 'self-print',
+      { title: 'اطبع بنفسك', product: 'p-sp-docs', action: 'self-print',
         steps: 'هيئ طباعتك بنفسك: مقاس وألوان وورق وتجليد ونسخ.', price: 'السعر النهائي عند تأكيد الطلب.' },
       { title: 'طباعة المجات والهدايا', product: 'p-mug', action: 'gifts',
         steps: 'اختر الهدية واكتب الاسم أو العبارة، ومعاينة قبل التنفيذ.', price: 'مقدم يحدد عند تأكيد الطلب.' },
@@ -854,7 +859,7 @@
     });
     var printBox = $('#mz-print-services');
     if (printBox) {
-      var svcs = PRODUCTS.filter(function (p) { return p.cat === 'printing' || p.cat === 'selfprint'; });
+      var svcs = PRODUCTS.filter(function (p) { return p.cat === 'printing'; });
       printBox.innerHTML = svcs.map(function (p) {
         return '<button type="button" class="mz-service-card" data-service="' + p.id + '">' +
           '<span class="mz-service-art">' + visual(p) + '</span><b>' + esc(p.name) + '</b>' +
@@ -1456,7 +1461,7 @@
         state.sub = b.dataset.megasub;
         closeMega();
         renderShop();
-        document.getElementById(state.cat === 'selfprint' ? 'self-print' : 'shop')
+        document.getElementById('shop')
           .scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
     });
@@ -1619,7 +1624,7 @@
     var quickParam = params.get('quick');
     if (quickParam && prodById(quickParam)) openQuick(quickParam);
     if (params.get('cart') === '1') openDrawer();
-    if (state.cat === 'selfprint' && catParam) setTimeout(function () { openSelfPrint(subParam || ''); }, 350);
+    if (catParam === 'selfprint') setTimeout(function () { openSelfPrint(subParam || ''); }, 350);
   }
   init();
 })();

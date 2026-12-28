@@ -1259,8 +1259,7 @@ async function renderPublic(opts) {
           <a href="/maz-library?cat=gifts">هدايا</a>
           <a href="/maz-library?cat=kids">مستلزمات الأطفال</a>
           <a href="/maz-library?cat=paper">ورقيات وكشاكيل</a>
-          <a href="/maz-library?cat=printing">طباعة وتجليد</a>
-          <a href="/maz-library?cat=selfprint">الطباعة الذاتية</a>
+          <a href="/maz-library?cat=printing">الطباعة</a>
           <a href="/maz-print">MAZ PRINT</a>
           <a href="/maz-library#shop">كل الأقسام</a>
         </nav>
