@@ -877,7 +877,7 @@ async function renderPublic(opts) {
   app.innerHTML = `
   <div class="madar-stickybar" id="top">
   <header class="home-header" id="home-header">
-    <a class="brand" href="#top" id="brand-home" aria-label="مَدار | MADAR — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span></a>
+    <a class="brand" href="#top" id="brand-home" aria-label="مدار | MADAR101 — الرئيسية"><span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="" /><span class="brand-words"><b>مدار</b><small dir="ltr">MADAR101</small></span></span></a>
     <div class="head-menu-wrap">
       <button type="button" class="btn btn-outline btn-sm head-menu-toggle" id="head-menu-toggle" aria-label="فتح قائمة مَدار" aria-expanded="false" aria-controls="head-menu">
         <span class="hamburger" aria-hidden="true"><span></span><span></span><span></span></span><span class="head-menu-label">المزيد</span>
@@ -985,7 +985,7 @@ async function renderPublic(opts) {
         </ul>
       </div>
       <figure class="hv3-hero-visual hl-scene hl-logo-only" aria-label="شعار مَدار">
-        <span class="hl-logo-hero" aria-hidden="true"><span class="hl-logo-ring hl-logo-ring-a"></span><span class="hl-logo-ring hl-logo-ring-b"></span><span class="hl-logo-glow"></span><img src="assets/logo/madar-white-official.webp?v=white-20261219" alt="" loading="eager" decoding="async" /><span class="hl-logo-spark"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
+        <span class="hl-logo-hero" aria-hidden="true"><span class="hl-logo-ring hl-logo-ring-a"></span><span class="hl-logo-ring hl-logo-ring-b"></span><span class="hl-logo-glow"></span><img src="assets/logo/madar101-stacked-for-dark.svg?v=madar101-20261228" alt="" loading="eager" decoding="async" /><span class="hl-logo-spark"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>
         <figcaption class="hv3-hero-chip hv3-chip-a">${icon('book','ico-sm')}<span>منظومة واحدة<small>عوالم متعددة</small></span></figcaption>
         <figcaption class="hv3-hero-chip hv3-chip-b">${icon('aibox','ico-sm')}<span>AI BOX<small>${AIBOX_TOOLS_COUNT} أداة مجانية</small></span></figcaption>
       </figure>
@@ -1015,7 +1015,7 @@ async function renderPublic(opts) {
         <path class="eco-orbit-path" d="M130 78 C330 18 870 18 1070 78"/>
         <path class="eco-orbit-drop" d="M100 82 V112 M300 56 V112 M500 44 V112 M700 44 V112 M900 56 V112 M1100 82 V112"/>
       </svg>
-      <span class="eco-core"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><small>مَدار</small></span>
+      <span class="eco-core"><img src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="" /><small>مَدار</small></span>
       <span class="eco-rail-dot eco-dot-education"></span>
       <span class="eco-rail-dot eco-dot-knowledge"></span>
       <span class="eco-rail-dot eco-dot-podcast"></span>
@@ -1141,7 +1141,7 @@ async function renderPublic(opts) {
     </div>
     <div class="why-track">
       <span class="why-line" aria-hidden="true"><i class="why-line-glow"></i></span>
-      <span class="why-core" aria-hidden="true"><img src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /></span>
+      <span class="why-core" aria-hidden="true"><img src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="" /></span>
       <ol class="why-stops">
         <li class="why-stop" tabindex="0" data-reveal style="--reveal-i:0">
           <span class="why-num" dir="ltr">01</span>
@@ -1333,7 +1333,7 @@ async function renderPublic(opts) {
           </div>
           <div class="story-scene" data-scene="4">
             <div class="s-cert s-item" style="--d:.05s">
-              <img class="s-cert-logo" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" width="120" height="72">
+              <img class="s-cert-logo" src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="" width="120" height="72">
               <b class="s-cert-name">مَدار <span dir="ltr">MADAR</span></b>
               <h4>تعليم يصنع مستقبلك</h4>
               <div class="s-path"><span>ابتدائية</span><i>←</i><span>إعدادية</span><i>←</i><span class="on">ثانوية</span></div>
@@ -1635,7 +1635,7 @@ async function renderPublic(opts) {
   </section>
   <section class="home-cta" aria-labelledby="cta-title">
     <div class="home-cta-inner">
-      <img class="cta-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="" />
+      <img class="cta-logo" src="assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228" alt="" />
       <div>
         <h2 id="cta-title">ابدأ رحلتك مع مدار</h2>
         <p>منظومة واحدة، عوالم متعددة — خطوة واحدة تفصلك عن تجربة تعليمية أكثر ثراءً وتنظيمًا.</p>
@@ -1646,7 +1646,7 @@ async function renderPublic(opts) {
   <footer class="footer home-footer" id="contact">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img class="footer-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار | MADAR" />
+        <img class="footer-logo" src="assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228" alt="مدار | MADAR101 — EVERY KNOWLEDGE HAS AN ORBIT." />
         <p>منظومة تعليمية ومعرفية متكاملة — تعليم يصنع مستقبلك.</p>
         <p class="footer-credit"><span>صممت بواسطة</span><img src="assets/logo/maz-studio-credit-v1.svg?v=maz-studio-v1-20261220" alt="MAZ studio" width="84" height="36" loading="lazy" /></p>
       </div>
@@ -2944,7 +2944,7 @@ function stopRequestNotifications() {
 
 async function enterApp(user, opts) {
   state.user = user;
-  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار" />
+  $('#app').innerHTML = `<div class="boot"><img class="boot-logo" src="assets/logo/madar101-stacked-for-dark.svg?v=madar101-20261228" alt="مدار | MADAR101" />
     <div class="spinner"></div>
     <p>جارٍ تجهيز لوحتك…</p></div>`;
   try {
@@ -3104,7 +3104,7 @@ function renderStaffShell(p, nav, pendingRequests) {
     <div class="adm-backdrop" data-adm-close hidden></div>
     <aside class="adm-sidebar" aria-label="أقسام إدارة مَدار">
       <a class="adm-brand" href="#" id="shell-home" aria-label="مَدار — الرئيسية">
-        <img class="adm-brand-logo" src="assets/logo/madar-white-official.webp?v=white-20261219" alt="مَدار | MADAR" />
+        <img class="adm-brand-logo" src="assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228" alt="مدار | MADAR101" />
         <span class="adm-brand-text"><b>MADAR</b><small>نظام إدارة المنظومة التعليمية</small></span>
       </a>
       <nav class="adm-nav">${navHTML}</nav>
@@ -3196,7 +3196,7 @@ function renderShell() {
     <header class="app-header">
       <div class="app-header-in">
         <a class="brand" href="#" id="shell-home">
-          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar-icon-official.svg?v=brand-20261217" alt="" /><span class="brand-words"><b>مَدار</b><small dir="ltr">MADAR</small></span></span>
+          <span class="brand-lockup"><img class="brand-logo-official" src="assets/logo/madar101-symbol-color.svg?v=madar101-20261228" alt="" /><span class="brand-words"><b>مدار</b><small dir="ltr">MADAR101</small></span></span>
         </a>
         <div class="user-chip">
           ${icon('roles/' + (['admin', 'teacher', 'student', 'parent'].includes(p.role) ? p.role : 'student'), 'ico-role')}

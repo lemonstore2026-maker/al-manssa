@@ -3697,3 +3697,52 @@ html[data-theme="dark"] .cta-btn{opacity:1!important;filter:none!important;
 /* القائمة بقت 8 بنود: لا تتجاوز الشاشة على الارتفاعات القصيرة */
 .home-header .hv3-drop-menu{max-height:calc(100dvh - 150px);overflow-y:auto;overscroll-behavior:contain}
 html[data-theme="dark"] .hv3-mi-lemon{--mi:#A3D94E;--mi-bg:#1B3320;--mi-line:#3F6212}
+
+/* ============================================================
+   هوية MADAR101 الذهبية V1.0 — The Open Orbit (معتمدة محمود)
+   Obsidian #0A1218 · Midnight Teal #102F3A · Champagne Gold #D4AF37
+   Warm Ivory #F5F2E9 · Orbit Teal #12B8AA (لمسة وظيفية فقط)
+   ============================================================ */
+:root{
+  --m101-obsidian:#0A1218; --m101-midnight:#102F3A; --m101-gold:#D4AF37;
+  --m101-ivory:#F5F2E9; --m101-orbit:#12B8AA;
+  --flat-navy:#102F3A; --flat-bg:#F5F2E9; --flat-text:#0A1218;
+  --flat-gold:#D4AF37; --flat-primary:#0E6E66; --flat-primary-dark:#102F3A;
+  --deep:#0E6E66; --navy:#102F3A; --navy-2:#102F3A; --navy-3:#0A1218;
+  --charcoal:#0A1218; --cream:#F5F2E9; --muted-gold:#A8842A; --gold:#D4AF37;
+  --md-navy:#102F3A; --md-deep:#102F3A; --md-teal:#0E6E66; --md-turq:#12B8AA;
+  --md-gold:#D4AF37; --md-bg:#F5F2E9;
+  --md-grad:linear-gradient(135deg,#102F3A 0%,#0E6E66 60%,#12B8AA 130%);
+  --md-grad-dark:linear-gradient(135deg,#0A1218 0%,#102F3A 100%);
+  --hm-navy:#102F3A; --hm-deep:#102F3A; --hm-teal:#0E6E66; --hm-turq:#12B8AA;
+  --hm-gold:#D4AF37; --hm-warm:#F5F2E9; --hm-ink:#0A1218;
+  --hm-grad:linear-gradient(135deg,#102F3A 0%,#0E6E66 60%,#12B8AA 130%);
+  --hm-grad-dark:linear-gradient(135deg,#0A1218 0%,#102F3A 100%);
+}
+html[data-theme="dark"]{--flat-bg:#0A1218}
+/* الشعار الجديد: رمز 101 + مدار MADAR101 */
+.brand-logo-official{height:38px;width:auto}
+.brand-words b{color:var(--m101-midnight)}
+.brand-words small{color:#A8842A;letter-spacing:.14em;font-weight:800}
+html[data-theme="dark"] .brand-logo-official{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
+html[data-theme="dark"] .eco-core img,html[data-theme="dark"] .why-core img{content:url("assets/logo/madar101-symbol-color-dark.svg?v=madar101-20261228")}
+html[data-theme="dark"] .brand-words b{color:#F5F2E9}
+html[data-theme="dark"] .brand-words small{color:#D4AF37}
+html[data-theme="dark"] .auth-card-logo{content:url("assets/logo/madar101-horizontal-for-dark.svg?v=madar101-20261228")}
+/* هيرو: الشعار المكدس الذهبي داخل أنيميشن المدار الحالي */
+.hl-logo-hero img{filter:drop-shadow(0 18px 34px rgba(0,0,0,.5)) drop-shadow(0 0 22px rgba(212,175,55,.35))}
+.footer-logo{width:230px}
+.cta-logo{height:84px;width:auto}
+.boot-logo{width:min(260px,70vw)}
+@media(max-width:640px){.brand-logo-official{height:30px}.footer-logo{width:190px}.cta-logo{height:64px}}
+/* طلب الانضمام: ذهبي كامل 100% بنص أوبسيديان مقروء */
+.home-register-btn,.hm-join{background:linear-gradient(135deg,#E3C35C,#D4AF37)!important;color:#0A1218!important;border-color:#A8842A!important;opacity:1!important;filter:none!important}
+.home-register-btn:hover,.hm-join:hover{background:linear-gradient(135deg,#D4AF37,#B8942E)!important;color:#0A1218!important}
+/* التيكر بهوية مدار101: أوبسيديان + ذهبي */
+.madar-ticker{background:#0A1218!important;border-block:1px solid rgba(212,175,55,.45)}
+/* MADAR101: ضبط حجم شعار الهيرو المكدس + CTA ذهبي بأولوية أعلى */
+.hl-logo-only .hl-logo-hero{width:min(46%,272px)}
+@media(max-width:760px){.hl-logo-only .hl-logo-hero{width:132px}}
+.home-header .home-register-btn,.home-header a.home-register-btn,.hm-drawer .hm-join{background:linear-gradient(135deg,#E3C35C,#D4AF37)!important;color:#0A1218!important;border:1px solid #A8842A!important;opacity:1!important}
+@media(max-width:760px){.hl-logo-only .hl-logo-hero{width:92px;left:16%;bottom:4px;opacity:.96}}
+html[data-theme="dark"] .home-header .home-register-btn,html[data-theme="dark"] .hm-join{background:linear-gradient(135deg,#E3C35C,#D4AF37)!important;color:#0A1218!important;border-color:#A8842A!important}
