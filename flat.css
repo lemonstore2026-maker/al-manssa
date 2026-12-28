@@ -3930,7 +3930,8 @@ html[data-theme="dark"] .pat-rings{opacity:.45}
 .home-ecosystem::before{inset-inline-start:0}
 .home-ecosystem::after{inset-inline-end:0;transform:scaleX(-1);animation-delay:3s}
 html[data-theme="dark"] .home-ecosystem::before,html[data-theme="dark"] .home-ecosystem::after{opacity:.4}
-.home-ecosystem>*{position:relative;z-index:1}
+.home-ecosystem>*:not(.eco-orbit-bg){position:relative;z-index:1}
+.home-ecosystem>.eco-orbit-bg{position:absolute;z-index:0}
 /* 3) أقواس متداخلة في شريط الإغلاق CTA */
 .home-cta{position:relative;overflow:hidden}
 .home-cta::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;
