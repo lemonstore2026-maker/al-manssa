@@ -1007,28 +1007,22 @@ async function renderPublic(opts) {
 
   <section class="ln-launcher" id="launcher" aria-labelledby="launcher-title">
     <div class="ln-head"><h2 id="launcher-title">اختر وجهتك في مدار 101</h2><p>كل مكونات المنصة في مكان واحد — دوس الأيقونة وادخل على طول.</p></div>
-    <h3 class="ln-group">تعليم</h3>
+    <div class="ln-legend" aria-hidden="true"><span><i style="--ln:#116E6E"></i>تعليم</span><span><i style="--ln:#C2185B"></i>خدمات المنظومة</span><span><i style="--ln:#9A7414"></i>حسابي</span></div>
     <div class="ln-grid">
-      <a class="ln-tile" href="#branches" style="--ln:#116E6E"><span class="ln-ic">${icon('groups')}</span><span class="ln-label">المراحل والمواد</span><span class="ln-sub">ابتدائي · إعدادي · ثانوي</span></a>
-      <a class="ln-tile" href="#knowledge" style="--ln:#9A7414"><span class="ln-ic">${icon('book')}</span><span class="ln-label">مكتبة المعرفة</span><span class="ln-sub">مقالات وملفات</span></a>
-    </div>
-    <h3 class="ln-group">خدمات المنظومة</h3>
-    <div class="ln-grid">
-      <a class="ln-tile" href="/maz-library" style="--ln:#2D7FF9"><span class="ln-ic">${icon('cart')}</span><span class="ln-label">مكتبة ماز</span><span class="ln-sub">كل احتياجات الطالب</span></a>
-      <a class="ln-tile" href="/maz-library?cat=printing" style="--ln:#C2185B"><span class="ln-ic">${icon('printer')}</span><span class="ln-label">الطباعة</span><span class="ln-sub">اطبع بنفسك</span></a>
-      <a class="ln-tile" href="https://siraj.madar101.com" target="_blank" rel="noopener" style="--ln:#124C3D"><span class="ln-ic">${icon('lantern')}</span><span class="ln-label">سِراج</span><span class="ln-sub">السيرة والسنة</span></a>
-      <a class="ln-tile" href="https://prayer.madar101.com" target="_blank" rel="noopener" style="--ln:#6D1F2C"><span class="ln-ic">${icon('pending')}</span><span class="ln-label">مواقيت الصلاة</span><span class="ln-sub">والأذكار</span></a>
-      <a class="ln-tile" href="/ai-box" style="--ln:#B8860B"><span class="ln-ic">${icon('aibox')}</span><span class="ln-label">AI BOX</span><span class="ln-sub">500 أداة مجانية</span></a>
-      <a class="ln-tile" href="/podcast" style="--ln:#7C3AED"><span class="ln-ic">${icon('mic')}</span><span class="ln-label">البودكاست</span><span class="ln-sub">الحلقات قريبًا</span></a>
-      <a class="ln-tile" href="https://delivery.madar101.com" target="_blank" rel="noopener" style="--ln:#4D7C0F"><span class="ln-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l3 3v4h-7z"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/></svg></span><span class="ln-label">ليمون دليفري</span><span class="ln-sub">توصيل طلباتك</span></a>
-    </div>
-    <h3 class="ln-group">حسابي</h3>
-    <div class="ln-grid">
-      <a class="ln-tile" href="/pricing" style="--ln:#116E6E"><span class="ln-ic">${icon('payments')}</span><span class="ln-label">الاشتراكات</span><span class="ln-sub">باقات المعلم والطالب</span></a>
-      <a class="ln-tile" href="/signup" style="--ln:#9A7414"><span class="ln-ic">${icon('profile')}</span><span class="ln-label">التسجيل</span><span class="ln-sub">حساب جديد</span></a>
-      <a class="ln-tile" href="/login" style="--ln:#102F3A"><span class="ln-ic">${icon('login')}</span><span class="ln-label">دخول المشتركين</span><span class="ln-sub">حسابك في مدار</span></a>
-      <a class="ln-tile" href="/links" style="--ln:#475E64"><span class="ln-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span class="ln-label">كل الروابط</span><span class="ln-sub">روابط المنظومة</span></a>
-      <a class="ln-tile" href="/control" style="--ln:#102F3A"><span class="ln-ic">${icon('settings')}</span><span class="ln-label">الإدارة</span><span class="ln-sub">للمدير والمعلم</span></a>
+      <a class="ln-tile" href="#branches" style="--ln:#116E6E"><span class="ln-chip">تعليم</span><span class="ln-ic">${icon('groups')}</span><span class="ln-label">المراحل والمواد</span><span class="ln-sub">ابتدائي · إعدادي · ثانوي</span></a>
+      <a class="ln-tile" href="#knowledge" style="--ln:#9A7414"><span class="ln-chip">تعليم</span><span class="ln-ic">${icon('book')}</span><span class="ln-label">مكتبة المعرفة</span><span class="ln-sub">مقالات وملفات</span></a>
+      <a class="ln-tile" href="/maz-library" style="--ln:#2D7FF9"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('cart')}</span><span class="ln-label">مكتبة ماز</span><span class="ln-sub">كل احتياجات الطالب</span></a>
+      <a class="ln-tile" href="/maz-library?cat=printing" style="--ln:#C2185B"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('printer')}</span><span class="ln-label">الطباعة</span><span class="ln-sub">اطبع بنفسك</span></a>
+      <a class="ln-tile" href="https://siraj.madar101.com" target="_blank" rel="noopener" style="--ln:#124C3D"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('lantern')}</span><span class="ln-label">سِراج</span><span class="ln-sub">السيرة والسنة</span></a>
+      <a class="ln-tile" href="https://prayer.madar101.com" target="_blank" rel="noopener" style="--ln:#6D1F2C"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('pending')}</span><span class="ln-label">مواقيت الصلاة</span><span class="ln-sub">والأذكار</span></a>
+      <a class="ln-tile" href="/ai-box" style="--ln:#B8860B"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('aibox')}</span><span class="ln-label">AI BOX</span><span class="ln-sub">500 أداة مجانية</span></a>
+      <a class="ln-tile" href="/podcast" style="--ln:#7C3AED"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('mic')}</span><span class="ln-label">البودكاست</span><span class="ln-sub">الحلقات قريبًا</span></a>
+      <a class="ln-tile" href="https://delivery.madar101.com" target="_blank" rel="noopener" style="--ln:#4D7C0F"><span class="ln-chip">خدمات</span><span class="ln-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v11H2zM14 10h4l3 3v4h-7z"/><circle cx="6.5" cy="18.5" r="1.8"/><circle cx="17" cy="18.5" r="1.8"/></svg></span><span class="ln-label">ليمون دليفري</span><span class="ln-sub">توصيل طلباتك</span></a>
+      <a class="ln-tile" href="/pricing" style="--ln:#116E6E"><span class="ln-chip">حسابي</span><span class="ln-ic">${icon('payments')}</span><span class="ln-label">الاشتراكات</span><span class="ln-sub">باقات المعلم والطالب</span></a>
+      <a class="ln-tile" href="/signup" style="--ln:#9A7414"><span class="ln-chip">حسابي</span><span class="ln-ic">${icon('profile')}</span><span class="ln-label">التسجيل</span><span class="ln-sub">حساب جديد</span></a>
+      <a class="ln-tile" href="/login" style="--ln:#102F3A"><span class="ln-chip">حسابي</span><span class="ln-ic">${icon('login')}</span><span class="ln-label">دخول المشتركين</span><span class="ln-sub">حسابك في مدار</span></a>
+      <a class="ln-tile" href="/links" style="--ln:#475E64"><span class="ln-chip">حسابي</span><span class="ln-ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span><span class="ln-label">كل الروابط</span><span class="ln-sub">روابط المنظومة</span></a>
+      <a class="ln-tile" href="/control" style="--ln:#102F3A"><span class="ln-chip">حسابي</span><span class="ln-ic">${icon('settings')}</span><span class="ln-label">الإدارة</span><span class="ln-sub">للمدير والمعلم</span></a>
     </div>
   </section>
   <section class="section home-ecosystem" id="ecosystem" aria-labelledby="ecosystem-title">
