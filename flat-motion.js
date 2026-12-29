@@ -10,7 +10,7 @@
     var groups = root.querySelectorAll(
       '.ecosystem-grid,.features-grid,.howto-grid,.stages-grid,.kpi-grid,.quick-grid,.faq-list,' +
       '.subject-row,.home-benefits ul,.ps-home-grid,.ecosystem-grid,' +
-      '.knowledge-fields-grid,.knowledge-articles');
+      '.knowledge-fields-grid,.knowledge-articles,.ln-grid');
     groups.forEach(function (g) {
       Array.prototype.forEach.call(g.children, function (child, i) {
         if (!child.hasAttribute('data-reveal')) {
@@ -366,5 +366,40 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', schedule);
   else schedule();
-})();
 
+  /* --- ترقية الحركة 2026-12-29: تقدّم مداري + مغناطيسية + بارالاكس خفيف --- */
+  if (!reduced) {
+    var bar = document.createElement('div');
+    bar.className = 'orbit-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.innerHTML = '<i></i>';
+    document.body.appendChild(bar);
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        var max = document.documentElement.scrollHeight - innerHeight;
+        var p = max > 0 ? Math.min(1, scrollY / max) : 0;
+        bar.style.setProperty('--p', p);
+        bar.classList.toggle('on', scrollY > 240);
+        ticking = false;
+      });
+    }
+    addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      document.addEventListener('pointermove', function (e) {
+        var btn = e.target.closest && e.target.closest('.hv3-actions .btn,.ln-tile');
+        document.querySelectorAll('.magnet').forEach(function (el) {
+          if (el !== btn) { el.classList.remove('magnet'); el.style.transform = ''; }
+        });
+        if (!btn) return;
+        var r = btn.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        var dy = (e.clientY - (r.top + r.height / 2)) / r.height;
+        btn.classList.add('magnet');
+        btn.style.transform = 'translate(' + (dx * 6) + 'px,' + (dy * 5 - 3) + 'px)';
+      }, { passive: true });
+    }
+  }
+})();

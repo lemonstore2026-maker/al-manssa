@@ -4171,3 +4171,27 @@ html[data-theme="dark"] .reg-social .btn-facebook{background:#0B222B;color:#7E8B
 .ln-group-title i{width:11px;height:11px;border-radius:50%;background:var(--ln-g);box-shadow:0 0 0 4px color-mix(in srgb,var(--ln-g) 16%,transparent)}
 .ln-group-title::after{content:"";flex:1;height:1.5px;background:linear-gradient(to left,color-mix(in srgb,var(--ln-g) 45%,transparent),transparent)}
 html[data-theme="dark"] .ln-group-title{color:#F5F2E9}
+
+/* ===== ترقية الحركة السينمائية (2026-12-29) — تعزيز لا إعادة تصميم ===== */
+.orbit-progress{position:fixed;top:0;inset-inline-start:0;height:3px;width:100%;z-index:1200;pointer-events:none;opacity:0;transition:opacity .4s}
+.orbit-progress.on{opacity:1}
+.orbit-progress::before{content:"";position:absolute;inset:0;transform-origin:right;transform:scaleX(var(--p,0));background:linear-gradient(to left,#12B8AA,#E8B94F,#EF777D)}
+.orbit-progress i{position:absolute;top:50%;right:calc(var(--p,0)*100%);width:11px;height:11px;border-radius:50%;background:#E8B94F;transform:translate(50%,-50%);box-shadow:0 0 0 3px rgba(232,185,79,.25),0 0 14px rgba(232,185,79,.7)}
+@keyframes hvRise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.hv3-hero h1,.hv3-tagline,.hv3-lead,.hv3-sub,.hv3-actions,.hv3-hero-stats{animation:hvRise .9s cubic-bezier(.22,1,.36,1) both}
+.hv3-hero h1{animation-delay:.15s}.hv3-tagline{animation-delay:.3s}.hv3-lead{animation-delay:.45s}
+.hv3-sub{animation-delay:.58s}.hv3-actions{animation-delay:.7s}.hv3-hero-stats{animation-delay:.85s}
+.section-head .gold-rule{transform-origin:center;transition:transform 1s cubic-bezier(.22,1,.36,1) .2s}
+.section-head[data-reveal]:not(.revealed) .gold-rule{transform:scaleX(0)}
+.eco-visual img,.knowledge-visual img{transition:transform 1.2s cubic-bezier(.22,1,.36,1)}
+.eco-card:hover .eco-visual img{transform:scale(1.06)}
+.eco-card,.stage-card,.subject-card{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s,border-color .45s}
+.eco-card:hover,.stage-card:hover{transform:translateY(-6px)}
+.btn{transition:transform .3s cubic-bezier(.22,1,.36,1),box-shadow .3s,background .3s}
+.btn:active{transform:scale(.97)}
+.ln-tile.magnet{transition:transform .18s ease-out,box-shadow .25s,border-color .25s}
+@media(prefers-reduced-motion:reduce){
+  .hv3-hero h1,.hv3-tagline,.hv3-lead,.hv3-sub,.hv3-actions,.hv3-hero-stats{animation:none}
+  .orbit-progress{display:none}
+  .eco-card:hover,.stage-card:hover,.eco-card:hover .eco-visual img{transform:none}
+}
