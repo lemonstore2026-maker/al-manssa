@@ -4195,3 +4195,22 @@ html[data-theme="dark"] .ln-group-title{color:#F5F2E9}
   .orbit-progress{display:none}
   .eco-card:hover,.stage-card:hover,.eco-card:hover .eco-visual img{transform:none}
 }
+
+/* ===== مدار المعرفة + رحلة التعلم + اكتشاف المواد (2026-12-29) ===== */
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+@keyframes dotPulse{0%,100%{opacity:.55}50%{opacity:1}}
+.hv101-orbit{transform-origin:500px 215px;animation:orbitSpin 90s linear infinite}
+.hv101-worlds circle{animation:dotPulse 3.2s ease-in-out infinite}
+.hv101-worlds circle:nth-child(2){animation-delay:.5s}.hv101-worlds circle:nth-child(3){animation-delay:1s}
+.hv101-worlds circle:nth-child(4){animation-delay:1.5s}.hv101-worlds circle:nth-child(5){animation-delay:2s}
+.hv101-worlds circle:nth-child(6){animation-delay:2.5s}
+.stages-grid{position:relative;counter-reset:stage}
+.stages-grid::before{content:"";position:absolute;top:34px;inset-inline:8%;border-top:2px dashed color-mix(in srgb,#12B8AA 45%,transparent);z-index:0}
+.stage-card{position:relative;z-index:1}
+.stage-card::before{counter-increment:stage;content:counter(stage);position:absolute;top:-14px;inset-inline-start:18px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:.85rem;color:#fff;background:linear-gradient(145deg,#12B8AA,#102F3A);box-shadow:0 0 0 4px color-mix(in srgb,#12B8AA 18%,transparent)}
+@media(max-width:1024px){.stages-grid::before{display:none}}
+.subject-row{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;padding:.4rem .2rem 1rem;scrollbar-width:thin;cursor:grab}
+.subject-row.dragging{cursor:grabbing;scroll-snap-type:none}
+.subject-row>*{flex:0 0 clamp(150px,17vw,205px);scroll-snap-align:start}
+.cursor-glow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(18,184,170,.10),transparent 65%);transform:translate(-50%,-50%);opacity:0;transition:opacity .5s}
+@media(prefers-reduced-motion:reduce){.hv101-orbit,.hv101-worlds circle{animation:none}.cursor-glow{display:none}}

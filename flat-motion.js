@@ -402,4 +402,26 @@
       }, { passive: true });
     }
   }
+
+  /* سحب أفقي لاكتشاف المواد + توهج مؤشر خفيف */
+  document.addEventListener('pointerdown', function (e) {
+    var row = e.target.closest && e.target.closest('.subject-row');
+    if (!row || e.pointerType !== 'mouse') return;
+    var sx = e.clientX, sl = row.scrollLeft, moved = false;
+    row.classList.add('dragging');
+    function mv(ev) { var dx = ev.clientX - sx; if (Math.abs(dx) > 4) moved = true; row.scrollLeft = sl - dx; }
+    function up() {
+      row.classList.remove('dragging');
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      if (moved) row.addEventListener('click', function (c) { c.preventDefault(); c.stopPropagation(); }, { once: true, capture: true });
+    }
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+  if (!reduced && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    var glow = document.createElement('div'); glow.className = 'cursor-glow'; glow.setAttribute('aria-hidden','true');
+    document.body.appendChild(glow);
+    addEventListener('pointermove', function (e) {
+      glow.style.left = e.clientX + 'px'; glow.style.top = e.clientY + 'px'; glow.style.opacity = '1';
+    }, { passive: true });
+  }
 })();
