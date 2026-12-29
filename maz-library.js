@@ -1633,3 +1633,35 @@
 (function(){var h=document.querySelector('.mz-header');if(!h)return;
   var on=function(){h.classList.toggle('is-stuck',window.scrollY>40)};
   window.addEventListener('scroll',on,{passive:true});on();})();
+
+/* ظهور تحريري متتابع + مغناطيسية خفيفة (2026-12-29) */
+(function(){
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function tag(root){
+    root.querySelectorAll('.mz-section-head,.mz-card,.mz-need,.mz-cat-card').forEach(function(el,i){
+      if(!el.hasAttribute('data-mz-reveal')){el.setAttribute('data-mz-reveal','');el.style.setProperty('--mz-i',i%6);}
+    });
+  }
+  tag(document);
+  if(reduced||!('IntersectionObserver' in window)){
+    document.querySelectorAll('[data-mz-reveal]').forEach(function(el){el.classList.add('in')});
+  }else{
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){
+      if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}
+    })},{threshold:.08,rootMargin:'0px 0px -4% 0px'});
+    document.querySelectorAll('[data-mz-reveal]').forEach(function(el){io.observe(el)});
+    new MutationObserver(function(){tag(document);
+      document.querySelectorAll('[data-mz-reveal]:not(.in)').forEach(function(el){io.observe(el)});
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+  if(!reduced&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+    document.addEventListener('pointermove',function(e){
+      var b=e.target.closest&&e.target.closest('.mz-hero-actions .mz-btn');
+      document.querySelectorAll('.mz-magnet').forEach(function(el){if(el!==b){el.classList.remove('mz-magnet');el.style.transform='';}});
+      if(!b)return;
+      var r=b.getBoundingClientRect();
+      b.classList.add('mz-magnet');
+      b.style.transform='translate('+((e.clientX-(r.left+r.width/2))/r.width*6)+'px,'+((e.clientY-(r.top+r.height/2))/r.height*5-2)+'px)';
+    },{passive:true});
+  }
+})();
