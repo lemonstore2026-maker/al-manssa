@@ -3,4 +3,4 @@ Allow: /
 Disallow: /control
 Disallow: /control.html
 
-Sitemap: https://madar101.com/sitemap.xml
+Sitemap: https://al-manssa.vercel.app/sitemap.xml

@@ -688,7 +688,7 @@ function scrollToHashSection(behavior) {
   return true;
 }
 
-/* ===== بنك 101 — مركز المعلومات: مجالات مخططة ومحتوى حقيقي فقط =====
+/* ===== المكتبة العامة — مركز المعلومات: مجالات مخططة ومحتوى حقيقي فقط =====
    لا تصنيفات معتمدة ولا مقالات منشورة في النظام بعد، لذا تظهر
    المجالات بوصفها «قريبًا» بلا روابط، وتظهر حالة فارغة أمينة.
    عند اعتماد التصنيفات ونشر المقالات تُملأ KNOWLEDGE_ARTICLES
@@ -724,7 +724,7 @@ const knowledgeArticleCards = () => {
           </div>
           <div class="knowledge-empty-copy">
             <span class="knowledge-empty-status">لا توجد مقالات منشورة بعد</span>
-            <h4>نُحضّر لك بنك 101</h4>
+            <h4>نُحضّر لك المكتبة العامة</h4>
             <p>نعمل على إعداد وترتيب محتوى عام مختار بعناية — علوم وكتب وأقسام حياة — ليكون مرجعك في مدار 101.</p>
           </div>
           <a class="btn home-btn-teal knowledge-empty-btn" href="#branches">تصفح المواد الدراسية الآن <span aria-hidden="true">←</span></a>
@@ -901,7 +901,7 @@ async function renderPublic(opts) {
             <a class="hm-stage-row" href="/pricing"><span>الاشتراكات والأسعار</span><small>باقات المعلم والطالب</small></a>
           </div>
         </details>
-        <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">بنك 101</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">المكتبة العامة</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/ai-box" style="--p:#FBF3D9;--c:#5B3B2A"><span class="hm-ic">${icon('aibox','ico-sm')}</span><span class="hm-label">AI BOX مصر</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
@@ -940,11 +940,11 @@ async function renderPublic(opts) {
           <span class="stages-mega-sys"><a role="menuitem" href="/login">دخول المشتركين</a><a role="menuitem" href="#register">اشتراك جديد</a><a role="menuitem" href="/control">لوحة المعلم</a><a role="menuitem" href="/pricing">الاشتراكات</a></span>
         </span>
       </span>
-      <a class="nav-link" href="#knowledge">${icon('philosophy','ico-sm')}<span>بنك 101</span></a>
+      <a class="nav-link" href="#knowledge">${icon('philosophy','ico-sm')}<span>المكتبة العامة</span></a>
       <span class="hv3-drop">
         <button type="button" class="hv3-drop-btn" aria-haspopup="true" aria-expanded="false">${icon('groups','ico-sm')}<span>خدمات المنظومة</span> <svg class="hv3-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <span class="hv3-drop-menu" role="menu">
-          <a role="menuitem" class="hv3-mi hv3-mi-knowledge" href="#knowledge"><span class="hv3-mi-ic">${icon('philosophy','ico-sm')}</span><span>بنك 101<small>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-knowledge" href="#knowledge"><span class="hv3-mi-ic">${icon('philosophy','ico-sm')}</span><span>المكتبة العامة<small>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-podcast" href="/podcast"><span class="hv3-mi-ic hv3-mi-logo"><img src="assets/logo/madar-podcast-icon.svg" alt="" aria-hidden="true" loading="lazy"></span><span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-pricing" href="/pricing"><span class="hv3-mi-ic">${icon('payments','ico-sm')}</span><span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-aibox" href="/ai-box"><span class="hv3-mi-ic hv3-mi-mark">${ABX_MARK}</span><span>AI BOX مصر<small>AI BOX — ${AIBOX_TOOLS_COUNT} أداة مجانية في المتصفح</small></span></a>
@@ -973,7 +973,7 @@ async function renderPublic(opts) {
   </header>
   <div class="madar-ticker" id="madar-ticker" aria-label="جديد منظومة مدار 101">
     <span class="mt-label">جديد المنظومة</span>
-    <div class="mt-viewport"><div class="mt-track"><div class="mt-group"><a class="mt-item" href="#branches"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات — طالب وولي أمر ومعلم</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge"><b>بنك 101</b><span>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box"><b>AI BOX مصر</b><span>AI BOX — ${AIBOX_TOOLS_COUNT} أداة مجانية في المتصفح</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/"><b>منصة ليمون</b><span>للعملاء — اطلب احتياجاتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-b2b/"><b>انضم كمحل</b><span>تجّار ليمون B2B</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div><div class="mt-group" aria-hidden="true"><a class="mt-item" href="#branches" aria-hidden="true" tabindex="-1"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge" aria-hidden="true" tabindex="-1"><b>بنك 101</b><span>مركز معلوماتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library" aria-hidden="true" tabindex="-1"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print" aria-hidden="true" tabindex="-1"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box" aria-hidden="true" tabindex="-1"><b>AI BOX مصر</b><span>${AIBOX_TOOLS_COUNT} أداة مجانية</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast" aria-hidden="true" tabindex="-1"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing" aria-hidden="true" tabindex="-1"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer" aria-hidden="true" tabindex="-1"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/" aria-hidden="true" tabindex="-1"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/" aria-hidden="true" tabindex="-1"><b>منصة ليمون</b><span>للعملاء</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-b2b/" aria-hidden="true" tabindex="-1"><b>انضم كمحل</b><span>تجّار ليمون B2B</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app" aria-hidden="true" tabindex="-1"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div></div></div>
+    <div class="mt-viewport"><div class="mt-track"><div class="mt-group"><a class="mt-item" href="#branches"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات — طالب وولي أمر ومعلم</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge"><b>المكتبة العامة</b><span>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box"><b>AI BOX مصر</b><span>AI BOX — ${AIBOX_TOOLS_COUNT} أداة مجانية في المتصفح</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/"><b>منصة ليمون</b><span>للعملاء — اطلب احتياجاتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-b2b/"><b>انضم كمحل</b><span>تجّار ليمون B2B</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div><div class="mt-group" aria-hidden="true"><a class="mt-item" href="#branches" aria-hidden="true" tabindex="-1"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge" aria-hidden="true" tabindex="-1"><b>المكتبة العامة</b><span>مركز معلوماتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library" aria-hidden="true" tabindex="-1"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print" aria-hidden="true" tabindex="-1"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box" aria-hidden="true" tabindex="-1"><b>AI BOX مصر</b><span>${AIBOX_TOOLS_COUNT} أداة مجانية</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast" aria-hidden="true" tabindex="-1"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing" aria-hidden="true" tabindex="-1"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer" aria-hidden="true" tabindex="-1"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/" aria-hidden="true" tabindex="-1"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/" aria-hidden="true" tabindex="-1"><b>منصة ليمون</b><span>للعملاء</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-b2b/" aria-hidden="true" tabindex="-1"><b>انضم كمحل</b><span>تجّار ليمون B2B</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app" aria-hidden="true" tabindex="-1"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div></div></div>
   </div>
   </div>
   <div class="home-top">
@@ -1041,11 +1041,11 @@ async function renderPublic(opts) {
   </div>
 
   <section class="ln-launcher" id="launcher" aria-labelledby="launcher-title">
-    <div class="ln-head"><h2 id="launcher-title">اختر وجهتك في مدار 101</h2><p>مدار هي البوابة لكل حاجة، وكل منصة مختصة بذاتها — تعليم وبنك 101 وخدمات وأدوات وإبداع. دوس الأيقونة وادخل على طول.</p></div>
+    <div class="ln-head"><h2 id="launcher-title">اختر وجهتك في مدار 101</h2><p>مدار هي البوابة لكل حاجة، وكل منصة مختصة بذاتها — تعليم والمكتبة العامة وخدمات وأدوات وإبداع. دوس الأيقونة وادخل على طول.</p></div>
     <div class="ln-legend" aria-hidden="true"><span><i style="--ln:#116E6E"></i>تعليم</span><span><i style="--ln:#C2185B"></i>خدمات المنظومة</span><span><i style="--ln:#9A7414"></i>حسابي</span></div>
     <div class="ln-grid">
       <a class="ln-tile" href="#branches" style="--ln:#116E6E"><span class="ln-chip">تعليم</span><span class="ln-ic">${icon('groups')}</span><span class="ln-label">مدار التعليم</span><span class="ln-sub">مراحل · مواد · مجموعات</span></a>
-      <a class="ln-tile" href="#knowledge" style="--ln:#9A7414"><span class="ln-chip">معرفة</span><span class="ln-ic">${icon('book')}</span><span class="ln-label">بنك 101</span><span class="ln-sub">علوم وكتب وكل أقسام الحياة</span></a>
+      <a class="ln-tile" href="#knowledge" style="--ln:#9A7414"><span class="ln-chip">معرفة</span><span class="ln-ic">${icon('book')}</span><span class="ln-label">المكتبة العامة</span><span class="ln-sub">علوم وكتب وكل أقسام الحياة</span></a>
       <a class="ln-tile" href="/maz-library" style="--ln:#2D7FF9"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('cart')}</span><span class="ln-label">مكتبة ماز</span><span class="ln-sub">أدوات وطباعة لباب البيت</span></a>
       <a class="ln-tile" href="https://lemonstore2026-maker.github.io/siraj" target="_blank" rel="noopener" style="--ln:#124C3D"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('lantern')}</span><span class="ln-label">سِراج</span><span class="ln-sub">السيرة والسنة ومواقيت الصلاة</span></a>
       <a class="ln-tile" href="/maz-print" style="--ln:#2D7FF9"><span class="ln-chip">خدمات</span><span class="ln-ic">${icon('book')}</span><span class="ln-label">MAZ PRINT</span><span class="ln-sub">طباعة وتنفيذ</span></a>
@@ -1076,7 +1076,7 @@ async function renderPublic(opts) {
     <div class="section-head eco-head">
       <span class="section-kicker" dir="ltr">ONE ECOSYSTEM, MANY POSSIBILITIES</span>
       <h2 id="ecosystem-title">اكتشف عوالم مدار</h2>
-      <p>مدار هي البوابة لكل حاجة، وكل منصة مختصة بذاتها: مدار التعليم، بنك 101، مكتبة ماز والطباعة، عالم ليمون، سِراج، AI BOX، وMAZ studio.</p>
+      <p>مدار هي البوابة لكل حاجة، وكل منصة مختصة بذاتها: مدار التعليم، المكتبة العامة، مكتبة ماز والطباعة، عالم ليمون، سِراج، AI BOX، وMAZ studio.</p>
       <div class="gold-rule"></div>
     </div>
 
@@ -1180,7 +1180,7 @@ async function renderPublic(opts) {
       <strong>كله يوصل لكله</strong>
       <span class="eco-links-line" aria-hidden="true"></span>
       <a href="#branches" style="--eco:#12AFA5"><i aria-hidden="true"></i>مدار التعليم</a>
-      <a href="#knowledge" style="--eco:#D9A441"><i aria-hidden="true"></i>بنك 101</a>
+      <a href="#knowledge" style="--eco:#D9A441"><i aria-hidden="true"></i>المكتبة العامة</a>
       <a href="/podcast" style="--eco:#7C5CFC"><i aria-hidden="true"></i>بودكاست</a>
       <a href="/maz-library" style="--eco:#E3B505"><i aria-hidden="true"></i>مكتبة ماز</a>
       <a href="/siraj" style="--eco:#A63A50"><i aria-hidden="true"></i>سِراج</a>
@@ -1240,7 +1240,7 @@ async function renderPublic(opts) {
       <button type="button" class="discover-filter active" data-discover-filter="all" aria-pressed="true">الكل</button>
       <button type="button" class="discover-filter" data-discover-filter="subjects" aria-pressed="false">المواد</button>
       <button type="button" class="discover-filter" data-discover-filter="tools" aria-pressed="false">الأدوات الذكية</button>
-      <button type="button" class="discover-filter" data-discover-filter="knowledge" aria-pressed="false">بنك 101</button>
+      <button type="button" class="discover-filter" data-discover-filter="knowledge" aria-pressed="false">المكتبة العامة</button>
       <button type="button" class="discover-filter" data-discover-filter="podcast" aria-pressed="false">البودكاست</button>
     </div>
     <div class="discover-grid" id="discover-grid">
@@ -1283,9 +1283,9 @@ async function renderPublic(opts) {
           <span class="d-status is-soon">قريبًا</span>
         </figure>
         <div class="discover-knowledge-copy">
-          <h3>بنك 101 يستعد للانطلاق</h3>
+          <h3>المكتبة العامة تستعد للانطلاق</h3>
           <p>مقالات وأفكار وموضوعات معرفية تُحضَّر بعناية — لا مقالات منشورة بعد، وستظهر هنا فور إطلاقها.</p>
-          <a class="btn btn-outline discover-btn-outline" href="#knowledge">تعرّف على بنك 101 ←</a>
+          <a class="btn btn-outline discover-btn-outline" href="#knowledge">تعرّف على المكتبة العامة ←</a>
         </div>
       </article>
       <article class="discover-card discover-podcast" data-discover-cat="podcast" data-reveal style="--reveal-i:3">
@@ -1518,11 +1518,11 @@ async function renderPublic(opts) {
     <div class="knowledge-shell">
       <div class="knowledge-hero">
         <div class="knowledge-copy">
-          <span class="section-kicker knowledge-kicker" dir="ltr">BANK 101</span>
-          <h2 id="knowledge-title">بنك 101 — مركز معلوماتك الخاص</h2>
+          <span class="section-kicker knowledge-kicker" dir="ltr">PUBLIC LIBRARY</span>
+          <h2 id="knowledge-title">المكتبة العامة — مركز معلوماتك الخاص</h2>
           <p>معلومات عامة للكل، مش للطالب بس: كل أقسام الحياة وكل العلوم وكل الكتب، مترتبة ومتظبطة في قسم خاص بيها.</p>
           <div class="knowledge-actions">
-            <a class="btn home-btn-teal" href="#knowledge-fields">استكشف بنك 101</a>
+            <a class="btn home-btn-teal" href="#knowledge-fields">استكشف المكتبة العامة</a>
             <a class="btn btn-outline home-btn-outline" href="#howto">كيف تستخدم مَدار؟</a>
           </div>
           <a class="knowledge-faq-link" href="#faq">الأسئلة الشائعة <span aria-hidden="true">←</span></a>
@@ -1533,8 +1533,8 @@ async function renderPublic(opts) {
       <div class="knowledge-fields" id="knowledge-fields">
         <div class="knowledge-subhead">
           <div>
-            <span class="knowledge-eyebrow">مجالات بنك 101</span>
-            <h3>استكشف أقسام بنك 101</h3>
+            <span class="knowledge-eyebrow">مجالات المكتبة العامة</span>
+            <h3>استكشف أقسام المكتبة العامة</h3>
             <p>أقسام حياتية وعلمية نُحضّرها ونرتبها لتكون مرجعك اليومي داخل مدار 101.</p>
           </div>
           <span class="knowledge-preparing">قيد الإعداد</span>
@@ -1546,7 +1546,7 @@ async function renderPublic(opts) {
         <div class="knowledge-subhead">
           <div>
             <span class="knowledge-eyebrow">أحدث ما يُنشر</span>
-            <h3>من بنك 101</h3>
+            <h3>من المكتبة العامة</h3>
             <p>تظهر هنا المقالات المنشورة فعليًا فقط، مرتبة من الأحدث إلى الأقدم.</p>
           </div>
         </div>
@@ -1719,7 +1719,7 @@ async function renderPublic(opts) {
         <a href="#branches">المراحل والمواد والمجموعات</a><a href="#register">اشتراك طالب / ولي أمر / معلم</a><a href="/login">دخول المشتركين</a><a href="/control">لوحة المعلم والإدارة</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">بنك 101</a><a href="/maz-library">مكتبة ماز</a><a href="/maz-print">MAZ PRINT</a><a href="https://lemonstore2026-maker.github.io/lemon-platform/">منصة ليمون للعملاء</a><a href="https://lemonstore2026-maker.github.io/lemon-delivery/">ليمون دليفري</a><a href="https://lemonstore2026-maker.github.io/lemon-b2b/">انضم كمحل — تجّار ليمون</a><a href="https://lemonstore2026-maker.github.io/siraj">سِراج</a><a href="https://lemonstore2026-maker.github.io/siraj-prayer">سِراج — مواقيت الصلاة</a><a href="/ai-box">AI BOX مصر</a><a href="https://maz-studio-nine.vercel.app">MAZ studio</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">المكتبة العامة</a><a href="/maz-library">مكتبة ماز</a><a href="/maz-print">MAZ PRINT</a><a href="https://lemonstore2026-maker.github.io/lemon-platform/">منصة ليمون للعملاء</a><a href="https://lemonstore2026-maker.github.io/lemon-delivery/">ليمون دليفري</a><a href="https://lemonstore2026-maker.github.io/lemon-b2b/">انضم كمحل — تجّار ليمون</a><a href="https://lemonstore2026-maker.github.io/siraj">سِراج</a><a href="https://lemonstore2026-maker.github.io/siraj-prayer">سِراج — مواقيت الصلاة</a><a href="/ai-box">AI BOX مصر</a><a href="https://maz-studio-nine.vercel.app">MAZ studio</a><a href="/podcast">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>
@@ -3459,7 +3459,7 @@ function globalSearchItems() {
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     add('أقسام مَدار', 'book', 'مدار التعليم', 'المراحل والمواد والمجموعات — طالب وولي أمر ومعلم', 'تعليم مراحل مواد مجموعات اقسام', scrollTo('branches'));
-    add('أقسام مَدار', 'philosophy', 'بنك 101', 'مركز معلوماتك — علوم وكتب وكل أقسام الحياة', 'بنك معلومات معرفة كتب علوم مكتبة', scrollTo('knowledge'));
+    add('أقسام مَدار', 'philosophy', 'المكتبة العامة', 'مركز معلوماتك — علوم وكتب وكل أقسام الحياة', 'معلومات معرفة كتب علوم مكتبة عامة', scrollTo('knowledge'));
     add('أقسام مَدار', 'roles/student', 'طلب تسجيل', 'طلب تسجيل عام: طالب أو معلم أو ولي أمر', 'تسجيل طالب معلم ولي أمر التحاق', scrollTo('register'));
     add('أقسام مَدار', 'profile', 'إنشاء حساب جديد', 'طالب أو معلم جديد أو ولي أمر', 'حساب تسجيل دخول', () => {
       state.publicTab = 'signup'; renderPublic();
