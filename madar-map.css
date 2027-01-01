@@ -1,0 +1,92 @@
+/* خريطة مدار وطريقة الاستخدام — طبقة ترحيبية لأول زيارة + زر دائم (2027-01-01) */
+.mmap-fab{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom));inset-inline-end:16px;z-index:900;
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;
+  background:#102F3A;color:#F5F2E9;border:1px solid rgba(232,185,79,.55);border-radius:999px;
+  font-family:"Cairo",system-ui,sans-serif;font-size:15px;font-weight:800;cursor:pointer;
+  box-shadow:0 10px 28px rgba(16,47,58,.35);
+  transition:background .25s ease,transform .16s ease}
+.mmap-fab:hover{background:#17456B;transform:translateY(-2px)}
+.mmap-fab:active{transform:translateY(0) scale(.985)}
+.mmap-fab svg{flex:0 0 auto;color:#E8B94F}
+.mmap-fab:focus-visible{outline:3px solid rgba(18,184,170,.6);outline-offset:2px}
+
+.mmap-backdrop{position:fixed;inset:0;z-index:950;background:rgba(10,25,35,.62);
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .3s ease}
+.mmap-backdrop.mmap-open{opacity:1}
+.mmap-sheet{position:relative;width:100%;max-width:1060px;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;
+  background:#fff;color:#102F3A;border-radius:22px 22px 0 0;padding:26px 20px calc(22px + env(safe-area-inset-bottom));
+  font-family:"Cairo",system-ui,sans-serif;transform:translateY(26px);transition:transform .32s ease;
+  box-shadow:0 -18px 60px rgba(10,25,35,.35)}
+.mmap-backdrop.mmap-open .mmap-sheet{transform:translateY(0)}
+@media(min-width:760px){
+  .mmap-backdrop{align-items:center;padding:24px}
+  .mmap-sheet{border-radius:22px;padding:34px 38px 30px;max-height:92dvh}
+}
+.mmap-orbit{position:absolute;top:-120px;inset-inline-end:-120px;width:320px;height:320px;border-radius:50%;
+  border:1.5px solid rgba(18,184,170,.35);pointer-events:none}
+.mmap-orbit::before{content:"";position:absolute;inset:38px;border-radius:50%;border:1.5px dashed rgba(232,185,79,.55)}
+.mmap-orbit::after{content:"";position:absolute;top:26px;inset-inline-start:52px;width:11px;height:11px;border-radius:50%;background:#EF777D}
+.mmap-close{position:absolute;top:14px;inset-inline-end:14px;z-index:2;width:42px;height:42px;border-radius:50%;
+  display:grid;place-items:center;background:#F5F2E9;color:#102F3A;border:1px solid #E3DED2;cursor:pointer;
+  transition:background .25s ease,transform .16s ease}
+.mmap-close:hover{background:#EFE9DA;transform:rotate(90deg)}
+.mmap-head{position:relative;display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.mmap-head img{width:58px;height:58px;flex:0 0 auto}
+.mmap-kicker{font-size:12px;font-weight:800;letter-spacing:.14em;color:#0E8C82}
+.mmap-head h2{margin:0;font-size:clamp(24px,4.5vw,34px);font-weight:900;line-height:1.25;color:#102F3A}
+.mmap-lead{position:relative;margin:6px 0 0;font-size:15.5px;line-height:1.8;color:#41565F;max-width:640px}
+.mmap-lead b{color:#102F3A}
+
+.mmap-steps{position:relative;display:grid;grid-template-columns:1fr;gap:10px;margin:20px 0 8px;padding:0;list-style:none}
+@media(min-width:760px){.mmap-steps{grid-template-columns:repeat(4,1fr)}}
+.mmap-step{display:flex;gap:12px;align-items:flex-start;background:#F8F6F0;border:1px solid #ECE6D8;
+  border-radius:14px;padding:14px}
+.mmap-step-num{flex:0 0 auto;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  background:#12B8AA;color:#fff;font-weight:900;font-size:15px}
+.mmap-step:nth-child(2) .mmap-step-num{background:#E8B94F;color:#102F3A}
+.mmap-step:nth-child(3) .mmap-step-num{background:#102F3A;color:#F5F2E9}
+.mmap-step:nth-child(4) .mmap-step-num{background:#EF777D;color:#fff}
+.mmap-step h3{margin:0 0 2px;font-size:15px;font-weight:800;color:#102F3A}
+.mmap-step p{margin:0;font-size:13px;line-height:1.65;color:#55676F}
+
+.mmap-group{position:relative;margin-top:22px}
+.mmap-group-title{display:flex;align-items:center;gap:9px;margin:0 0 12px;font-size:17px;font-weight:900;color:#102F3A}
+.mmap-group-title i{width:11px;height:11px;border-radius:50%;background:var(--mg,#12B8AA);flex:0 0 auto}
+.mmap-group-title::after{content:"";flex:1;height:1px;background:#ECE6D8}
+.mmap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:760px){.mmap-grid{grid-template-columns:repeat(4,1fr)}}
+.mmap-tile{display:flex;flex-direction:column;gap:3px;padding:14px;border-radius:14px;text-decoration:none;
+  background:#fff;border:1.5px solid #E9E3D5;min-height:88px;
+  transition:border-color .25s ease,transform .16s ease,background .25s ease}
+.mmap-tile:hover{border-color:var(--mt,#12B8AA);background:#FBFAF6;transform:translateY(-2px)}
+.mmap-tile:active{transform:translateY(0) scale(.99)}
+.mmap-tile-dot{width:12px;height:12px;border-radius:50%;background:var(--mt,#12B8AA);margin-bottom:4px;
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--mt,#12B8AA) 18%,transparent)}
+.mmap-tile b{font-size:15px;font-weight:800;color:#102F3A;line-height:1.4}
+.mmap-tile span{font-size:12.5px;line-height:1.55;color:#64767E}
+
+.mmap-foot{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:26px;
+  padding-top:18px;border-top:1px solid #ECE6D8}
+.mmap-start{min-height:50px;padding:12px 30px;border-radius:12px;border:1px solid #12B8AA;background:#12B8AA;
+  color:#fff;font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;
+  transition:background .25s ease,transform .16s ease}
+.mmap-start:hover{background:#0E9C90;transform:translateY(-1px)}
+.mmap-start:active{transform:translateY(0) scale(.985)}
+.mmap-foot-note{font-size:13px;color:#64767E}
+
+/* الوضع الداكن */
+[data-theme="dark"] .mmap-sheet{background:#0E2C34;color:#F5F2E9}
+[data-theme="dark"] .mmap-head h2,[data-theme="dark"] .mmap-group-title,
+[data-theme="dark"] .mmap-step h3,[data-theme="dark"] .mmap-tile b,[data-theme="dark"] .mmap-lead b{color:#F5F2E9}
+[data-theme="dark"] .mmap-lead{color:#B9C8CC}
+[data-theme="dark"] .mmap-step{background:#12343F;border-color:#1D4653}
+[data-theme="dark"] .mmap-step p,[data-theme="dark"] .mmap-tile span,[data-theme="dark"] .mmap-foot-note{color:#9FB4B9}
+[data-theme="dark"] .mmap-tile{background:#12343F;border-color:#1D4653}
+[data-theme="dark"] .mmap-tile:hover{background:#16404D}
+[data-theme="dark"] .mmap-close{background:#12343F;color:#F5F2E9;border-color:#1D4653}
+[data-theme="dark"] .mmap-group-title::after,[data-theme="dark"] .mmap-foot{border-color:#1D4653}
+[data-theme="dark"] .mmap-group-title::after{background:#1D4653}
+
+@media(prefers-reduced-motion:reduce){
+  .mmap-backdrop,.mmap-sheet,.mmap-fab,.mmap-tile,.mmap-close{transition:none}
+}
