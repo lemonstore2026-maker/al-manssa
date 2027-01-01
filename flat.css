@@ -4214,3 +4214,20 @@ html[data-theme="dark"] .ln-group-title{color:#F5F2E9}
 .subject-row>*{flex:0 0 clamp(150px,17vw,205px);scroll-snap-align:start}
 .cursor-glow{position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,rgba(18,184,170,.10),transparent 65%);transform:translate(-50%,-50%);opacity:0;transition:opacity .5s}
 @media(prefers-reduced-motion:reduce){.hv101-orbit,.hv101-worlds circle{animation:none}.cursor-glow{display:none}}
+
+/* المكتبة العامة ← التاريخ: أول قسم حي */
+.knowledge-history{margin:1.6rem 0}
+.knowledge-history-card{display:grid;grid-template-columns:1.05fr .95fr;border-radius:26px;overflow:hidden;text-decoration:none;background:#fff;border:2px solid #E3D9BE;box-shadow:0 20px 46px rgba(23,69,107,.16);transition:transform .25s ease,box-shadow .25s ease}
+.knowledge-history-card:hover{transform:translateY(-4px);box-shadow:0 26px 56px rgba(23,69,107,.22)}
+.knowledge-history-card img{width:100%;height:100%;min-height:320px;object-fit:cover}
+.knowledge-history-body{padding:1.8rem;display:flex;flex-direction:column;gap:.6rem;color:#172A3D}
+.knowledge-history-body strong{font-family:"Cairo",sans-serif;font-size:clamp(1.6rem,3.4vw,2.3rem);line-height:1.35;color:#0F2F49}
+.knowledge-history-stats{font-weight:800;color:#0E7C86}
+.knowledge-history-body em{font-style:normal;font-family:"Cairo",sans-serif;font-weight:900;color:#B5462A;margin-top:auto}
+.knowledge-field-live{text-decoration:none;color:inherit;border-color:#1D7FE0!important;background:linear-gradient(180deg,#F2F8FF,#fff)}
+.knowledge-live{position:absolute;top:1rem;inset-inline-end:1rem;background:#1D7FE0;color:#fff;font-family:"Cairo",sans-serif;font-weight:900;font-size:.82rem;border-radius:999px;padding:.2rem .75rem}
+.knowledge-field-go{color:#17456B!important;font-weight:900}
+html[data-theme="dark"] .knowledge-history-card{background:#143145;border-color:#26465A}
+html[data-theme="dark"] .knowledge-history-body{color:#EAF3F6}
+html[data-theme="dark"] .knowledge-history-body strong{color:#F4FAFC}
+@media (max-width:760px){.knowledge-history-card{grid-template-columns:1fr}.knowledge-history-card img{min-height:230px}}

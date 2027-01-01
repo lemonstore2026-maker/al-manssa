@@ -694,15 +694,22 @@ function scrollToHashSection(behavior) {
    عند اعتماد التصنيفات ونشر المقالات تُملأ KNOWLEDGE_ARTICLES
    من مصدر المحتوى الفعلي؛ البنية أدناه تعرض الأحدث أولًا. */
 const KNOWLEDGE_FIELDS = [
+  { icon: 'history', title: 'التاريخ', text: '🔵⭐ التاريخ كما يجب أن يكون: 12 محطة حكايات و34 طبقة زمن وخريطة 20 موقعًا ومواجهة 13 خرافة — بالمصادر.', href: '/history', live: true },
   { icon: 'science', title: 'العلوم', text: 'أفكار وتجارب توسّع فهمك للعالم من حولك.' },
-  { icon: 'history', title: 'التاريخ والثقافة', text: 'رحلات في الحضارات والثقافات التي صنعت الحاضر.' },
   { icon: 'computer', title: 'التقنية والابتكار', text: 'أدوات واتجاهات تصنع مستقبل التعلم والعمل.' },
   { icon: 'book', title: 'الكتب والمطالعة', text: 'كتب وملخصات وترشيحات قراءة لكل الأعمار.' },
   { icon: 'philosophy', title: 'الحياة والمهارات', text: 'عادات ومهارات عملية للتفكير والإبداع والنمو.' },
   { icon: 'groups', title: 'المجتمع والأسرة', text: 'موضوعات حياتية تهم كل بيت وكل شخص.' },
 ];
 const KNOWLEDGE_ARTICLES = [];
-const knowledgeFieldCards = () => KNOWLEDGE_FIELDS.map((field) => `
+const knowledgeFieldCards = () => KNOWLEDGE_FIELDS.map((field) => field.live ? `
+        <a class="knowledge-field-card knowledge-field-live" href="${esc(field.href)}" aria-label="${esc(field.title)} — متاح الآن: التاريخ كما يجب أن يكون">
+          <span class="knowledge-field-icon">${icon(field.icon, 'ico-md')}</span>
+          <span class="knowledge-live">متاح الآن 🔵⭐</span>
+          <h4>${esc(field.title)}</h4>
+          <p>${esc(field.text)}</p>
+          <span class="knowledge-field-state knowledge-field-go">ادخل قسم التاريخ ←</span>
+        </a>` : `
         <article class="knowledge-field-card" aria-label="${esc(field.title)} — قريبًا">
           <span class="knowledge-field-icon">${icon(field.icon, 'ico-md')}</span>
           <span class="knowledge-soon">قريبًا</span>
@@ -902,6 +909,7 @@ async function renderPublic(opts) {
           </div>
         </details>
         <a class="hm-row" href="#knowledge" style="--p:#FBF3DC;--c:#B8860B"><span class="hm-ic">${icon('philosophy','ico-sm')}</span><span class="hm-label">المكتبة العامة</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
+        <a class="hm-row" href="/history" style="--p:#E3EEFA;--c:#17456B"><span class="hm-ic">${icon('history','ico-sm')}</span><span class="hm-label">🔵⭐ التاريخ كما يجب أن يكون<small style="display:block;font-weight:600;opacity:.75">المكتبة العامة ← التاريخ</small></span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/maz-library" style="--p:#FFF3C4;--c:#9A7B00"><span class="hm-ic">${icon('cart','ico-sm')}</span><span class="hm-label">مكتبة ماز</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/siraj" style="--p:#F9E8EC;--c:#A63A50"><span class="hm-ic">${icon('lantern','ico-sm')}</span><span class="hm-label">سِراج</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
         <a class="hm-row" href="/ai-box" style="--p:#FBF3D9;--c:#5B3B2A"><span class="hm-ic">${icon('aibox','ico-sm')}</span><span class="hm-label">AI BOX مصر</span><span class="hm-arrow" aria-hidden="true">‹</span></a>
@@ -944,6 +952,7 @@ async function renderPublic(opts) {
         <button type="button" class="hv3-drop-btn" aria-haspopup="true" aria-expanded="false">${icon('groups','ico-sm')}<span>خدمات المنظومة</span> <svg class="hv3-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <span class="hv3-drop-menu" role="menu">
           <a role="menuitem" class="hv3-mi hv3-mi-knowledge" href="#knowledge"><span class="hv3-mi-ic">${icon('philosophy','ico-sm')}</span><span>المكتبة العامة<small>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</small></span></a>
+          <a role="menuitem" class="hv3-mi hv3-mi-history" href="/history"><span class="hv3-mi-ic">${icon('history','ico-sm')}</span><span>🔵⭐ التاريخ كما يجب أن يكون<small>المكتبة العامة ← التاريخ — حكايات وخط زمن وخريطة بالمصادر</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-podcast" href="/podcast"><span class="hv3-mi-ic hv3-mi-logo"><img src="assets/logo/madar-podcast-icon.svg" alt="" aria-hidden="true" loading="lazy"></span><span>مَدار بودكاست<small>المعرفة تُسمع أيضًا</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-pricing" href="/pricing"><span class="hv3-mi-ic">${icon('payments','ico-sm')}</span><span>الاشتراكات والأسعار<small>باقات المعلم والطالب</small></span></a>
           <a role="menuitem" class="hv3-mi hv3-mi-aibox" href="/ai-box"><span class="hv3-mi-ic hv3-mi-mark">${ABX_MARK}</span><span>AI BOX مصر<small>AI BOX — ${AIBOX_TOOLS_COUNT} أداة مجانية في المتصفح</small></span></a>
@@ -971,7 +980,7 @@ async function renderPublic(opts) {
   </header>
   <div class="madar-ticker" id="madar-ticker" aria-label="جديد منظومة مدار 101">
     <span class="mt-label">جديد المنظومة</span>
-    <div class="mt-viewport"><div class="mt-track"><div class="mt-group"><a class="mt-item" href="#branches"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات — طالب وولي أمر ومعلم</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge"><b>المكتبة العامة</b><span>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box"><b>AI BOX مصر</b><span>AI BOX — ${AIBOX_TOOLS_COUNT} أداة مجانية في المتصفح</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/"><b>منصة ليمون</b><span>للعملاء — اطلب احتياجاتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div><div class="mt-group" aria-hidden="true"><a class="mt-item" href="#branches" aria-hidden="true" tabindex="-1"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge" aria-hidden="true" tabindex="-1"><b>المكتبة العامة</b><span>مركز معلوماتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library" aria-hidden="true" tabindex="-1"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print" aria-hidden="true" tabindex="-1"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box" aria-hidden="true" tabindex="-1"><b>AI BOX مصر</b><span>${AIBOX_TOOLS_COUNT} أداة مجانية</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast" aria-hidden="true" tabindex="-1"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing" aria-hidden="true" tabindex="-1"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer" aria-hidden="true" tabindex="-1"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/" aria-hidden="true" tabindex="-1"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/" aria-hidden="true" tabindex="-1"><b>منصة ليمون</b><span>للعملاء</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app" aria-hidden="true" tabindex="-1"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div></div></div>
+    <div class="mt-viewport"><div class="mt-track"><div class="mt-group"><a class="mt-item" href="#branches"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات — طالب وولي أمر ومعلم</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge"><b>المكتبة العامة</b><span>مركز معلوماتك — علوم وكتب وكل أقسام الحياة</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/history"><b>🔵⭐ التاريخ كما يجب أن يكون</b><span>المكتبة العامة ← التاريخ — 12 محطة و34 طبقة زمن</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box"><b>AI BOX مصر</b><span>AI BOX — ${AIBOX_TOOLS_COUNT} أداة مجانية في المتصفح</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/"><b>منصة ليمون</b><span>للعملاء — اطلب احتياجاتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div><div class="mt-group" aria-hidden="true"><a class="mt-item" href="#branches" aria-hidden="true" tabindex="-1"><b>مدار التعليم</b><span>مراحل ومواد ومجموعات</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="#knowledge" aria-hidden="true" tabindex="-1"><b>المكتبة العامة</b><span>مركز معلوماتك</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/history" aria-hidden="true" tabindex="-1"><b>🔵⭐ التاريخ كما يجب أن يكون</b><span>المكتبة العامة ← التاريخ</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-library" aria-hidden="true" tabindex="-1"><b>مكتبة ماز</b><span>كل احتياجات الطالب توصلك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/maz-print" aria-hidden="true" tabindex="-1"><b>MAZ PRINT</b><span>اطبع فكرتك وسيب التنفيذ علينا</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/ai-box" aria-hidden="true" tabindex="-1"><b>AI BOX مصر</b><span>${AIBOX_TOOLS_COUNT} أداة مجانية</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/podcast" aria-hidden="true" tabindex="-1"><b>مَدار بودكاست</b><span>الحلقات قريبًا — قيد الإعداد</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="/pricing" aria-hidden="true" tabindex="-1"><b>اشتراكات مَدار</b><span>باقات المعلم والطالب</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/siraj-prayer" aria-hidden="true" tabindex="-1"><b>سِراج لمواقيت الصلاة</b><span>مواقيت الصلاة والأذكار</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item" href="https://lemonstore2026-maker.github.io/lemon-delivery/" aria-hidden="true" tabindex="-1"><b>ليمون دليفري</b><span>توصيل طلباتك لباب البيت</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-lemon" href="https://lemonstore2026-maker.github.io/lemon-platform/" aria-hidden="true" tabindex="-1"><b>منصة ليمون</b><span>للعملاء</span></a><i class="mt-dot" aria-hidden="true"></i><a class="mt-item mt-item-studio" href="https://maz-studio-nine.vercel.app" aria-hidden="true" tabindex="-1"><b>MAZ studio</b><span>خدمات إبداعية وسوق رقمي</span></a><i class="mt-dot" aria-hidden="true"></i></div></div></div>
   </div>
   </div>
   <div class="home-top">
@@ -1043,6 +1052,7 @@ async function renderPublic(opts) {
     <div class="ln-group" style="--ln-g:#116E6E"><h3 class="ln-group-title"><i></i>تعليم</h3><div class="ln-grid">
       <a class="ln-tile" href="#branches" style="--ln:#116E6E"><span class="ln-ic">${icon('groups')}</span><span class="ln-label">مدار التعليم</span><span class="ln-sub">مراحل · مواد · مجموعات</span></a>
       <a class="ln-tile" href="#knowledge" style="--ln:#9A7414"><span class="ln-ic">${icon('book')}</span><span class="ln-label">المكتبة العامة</span><span class="ln-sub">علوم وكتب وكل أقسام الحياة</span></a>
+      <a class="ln-tile" href="/history" style="--ln:#17456B"><span class="ln-ic">${icon('history')}</span><span class="ln-label">🔵⭐ التاريخ كما يجب أن يكون</span><span class="ln-sub">المكتبة العامة ← التاريخ</span></a>
     </div></div>
     <div class="ln-group" style="--ln-g:#C2185B"><h3 class="ln-group-title"><i></i>خدمات المنظومة</h3><div class="ln-grid">
       <a class="ln-tile" href="/maz-library" style="--ln:#2D7FF9"><span class="ln-ic">${icon('cart')}</span><span class="ln-label">مكتبة ماز</span><span class="ln-sub">أدوات وطباعة لباب البيت</span></a>
@@ -1181,6 +1191,7 @@ async function renderPublic(opts) {
       <span class="eco-links-line" aria-hidden="true"></span>
       <a href="#branches" style="--eco:#12AFA5"><i aria-hidden="true"></i>مدار التعليم</a>
       <a href="#knowledge" style="--eco:#D9A441"><i aria-hidden="true"></i>المكتبة العامة</a>
+      <a href="/history" style="--eco:#1D7FE0"><i aria-hidden="true"></i>🔵⭐ المكتبة العامة ← التاريخ</a>
       <a href="/podcast" style="--eco:#7C5CFC"><i aria-hidden="true"></i>بودكاست</a>
       <a href="/maz-library" style="--eco:#E3B505"><i aria-hidden="true"></i>مكتبة ماز</a>
       <a href="/siraj" style="--eco:#A63A50"><i aria-hidden="true"></i>سِراج</a>
@@ -1279,11 +1290,12 @@ async function renderPublic(opts) {
       <article class="discover-card discover-knowledge" data-discover-cat="knowledge" data-reveal style="--reveal-i:2">
         <figure class="discover-knowledge-visual">
           <img src="assets/knowledge-gateway.webp" alt="بوابة إلى عالم المعرفة — كتاب مفتوح تنبثق منه الكرة الأرضية" loading="lazy" decoding="async" />
-          <span class="d-status is-soon">قريبًا</span>
+          <span class="d-status is-new">قسم التاريخ متاح</span>
         </figure>
         <div class="discover-knowledge-copy">
-          <h3>المكتبة العامة تستعد للانطلاق</h3>
-          <p>مقالات وأفكار وموضوعات معرفية تُحضَّر بعناية — لا مقالات منشورة بعد، وستظهر هنا فور إطلاقها.</p>
+          <h3>المكتبة العامة: قسم التاريخ انطلق</h3>
+          <p>🔵⭐ «التاريخ كما يجب أن يكون» أول قسم حي في المكتبة العامة: 12 محطة و34 طبقة زمن وخريطة 20 موقعًا بالمصادر. باقي المقالات لسه بتتحضّر.</p>
+          <a class="btn discover-btn-outline" href="/history">ادخل قسم التاريخ ←</a>
           <a class="btn btn-outline discover-btn-outline" href="#knowledge">تعرّف على المكتبة العامة ←</a>
         </div>
       </article>
@@ -1519,9 +1531,10 @@ async function renderPublic(opts) {
         <div class="knowledge-copy">
           <span class="section-kicker knowledge-kicker" dir="ltr">PUBLIC LIBRARY</span>
           <h2 id="knowledge-title">المكتبة العامة — مركز معلوماتك الخاص</h2>
-          <p>معلومات عامة للكل، مش للطالب بس: كل أقسام الحياة وكل العلوم وكل الكتب، مترتبة ومتظبطة في قسم خاص بيها.</p>
+          <p>معلومات عامة للكل، مش للطالب بس: كل أقسام الحياة وكل العلوم وكل الكتب، مترتبة ومتظبطة في قسم خاص بيها. وأول قسم حي فيها دلوقتي هو قسم التاريخ.</p>
           <div class="knowledge-actions">
-            <a class="btn home-btn-teal" href="#knowledge-fields">استكشف المكتبة العامة</a>
+            <a class="btn home-btn-teal" href="/history">🔵⭐ ادخل قسم التاريخ</a>
+            <a class="btn btn-outline home-btn-outline" href="#knowledge-fields">استكشف المكتبة العامة</a>
             <a class="btn btn-outline home-btn-outline" href="#howto">كيف تستخدم مَدار؟</a>
           </div>
           <a class="knowledge-faq-link" href="#faq">الأسئلة الشائعة <span aria-hidden="true">←</span></a>
@@ -1529,14 +1542,27 @@ async function renderPublic(opts) {
         <div class="knowledge-visual">${KNOWLEDGE_VISUAL}</div>
       </div>
 
+      <div class="knowledge-history" id="knowledge-history">
+        <a class="knowledge-history-card" href="/history" aria-label="قسم التاريخ في المكتبة العامة: التاريخ كما يجب أن يكون">
+          <img src="assets/history/giza.jpg" alt="أهرامات الجيزة وأبو الهول" loading="lazy" decoding="async" />
+          <span class="knowledge-history-body">
+            <span class="knowledge-eyebrow">المكتبة العامة ← التاريخ · أول قسم حي</span>
+            <strong>🔵⭐ التاريخ كما يجب أن يكون</strong>
+            <span>من أول حجر وُضع، إلى آخر حقيقة كُشفت: 12 محطة حكايات، خط زمن 34 طبقة من 700 ألف سنة، خريطة 20 موقعًا، ومواجهة 13 خرافة — وكل معلومة بمصدرها.</span>
+            <span class="knowledge-history-stats"><b>12</b> محطة · <b>34</b> طبقة زمن · <b>20</b> موقعًا · <b>13</b> ادعاءً</span>
+            <em>ابدأ الرحلة ←</em>
+          </span>
+        </a>
+      </div>
+
       <div class="knowledge-fields" id="knowledge-fields">
         <div class="knowledge-subhead">
           <div>
             <span class="knowledge-eyebrow">مجالات المكتبة العامة</span>
             <h3>استكشف أقسام المكتبة العامة</h3>
-            <p>أقسام حياتية وعلمية نُحضّرها ونرتبها لتكون مرجعك اليومي داخل مدار 101.</p>
+            <p>قسم التاريخ متاح الآن، وباقي الأقسام الحياتية والعلمية نُحضّرها ونرتبها لتكون مرجعك اليومي داخل مدار 101.</p>
           </div>
-          <span class="knowledge-preparing">قيد الإعداد</span>
+          <span class="knowledge-preparing">التاريخ متاح · الباقي قيد الإعداد</span>
         </div>
         <div class="knowledge-fields-grid">${knowledgeFieldCards()}</div>
       </div>
@@ -1718,7 +1744,7 @@ async function renderPublic(opts) {
         <a href="#branches">المراحل والمواد والمجموعات</a><a href="#register">اشتراك طالب / ولي أمر / معلم</a><a href="/login">دخول المشتركين</a><a href="/control">لوحة المعلم والإدارة</a><a href="/pricing">الاشتراكات والأسعار</a><a href="#library">مكتبة المادة العلمية</a>
         <a href="#howto">طريقة الاستخدام</a><a href="#faq">الأسئلة الشائعة</a></nav>
       <nav aria-label="روابط المنظومة"><h3>منظومة مَدار</h3>
-        <a href="#knowledge">المكتبة العامة</a><a href="/maz-library">مكتبة ماز</a><a href="/maz-print">MAZ PRINT</a><a href="https://lemonstore2026-maker.github.io/lemon-platform/">منصة ليمون للعملاء</a><a href="https://lemonstore2026-maker.github.io/lemon-delivery/">ليمون دليفري</a><a href="https://lemonstore2026-maker.github.io/siraj">سِراج</a><a href="https://lemonstore2026-maker.github.io/siraj-prayer">سِراج — مواقيت الصلاة</a><a href="/ai-box">AI BOX مصر</a><a href="https://maz-studio-nine.vercel.app">MAZ studio</a><a href="/podcast">مَدار بودكاست</a>
+        <a href="#knowledge">المكتبة العامة</a><a href="/history">🔵⭐ التاريخ كما يجب أن يكون — المكتبة العامة ← التاريخ</a><a href="/maz-library">مكتبة ماز</a><a href="/maz-print">MAZ PRINT</a><a href="https://lemonstore2026-maker.github.io/lemon-platform/">منصة ليمون للعملاء</a><a href="https://lemonstore2026-maker.github.io/lemon-delivery/">ليمون دليفري</a><a href="https://lemonstore2026-maker.github.io/siraj">سِراج</a><a href="https://lemonstore2026-maker.github.io/siraj-prayer">سِراج — مواقيت الصلاة</a><a href="/ai-box">AI BOX مصر</a><a href="https://maz-studio-nine.vercel.app">MAZ studio</a><a href="/podcast">مَدار بودكاست</a>
         <a href="/links">كل روابط مَدار</a>
         ${state.profile && ['admin','teacher'].includes(state.profile.role) ? '<a href="/control">مَدار إدارة | MADAR ADMIN</a>' : ''}</nav>
       <nav aria-label="روابط قانونية وتواصل"><h3>تواصل وخصوصية</h3>

@@ -1,0 +1,230 @@
+/* «التاريخ كما يجب أن يكون» — نهار النيل الفاتح داخل المكتبة العامة في مدار 101 */
+:root{
+  --hist-lapis:#17456B; --hist-lapis-deep:#0F2F49; --hist-turq:#0E7C86; --hist-nile:#12B8AA;
+  --hist-clay:#B5462A; --hist-palm:#2E7D4F; --hist-gold:#D9A441; --hist-sand:#F3EAD3;
+  --hist-papyrus:#FAF6EA; --hist-ink:#172A3D; --hist-muted:#5A6B74; --hist-line:#E3D9BE;
+  --hist-blue-star:#1D7FE0;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+body.hist-page{margin:0;font-family:"Tajawal","Cairo",sans-serif;background:var(--hist-papyrus);color:var(--hist-ink);line-height:1.8;overflow-x:hidden}
+.hist-page h1,.hist-page h2,.hist-page h3{font-family:"Cairo",sans-serif;line-height:1.35;margin:0}
+.hist-page img{max-width:100%}
+.hist-page a{color:var(--hist-lapis)}
+.hist-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:48px;padding:.65rem 1.5rem;border-radius:999px;font-family:"Cairo",sans-serif;font-weight:800;font-size:1rem;text-decoration:none;border:2px solid transparent;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.hist-btn:hover{transform:translateY(-2px)}
+.hist-btn-main{background:linear-gradient(135deg,var(--hist-gold),#C98F2B);color:#231A05;box-shadow:0 8px 22px rgba(217,164,65,.35)}
+.hist-btn-ghost{background:rgba(255,255,255,.92);color:var(--hist-lapis);border-color:var(--hist-line)}
+.hist-btn:focus-visible,.hist-page a:focus-visible,.hist-page button:focus-visible,.hist-page select:focus-visible,.hist-page input:focus-visible{outline:3px solid var(--hist-blue-star);outline-offset:2px}
+
+/* هيدر مدار + التيكر الثابت */
+.hist-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--hist-line)}
+.hist-header-in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:1rem;padding:.55rem 1rem;flex-wrap:wrap}
+.hist-brand img{height:42px;width:auto;display:block}
+.hist-nav{display:flex;gap:.35rem;flex-wrap:wrap;margin-inline-start:auto}
+.hist-nav a{padding:.4rem .8rem;border-radius:999px;text-decoration:none;font-weight:700;color:var(--hist-ink)}
+.hist-nav a:hover,.hist-nav a[aria-current="page"]{background:var(--hist-sand);color:var(--hist-lapis)}
+.hist-header-actions{display:flex;align-items:center;gap:.6rem}
+.hist-back{font-weight:800;text-decoration:none;background:var(--hist-lapis);color:#fff!important;padding:.5rem 1rem;border-radius:999px;white-space:nowrap}
+.hist-ticker{display:flex;align-items:center;gap:.7rem;background:linear-gradient(90deg,var(--hist-lapis-deep),var(--hist-lapis));color:#F5F2E9;padding:.3rem 1rem;font-size:.86rem;overflow:hidden}
+.hist-ticker-label{font-family:"Cairo",sans-serif;font-weight:900;color:var(--hist-gold);white-space:nowrap}
+.hist-ticker-track{display:flex;align-items:center;gap:.7rem;overflow-x:auto;scrollbar-width:none;white-space:nowrap;padding-bottom:2px}
+.hist-ticker-track::-webkit-scrollbar{display:none}
+.hist-ticker-track a{color:#F5F2E9;text-decoration:none}
+.hist-ticker-track a span{opacity:.75;margin-inline-start:.35rem}
+.hist-ticker-track i{width:6px;height:6px;border-radius:50%;background:var(--hist-gold);flex:none}
+
+.hist-crumb{max-width:1240px;margin:auto;padding:.9rem 1rem 0;display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;font-weight:700;font-size:.95rem}
+.hist-crumb a{text-decoration:none}
+.hist-crumb strong{color:var(--hist-lapis)}
+
+/* الهيرو */
+.hist-hero{position:relative;max-width:1240px;margin:1rem auto 0;border-radius:28px;overflow:hidden;min-height:560px;display:flex;align-items:flex-end;box-shadow:0 24px 60px rgba(15,47,73,.25)}
+.hist-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hist-hero-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,32,48,.88) 0%,rgba(10,32,48,.45) 48%,rgba(10,32,48,.08) 78%)}
+.hist-hero-num{position:absolute;top:.5rem;inset-inline-end:1rem;font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(4.5rem,14vw,10rem);line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.55);letter-spacing:.02em}
+.hist-hero-in{position:relative;z-index:2;color:#fff;padding:2.2rem clamp(1.2rem,4vw,3rem);max-width:760px}
+.hist-kicker{display:inline-flex;gap:.4rem;align-items:center;background:rgba(255,255,255,.92);color:var(--hist-lapis);font-weight:900;font-family:"Cairo",sans-serif;padding:.3rem 1rem;border-radius:999px}
+.hist-star{color:var(--hist-blue-star);font-style:normal}
+.hist-hero-pre{font-family:"Amiri",serif;font-size:1.3rem;margin:1rem 0 0;color:#FFE9B8}
+.hist-hero h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:900}
+.hist-hero h1 span{color:var(--hist-gold)}
+.hist-hero-lead{font-size:1.12rem;max-width:620px}
+.hist-hero-cta{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.1rem}
+.hist-stats{list-style:none;display:flex;gap:.6rem;flex-wrap:wrap;padding:0;margin:1.3rem 0 0}
+.hist-stats li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:.5rem 1rem;text-align:center;min-width:104px}
+.hist-stats b{display:block;font-family:"Cairo",sans-serif;font-size:1.5rem;color:#FFE9B8;line-height:1.2}
+.hist-stats span{font-size:.86rem}
+.hist-progress{margin-top:1rem;display:flex;align-items:center;gap:.8rem;font-weight:800}
+.hist-progress-bar{flex:1;max-width:320px;height:10px;background:rgba(255,255,255,.3);border-radius:999px;overflow:hidden}
+.hist-progress-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hist-nile),var(--hist-gold));border-radius:999px;transition:width .5s ease}
+
+/* المحاور الخمسة */
+.hist-axes{max-width:1240px;margin:1.4rem auto 0;padding:0 1rem;display:grid;grid-template-columns:repeat(5,1fr);gap:.7rem}
+.hist-axes a{position:relative;background:#fff;border:1px solid var(--hist-line);border-radius:18px;padding:1rem .8rem .8rem;text-decoration:none;color:var(--hist-ink);text-align:center;transition:transform .2s ease,box-shadow .2s ease}
+.hist-axes a:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(23,69,107,.14)}
+.hist-axis-dot{display:grid;place-items:center;width:38px;height:38px;margin:0 auto .35rem;border-radius:50%;background:var(--hist-lapis);color:#fff;font-family:"Cairo",sans-serif;font-weight:900}
+.hist-axes a:nth-child(2) .hist-axis-dot{background:var(--hist-turq)}
+.hist-axes a:nth-child(3) .hist-axis-dot{background:var(--hist-clay)}
+.hist-axes a:nth-child(4) .hist-axis-dot{background:var(--hist-palm)}
+.hist-axes a:nth-child(5) .hist-axis-dot{background:var(--hist-blue-star)}
+.hist-axes b{display:block;font-family:"Cairo",sans-serif;font-size:1.08rem}
+.hist-axes small{color:var(--hist-muted)}
+
+/* كروت 01-04 */
+.hist-cards{max-width:1240px;margin:1.4rem auto 0;padding:0 1rem;display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.hist-card{position:relative;border-radius:22px;overflow:hidden;text-decoration:none;color:#fff;min-height:300px;display:flex;align-items:flex-end;box-shadow:0 16px 36px rgba(15,47,73,.2)}
+.hist-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.hist-card:hover img{transform:scale(1.05)}
+.hist-card::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,32,48,.9),rgba(10,32,48,.1) 62%)}
+.hist-card-num{position:absolute;top:.8rem;inset-inline-start:1rem;z-index:2;font-family:"Cairo",sans-serif;font-weight:900;font-size:1.4rem;color:#FFE9B8;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.hist-card-body{position:relative;z-index:2;padding:1.1rem;display:block}
+.hist-card-body b{font-family:"Cairo",sans-serif;font-size:1.3rem;display:block}
+.hist-card-body small{display:block;opacity:.92}
+.hist-card-body em{font-style:normal;font-weight:900;color:var(--hist-gold)}
+
+/* الأقسام */
+.hist-section{max-width:1240px;margin:0 auto;padding:3.2rem 1rem 1rem;scroll-margin-top:120px}
+.hist-section-alt{background:linear-gradient(180deg,#FFFDF6,var(--hist-papyrus));border-radius:28px;margin-top:2rem}
+.hist-sec-head{max-width:820px}
+.hist-eyebrow{font-family:"Cairo",sans-serif;font-weight:900;color:var(--hist-turq)}
+.hist-sec-head h2{font-size:clamp(1.7rem,4vw,2.5rem);color:var(--hist-lapis-deep)}
+.hist-sec-head p{color:var(--hist-muted);font-size:1.05rem}
+
+/* المحطات */
+.hist-stories{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.4rem}
+.hist-story{background:#fff;border:1px solid var(--hist-line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;text-align:start;cursor:pointer;padding:0;font:inherit;color:inherit;transition:transform .2s ease,box-shadow .2s ease}
+.hist-story:hover{transform:translateY(-4px);box-shadow:0 16px 34px rgba(23,69,107,.16)}
+.hist-story img{width:100%;height:180px;object-fit:cover}
+.hist-story-body{padding:1rem 1.1rem 1.2rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.hist-story-meta{display:flex;gap:.45rem;flex-wrap:wrap;font-size:.82rem;font-weight:800}
+.hist-chip{background:var(--hist-sand);color:var(--hist-lapis);border-radius:999px;padding:.12rem .65rem}
+.hist-chip.is-read{background:#E2F2E7;color:var(--hist-palm)}
+.hist-story h3{font-size:1.22rem;color:var(--hist-lapis-deep)}
+.hist-story p{margin:0;color:var(--hist-muted)}
+.hist-story-go{margin-top:auto;font-weight:900;color:var(--hist-clay)}
+.hist-reader{margin-top:1.6rem;background:#fff;border:2px solid var(--hist-line);border-radius:26px;overflow:hidden;scroll-margin-top:120px}
+.hist-reader figure{margin:0}
+.hist-reader figure img{width:100%;max-height:440px;object-fit:cover}
+.hist-reader figcaption{padding:.6rem 1.4rem;background:var(--hist-sand);font-size:.9rem;color:var(--hist-muted)}
+.hist-reader-in{padding:1.4rem clamp(1.1rem,4vw,2.6rem) 2rem;max-width:860px;margin:auto}
+.hist-reader-in h3{font-size:clamp(1.6rem,4vw,2.3rem);color:var(--hist-lapis-deep)}
+.hist-reader-sub{font-family:"Amiri",serif;font-size:1.2rem;color:var(--hist-clay)}
+.hist-reader-body p{font-size:1.08rem}
+.hist-note{background:#FFF8E6;border:1px solid #F0DFAE;border-radius:16px;padding:.8rem 1.1rem}
+.hist-reader-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1.2rem}
+.hist-video{margin-top:1.4rem;background:var(--hist-lapis-deep);border-radius:20px;padding:1.2rem;color:#fff}
+.hist-video h4{font-family:"Cairo",sans-serif;margin:0 0 .4rem}
+.hist-video iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:14px;margin-top:.8rem}
+.hist-source-line{font-size:.95rem;color:var(--hist-muted)}
+
+/* خط الزمن */
+.hist-filters{display:flex;gap:.8rem;flex-wrap:wrap;align-items:end;margin-top:1.2rem;background:#fff;border:1px solid var(--hist-line);border-radius:18px;padding:1rem}
+.hist-filters label{font-weight:800;display:flex;flex-direction:column;gap:.3rem}
+.hist-filters select,.hist-filters input{min-height:46px;border:1.5px solid var(--hist-line);border-radius:12px;padding:.45rem .8rem;font:inherit;background:#fff;min-width:170px}
+.hist-count{font-weight:900;color:var(--hist-turq)}
+.hist-timeline{list-style:none;margin:1.6rem 0 0;padding:0;position:relative}
+.hist-timeline::before{content:"";position:absolute;top:0;bottom:0;inset-inline-start:110px;width:3px;background:linear-gradient(180deg,var(--hist-turq),var(--hist-gold),var(--hist-clay));border-radius:99px}
+.hist-event{display:grid;grid-template-columns:96px 28px 1fr;gap:.6rem;padding:.7rem 0;align-items:start}
+.hist-event-year{font-family:"Cairo",sans-serif;font-weight:900;color:var(--hist-lapis);text-align:end;line-height:1.4;padding-top:.55rem}
+.hist-event-dot{width:17px;height:17px;border-radius:50%;background:#fff;border:4px solid var(--hist-turq);margin-top:.75rem;justify-self:center;position:relative;z-index:1}
+.hist-event-card{background:#fff;border:1px solid var(--hist-line);border-radius:18px;padding:.9rem 1.1rem}
+.hist-event-card h3{font-size:1.12rem;color:var(--hist-lapis-deep)}
+.hist-event-card p{margin:.25rem 0;color:var(--hist-muted)}
+.hist-wide-fig{margin:2rem 0 0;border-radius:24px;overflow:hidden}
+.hist-wide-fig img{width:100%;max-height:420px;object-fit:cover;display:block}
+.hist-wide-fig figcaption{background:var(--hist-sand);padding:.6rem 1.2rem;font-size:.92rem}
+
+/* الوسم والمصادر */
+.hist-tags{display:grid;grid-template-columns:repeat(5,1fr);gap:.8rem;margin-top:1.3rem}
+.hist-tags article{background:#fff;border:1px solid var(--hist-line);border-radius:18px;padding:1rem}
+.hist-tags p{margin:.5rem 0 0;color:var(--hist-muted);font-size:.95rem}
+.hist-tag{display:inline-block;font-family:"Cairo",sans-serif;font-weight:900;border-radius:999px;padding:.15rem .8rem;font-size:.9rem}
+.tag-verified{background:#E2F2E7;color:#1E6B3C}
+.tag-research{background:#FFF3D6;color:#8A6408}
+.tag-oral{background:#F3E8FD;color:#5B21B6}
+.tag-analysis{background:#E3EEFA;color:var(--hist-lapis)}
+.tag-disputed{background:#FDE8E4;color:var(--hist-clay)}
+.hist-sources-note{font-weight:800;color:var(--hist-lapis);margin-top:1.4rem}
+.hist-sources{margin:.6rem 0 0;padding-inline-start:1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:.55rem 2rem}
+.hist-sources li{background:#fff;border:1px solid var(--hist-line);border-radius:14px;padding:.65rem .9rem;list-style-position:inside}
+.hist-sources a{font-weight:800;text-decoration:none}
+.hist-sources a:hover{text-decoration:underline}
+.hist-sources small{display:block;color:var(--hist-muted)}
+
+/* الخريطة */
+.hist-map-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem;margin-top:1.3rem;align-items:start}
+.hist-map{position:relative;background:linear-gradient(180deg,#DFF2F4,#F7EFDA 55%,#F3E3BC);border:1px solid var(--hist-line);border-radius:24px;min-height:560px;overflow:hidden}
+.hist-map svg{position:absolute;inset:0;width:100%;height:100%}
+.hist-pin{position:absolute;transform:translate(50%,-50%);width:34px;height:34px;border-radius:50%;border:2.5px solid #fff;background:var(--hist-blue-star);color:#fff;font-family:"Cairo",sans-serif;font-weight:900;font-size:.78rem;cursor:pointer;box-shadow:0 6px 16px rgba(15,47,73,.35);display:grid;place-items:center;z-index:2}
+.hist-pin:hover,.hist-pin.is-active{background:var(--hist-clay);transform:translate(50%,-50%) scale(1.18)}
+.hist-map-credit{position:absolute;bottom:.5rem;inset-inline-start:.8rem;font-size:.75rem;color:var(--hist-muted);z-index:2}
+.hist-site-detail{background:#fff;border:2px solid var(--hist-line);border-radius:22px;padding:1.3rem;position:sticky;top:130px}
+.hist-site-detail h3{color:var(--hist-lapis-deep);font-size:1.4rem}
+.hist-sites{list-style:none;margin:1.3rem 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.hist-sites li{background:#fff;border:1px solid var(--hist-line);border-radius:16px;padding:.85rem 1rem;cursor:pointer}
+.hist-sites li:hover,.hist-sites li.is-active{border-color:var(--hist-blue-star);box-shadow:0 10px 24px rgba(29,127,224,.16)}
+.hist-sites b{font-family:"Cairo",sans-serif;color:var(--hist-lapis)}
+.hist-sites small{display:block;color:var(--hist-muted)}
+
+/* المواجهة */
+.hist-score{font-weight:900;color:var(--hist-turq);font-size:1.05rem}
+.hist-reset{min-height:42px;padding:.4rem 1.1rem}
+.hist-myths{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.4rem}
+.hist-myth{background:#fff;border:1px solid var(--hist-line);border-radius:22px;padding:1.3rem}
+.hist-myth-claim{font-family:"Cairo",sans-serif;font-size:1.22rem;font-weight:800;color:var(--hist-lapis-deep)}
+.hist-myth-actions{display:flex;gap:.6rem;margin-top:1rem;flex-wrap:wrap}
+.hist-guess{min-height:48px;padding:.55rem 1.4rem;border-radius:999px;border:2px solid var(--hist-lapis);background:#fff;color:var(--hist-lapis);font:inherit;font-weight:900;cursor:pointer}
+.hist-guess:hover{background:var(--hist-sand)}
+.hist-guess.is-picked{background:var(--hist-lapis);color:#fff}
+.hist-myth-result{margin-top:1rem;border-top:2px dashed var(--hist-line);padding-top:1rem}
+.hist-verdict{font-family:"Cairo",sans-serif;font-weight:900;font-size:1.1rem}
+.hist-verdict.ok{color:var(--hist-palm)}
+.hist-verdict.no{color:var(--hist-clay)}
+
+/* الخاتمة والفوتر */
+.hist-closing{max-width:1240px;margin:3rem auto 0;padding:0 1rem;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;align-items:center}
+.hist-closing img{width:100%;height:100%;min-height:300px;object-fit:cover;border-radius:26px}
+.hist-closing h2{font-size:clamp(1.7rem,4vw,2.4rem);color:var(--hist-lapis-deep)}
+.hist-footer{margin-top:3.5rem;background:var(--hist-lapis-deep);color:#EAF3F6}
+.hist-footer-in{max-width:1240px;margin:auto;padding:2.2rem 1rem;display:grid;grid-template-columns:1.2fr .8fr;gap:2rem}
+.hist-footer nav{display:grid;gap:.45rem}
+.hist-footer a{color:#FFE9B8;text-decoration:none;font-weight:700}
+.hist-endorse{display:inline-flex;align-items:center;gap:.55rem;background:rgba(255,255,255,.1);border-radius:999px;padding:.4rem 1rem;margin-top:.8rem}
+.hist-endorse img{width:30px;height:30px}
+
+@media (max-width:1020px){
+  .hist-cards{grid-template-columns:1fr 1fr}
+  .hist-stories{grid-template-columns:1fr 1fr}
+  .hist-tags{grid-template-columns:repeat(3,1fr)}
+  .hist-sites{grid-template-columns:1fr 1fr}
+  .hist-map-wrap{grid-template-columns:1fr}
+  .hist-site-detail{position:static}
+}
+@media (max-width:680px){
+  .hist-nav{display:none}
+  .hist-hero{min-height:620px;border-radius:20px;margin-inline:.7rem}
+  .hist-axes{grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem;padding:0 .7rem}
+  .hist-axes a{padding:.7rem .2rem}
+  .hist-axes b{font-size:.92rem}
+  .hist-axes small{display:none}
+  .hist-cards,.hist-stories,.hist-myths,.hist-sources,.hist-closing,.hist-footer-in{grid-template-columns:1fr}
+  .hist-tags{grid-template-columns:1fr 1fr}
+  .hist-sites{grid-template-columns:1fr}
+  .hist-timeline::before{inset-inline-start:14px}
+  .hist-event{grid-template-columns:28px 1fr}
+  .hist-event-year{grid-column:2;text-align:start;padding:0}
+  .hist-event-dot{grid-row:1/3}
+  .hist-map{min-height:480px}
+  .hist-back{padding:.45rem .7rem;font-size:.9rem}
+}
+html[data-theme="dark"] body.hist-page,html[data-theme="dark"] .hist-page{background:#0D2231;color:#EAF3F6}
+html[data-theme="dark"] .hist-header{background:rgba(13,34,49,.96)}
+html[data-theme="dark"] .hist-nav a{color:#EAF3F6}
+html[data-theme="dark"] .hist-axes a,html[data-theme="dark"] .hist-story,html[data-theme="dark"] .hist-reader,html[data-theme="dark"] .hist-event-card,html[data-theme="dark"] .hist-tags article,html[data-theme="dark"] .hist-sources li,html[data-theme="dark"] .hist-sites li,html[data-theme="dark"] .hist-myth,html[data-theme="dark"] .hist-site-detail,html[data-theme="dark"] .hist-filters{background:#143145;border-color:#26465A;color:#EAF3F6}
+html[data-theme="dark"] .hist-sec-head h2,html[data-theme="dark"] .hist-story h3,html[data-theme="dark"] .hist-reader-in h3,html[data-theme="dark"] .hist-event-card h3,html[data-theme="dark"] .hist-myth-claim,html[data-theme="dark"] .hist-site-detail h3,html[data-theme="dark"] .hist-closing h2{color:#F4FAFC}
+html[data-theme="dark"] .hist-section-alt{background:#10293B}
+.hist-section,.hist-reader{scroll-margin-top:118px}
+.hist-pin.is-active{z-index:3}
+@media (max-width:680px){.hist-pin{width:27px;height:27px;font-size:.66rem;border-width:2px}.hist-section,.hist-reader{scroll-margin-top:104px}}
